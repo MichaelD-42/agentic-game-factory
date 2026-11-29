@@ -33,9 +33,14 @@ export function changedSteps(ranges, readGit = git) {
   return selected;
 }
 
+// Paths no browser test plays: docs, agent files, CI, the studio, unit tests and the gate's scripts, all but the
+// preview server Playwright starts.
+const offStage = /\.md$|^(?:docs|unit|studio|\.claude|\.codex|\.github)\/|^scripts\/(?!preview\.mjs$)/s;
+
 /**
- * The browser specs a full check runs: where every path changed since `origin/HEAD`, committed or not, lies in a
- * game folder other than the example's, the boot test and those games' specs; otherwise undefined, every spec.
+ * The browser specs a full check runs: where every path changed since `origin/HEAD`, committed or not, lies off
+ * stage or in a game folder other than the example's, the boot test and those games' specs; otherwise undefined,
+ * every spec.
  */
 export function browserSpecs(readGit = git) {
   /** @param {string} reason */
@@ -53,10 +58,11 @@ export function browserSpecs(readGit = git) {
   if (!files.length) return all("Nothing changed since origin/HEAD");
   const games = new Set();
   for (const file of files) {
+    if (offStage.test(file)) continue;
     const game = /^examples\/([^/]+)\//s.exec(file)?.[1];
     if (!game || game === "present") return all(`${file} lies outside the person's games`);
     games.add(game);
   }
-  console.log(`[check] Only ${[...games].join(", ")} changed: the boot test and that game's browser tests.`);
+  console.log(`[check] Browser tests: the boot test${[...games].map((game) => ` and ${game}'s`).join("")}.`);
   return ["tests/boot.spec.ts", ...[...games].map((game) => `examples/${game}/`)];
 }

@@ -66,15 +66,39 @@ test("changes only inside games other than the example run their specs and the b
   expect(browserSpecs(readGit)).toEqual(["tests/boot.spec.ts", "examples/silent-night/", "examples/cave/"]);
 });
 
-test.each(["examples/present/main.ts", "tests/game.ts", "package.json", "src/main.ts"])(
-  "a change to %s runs every browser test",
-  (file) => {
-    expect(browserSpecs(repo(`examples/silent-night/main.ts\0${file}\0`))).toBeUndefined();
-  },
-);
+test.each([
+  "README.md",
+  ".claude/rules/git.md",
+  "unit/changed.test.mjs",
+  "scripts/changed.mjs",
+  "docs/checks.md",
+  ".github/workflows/check.yml",
+  "studio/package.json",
+])("a change to %s alone runs only the boot test", (file) => {
+  expect(browserSpecs(repo(`${file}\0`))).toEqual(["tests/boot.spec.ts"]);
+});
+
+test("a game change beside a gate change runs the game's specs", () => {
+  expect(browserSpecs(repo("examples/silent-night/main.ts\0scripts/tasks.mjs\0"))).toEqual([
+    "tests/boot.spec.ts",
+    "examples/silent-night/",
+  ]);
+});
+
+test.each([
+  "examples/present/main.ts",
+  "tests/game.ts",
+  "package.json",
+  "bun.lock",
+  "src/main.ts",
+  "scripts/preview.mjs",
+  "vite.config.ts",
+])("a change to %s runs every browser test", (file) => {
+  expect(browserSpecs(repo(`examples/silent-night/main.ts\0${file}\0`))).toBeUndefined();
+});
 
 test("an untracked file outside a game runs every browser test", () => {
-  expect(browserSpecs(repo("examples/silent-night/main.ts\0", "scripts/new.mjs\0"))).toBeUndefined();
+  expect(browserSpecs(repo("examples/silent-night/main.ts\0", "playwright.config.ts\0"))).toBeUndefined();
 });
 
 test("no change, or a Git error, runs every browser test", () => {
