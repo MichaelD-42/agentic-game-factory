@@ -39,9 +39,9 @@ Another agent session may share this working tree and its index.
 - A killed merge leaves upstream files half-written with `HEAD` unmoved. Before calling a modified
   file another session's work, compare it with the merge target:
   `git show <target>:<path> | cmp -s - <path>`.
-- Commit and push each finished batch without being asked: one coherent unit whose checks pass. In
-  a fork, push to one branch with one pull request against `hackersandwizards/agentic-game-factory`,
-  never a second for the same game. A hold on the publish lives in the goal item
+- Commit and push each finished batch without being asked: one coherent unit whose checks pass. Push
+  only to `origin`, the person's fork, without asking; never push to or open a pull request against the source
+  repository `hackersandwizards/agentic-game-factory`. A hold on the publish lives in the goal item
   (`docs/agent-work/items/goal.md`), never in a rule. A hold that names its end lifts then: read the
   goal item again before calling the repository held. The gate's exit status decides the commit and
   push: chain them with `&&` (`bun run check > <log> 2>&1 && git commit -- <paths>`), never behind
