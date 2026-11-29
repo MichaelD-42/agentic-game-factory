@@ -66,12 +66,14 @@ wraps around it.
 
 ### Layer 1: the night plays
 
-- [ ] 1. The Wichtel walks around the living room with the arrow keys, WASD or a floating touch stick,
+- [x] 1. The Wichtel walks around the living room with the arrow keys, WASD or a floating touch stick,
       replacing the square in `main.ts`. Rules: large, well spaced touch targets
       ([GAGBasic](https://gameaccessibilityguidelines.com/basic/)); a floating stick where the thumb
       lands on the left half ([Joystick](https://phaser.io/news/2025/12/i-built-the-best-virtual-joystick-for-phaserjs)).
-      Hook: copy `Touch.add()` from `examples/present/ui/touch.ts`. Done when: a test presses right
-      and reads the Wichtel's x grow on `window`, and a screenshot shows the Wichtel.
+      Hook: Phaser pointer events (`pointerdown`, `downX`), not the example's `Touch.add()`, which is
+      four fixed buttons. Done when: a test presses right
+      and reads the Wichtel's x grow on `window`, and a screenshot shows the Wichtel. Habit: Plan mode. The plan caught that the
+      planned hook (`Touch.add()`) was four buttons, not the floating stick the rule asked for.
 - [ ] 2. Three rooms with walls, three presents in the sack, and the tree: a present drops when the
       Wichtel stands at the tree, and the HUD counts 0/3 to 3/3. Done when: a test walks the Wichtel to the
       tree three times and reads `placed === 3` and the house stage done.
