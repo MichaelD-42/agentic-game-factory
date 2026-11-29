@@ -54,7 +54,8 @@ Outer loop, between nights, in the Wichtel's hut:
 
 Cute and gentle; nobody is hurt. Grumps never die: they change from grey-green frowns to pink smiles
 and waddle off. Palette: night blue `#0b1118`, snow white `#eef4f8`, fir green `#2f6b3a`, candle
-yellow `#fde68a`, present red `#c8423b`, glitter pink `#f472b6`, Humbug grey-green `#6b7f6a`.
+yellow `#fde68a`, present red `#c8423b`, glitter pink `#f472b6`, Humbug grey-green `#6b7f6a`. Moonlit snow
+is a night-blue ramp: `#3d5070`, `#4a5f80`, `#6d84a8`, `#8ea3c4`, with snow-white sparkles.
 
 Art grid 480x270 (scaled by whole numbers, x4 to 1920x1080), 16 px tiles, 16 px characters. Every
 sprite is pixel art drawn by Claude in code, a grid of characters baked into a texture at boot
@@ -80,12 +81,13 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 
 ### Layer 1: one night plays
 
-- [ ] 1. The Wichtel walks through an endless snowy forest that the camera follows, with arrow keys,
+- [x] 1. The Wichtel walks through an endless snowy forest that the camera follows, with arrow keys,
       WASD or a floating touch stick, replacing the square in `main.ts`. Rules: a floating stick
       where the thumb lands on the left half
       ([Joystick](https://phaser.io/news/2025/12/i-built-the-best-virtual-joystick-for-phaserjs)).
-      Done when: a test presses right and reads the Wichtel's x grow on `window.game`, and a
-      screenshot shows the Wichtel on snow.
+      Done when: a test presses right and reads the Wichtel's x grow through `window.game`, and a
+      screenshot shows the Wichtel on snow. Habit: Plan mode. The
+      written plan held the code, but three graders and the person reshaped the look: plan the mechanics, expect the art to move.
 - [ ] 2. Humbugs waddle in from off screen towards the Wichtel, from a pool; a bump costs cocoa, with
       a moment of safety, a shake and a red flash; empty cocoa shows the sleepy screen. Done when: a
       test stands still and reads cocoa fall and the sleepy state.
