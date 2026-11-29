@@ -1,0 +1,95 @@
+import { Horde, RADIUS, SPEED } from "./horde";
+import { random, type Random } from "./random";
+import { walk, wichtel, type Wichtel } from "./walk";
+
+export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
+export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
+const BODY = 6; // px: the Wichtel's body for bumps
+const SPAWN_EVERY = 1.2; // s between new Humbugs
+const FIRST = 6; // Humbugs on the ring when the night starts
+const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
+const SETTLE = 0.86; // share of the shove left after each 60 Hz step
+
+/** One night's state: the simulation Phaser draws. */
+export type Night = {
+  wichtel: Wichtel;
+  horde: Horde;
+  cocoa: number;
+  safe: number;
+  asleep: boolean;
+  spawnIn: number;
+  ring: number; // px from the Wichtel where Humbugs appear: just outside the view
+  rand: Random;
+  shoveX: number; // px/s the last bump still pushes the Wichtel
+  shoveY: number;
+};
+
+export function night(seed: number, ring: number): Night {
+  const n: Night = {
+    wichtel: wichtel(240, 135),
+    horde: new Horde(),
+    cocoa: COCOA,
+    safe: 0,
+    asleep: false,
+    spawnIn: SPAWN_EVERY,
+    ring,
+    rand: random(seed),
+    shoveX: 0,
+    shoveY: 0,
+  };
+  for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
+  return n;
+}
+
+/** One fixed step: the Wichtel walks by (mx, my), the horde follows, a touch costs cocoa. */
+export function stepNight(n: Night, mx: number, my: number, dt: number) {
+  if (n.asleep) return;
+  const { wichtel: w, horde } = n;
+  walk(w, mx, my, dt);
+  w.x += n.shoveX * dt;
+  w.y += n.shoveY * dt;
+  n.shoveX *= SETTLE;
+  n.shoveY *= SETTLE;
+  n.spawnIn -= dt;
+  if (n.spawnIn <= 0) {
+    horde.spawn(w.x, w.y, n.ring, n.rand);
+    n.spawnIn += SPAWN_EVERY;
+  }
+  horde.step(w.x, w.y, dt, n.ring, n.rand);
+  n.safe = Math.max(0, n.safe - dt);
+  bump(n);
+}
+
+const CROWD = 24; // px around the Wichtel a costly bump clears, so a surrounding crowd can't drain every mug at once
+const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it walks the whole safe second back
+
+/** The first touch while not safe costs cocoa, shoves the Wichtel and clears the crowd; while safe, Humbugs just overlap him. */
+function bump(n: Night) {
+  if (n.safe > 0) return;
+  const { horde, wichtel: w } = n;
+  for (let i = 0; i < horde.x.length; i++) {
+    const d = dist(n, i);
+    if (!horde.alive[i] || d >= BODY + RADIUS) continue;
+    n.shoveX = d > 0 ? ((w.x - horde.x[i]) / d) * SHOVE : -SHOVE; // away from the Humbug
+    n.shoveY = d > 0 ? ((w.y - horde.y[i]) / d) * SHOVE : 0;
+    n.cocoa--;
+    n.safe = SAFE;
+    if (n.cocoa === 0) n.asleep = true;
+    for (let j = 0; j < horde.x.length; j++) if (horde.alive[j] && dist(n, j) < CROWD) knock(n, j);
+    return;
+  }
+}
+
+function dist(n: Night, i: number) {
+  return Math.hypot(n.horde.x[i] - n.wichtel.x, n.horde.y[i] - n.wichtel.y);
+}
+
+/** Pushes Humbug i out from the Wichtel to beyond the cleared ring. */
+function knock(n: Night, i: number) {
+  const { wichtel: w, horde } = n;
+  const d = dist(n, i);
+  const nx = d > 0 ? (horde.x[i] - w.x) / d : 1;
+  const ny = d > 0 ? (horde.y[i] - w.y) / d : 0;
+  horde.x[i] = w.x + nx * CLEAR;
+  horde.y[i] = w.y + ny * CLEAR;
+}

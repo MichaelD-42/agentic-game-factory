@@ -14,5 +14,10 @@
   16 px drag (`night/stick.ts`). The Wichtel walks at 90 px/s, input clamped to length 1.
 - The camera is moved by hand in `NightScene.update()` after the step, never `startFollow`: the snow, trees and
   footprints must draw at the same frame's scroll. Depth is screen y (`y - cam.scrollY`).
-- Tests reach state through `window.game.scene.getScene("night")` (public `wichtel`).
+- Tests reach state through `window.game.scene.getScene("night")` (public `night`: Wichtel, horde, cocoa).
 - Trees never block the Wichtel: the field stays open, as in the reference survivors-likes.
+- Humbugs spawn on a ring half the view's diagonal plus 16 px from the Wichtel, so always off screen; one over twice
+  that far is moved back to the ring. They walk at 40 px/s against his 90, from a 200-slot pool in typed arrays (`night/horde.ts`).
+- Cocoa: 5 mugs, a bump costs one, shoves the Wichtel back and clears Humbugs within 24 px; then 1 s safe, in which
+  Humbugs overlap him and nothing happens (the Vampire Survivors rule, the person's choice). At 0 the `sleepy` scene runs over the paused night and starts a fresh
+  one; the night's seed is random per night, `night/random.ts` keeps tests and the balance sim replayable.

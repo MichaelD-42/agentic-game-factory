@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { humbugs } from "./humbugs";
 import { woods } from "./woods";
 
 // Pixel art drawn in code: one character per pixel, "." transparent. Everything has a dark outline
@@ -24,6 +25,14 @@ const PALETTE: Record<string, string> = {
   p: "#232f45", // footprint dent
   l: "#6d84a8", // footprint rim, lit snow
   o: "#26324a", // shadow
+  h: "#6b7f6a", // Humbug fuzz
+  H: "#4f604f", // Humbug shade
+  j: "#7d7590", // lavender Humbug
+  J: "#5c566b",
+  q: "#8a7458", // brown Humbug
+  Q: "#66553f",
+  m: "#c8423b", // mug, the cap's red
+  C: "#6b3e26", // cocoa
 };
 
 // The Wichtel, a Finnish tonttu facing right: a tall red cap, under its brim a face with an eye, a rosy
@@ -56,6 +65,8 @@ const LEGS = {
   idle: ["...kbbk..kbbk...", "...kkkk..kkkk..."],
   stride: ["..kbbk....kbbk..", "..kkk......kkk.."],
 };
+
+const MUG = [".kkkkk...", "kCCCCCk..", "kmmmmmkkk", "kmwmmmk.k", "kmwmmmkkk", "kmmmmmk..", ".kkkkk..."];
 
 const PRINT = ["lp", "pl"]; // one boot's dent, the size of his 2 px boots
 const SHADOW = ["..oooooooo..", "oooooooooooo", "..oooooooo.."];
@@ -130,6 +141,13 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "wichtel-bob", [...BOB_UP, ...LEGS.idle]);
   draw(scene, "wichtel-stride", [...BODY, ...LEGS.stride]);
   for (const [key, rows] of woods()) draw(scene, key, rows);
+  for (const [key, rows] of humbugs()) draw(scene, key, rows);
+  draw(scene, "mug", MUG);
+  draw(
+    scene,
+    "mug-empty",
+    MUG.map((row) => row.replace(/[Cmw]/g, ".").replace(/k/g, "l")),
+  );
   draw(scene, "print", PRINT);
   draw(scene, "puff", PUFF);
   ring(scene, "ring", stickRadius, false);

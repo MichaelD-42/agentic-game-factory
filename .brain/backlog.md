@@ -2,7 +2,6 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
-- [ ] Silent Night quest 2: Humbugs waddle in; bumps cost cocoa; empty cocoa is the sleepy screen.
 - [ ] Silent Night quest 3: cookies throw themselves; pacified grumps drop crumbs.
 - [ ] Silent Night quest 4: level-up cards, glitter aura and candy-cane boomerang.
 - [ ] Silent Night quest 5: night clock, spawn table, marching nutcrackers.

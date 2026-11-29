@@ -1,0 +1,72 @@
+import { expect, test } from "vitest";
+import { SPEED } from "./horde";
+import { COCOA, SAFE, night, stepNight } from "./night";
+
+const STEP = 1 / 60;
+const RING = 300;
+
+test("a Humbug touching the Wichtel costs one cocoa, then a safe second", () => {
+  const n = night(1, RING);
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
+  stepNight(n, 0, 0, STEP);
+  expect(n.cocoa).toBe(COCOA - 1);
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
+  for (let t = 0; t < SAFE - 0.1; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.cocoa).toBe(COCOA - 1);
+});
+
+test("a bump pushes the Humbug back", () => {
+  const n = night(1, RING);
+  const i = n.horde.count; // the night starts with Humbugs on the ring: this one takes the next slot
+  n.horde.spawnAt(n.wichtel.x + 2, n.wichtel.y);
+  stepNight(n, 0, 0, STEP);
+  expect(n.horde.x[i] - n.wichtel.x).toBeGreaterThan(10);
+});
+
+test("standing still, the horde arrives, cocoa falls and the Wichtel falls asleep", () => {
+  const n = night(1, RING);
+  let first = 0;
+  for (let t = 0; t < 120 && !n.asleep; t += STEP) {
+    stepNight(n, 0, 0, STEP);
+    if (!first && n.cocoa < COCOA) first = t;
+  }
+  expect(first).toBeGreaterThan(3); // the ring is far enough that the night starts calm
+  expect(n.asleep).toBe(true);
+  expect(n.cocoa).toBe(0);
+  const { x, y } = n.wichtel;
+  stepNight(n, 1, 0, STEP);
+  expect(n.wichtel.x).toBe(x); // asleep, the night stands still
+  expect(n.wichtel.y).toBe(y);
+});
+
+test("a costly bump pushes the whole crowd far enough that the safe second is a way out", () => {
+  const n = night(1, RING);
+  const near = n.horde.count + 1;
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y + 20);
+  stepNight(n, 0, 0, STEP);
+  expect(Math.hypot(n.horde.x[near] - n.wichtel.x, n.horde.y[near] - n.wichtel.y)).toBeGreaterThan(
+    SAFE * SPEED,
+  );
+});
+
+test("a costly bump knocks the Wichtel back, away from the Humbug, and the shove dies out", () => {
+  const n = night(1, RING);
+  const start = n.wichtel.x;
+  n.horde.spawnAt(start + 3, n.wichtel.y);
+  for (let i = 0; i < 30; i++) stepNight(n, 0, 0, STEP);
+  expect(n.wichtel.x).toBeLessThan(start - 15);
+  const settled = n.wichtel.x;
+  for (let i = 0; i < 30; i++) stepNight(n, 0, 0, STEP);
+  expect(Math.abs(n.wichtel.x - settled)).toBeLessThan(1);
+});
+
+test("while the Wichtel is safe, a Humbug touching him overlaps him and is not pushed", () => {
+  const n = night(1, RING);
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
+  stepNight(n, 0, 0, STEP);
+  const i = n.horde.count;
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
+  stepNight(n, 0, 0, STEP);
+  expect(Math.hypot(n.horde.x[i] - n.wichtel.x, n.horde.y[i] - n.wichtel.y)).toBeLessThan(12);
+});

@@ -88,9 +88,11 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       Done when: a test presses right and reads the Wichtel's x grow through `window.game`, and a
       screenshot shows the Wichtel on snow. Habit: Plan mode. The
       written plan held the code, but three graders and the person reshaped the look: plan the mechanics, expect the art to move.
-- [ ] 2. Humbugs waddle in from off screen towards the Wichtel, from a pool; a bump costs cocoa, with
+- [x] 2. Humbugs waddle in from off screen towards the Wichtel, from a pool; a bump costs cocoa, with
       a moment of safety, a shake and a red flash; empty cocoa shows the sleepy screen. Done when: a
-      test stands still and reads cocoa fall and the sleepy state.
+      test stands still and reads cocoa fall and the sleepy state. Habit: Test first. Each rule's
+      failing test caught a real slip (a test reading the wrong slot, a held key skipping the sleepy screen), and one test
+      had to be re-broken on purpose to prove it still guarded its rule.
 - [ ] 3. Cookies throw themselves at the nearest grump; a hit lowers its grump bar, and an empty bar
       turns it pink and smiling and drops a crumb; crumbs fly to the Wichtel nearby. Done when: a
       test reads `pacified` and `crumbs` rise.

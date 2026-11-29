@@ -2,8 +2,10 @@ import Phaser from "phaser";
 import { bake } from "./art";
 import { Forest } from "./forest";
 import { Prints } from "./prints";
+import { Crowd } from "./crowd";
+import { Hud } from "./hud";
+import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
-import { walk, wichtel } from "./walk";
 
 const STEP = 1 / 60; // s: the simulation's fixed step, drawn between steps on any display rate
 const STRIDE = 0.14; // s per walk frame
@@ -11,15 +13,23 @@ const BOB = 1; // px the Wichtel lifts on a stride
 const NOD = 0.45; // s per head position while he stands: up, down, up
 const LERP = 0.12; // share of the gap the camera closes per 60 Hz frame
 const AIM_Y = 8; // px above the feet the camera centres on: the Wichtel's middle
+const BLINK = 0.1; // s per blink while a bump keeps him safe
+const HIT = 0.15; // s the Wichtel flashes red after a bump: only him, never the whole screen
+const DOZE = 700; // ms he lies asleep in the snow before the night pauses
+const HIT_STOP = 0.07; // s the night freezes on a bump, so the hit lands
 
 export class NightScene extends Phaser.Scene {
-  readonly wichtel = wichtel(240, 135);
+  night!: Night;
   private controls!: Controls;
   private forest!: Forest;
   private prints!: Prints;
   private sprite!: Phaser.GameObjects.Image;
   private shadow!: Phaser.GameObjects.Image;
+  private crowd!: Crowd;
+  private hud!: Hud;
+  private dozing = false;
   private lag = 0;
+  private frozen = 0; // s of hit-stop left
   private camX = 0; // the camera's eased position; the scroll itself is rounded so every layer agrees
   private camY = 0;
   private walked = 0;
@@ -29,28 +39,46 @@ export class NightScene extends Phaser.Scene {
     super("night");
   }
 
+  get wichtel() {
+    return this.night.wichtel;
+  }
+
+  /** Humbugs appear just outside the view, whatever the window's shape. */
+  private ring() {
+    return Math.hypot(this.cameras.main.width, this.cameras.main.height) / 2 + 16;
+  }
+
   create() {
     bake(this, RADIUS);
-    const w = Object.assign(this.wichtel, wichtel(240, 135)); // a restarted night starts fresh
-    this.lag = this.walked = this.idle = 0;
+    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring()); // a restarted night starts fresh
+    const w = this.night.wichtel;
+    this.lag = this.walked = this.idle = this.frozen = 0;
+    this.dozing = false;
     this.forest = new Forest(this, w.x, w.y);
     this.prints = new Prints(this);
     this.shadow = this.add.image(w.x, w.y, "shadow").setAlpha(0.6);
     this.sprite = this.add.image(w.x, w.y, "wichtel-idle").setOrigin(0.5, 1);
+    this.crowd = new Crowd(this);
+    this.hud = new Hud(this);
     this.controls = new Controls(this);
     const cam = this.cameras.main;
     this.camX = w.x - cam.width / 2;
     this.camY = w.y - AIM_Y - cam.height / 2;
   }
 
-  update(_time: number, delta: number) {
-    const { wichtel: w, controls } = this;
+  update(time: number, delta: number) {
+    const { night: n, controls } = this;
+    const w = n.wichtel;
+    const cocoa = n.cocoa;
     controls.read();
-    this.lag += Math.min(delta, 250) / 1000;
+    n.ring = this.ring();
+    this.frozen = Math.max(0, this.frozen - delta / 1000);
+    if (this.frozen === 0) this.lag += Math.min(delta, 250) / 1000;
     while (this.lag >= STEP) {
-      walk(w, controls.move.x, controls.move.y, STEP);
+      stepNight(n, controls.move.x, controls.move.y, STEP);
       this.lag -= STEP;
     }
+    if (n.cocoa < cocoa) this.bumped();
     const t = this.lag / STEP;
     const x = Phaser.Math.Linear(w.prevX, w.x, t);
     const y = Phaser.Math.Linear(w.prevY, w.y, t);
@@ -63,9 +91,35 @@ export class NightScene extends Phaser.Scene {
     cam.setScroll(Math.round(this.camX), Math.round(this.camY));
     this.forest.follow(cam, x, y);
     this.draw(Math.round(x), Math.round(y), delta, cam.scrollY);
+    this.crowd.draw(n.horde, x, time / 1000, cam.scrollY);
+    if (n.asleep && !this.dozing) this.doze(x, y);
+  }
+
+  /** The last bump lays him in the snow; the sleepy screen follows once its shake has played. */
+  private doze(x: number, y: number) {
+    this.dozing = true;
+    this.sprite.setVisible(false); // the sleepy scene draws him asleep, above its dim
+    const cam = this.cameras.main;
+    // The sleepy scene runs from now, so the Zzz keeps floating once the night pauses.
+    this.scene.launch("sleepy", {
+      x: x - cam.scrollX,
+      y: y - cam.scrollY,
+      facing: this.night.wichtel.facing,
+    });
+    this.time.delayedCall(DOZE, () => this.scene.pause());
+  }
+
+  private bumped() {
+    this.cameras.main.shake(180, 0.015);
+    this.frozen = HIT_STOP;
+    this.sprite.setScale(1.35, 0.7); // squashed by the shove, springing back
+    this.tweens.add({ targets: this.sprite, scaleX: 1, scaleY: 1, duration: 220, ease: "Back.easeOut" });
+    this.hud.show(this.night.cocoa);
   }
 
   private draw(x: number, y: number, delta: number, top: number) {
+    if (this.dozing) return;
+    const { safe } = this.night;
     const moving = this.controls.move.lengthSq() > 0;
     this.walked = moving ? this.walked + delta / 1000 : 0;
     this.idle = moving ? 0 : this.idle + delta / 1000;
@@ -75,7 +129,10 @@ export class NightScene extends Phaser.Scene {
       .setPosition(x, y - (stride ? BOB : 0))
       .setTexture(stride ? "wichtel-stride" : nod ? "wichtel-bob" : "wichtel-idle")
       .setFlipX(this.wichtel.facing < 0)
-      .setDepth(y - top);
+      .setAlpha(Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1)
+      .setDepth(y - top + (safe > 0 ? 1000 : 0)); // safe, he stays in sight above the crowd
+    if (safe > SAFE - HIT) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
+    else this.sprite.clearTint();
     this.shadow.setPosition(x, y).setDepth(-1e5 + 1);
     this.prints.follow(x, y, y - top, delta);
   }
