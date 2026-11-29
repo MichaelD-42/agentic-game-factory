@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { changedSteps } from "../scripts/changed.mjs";
+import { browserSpecs, changedSteps } from "../scripts/changed.mjs";
 
 const before = "a".repeat(40);
 const after = "b".repeat(40);
@@ -50,4 +50,38 @@ test("prints why it fell back to every push step", () => {
 
 test("handles a newline in a docs asset filename from Git", () => {
   expect(changedSteps([range], () => "docs/line\nbreak.png\0")).toEqual(new Set());
+});
+
+/** Answers merge-base, the diff since it and the untracked files, as Git would. */
+const repo =
+  (/** @type {string} */ diff, untracked = "") =>
+  (/** @type {string[]} */ args) =>
+    args[0] === "merge-base" ? `${before}\n` : args[0] === "diff" ? diff : untracked;
+
+test("changes only inside games other than the example run their specs and the boot test", () => {
+  const readGit = repo(
+    "examples/silent-night/main.ts\0",
+    "examples/silent-night/walk.spec.ts\0examples/cave/a.ts\0",
+  );
+  expect(browserSpecs(readGit)).toEqual(["tests/boot.spec.ts", "examples/silent-night/", "examples/cave/"]);
+});
+
+test.each(["examples/present/main.ts", "tests/game.ts", "package.json", "src/main.ts"])(
+  "a change to %s runs every browser test",
+  (file) => {
+    expect(browserSpecs(repo(`examples/silent-night/main.ts\0${file}\0`))).toBeUndefined();
+  },
+);
+
+test("an untracked file outside a game runs every browser test", () => {
+  expect(browserSpecs(repo("examples/silent-night/main.ts\0", "scripts/new.mjs\0"))).toBeUndefined();
+});
+
+test("no change, or a Git error, runs every browser test", () => {
+  expect(browserSpecs(repo(""))).toBeUndefined();
+  expect(
+    browserSpecs(() => {
+      throw new Error("unknown revision origin/HEAD");
+    }),
+  ).toBeUndefined();
 });

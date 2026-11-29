@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
-import { changedSteps } from "./changed.mjs";
+import { browserSpecs, changedSteps } from "./changed.mjs";
 import { withCheckLock } from "./locks.mjs";
 import { checkoutFiles, git, parallelTasks, run, task } from "./process.mjs";
 
@@ -101,7 +101,7 @@ switch (command) {
       if (enabled("Links in the build"))
         task("Links in the build", () => bun("scripts/links.mjs", "--build"));
       if (changed) console.log("skipped Browser tests: run the full check to play the game in Chrome");
-      else task("Browser tests", () => bun("run", "test:e2e"));
+      else task("Browser tests", () => bun("run", "test:e2e", ...(browserSpecs() ?? [])));
     });
     break;
   }
