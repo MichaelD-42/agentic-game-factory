@@ -25,7 +25,15 @@ const chrome =
     cacheDir,
   }));
 
+// Headless Chrome on Linux renders WebGL on the CPU (SwiftShader) unless told to use the GPU; with no GPU or no
+// Vulkan driver, as on GitHub's runner, it falls back to SwiftShader by itself.
 export const launchOptions = {
   executablePath: chrome.executablePath,
-  args: ["--use-mock-keychain", "--password-store=basic"],
+  args: [
+    "--use-mock-keychain",
+    "--password-store=basic",
+    "--enable-gpu",
+    "--use-angle=vulkan",
+    "--enable-features=Vulkan",
+  ],
 };
