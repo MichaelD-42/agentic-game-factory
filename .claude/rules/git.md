@@ -45,7 +45,8 @@ Another agent session may share this working tree and its index.
   (`docs/agent-work/items/goal.md`), never in a rule. A hold that names its end lifts then: read the
   goal item again before calling the repository held. The gate's exit status decides the commit and
   push: chain them with `&&` (`bun run check > <log> 2>&1 && git commit -- <paths>`), never behind
-  `;` or a pipe, which go past a red gate. Stay on the current branch unless the person asks for
+  `;` or a pipe, which go past a red gate. `<log>` lies outside the checkout: an untracked file inside
+  it makes the check run every browser test. Stay on the current branch unless the person asks for
   another.
 - Before any work, commit, `git fetch`, `git merge origin/<default branch>`, and push, never
   `git pull`. A read-only run only fetches and reads `origin/<default branch>` with `git show`.
