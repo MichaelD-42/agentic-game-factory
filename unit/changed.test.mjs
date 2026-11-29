@@ -69,6 +69,8 @@ test("changes only inside games other than the example run their specs and the b
 test.each([
   "README.md",
   ".claude/rules/git.md",
+  ".brain/scripts/distill.py",
+  ".brain/.gitignore",
   "unit/changed.test.mjs",
   "scripts/changed.mjs",
   "docs/checks.md",

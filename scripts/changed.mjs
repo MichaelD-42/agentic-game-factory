@@ -33,9 +33,10 @@ export function changedSteps(ranges, readGit = git) {
   return selected;
 }
 
-// Paths no browser test plays: docs, agent files, CI, the studio, unit tests and the gate's scripts, all but the
-// preview server Playwright starts.
-const offStage = /\.md$|^(?:docs|unit|studio|\.claude|\.codex|\.github)\/|^scripts\/(?!preview\.mjs$)/s;
+// Paths no browser test plays: docs, agent files and memory, CI, the studio, unit tests and the gate's scripts, all
+// but the preview server Playwright starts.
+const offStage =
+  /\.md$|^(?:docs|unit|studio|\.brain|\.claude|\.codex|\.github)\/|^scripts\/(?!preview\.mjs$)/s;
 
 /**
  * The browser specs a full check runs: where every path changed since `origin/HEAD`, committed or not, lies off
