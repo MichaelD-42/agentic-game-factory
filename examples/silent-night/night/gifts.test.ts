@@ -1,0 +1,150 @@
+import { expect, test } from "vitest";
+import { GRUMP } from "./horde";
+import { EVERY } from "./cookies";
+import { COCOA, night, pick, stepNight, type Night } from "./night";
+import { SLOTS, TOP, UPGRADES, joyFor, levelUp, owned, type Upgrade } from "./gifts";
+import { random } from "./random";
+
+const STEP = 1 / 60;
+const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
+
+function run(n: Night, seconds: number) {
+  for (let t = 0; t < seconds; t += STEP) stepNight(n, 0, 0, STEP);
+}
+
+/** The offer has one to three different cards, each a legal upgrade, and cocoa only when fewer than three are legal. */
+function expectLegal(n: Night, offer: Upgrade[]) {
+  expect(offer.length).toBeGreaterThan(0);
+  expect(offer.length).toBeLessThanOrEqual(3);
+  expect(new Set(offer).size).toBe(offer.length);
+  const gift = (u: Upgrade) => u === "aura" || u === "cane";
+  const legal = UPGRADES.filter(
+    (u) => u !== "cocoa" && n.tiers[u] < TOP && (!gift(u) || n.tiers[u] > 0 || owned(n) < SLOTS),
+  );
+  for (const u of offer) {
+    if (u === "cocoa") expect(legal.length).toBeLessThan(3);
+    else expect(legal).toContain(u);
+  }
+  expect(owned(n)).toBeLessThanOrEqual(SLOTS);
+}
+
+test("every offer is legal, over many nights of random picks", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const n = night(seed, FAR);
+    const choose = random(seed * 7919);
+    for (let level = 0; level < 100; level++) {
+      levelUp(n);
+      const offer = [...n.offer];
+      if (offer.length === 1 && offer[0] === "cocoa") break; // only once every tier is at the top
+      expectLegal(n, offer);
+      pick(n, Math.floor(choose() * offer.length));
+      expect(n.offer.length).toBe(0);
+    }
+    expect([...n.offer]).toEqual(["cocoa"]);
+    for (const u of UPGRADES) if (u !== "cocoa") expect(n.tiers[u]).toBe(TOP);
+  }
+});
+
+test("a pick raises its tier; cocoa refills one mug, never past full", () => {
+  const n = night(1, FAR);
+  n.offer.push("aura", "cocoa");
+  pick(n, 0);
+  expect(n.tiers.aura).toBe(1);
+  n.cocoa = COCOA - 2;
+  n.offer.push("cocoa");
+  pick(n, 0);
+  expect(n.cocoa).toBe(COCOA - 1);
+  n.cocoa = COCOA;
+  n.offer.push("cocoa");
+  pick(n, 0);
+  expect(n.cocoa).toBe(COCOA);
+});
+
+test("crumbs fill the joy bar; a full bar opens an offer and the night waits for a pick", () => {
+  const n = night(1, FAR);
+  const { x, y } = n.wichtel;
+  for (let i = 0; i < joyFor(n.level); i++) n.dropped.drop(x + 1, y);
+  run(n, 0.2);
+  expect(n.offer.length).toBe(3);
+  expect(n.level).toBe(2);
+  expect(n.joy).toBe(0);
+  const clock = n.clock;
+  stepNight(n, 1, 0, STEP);
+  expect(n.clock).toBe(clock);
+  expect(n.wichtel.x).toBe(x);
+  pick(n, 0);
+  stepNight(n, 1, 0, STEP);
+  expect(n.clock).toBeGreaterThan(clock);
+});
+
+test("more cookies: each tier throws one more cookie per throw", () => {
+  const n = night(1, FAR);
+  n.tiers.count = 2;
+  n.safe = 999;
+  n.horde.spawnAt(n.wichtel.x + 120, n.wichtel.y);
+  run(n, EVERY + STEP);
+  expect(n.cookies.life.filter((life) => life > 0).length).toBe(3);
+});
+
+test("bigger cookies: at tier 2 one cookie calms a Humbug", () => {
+  const n = night(1, FAR);
+  n.tiers.power = 2;
+  n.safe = 999;
+  n.spawnIn = 999;
+  const i = n.horde.count;
+  n.horde.spawnAt(n.wichtel.x + 60, n.wichtel.y);
+  run(n, 1.2);
+  expect(n.pacified).toBe(1);
+  expect(n.cookies.life.filter((life) => life > 0).length).toBeLessThanOrEqual(1);
+  expect(n.horde.grump[i]).toBeLessThanOrEqual(0);
+  expect(GRUMP).toBe(4);
+});
+
+test("quick hands: each tier shortens the wait after a throw", () => {
+  const n = night(1, FAR);
+  n.tiers.quick = 2;
+  n.safe = 999;
+  n.horde.spawnAt(n.wichtel.x + 150, n.wichtel.y);
+  run(n, EVERY + STEP);
+  expect(n.cookies.wait).toBeCloseTo(EVERY * 0.85 ** 2, 1);
+});
+
+test("the glitter aura calms a Humbug that stays near, and leaves a far one alone", () => {
+  const n = night(1, FAR);
+  n.tiers.aura = 1;
+  n.safe = 999;
+  n.spawnIn = 999;
+  n.cookies.wait = 999; // only the aura works here
+  const near = n.horde.count;
+  n.horde.spawnAt(n.wichtel.x + 20, n.wichtel.y);
+  const far = near + 1;
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y + 150);
+  run(n, 0.1);
+  n.horde.x[near] = n.wichtel.x + 20; // hold it inside the ring against its waddle
+  n.horde.y[near] = n.wichtel.y;
+  for (let t = 0; t < 3 && n.horde.calm[near] === 0; t += STEP) {
+    n.horde.x[near] = n.wichtel.x + 20;
+    n.horde.y[near] = n.wichtel.y;
+    stepNight(n, 0, 0, STEP);
+  }
+  expect(n.horde.calm[near]).toBeGreaterThan(0);
+  expect(n.horde.grump[far]).toBe(GRUMP);
+});
+
+test("the candy cane flies out at a grump, calms what it passes and comes back", () => {
+  const n = night(1, FAR);
+  n.tiers.cane = 1;
+  n.safe = 999;
+  n.spawnIn = 999;
+  n.cookies.wait = 999;
+  const i = n.horde.count;
+  n.horde.spawnAt(n.wichtel.x + 70, n.wichtel.y);
+  let flew = false;
+  for (let t = 0; t < 3 && !(flew && n.cane.out < 0); t += STEP) {
+    stepNight(n, 0, 0, STEP);
+    flew ||= n.cane.out >= 0;
+  }
+  expect(flew).toBe(true);
+  expect(n.cane.out).toBe(-1); // home again
+  expect(n.horde.grump[i]).toBeLessThan(GRUMP);
+});

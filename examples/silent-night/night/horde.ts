@@ -3,7 +3,7 @@ import type { Random } from "./random";
 export const MAX = 200; // Humbugs alive at once: the pool, made once
 export const SPEED = 40; // px/s: under half the Wichtel's 90, so he can always walk away
 export const RADIUS = 6; // px: a Humbug's body for bumps and crowding
-export const GRUMP = 2; // cookie hits that calm a Humbug; shortcut: tuned with the spawn stopgap, retune in quest 6
+export const GRUMP = 4; // grump points: two plain cookies calm a Humbug; shortcut: tuned with the spawn stopgap, retune in quest 6
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit
@@ -13,7 +13,7 @@ export class Horde {
   readonly x = new Float32Array(MAX);
   readonly y = new Float32Array(MAX);
   readonly alive = new Uint8Array(MAX);
-  readonly grump = new Uint8Array(MAX); // hits left before it smiles
+  readonly grump = new Uint8Array(MAX); // grump points left before it smiles
   readonly calm = new Float32Array(MAX); // s left waddling off; 0 while grumpy
   readonly flash = new Float32Array(MAX); // s left of its hit flash
   count = 0;
@@ -42,10 +42,11 @@ export class Horde {
     return this.alive[i] === 1 && this.calm[i] === 0;
   }
 
-  /** One cookie hit on grumpy Humbug i; true when that hit calmed it. */
-  hit(i: number) {
+  /** A hit of `points` on grumpy Humbug i; true when that hit calmed it. */
+  hit(i: number, points = 1) {
     this.flash[i] = FLASH;
-    if (--this.grump[i] > 0) return false;
+    this.grump[i] = Math.max(0, this.grump[i] - points);
+    if (this.grump[i] > 0) return false;
     this.calm[i] = CALM;
     return true;
   }

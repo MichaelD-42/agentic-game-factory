@@ -1,7 +1,11 @@
 import { MAX, RADIUS, type Horde } from "./horde";
 import type { Wichtel } from "./walk";
+import type { Tiers } from "./gifts";
 
 export const EVERY = 0.7; // s between throws
+const QUICK = 0.85; // share of the wait left per quick-hands tier
+const POINTS = 2; // grump points a plain cookie takes; each bigger-cookies tier adds one
+const SPREAD = 0.25; // rad between the cookies of one throw
 export const RANGE = 160; // px: the nearest grump within it is the target, about a third of the screen's width
 const FLY = 180; // px/s, twice the Wichtel's walk
 const LIFE = RANGE / FLY; // s a cookie flies: as far as the range
@@ -19,12 +23,12 @@ export class Cookies {
   readonly vx = new Float32Array(FLYING);
   readonly vy = new Float32Array(FLYING);
   readonly life = new Float32Array(FLYING); // s left in the air; 0 is a free slot
-  private wait = EVERY;
+  wait = EVERY; // s to the next throw
 
   /** Throws at the nearest grump when due, flies every cookie, and lets a hit calm; returns how many Humbugs it calmed. */
-  step(w: Wichtel, horde: Horde, crumbs: Crumbs, dt: number) {
+  step(w: Wichtel, horde: Horde, crumbs: Crumbs, tiers: Tiers, dt: number) {
     this.wait = Math.max(0, this.wait - dt);
-    if (this.wait === 0 && this.throwAt(w, horde)) this.wait = EVERY;
+    if (this.wait === 0 && this.throwAt(w, horde, 1 + tiers.count)) this.wait = EVERY * QUICK ** tiers.quick;
     let calmed = 0;
     for (let c = 0; c < FLYING; c++) {
       if (this.life[c] <= 0) continue;
@@ -34,23 +38,26 @@ export class Cookies {
       const i = this.touching(c, horde);
       if (i < 0) continue;
       this.life[c] = 0;
-      if (!horde.hit(i)) continue;
-      calmed++;
-      crumbs.drop(horde.x[i], horde.y[i]);
+      calmed += calmBy(horde, crumbs, i, POINTS + tiers.power);
     }
     return calmed;
   }
 
-  private throwAt(w: Wichtel, horde: Horde) {
+  /** Throws `count` cookies fanned around the nearest grump; false when none is in range. */
+  private throwAt(w: Wichtel, horde: Horde, count: number) {
     const i = nearest(w, horde);
-    const c = this.life.indexOf(0);
-    if (i < 0 || c < 0) return false;
-    const d = Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) || 1;
-    this.x[c] = w.x;
-    this.y[c] = w.y;
-    this.vx[c] = ((horde.x[i] - w.x) / d) * FLY;
-    this.vy[c] = ((horde.y[i] - w.y) / d) * FLY;
-    this.life[c] = LIFE;
+    if (i < 0) return false;
+    const aim = Math.atan2(horde.y[i] - w.y, horde.x[i] - w.x);
+    for (let k = 0; k < count; k++) {
+      const c = this.life.indexOf(0);
+      if (c < 0) break;
+      const angle = aim + (k - (count - 1) / 2) * SPREAD;
+      this.x[c] = w.x;
+      this.y[c] = w.y;
+      this.vx[c] = Math.cos(angle) * FLY;
+      this.vy[c] = Math.sin(angle) * FLY;
+      this.life[c] = LIFE;
+    }
     return true;
   }
 
@@ -63,8 +70,15 @@ export class Cookies {
   }
 }
 
+/** Takes `points` off grumpy Humbug i; a calmed one drops a crumb. Returns 1 when it calmed, else 0. */
+export function calmBy(horde: Horde, crumbs: Crumbs, i: number, points: number) {
+  if (!horde.hit(i, points)) return 0;
+  crumbs.drop(horde.x[i], horde.y[i]);
+  return 1;
+}
+
 /** The grumpy Humbug nearest the Wichtel within RANGE, or -1. */
-function nearest(w: Wichtel, horde: Horde) {
+export function nearest(w: Wichtel, horde: Horde) {
   let best = -1;
   let bestD = RANGE;
   for (let i = 0; i < MAX; i++) {

@@ -1,5 +1,7 @@
 import { Horde, RADIUS, SPEED } from "./horde";
 import { Cookies, Crumbs } from "./cookies";
+import { Aura, Cane } from "./glitter";
+import { joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { random, type Random } from "./random";
 import { walk, wichtel, type Wichtel } from "./walk";
 
@@ -31,6 +33,12 @@ export type Night = {
   dropped: Crumbs; // crumbs lying in the snow
   pacified: number; // Humbugs calmed this night
   crumbs: number; // crumbs the Wichtel picked up this night
+  aura: Aura;
+  cane: Cane;
+  tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
+  level: number;
+  joy: number; // crumbs towards the next level-up
+  offer: Upgrade[]; // the open level-up's cards; while any is open the night waits
 };
 
 export function night(seed: number, ring: number): Night {
@@ -50,6 +58,12 @@ export function night(seed: number, ring: number): Night {
     dropped: new Crumbs(),
     pacified: 0,
     crumbs: 0,
+    aura: new Aura(),
+    cane: new Cane(),
+    tiers: tiers(),
+    level: 1,
+    joy: 0,
+    offer: [],
   };
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
@@ -57,7 +71,7 @@ export function night(seed: number, ring: number): Night {
 
 /** One fixed step: the Wichtel walks by (mx, my), the horde follows, a touch costs cocoa. */
 export function stepNight(n: Night, mx: number, my: number, dt: number) {
-  if (n.asleep) return;
+  if (n.asleep || n.offer.length > 0) return;
   const { wichtel: w, horde } = n;
   n.clock += dt;
   walk(w, mx, my, dt);
@@ -71,10 +85,25 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
     n.spawnIn += Math.max(FLOOR, SPAWN_EVERY - (n.clock / 60) * RAMP);
   }
   horde.step(w.x, w.y, dt, n.ring, n.rand);
-  n.pacified += n.cookies.step(w, horde, n.dropped, dt);
-  n.crumbs += n.dropped.step(w, dt);
+  n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
+  n.pacified += n.aura.step(w, horde, n.dropped, n.tiers.aura, dt);
+  n.pacified += n.cane.step(w, horde, n.dropped, n.tiers.cane, dt);
+  const caught = n.dropped.step(w, dt);
+  n.crumbs += caught;
+  n.joy += caught;
   n.safe = Math.max(0, n.safe - dt);
   bump(n);
+  if (n.asleep || n.joy < joyFor(n.level)) return;
+  n.joy -= joyFor(n.level);
+  levelUp(n);
+}
+
+/** Takes card k of the open offer and lets the night go on. */
+export function pick(n: Night, k: number) {
+  const u = n.offer[k];
+  n.offer.length = 0;
+  if (u === "cocoa") n.cocoa = Math.min(n.cocoa + 1, COCOA);
+  else n.tiers[u]++;
 }
 
 const CROWD = 24; // px around the Wichtel a costly bump clears, so a surrounding crowd can't drain every mug at once

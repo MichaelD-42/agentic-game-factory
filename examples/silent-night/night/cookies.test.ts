@@ -39,7 +39,7 @@ test("no grump in range, no cookie", () => {
 test("a hit lowers the grump bar; an empty bar calms the Humbug, drops a crumb and it waddles off", () => {
   const { n, i } = withHumbug(140, 0);
   run(n, EVERY + 0.8);
-  expect(n.horde.grump[i]).toBe(GRUMP - 1);
+  expect(n.horde.grump[i]).toBe(GRUMP - 2);
   for (let t = 0; t < 10 && n.pacified === 0; t += STEP) stepNight(n, 0, 0, STEP);
   expect(n.pacified).toBe(1);
   expect(n.horde.calm[i]).toBeGreaterThan(0);
