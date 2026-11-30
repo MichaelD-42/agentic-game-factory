@@ -1,6 +1,7 @@
 import { Horde, RADIUS, SPEED } from "./horde";
 import { Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
+import { WAVES, marchRow, wave } from "./waves";
 import { joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { random, type Random } from "./random";
 import { walk, wichtel, type Wichtel } from "./walk";
@@ -8,10 +9,6 @@ import { walk, wichtel, type Wichtel } from "./walk";
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
 export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
 const BODY = 6; // px: the Wichtel's body for bumps
-const SPAWN_EVERY = 2.5; // s between new Humbugs at dusk
-// shortcut: a linear ramp so pressure rises over the night (the person's stopgap); quest 5 replaces it with a spawn table.
-const RAMP = 0.6; // s the gap between Humbugs shrinks per minute
-const FLOOR = 0.8; // s: the shortest gap
 const FIRST = 3; // Humbugs on the ring when the night starts
 const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const SETTLE = 0.86; // share of the shove left after each 60 Hz step
@@ -23,7 +20,9 @@ export type Night = {
   cocoa: number;
   safe: number;
   asleep: boolean;
-  spawnIn: number;
+  spawnIn: number; // s to the next Humbug
+  marchIn: number; // s to the next nutcracker row, counted only while the table marches
+  wave: number; // the spawn table's row for this minute
   ring: number; // px from the Wichtel where Humbugs appear: just outside the view
   rand: Random;
   shoveX: number; // px/s the last bump still pushes the Wichtel
@@ -48,7 +47,9 @@ export function night(seed: number, ring: number): Night {
     cocoa: COCOA,
     safe: 0,
     asleep: false,
-    spawnIn: SPAWN_EVERY,
+    spawnIn: WAVES[0].gap,
+    marchIn: 0,
+    wave: 0,
     ring,
     rand: random(seed),
     shoveX: 0,
@@ -79,11 +80,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   w.y += n.shoveY * dt;
   n.shoveX *= SETTLE;
   n.shoveY *= SETTLE;
-  n.spawnIn -= dt;
-  if (n.spawnIn <= 0) {
-    horde.spawn(w.x, w.y, n.ring, n.rand);
-    n.spawnIn += Math.max(FLOOR, SPAWN_EVERY - (n.clock / 60) * RAMP);
-  }
+  spawn(n, dt);
   horde.step(w.x, w.y, dt, n.ring, n.rand);
   n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.aura.step(w, horde, n.dropped, n.tiers.aura, dt);
@@ -104,6 +101,22 @@ export function pick(n: Night, k: number) {
   n.offer.length = 0;
   if (u === "cocoa") n.cocoa = Math.min(n.cocoa + 1, COCOA);
   else n.tiers[u]++;
+}
+
+/** New Humbugs and nutcracker rows as the spawn table's row for this minute says. */
+function spawn(n: Night, dt: number) {
+  const { horde, wichtel: w } = n;
+  const row = WAVES[(n.wave = wave(n.clock))];
+  n.spawnIn -= dt;
+  if (n.spawnIn <= 0) {
+    horde.spawn(w.x, w.y, n.ring, n.rand);
+    n.spawnIn += row.gap;
+  }
+  if (row.march === 0) return;
+  n.marchIn -= dt;
+  if (n.marchIn > 0) return;
+  marchRow(horde, w, n.ring, n.rand, row.soldiers);
+  n.marchIn += row.march;
 }
 
 const CROWD = 24; // px around the Wichtel a costly bump clears, so a surrounding crowd can't drain every mug at once
