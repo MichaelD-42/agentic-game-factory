@@ -4,4 +4,4 @@
 
 ## Wichtel
 
-The player character: a small Christmas house gnome (tonttu) with a pointed red hat, like the ones in the Finnish Santa books. Call it Wichtel, not elf.
+The player character: a small Christmas house gnome with a pointed red hat, after the folk-tale tonttu. Call it Wichtel, not elf.
