@@ -103,14 +103,16 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       test proves every offer is legal, and a test levels up, picks a card and reads its effect.
       Habit: Git save points. Committing the rules before the cards gave the UI work a green base to
       fall back on, and two of the rule tests passed against broken code until each was made to fail first.
-- [ ] 5. The night clock and the waves: a spawn table by the minute, nutcrackers marching in rows from
+- [x] 5. The night clock and the waves: a spawn table by the minute, nutcrackers marching in rows from
       minute two, the horde capped by the pool. Done when: a unit test reads the spawn table, and a
-      test fast-forwards the clock and reads the wave change. Gifts now hold off the stopgap ramp: a
-      still bot with cards outlived 15 minutes, and a circling one lost no cocoa in 90 s (quest 4's roast).
+      test fast-forwards the clock and reads the wave change. Habit: Grill me. Settling "how do
+      nutcrackers move" before planning gave the quest its point, and the final review still found the
+      one rule (how often rows come) that no test pinned.
 - [ ] 6. Balance sim: a seeded, headless simulation of a night at high speed in Vitest. A bot that
       stands still falls asleep before minute three; a bot that circles and takes the first offer
       reaches minute five. Done when: both asserts pass, and a test that breaks the spawn table
-      makes them fail.
+      makes them fail. From quest 5's roast: a bot that keeps moving lost no cocoa in 4:26, while a still
+      one loses 4 mugs in 5 s when the first row arrives at 2:09.
 - [ ] 7. Deliveries: chimneys light up one at a time; standing in one for two seconds delivers, the
       HUD counts 0/4, an arrow points to the lit chimney. Done when: a test walks to the chimney
       and reads `delivered` rise.
@@ -151,7 +153,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 - [ ] 15. Visual juice: glitter bursts on pacify, squash on a turn, hit-stop on a boss hit, shake with
       an off switch, falling snow. From quest 4's roast: a level-up moment (the joy bar flashes, glitter
       bursts from the Wichtel, the taken card's icon pops onto him), a red-and-white trail behind the
-      candy cane, and crumbs shaped unlike snow and aura glints. Measure first: copy `tests/perf.spec.ts` for this page and keep
+      candy cane, and crumbs shaped unlike snow and aura glints. From quest 5's roast: nutcrackers seen
+      from the side so a row marching sideways does not slide, and a row that keeps its line after a bump. Measure first: copy `tests/perf.spec.ts` for this page and keep
       200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
 
 ### Layer 5: the road to Santa

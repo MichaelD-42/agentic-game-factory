@@ -17,7 +17,7 @@ const GRUMPY = [
   "krRrrrrRrk",
   ".krrrrrrk.",
 ];
-/** A calmed nutcracker: brows gone, eyes shut, pink cheeks, the jaw turned up in a smile, the coat glitter pink. */
+/** A calmed nutcracker's face: brows gone, eyes shut, pink cheeks, the jaw turned up in a smile. */
 const CALM: Record<number, string> = {
   5: ".knnnnnnk.",
   6: ".kkknnkkk.",
@@ -32,7 +32,8 @@ const MARCHING = [
 
 /** Both marching frames, grumpy and calmed, as [texture key, rows]: `nut-<frame>` and `nut-<frame>-calm`. */
 export function nutcrackers(): [string, string[]][] {
-  const calm = GRUMPY.map((row, y) => CALM[y] ?? (y > 10 ? row.replace(/r/g, "z").replace(/R/g, "Z") : row));
+  // Hat and coat both turn pink, so a calmed soldier reads at 16 px, not only by its face.
+  const calm = GRUMPY.map((row, y) => CALM[y] ?? row.replace(/r/g, "z").replace(/[RX]/g, "Z"));
   return MARCHING.flatMap((legs, frame): [string, string[]][] => [
     [`nut-${frame}`, [...GRUMPY, ...legs]],
     [`nut-${frame}-calm`, [...calm, ...legs]],

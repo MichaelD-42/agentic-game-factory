@@ -58,6 +58,20 @@ test("no nutcracker before minute 2, a row as minute 2 starts", () => {
   expect(nutcrackers(n.horde).length).toBeGreaterThan(0);
 });
 
+test("rows march at the table's interval, each as long as its row says", () => {
+  const n = night(1, RING);
+  n.joy = -Infinity;
+  n.safe = 1e9;
+  n.cookies.wait = 1e9; // no cookies: a calmed soldier would leave the count
+  const { march, soldiers } = WAVES[2];
+  for (; n.clock < 120.5;) stepNight(n, 0, 0, STEP);
+  expect(nutcrackers(n.horde)).toHaveLength(soldiers);
+  for (; n.clock < 120 + march - 1;) stepNight(n, 0, 0, STEP);
+  expect(nutcrackers(n.horde)).toHaveLength(soldiers);
+  for (; n.clock < 120 + march + 0.5;) stepNight(n, 0, 0, STEP);
+  expect(nutcrackers(n.horde)).toHaveLength(2 * soldiers);
+});
+
 test("a fresh night starts at 0:00, wave 0", () => {
   const n = night(1, RING);
   expect(n.clock).toBe(0);

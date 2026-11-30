@@ -26,9 +26,7 @@
   2.5 s, then frees its slot. Calm Humbugs never bump and are never targeted.
 - Crumbs: a calmed Humbug drops one; within 48 px it flies to the Wichtel at 200 px/s and counts (`night.crumbs`, HUD
   under the mugs). The 200-slot crumb pool drops over the oldest when full. Tests read `night.pacified` and `night.crumbs`.
-- Spawns (the person's stopgap until quest 5's spawn table): 3 Humbugs at dusk, then one every 2.5 s, the gap 0.6 s
-  shorter each minute down to 0.8 s. Every scripted bot falls asleep at about 1.5 to 2.5 minutes (measured 2026-11-30, 5 seeds);
-  a constant rate made standing still either hopeless or invincible.
+- Spawns: the table in `night/waves.ts`, one row per minute, the last held; nutcracker rows from minute 2 aim within 40 px of the Wichtel and leave the pool past twice the ring.
 - Level-ups: a full joy bar opens `night.offer` and `stepNight` waits for `pick(night, k)`; the `cards` scene only draws it, so tests and the balance sim pick headless.
 - The first card comes after 3 crumbs: honest play took 63 s to collect 7 (roast, 2026-11-30).
-- With cards, a still bot outlived 15 minutes in 6 of 10 runs (2026-11-30, seeds 1 to 5): quest 5's spawn table must retune.
+- With the table, 9 of 10 still bots taking cards fell asleep between 136 and 161 s (2026-11-30, seeds 1 to 5, first and last card).
