@@ -1,7 +1,8 @@
 // The balance sim: whole nights played headless at 60 Hz by scripted bots, seeded so every run replays.
 import { describe, expect, test } from "vitest";
 import { MAX } from "./horde";
-import { night, pick, stepNight, type Night } from "./night";
+import { REACH as CHIMNEY } from "./chimneys";
+import { COCOA, night, pick, stepNight, type Night } from "./night";
 
 const STEP = 1 / 60;
 const END = 300; // s: the night a dodging player must reach
@@ -30,22 +31,48 @@ const dodge: Bot = ({ wichtel: w, horde }) => {
   return [mx / len, my / len];
 };
 
-/** Plays one night to END or sleep, taking the first card at each level-up; returns the clock it stopped at. */
-function play(seed: number, ring: number, bot: Bot) {
+/** Walks straight to a lit chimney and stands in it, as a player making deliveries; dodges while none is lit. */
+const deliver: Bot = (n) => {
+  const { wichtel: w, chimney: c } = n;
+  if (!c.lit) return dodge(n);
+  const dx = c.x - w.x;
+  const dy = c.y - w.y;
+  const d = Math.hypot(dx, dy);
+  return d < CHIMNEY / 4 ? [0, 0] : [dx / d, dy / d];
+};
+
+/** Plays one night to END, sleep or `stop`, taking the first card at each level-up; returns the night where it stopped. */
+function play(seed: number, ring: number, bot: Bot, stop: (n: Night) => boolean = () => false) {
   const n = night(seed, ring);
-  while (n.clock < END && !n.asleep) {
+  while (n.clock < END && !n.asleep && !stop(n)) {
     if (n.offer.length > 0) pick(n, 0);
     const [mx, my] = bot(n);
     stepNight(n, mx, my, STEP);
   }
-  return n.asleep ? n.clock : END;
+  return n;
 }
 
 describe.each(RINGS)("on ring %i", (ring) => {
   test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
-    expect(play(seed, ring, still)).toBeLessThan(180);
+    expect(play(seed, ring, still).clock).toBeLessThan(180);
   });
   test.each(SEEDS)("dodging, seed %i, is awake at 5:00", (seed) => {
-    expect(play(seed, ring, dodge)).toBe(END);
+    expect(play(seed, ring, dodge).asleep).toBe(false);
+  });
+});
+
+// Pooled over both rings and ten seeds: on 30 seeds 41 of 60 nights cost cocoa, but seeds 1 to 5 of the
+// wide ring happen to cost on only one, so five seeds per ring measure luck, not the chimneys.
+describe("delivering", () => {
+  const cocoa: number[] = [];
+  test.each(RINGS.flatMap((ring) => Array.from({ length: 10 }, (_, i) => [ring, i + 1])))(
+    "on ring %i, seed %i, plays the night",
+    (ring, seed) => {
+      cocoa.push(play(seed, ring, deliver, (n) => n.cocoa < COCOA).cocoa); // the first lost mug settles it
+    },
+  );
+  test("costs cocoa on most nights", () => {
+    expect(cocoa).toHaveLength(20); // the nights above ran: a filtered run fails here, not on balance
+    expect(cocoa.filter((c) => c < COCOA).length).toBeGreaterThan(10);
   });
 });

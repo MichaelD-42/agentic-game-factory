@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { SPEED } from "./horde";
+import { HOLD } from "./chimneys";
 import { COCOA, SAFE, night, stepNight } from "./night";
 
 const STEP = 1 / 60;
@@ -78,4 +79,17 @@ test("a Wichtel circling for a minute still has cocoa: the cookies keep up until
     for (let t = 0; t < 60 && !n.asleep; t += STEP) stepNight(n, Math.cos(t * 0.6), Math.sin(t * 0.6), STEP);
     expect(n.cocoa, `seed ${seed}`).toBeGreaterThan(0);
   }
+});
+
+test("a delivery due on the step the last mug goes does not land: asleep, nothing counts", () => {
+  const n = night(1, RING);
+  n.cocoa = 1;
+  n.chimney.lit = true;
+  n.chimney.x = n.wichtel.x;
+  n.chimney.y = n.wichtel.y;
+  n.chimney.held = HOLD - STEP / 2;
+  n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
+  stepNight(n, 0, 0, STEP);
+  expect(n.asleep).toBe(true);
+  expect(n.chimney.delivered).toBe(0);
 });

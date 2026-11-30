@@ -113,10 +113,12 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       which sleeps sooner than standing still) and takes the first offer reaches minute five. Done when:
       both asserts pass, and a test that breaks the spawn table makes them fail. Habit: Autopilot. The
       bots showed what hand play hid: the dodger loses no cocoa even against a 10-a-second horde.
-- [ ] 7. Deliveries: chimneys light up one at a time; standing in one for two seconds delivers, the
+- [x] 7. Deliveries: chimneys light up one at a time; standing in one for two seconds delivers, the
       HUD counts 0/4, an arrow points to the lit chimney. Done when: a test walks to the chimney
       and reads `delivered` rise, and the balance sim's delivering bot loses cocoa on most seeds (the
-      person's call: standing in chimneys, not faster grumps, is what makes moving cost).
+      person's call: standing in chimneys, not faster grumps, is what makes moving cost). Habit: The agent checks its own work. Every test
+      passed while the screenshots showed a hut hidden behind the Wichtel, an arrow lost beside the
+      clock and a hold bar on the roof, and a control shot settled a guessed cause before any fix.
 - [ ] 8. The boss: four deliveries wake the Grumpy General, a giant nutcracker with a fixed,
       learnable pattern (telegraph, charge, open) and a grump bar; pacifying him wins the night.
       Rules: cool-downs between attacks that leave the boss open, each attack signalled the same way
@@ -139,8 +141,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       Done when: a test buys one, starts a night and reads the effect.
 - [ ] 12. The story: a short intro (the Humbug King traps Santa's joy in a snow globe), and the first
       won night frees Elf Aino, who moves into the hut, adds the snowball-hug gift to the pool and
-      tells two lines. Done when: a test wins a night and reads Aino in the hut and the gift in the
-      pool.
+      tells two lines; from quest 7's roast, the first lit hut says once what the ring is for. Done
+      when: a test wins a night and reads Aino in the hut and the gift in the pool.
 
 ### Layer 4: juice
 
@@ -155,7 +157,9 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       an off switch, falling snow. From quest 4's roast: a level-up moment (the joy bar flashes, glitter
       bursts from the Wichtel, the taken card's icon pops onto him), a red-and-white trail behind the
       candy cane, and crumbs shaped unlike snow and aura glints. From quest 5's roast: nutcrackers seen
-      from the side so a row marching sideways does not slide, and a row that keeps its line after a bump. Measure first: copy `tests/perf.spec.ts` for this page and keep
+      from the side so a row marching sideways does not slide, and a row that keeps its line after a bump. From quest 7's roast: a glitter burst and a present
+      arcing into the chimney on delivery, a glow on the snow round a lit hut, and no hut lit inside a
+      thicket of firs. Measure first: copy `tests/perf.spec.ts` for this page and keep
       200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
 
 ### Layer 5: the road to Santa

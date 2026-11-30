@@ -5,6 +5,7 @@ import { Prints } from "./prints";
 import { Crowd } from "./crowd";
 import { Treats } from "./treats";
 import { Hud } from "./hud";
+import { Hut } from "./hut";
 import { Shine } from "./shine";
 import { joyFor } from "./gifts";
 import { SAFE, night, stepNight, type Night } from "./night";
@@ -32,6 +33,7 @@ export class NightScene extends Phaser.Scene {
   private treats!: Treats;
   private hud!: Hud;
   private shine!: Shine;
+  private hut!: Hut;
   private dozing = false;
   private lag = 0;
   private frozen = 0; // s of hit-stop left
@@ -61,6 +63,7 @@ export class NightScene extends Phaser.Scene {
     this.dozing = false;
     this.forest = new Forest(this, w.x, w.y);
     this.prints = new Prints(this);
+    this.hut = new Hut(this);
     this.shadow = this.add.image(w.x, w.y, "shadow").setAlpha(0.6);
     this.sprite = this.add.image(w.x, w.y, "wichtel-idle").setOrigin(0.5, 1);
     this.crowd = new Crowd(this);
@@ -77,6 +80,7 @@ export class NightScene extends Phaser.Scene {
     const { night: n, controls } = this;
     const w = n.wichtel;
     const cocoa = n.cocoa;
+    const delivered = n.chimney.delivered;
     controls.read();
     n.ring = this.ring();
     this.frozen = Math.max(0, this.frozen - delta / 1000);
@@ -86,6 +90,7 @@ export class NightScene extends Phaser.Scene {
       this.lag -= STEP;
     }
     if (n.cocoa < cocoa) this.bumped();
+    if (n.chimney.delivered > delivered) this.squash(0.75, 1.3); // stretched up with joy
     const t = this.lag / STEP;
     const x = Phaser.Math.Linear(w.prevX, w.x, t);
     const y = Phaser.Math.Linear(w.prevY, w.y, t);
@@ -101,8 +106,10 @@ export class NightScene extends Phaser.Scene {
     this.crowd.draw(n.horde, x, time / 1000, cam.scrollY);
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
+    this.hut.draw(n.chimney, Math.round(x), Math.round(y), cam, time / 1000);
     this.hud.crumbs(n.crumbs);
     this.hud.clock(n.clock);
+    this.hud.deliveries(n.chimney.delivered);
     this.hud.joy(n.joy, joyFor(n.level));
     if (n.asleep && !this.dozing) this.doze(x, y);
     if (n.offer.length > 0) this.cards();
@@ -132,9 +139,15 @@ export class NightScene extends Phaser.Scene {
   private bumped() {
     this.cameras.main.shake(180, 0.015);
     this.frozen = HIT_STOP;
-    this.sprite.setScale(1.35, 0.7); // squashed by the shove, springing back
-    this.tweens.add({ targets: this.sprite, scaleX: 1, scaleY: 1, duration: 220, ease: "Back.easeOut" });
+    this.squash(1.35, 0.7); // squashed by the shove
     this.hud.show(this.night.cocoa);
+  }
+
+  /** Scales the Wichtel and springs him back. */
+  private squash(x: number, y: number) {
+    this.tweens.killTweensOf(this.sprite); // a bump and a delivery close together would fight over the scale
+    this.sprite.setScale(x, y);
+    this.tweens.add({ targets: this.sprite, scaleX: 1, scaleY: 1, duration: 220, ease: "Back.easeOut" });
   }
 
   private draw(x: number, y: number, delta: number, top: number) {

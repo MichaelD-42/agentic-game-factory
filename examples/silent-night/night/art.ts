@@ -1,5 +1,7 @@
 import Phaser from "phaser";
+import { REACH } from "./chimneys";
 import { humbugs } from "./humbugs";
+import { huts } from "./huts";
 import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 
@@ -102,12 +104,12 @@ const MITTEN = [
 ]; // the quick-hands card: his red mitten
 const HEAP = [".kk....", "kuuk...", "kuukkk.", ".kkuuuk", "..kuuuk", "...kkk."]; // the HUD's crumbs, a small heap
 
-/** The grump bar filled to 1 to 7 eighths, `bar-<eighths>`: a red fill on a dark track, for any kind's grump points. */
-function bars(): [string, string[]][] {
+/** A bar filled to 1 to 7 eighths, `<key>-<eighths>`, on a dark track: red for grump points, yellow for a delivery. */
+function bars(key: string, color: string): [string, string[]][] {
   const edge = "k".repeat(10);
   const bars: [string, string[]][] = [];
   for (let fill = 1; fill < 8; fill++) {
-    bars.push([`bar-${fill}`, [edge, `k${"r".repeat(fill)}${"o".repeat(8 - fill)}k`, edge]]);
+    bars.push([`${key}-${fill}`, [edge, `k${color.repeat(fill)}${"o".repeat(8 - fill)}k`, edge]]);
   }
   return bars;
 }
@@ -178,6 +180,22 @@ function ring(scene: Phaser.Scene, key: string, radius: number, filled: boolean)
   texture.refresh();
 }
 
+// Where he stands to deliver: a candle-yellow ellipse on the snow, as wide as the chimney's reach.
+function spot(scene: Phaser.Scene, rx: number) {
+  const ry = Math.round(rx / 2);
+  const texture = scene.textures.createCanvas("spot", 2 * rx + 3, 2 * ry + 3)!;
+  const ctx = texture.getContext();
+  for (let y = 0; y <= 2 * ry + 2; y++) {
+    for (let x = 0; x <= 2 * rx + 2; x++) {
+      const d = Math.hypot((x - rx - 1) / rx, (y - ry - 1) / ry);
+      if (Math.abs(d - 1) > 0.12) continue;
+      ctx.fillStyle = PALETTE.y;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  texture.refresh();
+}
+
 /** Draws every code sprite into a texture, once per game: a restarted scene finds them made. */
 export function bake(scene: Phaser.Scene, stickRadius: number) {
   if (scene.textures.exists("snow")) return;
@@ -206,7 +224,9 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
     "cookies",
     COOKIE.map((row) => `${row}.${row}`),
   ); // the more-cookies card: two side by side
-  for (const [key, rows] of bars()) draw(scene, key, rows);
+  for (const [key, rows] of [...bars("bar", "r"), ...bars("warm", "y")]) draw(scene, key, rows);
+  for (const [key, rows] of huts()) draw(scene, key, rows);
+  spot(scene, REACH);
   draw(scene, "puff", PUFF);
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);

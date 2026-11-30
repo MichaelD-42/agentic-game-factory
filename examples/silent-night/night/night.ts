@@ -1,6 +1,7 @@
 import { Horde, RADIUS, SPEED } from "./horde";
 import { Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
+import { Chimney } from "./chimneys";
 import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
 import { joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { random, type Random } from "./random";
@@ -40,6 +41,7 @@ export type Night = {
   level: number;
   joy: number; // crumbs towards the next level-up
   offer: Upgrade[]; // the open level-up's cards; while any is open the night waits
+  chimney: Chimney;
 };
 
 export function night(seed: number, ring: number): Night {
@@ -69,6 +71,7 @@ export function night(seed: number, ring: number): Night {
     level: 1,
     joy: 0,
     offer: [],
+    chimney: new Chimney(),
   };
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
@@ -94,6 +97,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.joy += caught;
   n.safe = Math.max(0, n.safe - dt);
   bump(n);
+  if (!n.asleep) n.chimney.step(w, n.clock, n.ring, n.rand, dt); // asleep, no delivery lands unseen
   if (n.asleep || n.joy < joyFor(n.level)) return;
   n.joy -= joyFor(n.level);
   levelUp(n);

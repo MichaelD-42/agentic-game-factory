@@ -1,9 +1,12 @@
 import Phaser from "phaser";
+import { DELIVERIES } from "./chimneys";
 import { COCOA } from "./night";
 
 const BAR = 51; // px: the joy bar's fill at full
+export const PLATE_RIGHT = 2 + COCOA * 11 + 6; // px: the HUD plate's right and bottom edges on screen
+export const PLATE_BOTTOM = 2 + 45;
 
-/** Cocoa mugs top left, fixed to the screen, the night's crumbs under them and the joy bar under those. */
+/** Cocoa mugs top left, fixed to the screen, the night's crumbs under them, the joy bar and the deliveries under those. */
 export class Hud {
   private readonly mugs: Phaser.GameObjects.Image[] = [];
   private readonly count: Phaser.GameObjects.Text;
@@ -12,13 +15,15 @@ export class Hud {
   private filled = 0;
   private readonly time: Phaser.GameObjects.Text;
   private second = -1;
+  private readonly houses: Phaser.GameObjects.Text;
+  private delivered = -1;
   private readonly scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     // A plate under the mugs and the crumbs, so they read over dark firs at the screen's edge.
     scene.add
-      .rectangle(2, 2, COCOA * 11 + 6, 34, 0x0b1118, 0.8)
+      .rectangle(2, 2, PLATE_RIGHT - 2, PLATE_BOTTOM - 2, 0x0b1118, 0.8)
       .setOrigin(0)
       .setStrokeStyle(1, 0x6d84a8)
       .setScrollFactor(0)
@@ -39,6 +44,12 @@ export class Hud {
       .setDepth(1e5);
     scene.add.rectangle(6, 29, BAR, 3, 0x232f45).setOrigin(0).setScrollFactor(0).setDepth(1e5);
     this.fill = scene.add.rectangle(6, 29, 0, 3, 0xf472b6).setOrigin(0).setScrollFactor(0).setDepth(1e5);
+    scene.add.image(6, 35, "house").setOrigin(0).setScrollFactor(0).setDepth(1e5);
+    this.houses = scene.add
+      .text(17, 39, "", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
+      .setOrigin(0, 0.5) // the pop grows right from the house, within the plate
+      .setScrollFactor(0)
+      .setDepth(1e5);
     this.time = scene.add
       .text(0, 6, "0:00", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
       .setOrigin(0.5, 0)
@@ -69,6 +80,20 @@ export class Hud {
     if (crumbs === this.shown) return;
     this.shown = crumbs;
     this.count.setText(String(crumbs));
+  }
+
+  /** Deliveries as "1/4", rewritten only when one lands. */
+  deliveries(delivered: number) {
+    if (delivered === this.delivered) return;
+    if (delivered > 0)
+      this.scene.tweens.add({
+        targets: this.houses,
+        scale: { from: 1.6, to: 1 },
+        duration: 300,
+        ease: "Back.easeOut",
+      });
+    this.delivered = delivered;
+    this.houses.setText(`${delivered}/${DELIVERIES}`);
   }
 
   show(cocoa: number) {

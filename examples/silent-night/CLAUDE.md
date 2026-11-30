@@ -19,3 +19,5 @@
 - The first card comes after 3 crumbs: honest play took 63 s to collect 7 (roast, 2026-11-30).
 - Balance is a test: `night/balance.test.ts` plays seeds 1 to 5 on rings 291 and 567; a still bot sleeps before 3:00, a dodging bot is awake at 5:00. Retune `night/waves.ts` against it.
 - On 30 seeds (2026-11-30): still bots sleep before 3:00 on 58 of 60 nights; the dodger lost no cocoa through 5:00 on 57 of 60, and survives even a 10-a-second horde.
+- Deliveries (`night/chimneys.ts`): one hut lit at a time, on the Humbugs' ring plus up to 40 px, so just outside any view; the k-th lights at k minutes plus 0:15, or at once if that has passed; 2 s inside the 10 by 5 px ring in front of its door delivers, stepping out restarts; 4 in all, then the boss (quest 8).
+- The balance sim's delivering bot walks straight to the lit hut and dodges between huts; on 30 seeds 41 of 60 nights cost cocoa (2026-11-30), and hut distance (220 to 480 px) or a 3 s hold barely moved that. Its assert pools seeds 1 to 10 on both rings, each night its own test under the 5 s timeout, stopped at the first lost mug.

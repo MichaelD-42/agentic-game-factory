@@ -2,7 +2,7 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
-- [ ] Silent Night quest 7: chimney deliveries 0/4 with a pointer arrow.
+- [ ] Silent Night: should a delivery pay (a crumb shower or a mug of cocoa)? The person's call; it changes the balance sim.
 - [ ] Silent Night quest 8: the Grumpy General boss; pacifying him wins the night.
 - [ ] Silent Night quest 9: share it on GitHub Pages.
 - [ ] Silent Night quest 10: the hut keeps crumbs across nights, saved in localStorage.

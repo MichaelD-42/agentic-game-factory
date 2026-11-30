@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-11-30: Silent Night: four chimney deliveries a night; a lit hut just off screen, an edge arrow to it, 2 s in the ring at its door delivers, the HUD counts 0/4, and the balance sim shows delivering costs cocoa on about two nights in three.
 - 2026-11-30: Silent Night: a balance sim in Vitest plays 20 seeded nights with a still and a dodging bot; the gate fails a table that lets standing still survive.
 - 2026-11-30: Silent Night: a night clock and a spawn table by the minute; from minute 2 rows of wooden nutcrackers march straight across past the Wichtel.
 - 2026-11-30: Silent Night: crumbs fill a joy bar; a full bar pauses the night for three upgrade cards (more, bigger or quicker cookies, a glitter aura, a candy-cane boomerang, hot cocoa), picked by keys or a tap.
