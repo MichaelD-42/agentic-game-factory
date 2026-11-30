@@ -1,7 +1,7 @@
 import { Horde, RADIUS, SPEED } from "./horde";
 import { Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
-import { WAVES, marchRow, wave } from "./waves";
+import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
 import { joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { random, type Random } from "./random";
 import { walk, wichtel, type Wichtel } from "./walk";
@@ -23,6 +23,8 @@ export type Night = {
   spawnIn: number; // s to the next Humbug
   marchIn: number; // s to the next nutcracker row, counted only while the table marches
   wave: number; // the spawn table's row for this minute
+  rows: number; // nutcracker rows marched this night
+  aim: Aim; // the next row's aim, made once
   ring: number; // px from the Wichtel where Humbugs appear: just outside the view
   rand: Random;
   shoveX: number; // px/s the last bump still pushes the Wichtel
@@ -50,6 +52,8 @@ export function night(seed: number, ring: number): Night {
     spawnIn: WAVES[0].gap,
     marchIn: 0,
     wave: 0,
+    rows: 0,
+    aim: { angle: 0, aside: 0 },
     ring,
     rand: random(seed),
     shoveX: 0,
@@ -109,13 +113,14 @@ function spawn(n: Night, dt: number) {
   const row = WAVES[(n.wave = wave(n.clock))];
   n.spawnIn -= dt;
   if (n.spawnIn <= 0) {
-    horde.spawn(w.x, w.y, n.ring, n.rand);
+    humbug(horde, w, n.ring, n.rand, n.wave);
     n.spawnIn += row.gap;
   }
   if (row.march === 0) return;
   n.marchIn -= dt;
   if (n.marchIn > 0) return;
-  marchRow(horde, w, n.ring, n.rand, row.soldiers);
+  aimRow(n.aim, w, n.rows++, n.wave, n.rand);
+  marchRow(horde, w, n.ring, n.aim, row.soldiers);
   n.marchIn += row.march;
 }
 

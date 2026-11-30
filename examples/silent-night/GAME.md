@@ -111,8 +111,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 - [ ] 6. Balance sim: a seeded, headless simulation of a night at high speed in Vitest. A bot that
       stands still falls asleep before minute three; a bot that circles and takes the first offer
       reaches minute five. Done when: both asserts pass, and a test that breaks the spawn table
-      makes them fail. From quest 5's roast: a bot that keeps moving lost no cocoa in 4:26, while a still
-      one loses 4 mugs in 5 s when the first row arrives at 2:09.
+      makes them fail. From quest 5's roast: a dodging bot lost no cocoa in 4:26; rows and Humbugs from
+      ahead of his walk (minute 3) are meant to end that, unmeasured until a bot here dodges.
 - [ ] 7. Deliveries: chimneys light up one at a time; standing in one for two seconds delivers, the
       HUD counts 0/4, an arrow points to the lit chimney. Done when: a test walks to the chimney
       and reads `delivered` rise.

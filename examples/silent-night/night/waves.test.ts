@@ -3,10 +3,18 @@ import { Horde, MARCH, MAX, NUTCRACKER } from "./horde";
 import { night, stepNight } from "./night";
 import { random } from "./random";
 import { wichtel } from "./walk";
-import { WAVES, marchRow, wave } from "./waves";
+import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
 
 const STEP = 1 / 60;
 const RING = 300;
+
+/** A Wichtel at (x, y) whose last step went (dx, dy). */
+function walking(x: number, y: number, dx: number, dy: number) {
+  const w = wichtel(x, y);
+  w.prevX = x - dx;
+  w.prevY = y - dy;
+  return w;
+}
 
 function nutcrackers(horde: Horde) {
   const slots: number[] = [];
@@ -24,7 +32,9 @@ test("the table row by the minute, held after the last", () => {
 test("a row of soldiers 14 px apart marches past the Wichtel's side", () => {
   const horde = new Horde();
   const w = wichtel(100, 50);
-  expect(marchRow(horde, w, RING, random(3), 5)).toBe(5);
+  const aim: Aim = { angle: 0, aside: 0 };
+  aimRow(aim, w, 1, 2, random(3));
+  expect(marchRow(horde, w, RING, aim, 5)).toBe(5);
   const row = nutcrackers(horde);
   expect(row).toHaveLength(5);
   const [vx, vy] = [horde.vx[row[0]], horde.vy[row[0]]];
@@ -43,7 +53,7 @@ test("a row of soldiers 14 px apart marches past the Wichtel's side", () => {
 test("a row into a nearly full pool spawns what fits", () => {
   const horde = new Horde();
   for (let i = 0; i < MAX - 2; i++) horde.spawnAt(0, 0);
-  expect(marchRow(horde, wichtel(0, 0), RING, random(1), 5)).toBe(2);
+  expect(marchRow(horde, wichtel(0, 0), RING, { angle: 0, aside: 0 }, 5)).toBe(2);
   expect(horde.count).toBe(MAX);
 });
 
@@ -70,6 +80,48 @@ test("rows march at the table's interval, each as long as its row says", () => {
   expect(nutcrackers(n.horde)).toHaveLength(soldiers);
   for (; n.clock < 120 + march + 0.5;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(2 * soldiers);
+});
+
+test("the first row of the night passes 60 to 80 px beside him, as a warning", () => {
+  const aim: Aim = { angle: 0, aside: 0 };
+  for (let seed = 1; seed <= 20; seed++) {
+    aimRow(aim, wichtel(0, 0), 0, 2, random(seed));
+    expect(Math.abs(aim.aside)).toBeGreaterThanOrEqual(60);
+    expect(Math.abs(aim.aside)).toBeLessThanOrEqual(80);
+    aimRow(aim, wichtel(0, 0), 1, 2, random(seed));
+    expect(Math.abs(aim.aside)).toBeLessThanOrEqual(40);
+  }
+});
+
+test("from minute 3 every fourth row comes head-on from where he walks", () => {
+  const aim: Aim = { angle: 0, aside: 0 };
+  const w = walking(0, 0, 0, 1.5); // walking down
+  for (let seed = 1; seed <= 10; seed++) {
+    aimRow(aim, w, 3, 3, random(seed));
+    expect(aim.angle).toBeCloseTo(Math.PI / 2);
+  }
+  let elsewhere = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    aimRow(aim, w, 3, 2, random(seed)); // minute 2: still a random side
+    if (Math.abs(aim.angle - Math.PI / 2) > 0.5) elsewhere++;
+    aimRow(aim, wichtel(0, 0), 3, 3, random(seed)); // standing still: a random side
+    if (Math.abs(aim.angle - Math.PI / 2) > 0.5) elsewhere++;
+  }
+  expect(elsewhere).toBeGreaterThan(12);
+});
+
+test("from minute 3 one Humbug in four appears on the ring ahead of his walk", () => {
+  const ahead = (wave: number) => {
+    const horde = new Horde();
+    const w = walking(0, 0, 1.5, 0); // walking right
+    const rand = random(1);
+    for (let i = 0; i < MAX; i++) humbug(horde, w, RING, rand, wave);
+    let count = 0;
+    for (let i = 0; i < MAX; i++) if (horde.x[i] >= RING * Math.cos(Math.PI / 6) - 0.01) count++;
+    return count / MAX; // within 30 degrees of his heading: 1 in 6 by chance
+  };
+  expect(ahead(2)).toBeLessThan(0.25);
+  expect(ahead(3)).toBeGreaterThan(0.3);
 });
 
 test("a fresh night starts at 0:00, wave 0", () => {
