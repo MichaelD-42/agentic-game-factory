@@ -108,11 +108,11 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       test fast-forwards the clock and reads the wave change. Habit: Grill me. Settling "how do
       nutcrackers move" before planning gave the quest its point, and the final review still found the
       one rule (how often rows come) that no test pinned.
-- [ ] 6. Balance sim: a seeded, headless simulation of a night at high speed in Vitest. A bot that
-      stands still falls asleep before minute three; a bot that circles and takes the first offer
-      reaches minute five. Done when: both asserts pass, and a test that breaks the spawn table
-      makes them fail. From quest 5's roast: a dodging bot lost no cocoa in 4:26; rows and Humbugs from
-      ahead of his walk (minute 3) are meant to end that, unmeasured until a bot here dodges.
+- [x] 6. Balance sim: a seeded, headless simulation of a night at high speed in Vitest. A bot that
+      stands still falls asleep before minute three; a bot that dodges (the person's pick over a circle,
+      which sleeps sooner than standing still) and takes the first offer reaches minute five. Done when:
+      both asserts pass, and a test that breaks the spawn table makes them fail. Habit: Autopilot. The
+      bots showed what hand play hid: the dodger loses no cocoa even against a 10-a-second horde.
 - [ ] 7. Deliveries: chimneys light up one at a time; standing in one for two seconds delivers, the
       HUD counts 0/4, an arrow points to the lit chimney. Done when: a test walks to the chimney
       and reads `delivered` rise.

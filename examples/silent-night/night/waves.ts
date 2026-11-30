@@ -7,10 +7,10 @@ import type { Wichtel } from "./walk";
 export const WAVES = [
   { gap: 2.5, march: 0, soldiers: 0 },
   { gap: 2.0, march: 0, soldiers: 0 },
-  { gap: 1.4, march: 15, soldiers: 6 },
-  { gap: 1.0, march: 12, soldiers: 7 },
-  { gap: 0.8, march: 10, soldiers: 8 },
-  { gap: 0.6, march: 8, soldiers: 9 },
+  { gap: 1.2, march: 6, soldiers: 8 },
+  { gap: 0.9, march: 6, soldiers: 9 },
+  { gap: 0.7, march: 6, soldiers: 10 },
+  { gap: 0.5, march: 5, soldiers: 11 },
 ] as const;
 
 const APART = 14; // px between soldiers side by side

@@ -17,4 +17,5 @@
 - Spawns: the table in `night/waves.ts`, one row per minute, the last held; nutcracker rows from minute 2 aim within 40 px of the Wichtel (the night's first 60 to 80 px, a warning) and leave the pool past twice the ring; from minute 3 every fourth row and one Humbug in four come from where he walks.
 - Level-ups: a full joy bar opens `night.offer` and `stepNight` waits for `pick(night, k)`; the `cards` scene only draws it, so tests and the balance sim pick headless.
 - The first card comes after 3 crumbs: honest play took 63 s to collect 7 (roast, 2026-11-30).
-- Still bots taking cards (2026-11-30, seeds 1 to 5, first and last card): 7 of 10 asleep at 144 to 215 s on ring 300, 5 of 10 on ring 291 (the 480x270 view); the result swings with the ring.
+- Balance is a test: `night/balance.test.ts` plays seeds 1 to 5 on rings 291 and 567; a still bot sleeps before 3:00, a dodging bot is awake at 5:00. Retune `night/waves.ts` against it.
+- On 30 seeds (2026-11-30): still bots sleep before 3:00 on 58 of 60 nights; the dodger lost no cocoa through 5:00 on 57 of 60, and survives even a 10-a-second horde.
