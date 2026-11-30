@@ -75,6 +75,29 @@ const MUG = [".kkkkk...", "kCCCCCk..", "kmmmmmkkk", "kmwmmmk.k", "kmwmmmkkk", "k
 
 const COOKIE = ["..kkk..", ".kuuuk.", "kuCuuuk", "kuuuCuk", "kuCuuuk", ".kuuuk.", "..kkk.."];
 const CRUMB = ["..k..", ".kyk.", "kyyuk", ".kuk.", "..k.."]; // a glinting diamond, unlike the round cookie
+const CANE = [
+  "..kkkk..",
+  ".krwwrk.",
+  "krkkkkwk",
+  "kwk..krk",
+  "kkk..kwk",
+  ".....krk",
+  ".....kwk",
+  ".....krk",
+  ".....kwk",
+  ".....kkk",
+]; // a candy cane, red and white
+const SPARKLE = ["..k..", ".kzk.", "kzwzk", ".kzk.", "..k.."]; // one glint of the glitter aura
+const MITTEN = [
+  ".kkkk...",
+  "krrrrk..",
+  "krrrrkkk",
+  "krrrrkrk",
+  "krrrrrrk",
+  "kRRRRRk.",
+  "kwwwwwk.",
+  ".kkkkk..",
+]; // the quick-hands card: his red mitten
 const HEAP = [".kk....", "kuuk...", "kuukkk.", ".kkuuuk", "..kuuuk", "...kkk."]; // the HUD's crumbs, a small heap
 
 /** The grump bar for each count of hits left below full, `bar-<left>`: a red fill on a dark track. */
@@ -172,6 +195,14 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "cookie", COOKIE);
   draw(scene, "crumb", CRUMB);
   draw(scene, "heap", HEAP);
+  draw(scene, "cane", CANE);
+  draw(scene, "sparkle", SPARKLE);
+  draw(scene, "mitten", MITTEN);
+  draw(
+    scene,
+    "cookies",
+    COOKIE.map((row) => `${row}.${row}`),
+  ); // the more-cookies card: two side by side
   for (const [key, rows] of bars(GRUMP)) draw(scene, key, rows);
   draw(scene, "puff", PUFF);
   ring(scene, "ring", stickRadius, false);

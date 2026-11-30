@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { GRUMP } from "./horde";
 import { EVERY } from "./cookies";
 import { COCOA, night, pick, stepNight, type Night } from "./night";
-import { SLOTS, TOP, UPGRADES, joyFor, levelUp, owned, type Upgrade } from "./gifts";
+import { SLOTS, TOP, UPGRADES, isGift, joyFor, levelUp, owned, type Upgrade } from "./gifts";
 import { random } from "./random";
 
 const STEP = 1 / 60;
@@ -17,9 +17,8 @@ function expectLegal(n: Night, offer: Upgrade[]) {
   expect(offer.length).toBeGreaterThan(0);
   expect(offer.length).toBeLessThanOrEqual(3);
   expect(new Set(offer).size).toBe(offer.length);
-  const gift = (u: Upgrade) => u === "aura" || u === "cane";
   const legal = UPGRADES.filter(
-    (u) => u !== "cocoa" && n.tiers[u] < TOP && (!gift(u) || n.tiers[u] > 0 || owned(n) < SLOTS),
+    (u) => u !== "cocoa" && n.tiers[u] < TOP && (!isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS),
   );
   for (const u of offer) {
     if (u === "cocoa") expect(legal.length).toBeLessThan(3);
@@ -86,6 +85,24 @@ test("more cookies: each tier throws one more cookie per throw", () => {
   expect(n.cookies.life.filter((life) => life > 0).length).toBe(3);
 });
 
+test("more cookies: one cookie of every throw still flies straight at the grump", () => {
+  for (const count of [1, 2, 3, 4]) {
+    const n = night(1, FAR);
+    n.tiers.count = count;
+    n.safe = 999;
+    n.spawnIn = 999;
+    const i = n.horde.count;
+    n.horde.spawnAt(n.wichtel.x + 140, n.wichtel.y);
+    for (let t = 0; t < 3; t += STEP) {
+      // two hits calm: throws at 0.7 s and 1.4 s land at about 1.5 s and 2.2 s
+      n.horde.x[i] = n.wichtel.x + 140; // held at range: up close even a wide fan would hit
+      n.horde.y[i] = n.wichtel.y;
+      stepNight(n, 0, 0, STEP);
+    }
+    expect(n.pacified, `${count} more`).toBe(1);
+  }
+});
+
 test("bigger cookies: at tier 2 one cookie calms a Humbug", () => {
   const n = night(1, FAR);
   n.tiers.power = 2;
@@ -105,8 +122,8 @@ test("quick hands: each tier shortens the wait after a throw", () => {
   n.tiers.quick = 2;
   n.safe = 999;
   n.horde.spawnAt(n.wichtel.x + 150, n.wichtel.y);
-  run(n, EVERY + STEP);
-  expect(n.cookies.wait).toBeCloseTo(EVERY * 0.85 ** 2, 1);
+  while (!n.cookies.life.some((life) => life > 0)) stepNight(n, 0, 0, STEP);
+  expect(n.cookies.wait).toBeCloseTo(EVERY * 0.85 ** 2, 5); // read on the step of the throw
 });
 
 test("the glitter aura calms a Humbug that stays near, and leaves a far one alone", () => {

@@ -98,12 +98,15 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       test reads `pacified` and `crumbs` rise. Habit: Context hygiene. A fresh conversation rebuilt
       the whole quest from `GAME.md` and `CLAUDE.md` alone, and the roaster's blind play caught what
       the rules tests could not: the night is over in under a minute.
-- [ ] 4. A full joy bar pauses the night for three upgrade cards: cookie count, power, cooldown, and
+- [x] 4. A full joy bar pauses the night for three upgrade cards: cookie count, power, cooldown, and
       two new gifts (a glitter aura, a candy-cane boomerang); at most four gifts. Done when: a unit
       test proves every offer is legal, and a test levels up, picks a card and reads its effect.
+      Habit: Git save points. Committing the rules before the cards gave the UI work a green base to
+      fall back on, and two of the rule tests passed against broken code until each was made to fail first.
 - [ ] 5. The night clock and the waves: a spawn table by the minute, nutcrackers marching in rows from
       minute two, the horde capped by the pool. Done when: a unit test reads the spawn table, and a
-      test fast-forwards the clock and reads the wave change.
+      test fast-forwards the clock and reads the wave change. Gifts now hold off the stopgap ramp: a
+      still bot with cards outlived 15 minutes, and a circling one lost no cocoa in 90 s (quest 4's roast).
 - [ ] 6. Balance sim: a seeded, headless simulation of a night at high speed in Vitest. A bot that
       stands still falls asleep before minute three; a bot that circles and takes the first offer
       reaches minute five. Done when: both asserts pass, and a test that breaks the spawn table
@@ -146,7 +149,9 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       ([AudioClock](https://web.dev/articles/audio-scheduling)). Done when: a test reads the music
       layer change.
 - [ ] 15. Visual juice: glitter bursts on pacify, squash on a turn, hit-stop on a boss hit, shake with
-      an off switch, falling snow. Measure first: copy `tests/perf.spec.ts` for this page and keep
+      an off switch, falling snow. From quest 4's roast: a level-up moment (the joy bar flashes, glitter
+      bursts from the Wichtel, the taken card's icon pops onto him), a red-and-white trail behind the
+      candy cane, and crumbs shaped unlike snow and aura glints. Measure first: copy `tests/perf.spec.ts` for this page and keep
       200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
 
 ### Layer 5: the road to Santa

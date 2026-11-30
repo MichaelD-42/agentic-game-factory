@@ -3,13 +3,13 @@ import { calmBy, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
 
 const PULSE = 0.5; // s between the aura's sparkles landing
-export const AURA = 28; // px the aura reaches at tier 1
+const AURA = 28; // px the aura reaches at tier 1
 const AURA_TIER = 8; // px more per tier
 const CANE_FIRST = 0.5; // s after the pick to the first throw, so a new gift shows at once
 const CANE_EVERY = 2.6; // s between canes at tier 1
 const CANE_TIER = 0.3; // s less per tier
-export const FLIGHT = 1.2; // s out and back
-export const REACH = 100; // px the cane flies out
+const FLIGHT = 1.2; // s out and back
+const REACH = 100; // px the cane flies out
 const CANE_SIZE = 4; // px: the cane's body for hits
 const CANE_POINTS = 2; // grump points a cane takes from each Humbug it passes, once a flight
 
@@ -65,7 +65,11 @@ export class Cane {
     this.y = w.y + this.dy * along;
     let calmed = 0;
     for (let i = 0; i < MAX; i++) {
-      if (this.hit[i] || !horde.grumpy(i)) continue;
+      if (!horde.grumpy(i)) {
+        this.hit[i] = 0; // a slot freed and refilled mid-flight holds a new grump
+        continue;
+      }
+      if (this.hit[i]) continue;
       if (Math.hypot(horde.x[i] - this.x, horde.y[i] - this.y) >= CANE_SIZE + RADIUS) continue;
       this.hit[i] = 1;
       calmed += calmBy(horde, crumbs, i, CANE_POINTS);

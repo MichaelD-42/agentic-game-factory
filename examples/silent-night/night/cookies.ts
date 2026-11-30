@@ -10,7 +10,7 @@ export const RANGE = 160; // px: the nearest grump within it is the target, abou
 const FLY = 180; // px/s, twice the Wichtel's walk
 const LIFE = RANGE / FLY; // s a cookie flies: as far as the range
 const SIZE = 3; // px: a cookie's body for hits, a little under its 7 px look
-export const FLYING = 32; // cookies in the air at once: one a throw outlives the next by far
+export const FLYING = 32; // cookies in the air at once: 6 a throw every 0.31 s at the top tiers keeps about 18 aloft
 export const PULL = 48; // px around the Wichtel a crumb flies to him from
 const ZIP = 200; // px/s a pulled crumb flies, faster than he walks
 const CAUGHT = 4; // px from him a crumb counts
@@ -43,15 +43,15 @@ export class Cookies {
     return calmed;
   }
 
-  /** Throws `count` cookies fanned around the nearest grump; false when none is in range. */
+  /** Throws `count` cookies at the nearest grump, the first straight and the rest fanned to alternate sides; false when none flew. */
   private throwAt(w: Wichtel, horde: Horde, count: number) {
     const i = nearest(w, horde);
     if (i < 0) return false;
     const aim = Math.atan2(horde.y[i] - w.y, horde.x[i] - w.x);
     for (let k = 0; k < count; k++) {
       const c = this.life.indexOf(0);
-      if (c < 0) break;
-      const angle = aim + (k - (count - 1) / 2) * SPREAD;
+      if (c < 0) return k > 0; // a full pool: try again next step unless one flew
+      const angle = aim + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * SPREAD; // 0, +1, -1, +2, -2 spreads
       this.x[c] = w.x;
       this.y[c] = w.y;
       this.vx[c] = Math.cos(angle) * FLY;

@@ -2,6 +2,7 @@ import "@fontsource/press-start-2p/latin-400.css";
 import Phaser from "phaser";
 import { NightScene } from "./night/scene";
 import { SleepyScene } from "./night/sleepy";
+import { CardsScene } from "./night/cards";
 import { ART_H, ART_W, zoomFor } from "./view";
 
 // Before the first text, or Phaser draws a fallback font; a failed load still starts the game.
@@ -14,7 +15,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   backgroundColor: "#0b1118",
   scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [NightScene, SleepyScene],
+  scene: [NightScene, SleepyScene, CardsScene],
 });
 
 // One backing pixel per art pixel, scaled by CSS to a whole number of device pixels, so every art

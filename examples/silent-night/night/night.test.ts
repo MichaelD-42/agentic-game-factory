@@ -26,7 +26,7 @@ test("a bump pushes the Humbug back", () => {
 test("standing still, the horde arrives, cocoa falls and the Wichtel falls asleep", () => {
   const n = night(1, RING);
   let first = 0;
-  n.level = 1e9; // no level-ups: this rule is the bumps alone, and gifts would hold the horde off
+  n.joy = -Infinity; // no level-ups: this rule is the bumps alone, and gifts would hold the horde off
   for (let t = 0; t < 180 && !n.asleep; t += STEP) {
     stepNight(n, 0, 0, STEP);
     if (!first && n.cocoa < COCOA) first = t;

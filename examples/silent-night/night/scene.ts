@@ -5,6 +5,8 @@ import { Prints } from "./prints";
 import { Crowd } from "./crowd";
 import { Treats } from "./treats";
 import { Hud } from "./hud";
+import { Shine } from "./shine";
+import { joyFor } from "./gifts";
 import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
 
@@ -29,6 +31,7 @@ export class NightScene extends Phaser.Scene {
   private crowd!: Crowd;
   private treats!: Treats;
   private hud!: Hud;
+  private shine!: Shine;
   private dozing = false;
   private lag = 0;
   private frozen = 0; // s of hit-stop left
@@ -62,6 +65,7 @@ export class NightScene extends Phaser.Scene {
     this.sprite = this.add.image(w.x, w.y, "wichtel-idle").setOrigin(0.5, 1);
     this.crowd = new Crowd(this);
     this.treats = new Treats(this);
+    this.shine = new Shine(this);
     this.hud = new Hud(this);
     this.controls = new Controls(this);
     const cam = this.cameras.main;
@@ -96,8 +100,11 @@ export class NightScene extends Phaser.Scene {
     this.draw(Math.round(x), Math.round(y), delta, cam.scrollY);
     this.crowd.draw(n.horde, x, time / 1000, cam.scrollY);
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
+    this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.hud.crumbs(n.crumbs);
+    this.hud.joy(n.joy, joyFor(n.level));
     if (n.asleep && !this.dozing) this.doze(x, y);
+    if (n.offer.length > 0) this.cards();
   }
 
   /** The last bump lays him in the snow; the sleepy screen follows once its shake has played. */
@@ -112,6 +119,13 @@ export class NightScene extends Phaser.Scene {
       facing: this.night.wichtel.facing,
     });
     this.time.delayedCall(DOZE, () => this.scene.pause());
+  }
+
+  /** A full joy bar: the cards show over the night, which waits until one is taken. */
+  private cards() {
+    this.hud.joy(1, 1);
+    this.scene.launch("cards");
+    this.scene.pause();
   }
 
   private bumped() {
