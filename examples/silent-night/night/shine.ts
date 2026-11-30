@@ -2,8 +2,12 @@ import Phaser from "phaser";
 import { auraReach } from "./glitter";
 import type { Night } from "./night";
 
-const GLINTS = 12; // sparkles circling the Wichtel
-const ORBIT = 1.5; // rad per second the aura turns
+const OUTER = 18; // sparkles on the aura's edge, where it calms
+const GLINTS = OUTER + 10; // and an inner ring, so the aura reads as a cloud of glitter, not a few specks
+const ORBIT = 1.5; // rad per second the outer ring turns
+const SWIRL = -2.4; // rad per second the inner ring turns, the other way
+const INNER = 0.55; // share of the reach the inner ring circles at
+const TWINKLE = 8; // swaps a second between a big and a small glint
 const MIDDLE = 8; // px above the feet: the Wichtel's middle, where the aura circles and the cane flies
 const SPIN = 900; // degrees the cane turns per second
 
@@ -24,9 +28,14 @@ export class Shine {
     for (let i = 0; i < GLINTS; i++) {
       const glint = this.glints[i].setVisible(tier > 0);
       if (tier === 0) continue;
-      const angle = time * ORBIT + (i * Math.PI * 2) / GLINTS;
-      const gy = Math.round(y - MIDDLE + Math.sin(angle) * reach);
-      glint.setPosition(Math.round(x + Math.cos(angle) * reach), gy).setDepth(gy + MIDDLE - top);
+      const outer = i < OUTER;
+      const angle = outer ? time * ORBIT + (i * Math.PI * 2) / OUTER : time * SWIRL + i;
+      const r = outer ? reach : reach * INNER;
+      const gy = Math.round(y - MIDDLE + Math.sin(angle) * r);
+      glint
+        .setPosition(Math.round(x + Math.cos(angle) * r), gy)
+        .setTexture((Math.floor(time * TWINKLE) + i) % 3 === 0 ? "glint" : "sparkle")
+        .setDepth(gy + MIDDLE - top);
     }
     const flying = n.cane.out >= 0 && !n.asleep; // asleep, the night stops: no cane left hanging over him
     this.cane.setVisible(flying);

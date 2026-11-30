@@ -88,6 +88,7 @@ const CANE = [
   ".....kkk",
 ]; // a candy cane, red and white
 const SPARKLE = ["..k..", ".kzk.", "kzwzk", ".kzk.", "..k.."]; // one glint of the glitter aura
+const GLINT = [".z.", "zwz", ".z."]; // its twinkle: a small bright cross
 const MITTEN = [
   ".kkkk...",
   "krrrrk..",
@@ -197,6 +198,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "heap", HEAP);
   draw(scene, "cane", CANE);
   draw(scene, "sparkle", SPARKLE);
+  draw(scene, "glint", GLINT);
   draw(scene, "mitten", MITTEN);
   draw(
     scene,

@@ -85,22 +85,37 @@ test("more cookies: each tier throws one more cookie per throw", () => {
   expect(n.cookies.life.filter((life) => life > 0).length).toBe(3);
 });
 
-test("more cookies: one cookie of every throw still flies straight at the grump", () => {
-  for (const count of [1, 2, 3, 4]) {
-    const n = night(1, FAR);
-    n.tiers.count = count;
-    n.safe = 999;
-    n.spawnIn = 999;
-    const i = n.horde.count;
-    n.horde.spawnAt(n.wichtel.x + 140, n.wichtel.y);
-    for (let t = 0; t < 3; t += STEP) {
-      // two hits calm: throws at 0.7 s and 1.4 s land at about 1.5 s and 2.2 s
-      n.horde.x[i] = n.wichtel.x + 140; // held at range: up close even a wide fan would hit
-      n.horde.y[i] = n.wichtel.y;
-      stepNight(n, 0, 0, STEP);
-    }
-    expect(n.pacified, `${count} more`).toBe(1);
+/** The live cookies' flight directions, as unit vectors rounded to a tenth. */
+function aims(n: Night) {
+  const out: string[] = [];
+  for (let c = 0; c < n.cookies.life.length; c++) {
+    if (n.cookies.life[c] <= 0) continue;
+    const v = Math.hypot(n.cookies.vx[c], n.cookies.vy[c]);
+    out.push(`${(n.cookies.vx[c] / v).toFixed(1)},${(n.cookies.vy[c] / v).toFixed(1)}`);
   }
+  return out.sort();
+}
+
+test("more cookies: each cookie of a throw aims at its own grump, nearest first", () => {
+  const n = night(1, FAR);
+  n.tiers.count = 2;
+  n.safe = 999;
+  const { x, y } = n.wichtel;
+  n.horde.spawnAt(x + 60, y); // nearest: right
+  n.horde.spawnAt(x, y - 90); // up
+  n.horde.spawnAt(x - 120, y); // left
+  n.horde.spawnAt(x, y + 150); // fourth nearest: no cookie left for it
+  run(n, EVERY + STEP);
+  expect(aims(n)).toEqual(["-1.0,0.0", "0.0,-1.0", "1.0,0.0"]);
+});
+
+test("more cookies: with fewer grumps than cookies, the spare ones aim at the nearest again", () => {
+  const n = night(1, FAR);
+  n.tiers.count = 2;
+  n.safe = 999;
+  n.horde.spawnAt(n.wichtel.x + 140, n.wichtel.y);
+  run(n, EVERY + STEP);
+  expect(aims(n)).toEqual(["1.0,0.0", "1.0,0.0", "1.0,0.0"]);
 });
 
 test("bigger cookies: at tier 2 one cookie calms a Humbug", () => {
