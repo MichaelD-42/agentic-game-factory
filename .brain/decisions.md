@@ -1,3 +1,23 @@
 # Decisions
 
 <!-- Append `## YYYY-MM-DD: choice`, then one paragraph of at most ~80 words: why, then `Lost:`. A decision that replaces another deletes it and says `Replaces: <old heading>`; git history keeps the old one. -->
+
+## 2026-11-29: Superpowers owns planning and execution
+
+The person stepped back to rediscuss the game idea and moved planning and execution to superpowers. Lost: the repo's own skills (`game-wizard`, `quest`) for planning and execution.
+
+## 2026-11-29: Detail, test, grade, then show each quest
+
+So the person can give feedback on each quest: write its task details only just before starting it, test it when finished, and show it on the dev server once all grader and feedback agents agree. Lost: detailing all quests up front; `/loop /quest` running on without a feedback stop.
+
+## 2026-11-29: Work stays in the fork
+
+Only the person works on this. Push to their fork (`origin`) anytime without asking; never push anything to the source repo. Lost: pull requests to the source repo; asking before each push.
+
+## 2026-11-29: Grow the game in MVP layers
+
+Build the smallest playable version first and add layers around it, extending when work goes faster than planned. Lost: committing to the full scope up front.
+
+## 2026-11-29: Browser tests use the GPU
+
+With CPU software rendering in 14 parallel browsers, the example's tests timed out on a machine well able to run a 2D pixel game. The person chose GPU rendering for the tests. Lost: capping Playwright workers.
