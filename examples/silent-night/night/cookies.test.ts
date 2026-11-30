@@ -12,6 +12,7 @@ function withHumbug(dx: number, dy: number) {
   const i = n.horde.count;
   n.horde.spawnAt(n.wichtel.x + dx, n.wichtel.y + dy);
   n.safe = 999;
+  n.spawnIn = 999; // no newcomer takes the slot it frees
   return { n, i };
 }
 

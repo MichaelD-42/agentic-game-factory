@@ -6,8 +6,11 @@ import { walk, wichtel, type Wichtel } from "./walk";
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
 export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
 const BODY = 6; // px: the Wichtel's body for bumps
-const SPAWN_EVERY = 1.2; // s between new Humbugs
-const FIRST = 6; // Humbugs on the ring when the night starts
+const SPAWN_EVERY = 2.5; // s between new Humbugs at dusk
+// shortcut: a linear ramp so pressure rises over the night (the person's stopgap); quest 5 replaces it with a spawn table.
+const RAMP = 0.6; // s the gap between Humbugs shrinks per minute
+const FLOOR = 0.8; // s: the shortest gap
+const FIRST = 3; // Humbugs on the ring when the night starts
 const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const SETTLE = 0.86; // share of the shove left after each 60 Hz step
 
@@ -23,6 +26,7 @@ export type Night = {
   rand: Random;
   shoveX: number; // px/s the last bump still pushes the Wichtel
   shoveY: number;
+  clock: number; // s since the night began
   cookies: Cookies;
   dropped: Crumbs; // crumbs lying in the snow
   pacified: number; // Humbugs calmed this night
@@ -41,6 +45,7 @@ export function night(seed: number, ring: number): Night {
     rand: random(seed),
     shoveX: 0,
     shoveY: 0,
+    clock: 0,
     cookies: new Cookies(),
     dropped: new Crumbs(),
     pacified: 0,
@@ -54,6 +59,7 @@ export function night(seed: number, ring: number): Night {
 export function stepNight(n: Night, mx: number, my: number, dt: number) {
   if (n.asleep) return;
   const { wichtel: w, horde } = n;
+  n.clock += dt;
   walk(w, mx, my, dt);
   w.x += n.shoveX * dt;
   w.y += n.shoveY * dt;
@@ -62,7 +68,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.spawnIn -= dt;
   if (n.spawnIn <= 0) {
     horde.spawn(w.x, w.y, n.ring, n.rand);
-    n.spawnIn += SPAWN_EVERY;
+    n.spawnIn += Math.max(FLOOR, SPAWN_EVERY - (n.clock / 60) * RAMP);
   }
   horde.step(w.x, w.y, dt, n.ring, n.rand);
   n.pacified += n.cookies.step(w, horde, n.dropped, dt);

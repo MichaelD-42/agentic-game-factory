@@ -3,7 +3,7 @@ import type { Random } from "./random";
 export const MAX = 200; // Humbugs alive at once: the pool, made once
 export const SPEED = 40; // px/s: under half the Wichtel's 90, so he can always walk away
 export const RADIUS = 6; // px: a Humbug's body for bumps and crowding
-export const GRUMP = 3; // cookie hits that calm a Humbug
+export const GRUMP = 2; // cookie hits that calm a Humbug; shortcut: tuned with the spawn stopgap, retune in quest 6
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit

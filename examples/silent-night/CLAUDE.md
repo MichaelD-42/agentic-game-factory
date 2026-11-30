@@ -22,7 +22,10 @@
   Humbugs overlap him and nothing happens (the Vampire Survivors rule, the person's choice). At 0 the `sleepy` scene runs over the paused night and starts a fresh
   one; the night's seed is random per night, `night/random.ts` keeps tests and the balance sim replayable.
 - Cookies: one every 0.7 s at the nearest grumpy Humbug within 160 px, straight at 180 px/s, hitting the first grump they
-  touch (`night/cookies.ts`, a 32-slot pool). Three hits calm a Humbug: pink and smiling, it waddles away at 30 px/s for
+  touch (`night/cookies.ts`, a 32-slot pool). Two hits calm a Humbug: pink and smiling, it waddles away at 30 px/s for
   2.5 s, then frees its slot. Calm Humbugs never bump and are never targeted.
 - Crumbs: a calmed Humbug drops one; within 48 px it flies to the Wichtel at 200 px/s and counts (`night.crumbs`, HUD
   under the mugs). The 200-slot crumb pool drops over the oldest when full. Tests read `night.pacified` and `night.crumbs`.
+- Spawns (the person's stopgap until quest 5's spawn table): 3 Humbugs at dusk, then one every 2.5 s, the gap 0.6 s
+  shorter each minute down to 0.8 s. Every scripted bot falls asleep at about 1.5 to 2.5 minutes (measured 2026-11-30, 5 seeds);
+  a constant rate made standing still either hopeless or invincible.

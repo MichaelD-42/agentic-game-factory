@@ -2,7 +2,7 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
-- [ ] Silent Night balance: a night ends in 11 to 47 s (measured 2026-11-30, 5 seeds per bot), not 5 minutes; spawns outpace one cookie per 0.7 s.
+- [ ] Silent Night quest 6 needs a bot that dodges: scripted bots that walk a circle or a line last no longer than one standing still (measured 2026-11-30), so they cannot show that moving pays.
 - [ ] Silent Night quest 4: level-up cards, glitter aura and candy-cane boomerang.
 - [ ] Silent Night quest 5: night clock, spawn table, marching nutcrackers.
 - [ ] Silent Night quest 6: balance sim (see the item below).

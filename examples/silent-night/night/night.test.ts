@@ -26,7 +26,7 @@ test("a bump pushes the Humbug back", () => {
 test("standing still, the horde arrives, cocoa falls and the Wichtel falls asleep", () => {
   const n = night(1, RING);
   let first = 0;
-  for (let t = 0; t < 120 && !n.asleep; t += STEP) {
+  for (let t = 0; t < 180 && !n.asleep; t += STEP) {
     stepNight(n, 0, 0, STEP);
     if (!first && n.cocoa < COCOA) first = t;
   }
@@ -69,4 +69,12 @@ test("while the Wichtel is safe, a Humbug touching him overlaps him and is not p
   n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
   stepNight(n, 0, 0, STEP);
   expect(Math.hypot(n.horde.x[i] - n.wichtel.x, n.horde.y[i] - n.wichtel.y)).toBeLessThan(12);
+});
+
+test("a Wichtel circling for a minute still has cocoa: the cookies keep up until the spawn table exists", () => {
+  for (let seed = 1; seed <= 5; seed++) {
+    const n = night(seed, 291); // the ring of a 480x270 view
+    for (let t = 0; t < 60 && !n.asleep; t += STEP) stepNight(n, Math.cos(t * 0.6), Math.sin(t * 0.6), STEP);
+    expect(n.cocoa, `seed ${seed}`).toBeGreaterThan(0);
+  }
 });
