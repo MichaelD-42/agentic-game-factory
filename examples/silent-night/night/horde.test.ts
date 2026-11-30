@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Horde, MAX, RADIUS, SPEED } from "./horde";
+import { Horde, MARCH, MAX, NUTCRACKER, NUT_GRUMP, RADIUS, SPEED } from "./horde";
 import { random } from "./random";
 
 const RING = 300;
@@ -41,4 +41,29 @@ test("a Humbug left far behind moves to the ring ahead", () => {
   horde.spawnAt(3 * RING, 0);
   horde.step(0, 0, STEP, RING, random(4));
   expect(Math.hypot(horde.x[0], horde.y[0])).toBeCloseTo(RING, 0);
+});
+
+test("a grumpy nutcracker marches its line and ignores the Wichtel", () => {
+  const horde = new Horde();
+  horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
+  for (let t = 0; t < 1; t += STEP) horde.step(0, 100, STEP, RING, random(1));
+  expect(horde.x[0]).toBeCloseTo(MARCH, 0);
+  expect(horde.y[0]).toBeCloseTo(0);
+});
+
+test("a nutcracker far past the Wichtel frees its slot", () => {
+  const horde = new Horde();
+  horde.spawnAt(2 * 100 + 50, 0, NUTCRACKER, MARCH, 0);
+  horde.step(0, 0, STEP, 100, random(1));
+  expect(horde.alive[0]).toBe(0);
+  expect(horde.count).toBe(0);
+});
+
+test("three plain cookie hits calm a nutcracker", () => {
+  const horde = new Horde();
+  horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
+  expect(horde.full(0)).toBe(NUT_GRUMP);
+  expect(horde.hit(0, 2)).toBe(false);
+  expect(horde.hit(0, 2)).toBe(false);
+  expect(horde.hit(0, 2)).toBe(true);
 });

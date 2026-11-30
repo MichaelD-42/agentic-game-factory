@@ -4,6 +4,10 @@ export const MAX = 200; // Humbugs alive at once: the pool, made once
 export const SPEED = 40; // px/s: under half the Wichtel's 90, so he can always walk away
 export const RADIUS = 6; // px: a Humbug's body for bumps and crowding
 export const GRUMP = 4; // grump points: two plain cookies calm a Humbug; shortcut: tuned with the spawn stopgap, retune in quest 6
+export const HUMBUG = 0;
+export const NUTCRACKER = 1; // a wooden toy soldier that marches a straight line in a row
+export const NUT_GRUMP = 6; // grump points: three plain cookies calm a nutcracker
+export const MARCH = 30; // px/s a nutcracker marches: a third of the Wichtel's walk, so a row can be dodged
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit
@@ -16,6 +20,9 @@ export class Horde {
   readonly grump = new Uint8Array(MAX); // grump points left before it smiles
   readonly calm = new Float32Array(MAX); // s left waddling off; 0 while grumpy
   readonly flash = new Float32Array(MAX); // s left of its hit flash
+  readonly kind = new Uint8Array(MAX); // HUMBUG or NUTCRACKER
+  readonly vx = new Float32Array(MAX); // px/s a nutcracker marches; 0 for a Humbug
+  readonly vy = new Float32Array(MAX);
   count = 0;
 
   /** A new Humbug at a random point on the ring around (cx, cy); false when the pool is full. */
@@ -24,17 +31,25 @@ export class Horde {
     return this.spawnAt(cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring);
   }
 
-  spawnAt(x: number, y: number) {
+  spawnAt(x: number, y: number, kind = HUMBUG, vx = 0, vy = 0) {
     const i = this.alive.indexOf(0);
     if (i < 0) return false;
     this.x[i] = x;
     this.y[i] = y;
     this.alive[i] = 1;
-    this.grump[i] = GRUMP;
+    this.kind[i] = kind;
+    this.vx[i] = vx;
+    this.vy[i] = vy;
+    this.grump[i] = this.full(i);
     this.calm[i] = 0;
     this.flash[i] = 0;
     this.count++;
     return true;
+  }
+
+  /** The grump points slot i's kind starts with. */
+  full(i: number) {
+    return this.kind[i] === NUTCRACKER ? NUT_GRUMP : GRUMP;
   }
 
   /** A grumpy Humbug alive at i: the one cookies aim at and bumps come from. */
@@ -51,7 +66,8 @@ export class Horde {
     return true;
   }
 
-  /** Every grumpy Humbug waddles at (tx, ty), every calm one away; crowds push apart; a grump left far behind returns to the ring. */
+  /** Every grumpy Humbug waddles at (tx, ty), every grumpy nutcracker marches its line, every calm one walks away;
+   * crowds push apart; a Humbug left far behind returns to the ring, a nutcracker far past leaves the pool. */
   step(tx: number, ty: number, dt: number, ring: number, rand: Random) {
     const { x, y, alive, calm, flash } = this;
     for (let i = 0; i < MAX; i++) {
@@ -62,6 +78,12 @@ export class Horde {
       const d = Math.hypot(dx, dy) || 1;
       if (calm[i] > 0) {
         this.waddleOff(i, dx / d, dy / d, dt);
+        continue;
+      }
+      if (this.kind[i] === NUTCRACKER) {
+        x[i] += this.vx[i] * dt;
+        y[i] += this.vy[i] * dt;
+        if (d > 2 * ring) this.free(i);
         continue;
       }
       if (d > 2 * ring) {
@@ -80,7 +102,10 @@ export class Horde {
     this.x[i] -= nx * AWAY * dt;
     this.y[i] -= ny * AWAY * dt;
     this.calm[i] = Math.max(0, this.calm[i] - dt);
-    if (this.calm[i] > 0) return;
+    if (this.calm[i] === 0) this.free(i);
+  }
+
+  private free(i: number) {
     this.alive[i] = 0;
     this.count--;
   }
