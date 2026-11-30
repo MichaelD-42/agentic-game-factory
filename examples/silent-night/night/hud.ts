@@ -10,8 +10,12 @@ export class Hud {
   private shown = 0;
   private readonly fill: Phaser.GameObjects.Rectangle;
   private filled = 0;
+  private readonly time: Phaser.GameObjects.Text;
+  private second = -1;
+  private readonly scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene) {
+    this.scene = scene;
     // A plate under the mugs and the crumbs, so they read over dark firs at the screen's edge.
     scene.add
       .rectangle(2, 2, COCOA * 11 + 6, 34, 0x0b1118, 0.8)
@@ -35,6 +39,21 @@ export class Hud {
       .setDepth(1e5);
     scene.add.rectangle(6, 29, BAR, 3, 0x232f45).setOrigin(0).setScrollFactor(0).setDepth(1e5);
     this.fill = scene.add.rectangle(6, 29, 0, 3, 0xf472b6).setOrigin(0).setScrollFactor(0).setDepth(1e5);
+    this.time = scene.add
+      .text(0, 6, "0:00", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
+      .setOrigin(0.5, 0)
+      .setScrollFactor(0)
+      .setDepth(1e5);
+  }
+
+  /** The night clock top centre as m:ss, rewritten and recentred only when the second changes. */
+  clock(seconds: number) {
+    const second = Math.floor(seconds);
+    if (second === this.second) return;
+    this.second = second;
+    this.time
+      .setText(`${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`)
+      .setX(Math.round(this.scene.scale.width / 2));
   }
 
   /** The joy bar, resized only when its width in pixels changes. */

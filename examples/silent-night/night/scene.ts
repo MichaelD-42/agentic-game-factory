@@ -102,6 +102,7 @@ export class NightScene extends Phaser.Scene {
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.hud.crumbs(n.crumbs);
+    this.hud.clock(n.clock);
     this.hud.joy(n.joy, joyFor(n.level));
     if (n.asleep && !this.dozing) this.doze(x, y);
     if (n.offer.length > 0) this.cards();

@@ -1,6 +1,6 @@
 import Phaser from "phaser";
-import { GRUMP } from "./horde";
 import { humbugs } from "./humbugs";
+import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 
 // Pixel art drawn in code: one character per pixel, "." transparent. Everything has a dark outline
@@ -38,6 +38,7 @@ const PALETTE: Record<string, string> = {
   y: "#fde68a", // crumb, candle yellow, so loot reads on snow
   m: "#c8423b", // mug, the cap's red
   C: "#6b3e26", // cocoa
+  X: "#1c2433", // nutcracker hat, black against the outline
 };
 
 // The Wichtel, a Finnish tonttu facing right: a tall red cap, under its brim a face with an eye, a rosy
@@ -101,13 +102,12 @@ const MITTEN = [
 ]; // the quick-hands card: his red mitten
 const HEAP = [".kk....", "kuuk...", "kuukkk.", ".kkuuuk", "..kuuuk", "...kkk."]; // the HUD's crumbs, a small heap
 
-/** The grump bar for each count of hits left below full, `bar-<left>`: a red fill on a dark track. */
-function bars(grump: number): [string, string[]][] {
+/** The grump bar filled to 1 to 7 eighths, `bar-<eighths>`: a red fill on a dark track, for any kind's grump points. */
+function bars(): [string, string[]][] {
   const edge = "k".repeat(10);
   const bars: [string, string[]][] = [];
-  for (let left = 1; left < grump; left++) {
-    const fill = Math.round((8 * left) / grump);
-    bars.push([`bar-${left}`, [edge, `k${"r".repeat(fill)}${"o".repeat(8 - fill)}k`, edge]]);
+  for (let fill = 1; fill < 8; fill++) {
+    bars.push([`bar-${fill}`, [edge, `k${"r".repeat(fill)}${"o".repeat(8 - fill)}k`, edge]]);
   }
   return bars;
 }
@@ -186,6 +186,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "wichtel-stride", [...BODY, ...LEGS.stride]);
   for (const [key, rows] of woods()) draw(scene, key, rows);
   for (const [key, rows] of humbugs()) draw(scene, key, rows);
+  for (const [key, rows] of nutcrackers()) draw(scene, key, rows);
   draw(scene, "mug", MUG);
   draw(
     scene,
@@ -205,7 +206,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
     "cookies",
     COOKIE.map((row) => `${row}.${row}`),
   ); // the more-cookies card: two side by side
-  for (const [key, rows] of bars(GRUMP)) draw(scene, key, rows);
+  for (const [key, rows] of bars()) draw(scene, key, rows);
   draw(scene, "puff", PUFF);
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);
