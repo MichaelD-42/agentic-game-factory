@@ -31,12 +31,12 @@ const dodge: Bot = ({ wichtel: w, horde }) => {
   return [mx / len, my / len];
 };
 
-/** Walks straight to a lit chimney and stands in it, as a player making deliveries; dodges while none is lit. */
+/** Walks straight to a lit chimney's sleigh, then to the chimney and stands in it, as a player making deliveries; dodges while none is lit. */
 const deliver: Bot = (n) => {
   const { wichtel: w, chimney: c } = n;
   if (!c.lit) return dodge(n);
-  const dx = c.x - w.x;
-  const dy = c.y - w.y;
+  const dx = c.goalX - w.x;
+  const dy = c.goalY - w.y;
   const d = Math.hypot(dx, dy);
   return d < CHIMNEY / 4 ? [0, 0] : [dx / d, dy / d];
 };
@@ -61,8 +61,8 @@ describe.each(RINGS)("on ring %i", (ring) => {
   });
 });
 
-// Pooled over both rings and ten seeds: on 30 seeds 41 of 60 nights cost cocoa, but seeds 1 to 5 of the
-// wide ring happen to cost on only one, so five seeds per ring measure luck, not the chimneys.
+// Pooled over both rings and ten seeds: on 30 seeds 58 of 60 nights cost cocoa with sleighs (41 without,
+// when seeds 1 to 5 of the wide ring cost on only one), so five seeds per ring would measure luck.
 describe("delivering", () => {
   const cocoa: number[] = [];
   test.each(RINGS.flatMap((ring) => Array.from({ length: 10 }, (_, i) => [ring, i + 1])))(

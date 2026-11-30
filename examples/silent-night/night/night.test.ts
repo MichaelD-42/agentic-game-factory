@@ -1,10 +1,19 @@
 import { expect, test } from "vitest";
 import { SPEED } from "./horde";
 import { HOLD } from "./chimneys";
-import { COCOA, SAFE, night, stepNight } from "./night";
+import { CHEER, COCOA, SAFE, SHOWER, night, stepNight, type Night } from "./night";
 
 const STEP = 1 / 60;
 const RING = 300;
+
+/** Stands the Wichtel in a lit chimney with its gift, one half step short of delivering. */
+function dueDelivery(n: Night) {
+  n.chimney.lit = true;
+  n.chimney.x = n.wichtel.x;
+  n.chimney.y = n.wichtel.y;
+  n.chimney.held = HOLD - STEP / 2;
+  n.chimney.carrying = true;
+}
 
 test("a Humbug touching the Wichtel costs one cocoa, then a safe second", () => {
   const n = night(1, RING);
@@ -84,12 +93,33 @@ test("a Wichtel circling for a minute still has cocoa: the cookies keep up until
 test("a delivery due on the step the last mug goes does not land: asleep, nothing counts", () => {
   const n = night(1, RING);
   n.cocoa = 1;
-  n.chimney.lit = true;
-  n.chimney.x = n.wichtel.x;
-  n.chimney.y = n.wichtel.y;
-  n.chimney.held = HOLD - STEP / 2;
+  dueDelivery(n);
   n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
   stepNight(n, 0, 0, STEP);
   expect(n.asleep).toBe(true);
   expect(n.chimney.delivered).toBe(0);
+});
+
+test("a delivery showers crumbs around the hut, and those near the Wichtel fly to him", () => {
+  const n = night(1, RING);
+  dueDelivery(n);
+  const lying = () => n.dropped.alive.reduce((a, b) => a + b, 0);
+  const before = n.crumbs + lying();
+  stepNight(n, 0, 0, STEP);
+  expect(n.chimney.delivered).toBe(1);
+  expect(n.crumbs + lying() - before).toBe(SHOWER);
+  for (let t = 0; t < 1; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.crumbs).toBeGreaterThan(0);
+});
+
+test("a delivery that fills the joy bar opens the cards only once its shower has played", () => {
+  const n = night(1, RING);
+  dueDelivery(n);
+  n.joy = 100; // full: without the wait the cards would open on this very step
+  stepNight(n, 0, 0, STEP);
+  expect(n.chimney.delivered).toBe(1);
+  for (let t = STEP; t < CHEER - 0.05; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.offer).toHaveLength(0);
+  for (let t = 0; t < 0.1; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.offer.length).toBeGreaterThan(0);
 });

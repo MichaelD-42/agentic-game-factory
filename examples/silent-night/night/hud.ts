@@ -3,7 +3,7 @@ import { DELIVERIES } from "./chimneys";
 import { COCOA } from "./night";
 
 const BAR = 51; // px: the joy bar's fill at full
-export const PLATE_RIGHT = 2 + COCOA * 11 + 6; // px: the HUD plate's right and bottom edges on screen
+const PLATE_RIGHT = 2 + COCOA * 11 + 6; // px: the HUD plate's right and bottom edges on screen
 export const PLATE_BOTTOM = 2 + 45;
 
 /** Cocoa mugs top left, fixed to the screen, the night's crumbs under them, the joy bar and the deliveries under those. */

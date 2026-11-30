@@ -6,13 +6,26 @@ export const HOLD = 2; // s the Wichtel stands in a lit chimney to deliver
 export const FIRST = 15; // s into the night the first chimney lights; each next a minute later, or at once if that has passed
 export const SPREAD = 40; // px beyond the Humbugs' ring, just outside the view, a chimney may light
 export const REACH = 10; // px: the ring in front of the door he stands in, this wide each way and half as tall
+export const GRAB = 10; // px from the crashed sleigh he picks up its gift
 
-/** The night's one lit chimney and how far its delivery got. */
+/** The night's one lit chimney, the crashed sleigh whose gift goes down it, and how far its delivery got. */
 export class Chimney {
   x = 0;
   y = 0;
+  sleighX = 0;
+  sleighY = 0;
+  carrying = false; // he has the sleigh's gift on his back; only then can he deliver
   lit = false;
-  held = 0; // s he has stood in it without stepping out
+  held = 0; // s he has stood in it with the gift without stepping out
+
+  /** Where he walks next: the sleigh until he carries its gift, then the chimney. */
+  get goalX() {
+    return this.carrying ? this.x : this.sleighX;
+  }
+
+  get goalY() {
+    return this.carrying ? this.y : this.sleighY;
+  }
   delivered = 0;
 
   step(w: Wichtel, clock: number, ring: number, rand: Random, dt: number) {
@@ -20,11 +33,13 @@ export class Chimney {
       if (this.delivered < DELIVERIES && clock >= FIRST + this.delivered * 60) this.light(w, ring, rand);
       return;
     }
-    const inside = Math.hypot((w.x - this.x) / REACH, ((w.y - this.y) * 2) / REACH) <= 1;
+    if (!this.carrying) this.carrying = Math.hypot(w.x - this.sleighX, w.y - this.sleighY) < GRAB;
+    const inside = this.carrying && Math.hypot((w.x - this.x) / REACH, ((w.y - this.y) * 2) / REACH) <= 1;
     this.held = inside ? this.held + dt : 0;
     if (this.held < HOLD) return;
     this.delivered++;
     this.lit = false;
+    this.carrying = false;
   }
 
   private light(w: Wichtel, ring: number, rand: Random) {
@@ -32,6 +47,9 @@ export class Chimney {
     const d = ring + rand() * SPREAD;
     this.x = w.x + Math.cos(angle) * d;
     this.y = w.y + Math.sin(angle) * d;
+    const far = ring + rand() * SPREAD; // the sleigh: half a turn round from the hut
+    this.sleighX = w.x - Math.cos(angle) * far;
+    this.sleighY = w.y - Math.sin(angle) * far;
     this.lit = true;
     this.held = 0;
   }

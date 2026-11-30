@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { HOLD, type Chimney } from "./chimneys";
-import { PLATE_BOTTOM, PLATE_RIGHT } from "./hud";
+import { PLATE_BOTTOM } from "./hud";
 
 const PUFFS = 4;
 const RISE = 18; // px a puff of smoke climbs before it fades
@@ -8,22 +8,31 @@ const PUFF_RATE = 0.5; // puff cycles a second
 const CHIMNEY_X = 7; // px from the door to the chimney's middle
 const CHIMNEY_Y = 32; // px from the spot up to the chimney top
 const HALF = 16; // px: half the hut's width
+const SLEIGH_UP = 7; // px from the sleigh's foot up to its middle, where the arrow aims
+const SLEIGH_HALF = 12; // px: half the sleigh's width
 const STEP = 4; // px from the spot up to the door: he stands in front of the hut, not on it
 const BELOW = 10; // px under his feet the warm bar shows, just below the ring: above his cap it sat on the roof
-const EDGE = 20; // px the arrow keeps from the screen's edge: clear of the clock
+const EDGE = 20; // px the arrow keeps from the screen's edge
 const NUDGE = 2; // px the arrow bobs towards the hut
 const NUDGE_RATE = 6; // rad a second
 const WARM = Array.from({ length: 8 }, (_, fill) => `warm-${fill}`); // texture keys by eighths filled, made once
 
-/** Draws the chimney's hut with its smoke, the warm bar while he stands in it, and an arrow at the screen's edge to it. */
+/** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, and an arrow at the screen's edge to the sleigh, then the hut. */
 export class Hut {
   private readonly hut: Phaser.GameObjects.Image;
   private readonly spot: Phaser.GameObjects.Image;
   private readonly puffs: Phaser.GameObjects.Image[] = [];
   private readonly bar: Phaser.GameObjects.Image;
   private readonly arrow: Phaser.GameObjects.Image;
+  private readonly sleigh: Phaser.GameObjects.Image;
+  private readonly sleighSpot: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene) {
+    this.sleighSpot = scene.add
+      .image(0, 0, "spot")
+      .setDepth(-1e5 + 2)
+      .setVisible(false); // the hut's glow, so the wreck reads as a goal
+    this.sleigh = scene.add.image(0, 0, "sleigh").setOrigin(0.5, 1).setVisible(false);
     this.hut = scene.add.image(0, 0, "hut").setOrigin(0.5, 1).setVisible(false);
     this.spot = scene.add
       .image(0, 0, "spot")
@@ -46,6 +55,14 @@ export class Hut {
       .setPosition(hx, hy - STEP)
       .setDepth(hy - STEP - top);
     this.spot.setVisible(c.lit).setPosition(hx, hy);
+    const sx = Math.round(c.sleighX);
+    const sy = Math.round(c.sleighY);
+    this.sleigh
+      .setVisible(c.lit)
+      .setTexture(c.carrying ? "sleigh-empty" : "sleigh")
+      .setPosition(sx, sy)
+      .setDepth(sy - top);
+    this.sleighSpot.setVisible(c.lit && !c.carrying).setPosition(sx, sy);
     for (let i = 0; i < PUFFS; i++) {
       const rise = (time * PUFF_RATE + i / PUFFS) % 1;
       this.puffs[i]
@@ -67,25 +84,30 @@ export class Hut {
     this.point(c, cam, time);
   }
 
-  /** While the lit hut is off screen, the arrow sits on the screen's edge in its direction, in eight steps so the pixels stay square. */
+  /** While the sleigh, or once he carries its gift the lit hut, is off screen, the arrow sits on the screen's edge in its direction, in eight steps so the pixels stay square. */
   private point(c: Chimney, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
-    const sx = c.x - cam.scrollX;
-    const sy = c.y - CHIMNEY_Y / 2 - cam.scrollY;
-    // Off once no part of the hut, from the ring up to the chimney top, is in view.
-    const off = sx < -HALF || sx > cam.width + HALF || sy < -CHIMNEY_Y / 2 || sy > cam.height + CHIMNEY_Y / 2;
+    const up = c.carrying ? CHIMNEY_Y / 2 : SLEIGH_UP;
+    const sx = c.goalX - cam.scrollX;
+    const sy = c.goalY - up - cam.scrollY;
+    // Off once no part of the target, from its foot up to its top, is in view.
+    const half = c.carrying ? HALF : SLEIGH_HALF;
+    const off = sx < -half || sx > cam.width + half || sy < -up || sy > cam.height + up;
     this.arrow.setVisible(c.lit && off);
     if (!c.lit || !off) return;
     const dx = sx - cam.width / 2;
     const dy = sy - cam.height / 2;
-    const t = Math.min((cam.width / 2 - EDGE) / Math.abs(dx), (cam.height / 2 - EDGE) / Math.abs(dy));
+    const top = PLATE_BOTTOM + EDGE / 2; // the HUD owns the band above: the arrow clears the mugs and the clock
+    const t = Math.min(
+      (cam.width / 2 - EDGE) / Math.abs(dx),
+      (dy < 0 ? cam.height / 2 - top : cam.height / 2 - EDGE) / Math.abs(dy),
+    );
     const nudge = (NUDGE * (Math.sin(time * NUDGE_RATE) + 1)) / 2 / Math.hypot(dx, dy);
     const k = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) & 7; // eighths of a turn, clockwise from right
     const ax = Math.round(cam.width / 2 + dx * (t + nudge));
     const ay = Math.round(cam.height / 2 + dy * (t + nudge));
-    const underPlate = ax < PLATE_RIGHT + EDGE / 2 && ay < PLATE_BOTTOM + EDGE / 2; // never over the mugs
     this.arrow
       .setTexture(k % 2 === 0 ? "arrow" : "arrow-diag")
       .setAngle((k - (k % 2)) * 45)
-      .setPosition(ax, underPlate ? PLATE_BOTTOM + EDGE / 2 : ay);
+      .setPosition(ax, ay);
   }
 }

@@ -119,13 +119,15 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       person's call: standing in chimneys, not faster grumps, is what makes moving cost). Habit: The agent checks its own work. Every test
       passed while the screenshots showed a hut hidden behind the Wichtel, an arrow lost beside the
       clock and a hold bar on the roof, and a control shot settled a guessed cause before any fix.
-- [ ] 7b. Gifts to deliver (the person's idea after quest 7): when a hut lights, a crashed sleigh
+- [x] 7b. Gifts to deliver (the person's idea after quest 7): when a hut lights, a crashed sleigh
       lights too, on the far side of the Wichtel from the hut; walking into it picks up its gift,
       which he carries on his back, and only a carried gift can be delivered. The arrow points to the
       sleigh until he carries the gift, then to the hut. A delivery bursts a shower of crumbs around
       the hut, their number set from the balance sim. Done when: a test picks up the gift, delivers
       it and reads `crumbs` rise, and the sim's delivering bot fetches first and still loses cocoa on
-      most nights while the dodging bot stays awake.
+      most nights while the dodging bot stays awake. Habit: Subagents. A subagent drew the sprites
+      while the rules took shape, but its own report had checked them only as text; the screenshots
+      caught the gift hidden behind his cap, and four parallel reviewers found a rule copied into five places.
 - [ ] 8. The boss: four deliveries wake the Grumpy General, a giant nutcracker with a fixed,
       learnable pattern (telegraph, charge, open) and a grump bar; pacifying him wins the night.
       Rules: cool-downs between attacks that leave the boss open, each attack signalled the same way
@@ -166,7 +168,9 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       candy cane, and crumbs shaped unlike snow and aura glints. From quest 5's roast: nutcrackers seen
       from the side so a row marching sideways does not slide, and a row that keeps its line after a bump. From quest 7's roast: a glitter burst and a present
       arcing into the chimney on delivery, a glow on the snow round a lit hut, and no hut lit inside a
-      thicket of firs. Measure first: copy `tests/perf.spec.ts` for this page and keep
+      thicket of firs. From quest 7b's roast: the delivery's crumbs arc out of the chimney with a
+      flash, no prop drawn over a lit sleigh, and a plate behind the clock so a Humbug under it
+      does not blur the digits. Measure first: copy `tests/perf.spec.ts` for this page and keep
       200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
 
 ### Layer 5: the road to Santa

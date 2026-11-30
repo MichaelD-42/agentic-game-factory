@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Chimney, DELIVERIES, FIRST, HOLD, REACH, SPREAD } from "./chimneys";
+import { Chimney, DELIVERIES, FIRST, GRAB, HOLD, REACH, SPREAD } from "./chimneys";
 import { random } from "./random";
 import { wichtel, type Wichtel } from "./walk";
 
@@ -11,6 +11,11 @@ function run(c: Chimney, w: Wichtel, clock: number, s: number) {
   const rand = random(1);
   for (let t = 0; t < s; t += STEP) c.step(w, (clock += STEP), RING, rand, STEP);
   return clock;
+}
+
+/** Walks the Wichtel into the lit chimney's sleigh for one step, so he carries its gift. */
+function fetch(c: Chimney, clock: number) {
+  return run(c, wichtel(c.sleighX, c.sleighY), clock, STEP);
 }
 
 test("no chimney is lit before 0:15; then one lights just outside the view", () => {
@@ -25,9 +30,47 @@ test("no chimney is lit before 0:15; then one lights just outside the view", () 
   expect(d).toBeLessThanOrEqual(RING + SPREAD);
 });
 
-test("standing at the edge of the lit chimney's ring for two seconds delivers, a moment less does not", () => {
+test("the sleigh lights with the hut, on the far side of the Wichtel, just outside the view", () => {
+  const c = new Chimney();
+  const w = wichtel(0, 0);
+  run(c, w, 0, FIRST + 0.1);
+  const d = Math.hypot(c.sleighX - w.x, c.sleighY - w.y);
+  expect(d).toBeGreaterThanOrEqual(RING);
+  expect(d).toBeLessThanOrEqual(RING + SPREAD);
+  const hut = Math.atan2(c.y - w.y, c.x - w.x);
+  const sleigh = Math.atan2(c.sleighY - w.y, c.sleighX - w.x);
+  expect(Math.abs(Math.cos(hut - sleigh) + 1)).toBeLessThan(1e-6); // half a turn apart
+  expect(c.carrying).toBe(false);
+});
+
+test("without the gift, standing in the lit chimney delivers nothing", () => {
   const c = new Chimney();
   const clock = run(c, wichtel(0, 0), 0, FIRST + 0.1);
+  run(c, wichtel(c.x, c.y), clock, HOLD + 1);
+  expect(c.delivered).toBe(0);
+  expect(c.lit).toBe(true);
+});
+
+test("walking within reach of the sleigh picks up its gift; a step further off does not", () => {
+  const c = new Chimney();
+  let clock = run(c, wichtel(0, 0), 0, FIRST + 0.1);
+  clock = run(c, wichtel(c.sleighX + GRAB + 1, c.sleighY), clock, 1);
+  expect(c.carrying).toBe(false);
+  run(c, wichtel(c.sleighX + GRAB - 1, c.sleighY), clock, STEP);
+  expect(c.carrying).toBe(true);
+});
+
+test("a delivery uses up the carried gift", () => {
+  const c = new Chimney();
+  const clock = fetch(c, run(c, wichtel(0, 0), 0, FIRST + 0.1));
+  run(c, wichtel(c.x, c.y), clock, HOLD + 0.1);
+  expect(c.delivered).toBe(1);
+  expect(c.carrying).toBe(false);
+});
+
+test("standing at the edge of the lit chimney's ring for two seconds delivers, a moment less does not", () => {
+  const c = new Chimney();
+  const clock = fetch(c, run(c, wichtel(0, 0), 0, FIRST + 0.1));
   const w = wichtel(c.x + REACH - 1, c.y);
   run(c, w, clock, HOLD - 0.1);
   expect(c.delivered).toBe(0);
@@ -38,14 +81,14 @@ test("standing at the edge of the lit chimney's ring for two seconds delivers, a
 
 test("the ring is half as tall as wide, as drawn on the snow: just above it does not count", () => {
   const c = new Chimney();
-  const clock = run(c, wichtel(0, 0), 0, FIRST + 0.1);
+  const clock = fetch(c, run(c, wichtel(0, 0), 0, FIRST + 0.1));
   run(c, wichtel(c.x, c.y - REACH / 2 - 1), clock, HOLD + 0.1);
   expect(c.delivered).toBe(0);
 });
 
 test("stepping out of the chimney starts the two seconds again", () => {
   const c = new Chimney();
-  const clock = run(c, wichtel(0, 0), 0, FIRST + 0.1);
+  const clock = fetch(c, run(c, wichtel(0, 0), 0, FIRST + 0.1));
   run(c, wichtel(c.x, c.y), clock, HOLD - 0.2);
   run(c, wichtel(c.x + 30, c.y), clock + HOLD, 0.1);
   run(c, wichtel(c.x, c.y), clock + HOLD + 0.1, HOLD - 0.2);
@@ -54,16 +97,16 @@ test("stepping out of the chimney starts the two seconds again", () => {
 
 test("after a delivery the next chimney lights at the next minute's 0:15, or at once if that has passed, with nothing held", () => {
   const c = new Chimney();
-  let clock = run(c, wichtel(0, 0), 0, FIRST + 0.1);
+  let clock = fetch(c, run(c, wichtel(0, 0), 0, FIRST + 0.1));
   clock = run(c, wichtel(c.x, c.y), clock, HOLD + 0.1);
   run(c, wichtel(0, 0), clock, 60 + FIRST - clock - 0.2);
   expect(c.lit).toBe(false);
   run(c, wichtel(0, 0), 60 + FIRST - 0.2, 0.3);
   expect(c.lit).toBe(true);
   // Delivered late, past 2:15: the very next step lights the next hut.
+  clock = fetch(c, 200);
   const w = wichtel(c.x, c.y);
   const rand = random(2);
-  clock = 200;
   while (c.delivered === 1) c.step(w, (clock += STEP), RING, rand, STEP);
   c.step(w, clock + STEP, RING, rand, STEP);
   expect(c.lit).toBe(true);
@@ -75,7 +118,7 @@ test("after four deliveries no chimney lights", () => {
   let clock = 0;
   while (c.delivered < DELIVERIES && clock < 600) {
     clock = run(c, wichtel(0, 0), clock, 1);
-    if (c.lit) clock = run(c, wichtel(c.x, c.y), clock, HOLD + 0.1);
+    if (c.lit) clock = run(c, wichtel(c.x, c.y), fetch(c, clock), HOLD + 0.1);
   }
   expect(c.delivered).toBe(DELIVERIES);
   run(c, wichtel(0, 0), clock, 120);

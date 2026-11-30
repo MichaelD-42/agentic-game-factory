@@ -11,6 +11,9 @@ export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
 export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
 const BODY = 6; // px: the Wichtel's body for bumps
 const FIRST = 3; // Humbugs on the ring when the night starts
+export const SHOWER = 12; // crumbs a delivery scatters around the hut; set from the balance sim
+export const CHEER = 1; // s after a delivery before a full joy bar opens the cards, so the shower is seen
+export const SCATTER = 72; // px out from the hut the shower lands at most, half of it beyond his pull, so it lies there to be seen
 const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const SETTLE = 0.86; // share of the shove left after each 60 Hz step
 
@@ -42,6 +45,7 @@ export type Night = {
   joy: number; // crumbs towards the next level-up
   offer: Upgrade[]; // the open level-up's cards; while any is open the night waits
   chimney: Chimney;
+  cheer: number; // s left in which a delivery's shower holds back the cards
 };
 
 export function night(seed: number, ring: number): Night {
@@ -72,6 +76,7 @@ export function night(seed: number, ring: number): Night {
     joy: 0,
     offer: [],
     chimney: new Chimney(),
+    cheer: 0,
   };
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
@@ -96,11 +101,26 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.crumbs += caught;
   n.joy += caught;
   n.safe = Math.max(0, n.safe - dt);
+  n.cheer = Math.max(0, n.cheer - dt);
   bump(n);
-  if (!n.asleep) n.chimney.step(w, n.clock, n.ring, n.rand, dt); // asleep, no delivery lands unseen
-  if (n.asleep || n.joy < joyFor(n.level)) return;
+  if (!n.asleep) deliver(n, dt); // asleep, no delivery lands unseen
+  if (n.asleep || n.cheer > 0 || n.joy < joyFor(n.level)) return;
   n.joy -= joyFor(n.level);
   levelUp(n);
+}
+
+/** Steps the chimney; a delivery showers crumbs around the hut. */
+function deliver(n: Night, dt: number) {
+  const c = n.chimney;
+  const delivered = c.delivered;
+  c.step(n.wichtel, n.clock, n.ring, n.rand, dt);
+  if (c.delivered === delivered) return;
+  n.cheer = CHEER;
+  for (let i = 0; i < SHOWER; i++) {
+    const angle = (i / SHOWER) * Math.PI * 2;
+    const d = SCATTER * (1 / 3 + (2 / 3) * n.rand());
+    n.dropped.drop(c.x + Math.cos(angle) * d, c.y + Math.sin(angle) * d);
+  }
 }
 
 /** Takes card k of the open offer and lets the night go on. */

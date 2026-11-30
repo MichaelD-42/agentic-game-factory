@@ -21,6 +21,8 @@ const BLINK = 0.1; // s per blink while a bump keeps him safe
 const HIT = 0.15; // s the Wichtel flashes red after a bump: only him, never the whole screen
 const DOZE = 700; // ms he lies asleep in the snow before the night pauses
 const HIT_STOP = 0.07; // s the night freezes on a bump, so the hit lands
+const BACK_X = 8; // px behind his middle the carried gift sits
+const BACK_Y = 4; // px above his feet
 
 export class NightScene extends Phaser.Scene {
   night!: Night;
@@ -28,6 +30,7 @@ export class NightScene extends Phaser.Scene {
   private forest!: Forest;
   private prints!: Prints;
   private sprite!: Phaser.GameObjects.Image;
+  private gift!: Phaser.GameObjects.Image;
   private shadow!: Phaser.GameObjects.Image;
   private crowd!: Crowd;
   private treats!: Treats;
@@ -65,6 +68,7 @@ export class NightScene extends Phaser.Scene {
     this.prints = new Prints(this);
     this.hut = new Hut(this);
     this.shadow = this.add.image(w.x, w.y, "shadow").setAlpha(0.6);
+    this.gift = this.add.image(w.x, w.y, "gift").setOrigin(0.5, 1).setVisible(false);
     this.sprite = this.add.image(w.x, w.y, "wichtel-idle").setOrigin(0.5, 1);
     this.crowd = new Crowd(this);
     this.treats = new Treats(this);
@@ -81,6 +85,7 @@ export class NightScene extends Phaser.Scene {
     const w = n.wichtel;
     const cocoa = n.cocoa;
     const delivered = n.chimney.delivered;
+    const carrying = n.chimney.carrying;
     controls.read();
     n.ring = this.ring();
     this.frozen = Math.max(0, this.frozen - delta / 1000);
@@ -90,7 +95,9 @@ export class NightScene extends Phaser.Scene {
       this.lag -= STEP;
     }
     if (n.cocoa < cocoa) this.bumped();
-    if (n.chimney.delivered > delivered) this.squash(0.75, 1.3); // stretched up with joy
+    if (n.chimney.delivered > delivered)
+      this.squash(0.75, 1.3); // stretched up with joy
+    else if (n.chimney.carrying && !carrying) this.squash(1.2, 0.85); // the gift's weight on his back
     const t = this.lag / STEP;
     const x = Phaser.Math.Linear(w.prevX, w.x, t);
     const y = Phaser.Math.Linear(w.prevY, w.y, t);
@@ -119,6 +126,7 @@ export class NightScene extends Phaser.Scene {
   private doze(x: number, y: number) {
     this.dozing = true;
     this.sprite.setVisible(false); // the sleepy scene draws him asleep, above its dim
+    this.gift.setVisible(false);
     const cam = this.cameras.main;
     // The sleepy scene runs from now, so the Zzz keeps floating once the night pauses.
     this.scene.launch("sleepy", {
@@ -150,6 +158,17 @@ export class NightScene extends Phaser.Scene {
     this.tweens.add({ targets: this.sprite, scaleX: 1, scaleY: 1, duration: 220, ease: "Back.easeOut" });
   }
 
+  /** The gift on his back while he carries one, at (x, y) his feet this frame: it blinks and flashes with him. */
+  private carry(x: number, y: number, hit: boolean) {
+    this.gift
+      .setVisible(this.night.chimney.carrying)
+      .setPosition(x - this.wichtel.facing * BACK_X, y - BACK_Y)
+      .setDepth(this.sprite.depth - 0.5) // behind him
+      .setAlpha(this.sprite.alpha);
+    if (hit) this.gift.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
+    else this.gift.clearTint();
+  }
+
   private draw(x: number, y: number, delta: number, top: number) {
     if (this.dozing) return;
     const { safe } = this.night;
@@ -158,14 +177,17 @@ export class NightScene extends Phaser.Scene {
     this.idle = moving ? 0 : this.idle + delta / 1000;
     const stride = moving && Math.floor(this.walked / STRIDE) % 2 === 0;
     const nod = !moving && Math.floor(this.idle / NOD) % 2 === 1;
+    const lift = stride ? BOB : 0;
     this.sprite
-      .setPosition(x, y - (stride ? BOB : 0))
+      .setPosition(x, y - lift)
       .setTexture(stride ? "wichtel-stride" : nod ? "wichtel-bob" : "wichtel-idle")
       .setFlipX(this.wichtel.facing < 0)
       .setAlpha(Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1)
       .setDepth(y - top + (safe > 0 ? 1000 : 0)); // safe, he stays in sight above the crowd
-    if (safe > SAFE - HIT) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
+    const hit = safe > SAFE - HIT;
+    if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
     else this.sprite.clearTint();
+    this.carry(x, y - lift, hit);
     this.shadow.setPosition(x, y).setDepth(-1e5 + 1);
     this.prints.follow(x, y, y - top, delta);
   }
