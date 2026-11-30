@@ -103,6 +103,14 @@ test("an untracked file outside a game runs every browser test", () => {
   expect(browserSpecs(repo("examples/silent-night/main.ts\0", "playwright.config.ts\0"))).toBeUndefined();
 });
 
+test("a sandbox's device mount over a protected path is no untracked file", () => {
+  // The Claude Code sandbox mounts a character device over each protected path that does not exist, such as .bashrc.
+  expect(browserSpecs(repo("examples/silent-night/main.ts\0", "/dev/null\0"))).toEqual([
+    "tests/boot.spec.ts",
+    "examples/silent-night/",
+  ]);
+});
+
 test("no change, or a Git error, runs every browser test", () => {
   expect(browserSpecs(repo(""))).toBeUndefined();
   expect(

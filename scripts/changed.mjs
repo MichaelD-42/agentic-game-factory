@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { git, paths } from "./process.mjs";
 
 /** @type {[RegExp, string[]][]} */
@@ -51,7 +52,10 @@ export function browserSpecs(readGit = git) {
     const base = readGit(["merge-base", "HEAD", "origin/HEAD"]).trim();
     files = [
       ...paths(readGit(["diff", "--name-only", "--no-renames", "-z", base, "--"])),
-      ...paths(readGit(["ls-files", "-z", "--others", "--exclude-standard"])),
+      // The sandbox mounts a character device over each protected path that does not exist: no file of the checkout.
+      ...paths(readGit(["ls-files", "-z", "--others", "--exclude-standard"])).filter(
+        (file) => !statSync(file, { throwIfNoEntry: false })?.isCharacterDevice(),
+      ),
     ];
   } catch {
     return all("Git could not list the paths changed since origin/HEAD");
