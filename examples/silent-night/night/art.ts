@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { GRUMP } from "./horde";
 import { humbugs } from "./humbugs";
 import { woods } from "./woods";
 
@@ -31,6 +32,10 @@ const PALETTE: Record<string, string> = {
   J: "#5c566b",
   q: "#8a7458", // brown Humbug
   Q: "#66553f",
+  z: "#f472b6", // calmed Humbug, glitter pink
+  Z: "#c94f92",
+  u: "#d9a066", // cookie, gingerbread
+  y: "#fde68a", // crumb, candle yellow, so loot reads on snow
   m: "#c8423b", // mug, the cap's red
   C: "#6b3e26", // cocoa
 };
@@ -67,6 +72,21 @@ const LEGS = {
 };
 
 const MUG = [".kkkkk...", "kCCCCCk..", "kmmmmmkkk", "kmwmmmk.k", "kmwmmmkkk", "kmmmmmk..", ".kkkkk..."];
+
+const COOKIE = ["..kkk..", ".kuuuk.", "kuCuuuk", "kuuuCuk", "kuCuuuk", ".kuuuk.", "..kkk.."];
+const CRUMB = ["..k..", ".kyk.", "kyyuk", ".kuk.", "..k.."]; // a glinting diamond, unlike the round cookie
+const HEAP = [".kk....", "kuuk...", "kuukkk.", ".kkuuuk", "..kuuuk", "...kkk."]; // the HUD's crumbs, a small heap
+
+/** The grump bar for each count of hits left below full, `bar-<left>`: a red fill on a dark track. */
+function bars(grump: number): [string, string[]][] {
+  const edge = "k".repeat(10);
+  const bars: [string, string[]][] = [];
+  for (let left = 1; left < grump; left++) {
+    const fill = Math.round((8 * left) / grump);
+    bars.push([`bar-${left}`, [edge, `k${"r".repeat(fill)}${"o".repeat(8 - fill)}k`, edge]]);
+  }
+  return bars;
+}
 
 const PRINT = ["lp", "pl"]; // one boot's dent, the size of his 2 px boots
 const SHADOW = ["..oooooooo..", "oooooooooooo", "..oooooooo.."];
@@ -149,6 +169,10 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
     MUG.map((row) => row.replace(/[Cmw]/g, ".").replace(/k/g, "l")),
   );
   draw(scene, "print", PRINT);
+  draw(scene, "cookie", COOKIE);
+  draw(scene, "crumb", CRUMB);
+  draw(scene, "heap", HEAP);
+  for (const [key, rows] of bars(GRUMP)) draw(scene, key, rows);
   draw(scene, "puff", PUFF);
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);

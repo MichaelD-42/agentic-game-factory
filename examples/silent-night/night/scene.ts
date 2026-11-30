@@ -3,6 +3,7 @@ import { bake } from "./art";
 import { Forest } from "./forest";
 import { Prints } from "./prints";
 import { Crowd } from "./crowd";
+import { Treats } from "./treats";
 import { Hud } from "./hud";
 import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
@@ -26,6 +27,7 @@ export class NightScene extends Phaser.Scene {
   private sprite!: Phaser.GameObjects.Image;
   private shadow!: Phaser.GameObjects.Image;
   private crowd!: Crowd;
+  private treats!: Treats;
   private hud!: Hud;
   private dozing = false;
   private lag = 0;
@@ -59,6 +61,7 @@ export class NightScene extends Phaser.Scene {
     this.shadow = this.add.image(w.x, w.y, "shadow").setAlpha(0.6);
     this.sprite = this.add.image(w.x, w.y, "wichtel-idle").setOrigin(0.5, 1);
     this.crowd = new Crowd(this);
+    this.treats = new Treats(this);
     this.hud = new Hud(this);
     this.controls = new Controls(this);
     const cam = this.cameras.main;
@@ -92,6 +95,8 @@ export class NightScene extends Phaser.Scene {
     this.forest.follow(cam, x, y);
     this.draw(Math.round(x), Math.round(y), delta, cam.scrollY);
     this.crowd.draw(n.horde, x, time / 1000, cam.scrollY);
+    this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
+    this.hud.crumbs(n.crumbs);
     if (n.asleep && !this.dozing) this.doze(x, y);
   }
 

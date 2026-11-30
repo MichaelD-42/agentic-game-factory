@@ -1,14 +1,16 @@
 import Phaser from "phaser";
 import { COCOA } from "./night";
 
-/** Cocoa mugs top left, fixed to the screen. */
+/** Cocoa mugs top left, fixed to the screen, and the night's crumbs under them. */
 export class Hud {
   private readonly mugs: Phaser.GameObjects.Image[] = [];
+  private readonly count: Phaser.GameObjects.Text;
+  private shown = 0;
 
   constructor(scene: Phaser.Scene) {
-    // A plate under the mugs, so they read over dark firs at the screen's edge.
+    // A plate under the mugs and the crumbs, so they read over dark firs at the screen's edge.
     scene.add
-      .rectangle(2, 2, COCOA * 11 + 6, 15, 0x0b1118, 0.8)
+      .rectangle(2, 2, COCOA * 11 + 6, 27, 0x0b1118, 0.8)
       .setOrigin(0)
       .setStrokeStyle(1, 0x6d84a8)
       .setScrollFactor(0)
@@ -22,6 +24,18 @@ export class Hud {
           .setDepth(1e5),
       );
     }
+    scene.add.image(6, 18, "heap").setOrigin(0).setScrollFactor(0).setDepth(1e5);
+    this.count = scene.add
+      .text(16, 18, "0", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
+      .setScrollFactor(0)
+      .setDepth(1e5);
+  }
+
+  /** The crumb count, rewritten only when it changes, so a frame builds no string. */
+  crumbs(crumbs: number) {
+    if (crumbs === this.shown) return;
+    this.shown = crumbs;
+    this.count.setText(String(crumbs));
   }
 
   show(cocoa: number) {

@@ -1,14 +1,17 @@
 import Phaser from "phaser";
-import { MAX, type Horde } from "./horde";
+import { GRUMP, MAX, type Horde } from "./horde";
 import { VARIANTS } from "./humbugs";
 
 const WADDLE = 0.2; // s per waddle frame
+const BAR_Y = 15; // px above the feet the grump bar floats, just over the head
+const BARS = Array.from({ length: GRUMP }, (_, left) => `bar-${left}`); // texture keys by hits left, made once
 
 /** Draws the horde: one image per pool slot, made once, shown while its Humbug is alive. */
 export class Crowd {
   private readonly images: Phaser.GameObjects.Image[] = [];
   private readonly shadows: Phaser.GameObjects.Image[] = [];
-  private readonly looks: [string, string][] = []; // each slot's look in both waddle frames, built once
+  private readonly bars: Phaser.GameObjects.Image[] = [];
+  private readonly looks: string[][] = []; // each slot's looks, built once: two grumpy waddle frames, then two calm
 
   constructor(scene: Phaser.Scene) {
     for (let i = 0; i < MAX; i++) {
@@ -19,8 +22,9 @@ export class Crowd {
           .setDepth(-1e5 + 1),
       );
       const v = (i * 7) % VARIANTS; // a stride coprime to VARIANTS, so neighbouring slots look different
-      this.looks.push([`humbug-${v}-0`, `humbug-${v}-1`]);
+      this.looks.push([`humbug-${v}-0`, `humbug-${v}-1`, `humbug-${v}-0-calm`, `humbug-${v}-1-calm`]);
       this.images.push(scene.add.image(0, 0, this.looks[i][0]).setOrigin(0.5, 1));
+      this.bars.push(scene.add.image(0, 0, "bar-1").setVisible(false));
     }
   }
 
@@ -28,17 +32,28 @@ export class Crowd {
   draw(horde: Horde, wx: number, time: number, top: number) {
     for (let i = 0; i < MAX; i++) {
       const image = this.images[i];
+      const bar = this.bars[i];
+      const hurt = horde.grumpy(i) && horde.grump[i] < GRUMP;
       image.setVisible(horde.alive[i] === 1);
       this.shadows[i].setVisible(horde.alive[i] === 1);
+      bar.setVisible(hurt);
       if (!horde.alive[i]) continue;
       const x = Math.round(horde.x[i]);
       const y = Math.round(horde.y[i]);
       const frame = (Math.floor(time / WADDLE) + i) % 2; // neighbours out of step, so a crowd shuffles
+      const calm = horde.calm[i] > 0;
       image
         .setPosition(x, y)
-        .setTexture(this.looks[i][frame])
-        .setFlipX(x > wx)
+        .setTexture(this.looks[i][frame + (calm ? 2 : 0)])
+        .setFlipX(calm ? x < wx : x > wx) // a calm one faces the way it waddles, away from him
         .setDepth(y - top);
+      if (horde.flash[i] > 0) image.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+      else image.clearTint();
+      if (hurt)
+        bar
+          .setPosition(x, y - BAR_Y)
+          .setTexture(BARS[horde.grump[i]])
+          .setDepth(y - top + 0.5);
       this.shadows[i].setPosition(x, y);
     }
   }

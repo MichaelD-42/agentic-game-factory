@@ -93,9 +93,11 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       test stands still and reads cocoa fall and the sleepy state. Habit: Test first. Each rule's
       failing test caught a real slip (a test reading the wrong slot, a held key skipping the sleepy screen), and one test
       had to be re-broken on purpose to prove it still guarded its rule.
-- [ ] 3. Cookies throw themselves at the nearest grump; a hit lowers its grump bar, and an empty bar
+- [x] 3. Cookies throw themselves at the nearest grump; a hit lowers its grump bar, and an empty bar
       turns it pink and smiling and drops a crumb; crumbs fly to the Wichtel nearby. Done when: a
-      test reads `pacified` and `crumbs` rise.
+      test reads `pacified` and `crumbs` rise. Habit: Context hygiene. A fresh conversation rebuilt
+      the whole quest from `GAME.md` and `CLAUDE.md` alone, and the roaster's blind play caught what
+      the rules tests could not: the night is over in under a minute.
 - [ ] 4. A full joy bar pauses the night for three upgrade cards: cookie count, power, cooldown, and
       two new gifts (a glitter aura, a candy-cane boomerang); at most four gifts. Done when: a unit
       test proves every offer is legal, and a test levels up, picks a card and reads its effect.

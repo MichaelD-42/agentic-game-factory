@@ -1,4 +1,5 @@
 import { Horde, RADIUS, SPEED } from "./horde";
+import { Cookies, Crumbs } from "./cookies";
 import { random, type Random } from "./random";
 import { walk, wichtel, type Wichtel } from "./walk";
 
@@ -22,6 +23,10 @@ export type Night = {
   rand: Random;
   shoveX: number; // px/s the last bump still pushes the Wichtel
   shoveY: number;
+  cookies: Cookies;
+  dropped: Crumbs; // crumbs lying in the snow
+  pacified: number; // Humbugs calmed this night
+  crumbs: number; // crumbs the Wichtel picked up this night
 };
 
 export function night(seed: number, ring: number): Night {
@@ -36,6 +41,10 @@ export function night(seed: number, ring: number): Night {
     rand: random(seed),
     shoveX: 0,
     shoveY: 0,
+    cookies: new Cookies(),
+    dropped: new Crumbs(),
+    pacified: 0,
+    crumbs: 0,
   };
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
@@ -56,6 +65,8 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
     n.spawnIn += SPAWN_EVERY;
   }
   horde.step(w.x, w.y, dt, n.ring, n.rand);
+  n.pacified += n.cookies.step(w, horde, n.dropped, dt);
+  n.crumbs += n.dropped.step(w, dt);
   n.safe = Math.max(0, n.safe - dt);
   bump(n);
 }
@@ -69,13 +80,13 @@ function bump(n: Night) {
   const { horde, wichtel: w } = n;
   for (let i = 0; i < horde.x.length; i++) {
     const d = dist(n, i);
-    if (!horde.alive[i] || d >= BODY + RADIUS) continue;
+    if (!horde.grumpy(i) || d >= BODY + RADIUS) continue;
     n.shoveX = d > 0 ? ((w.x - horde.x[i]) / d) * SHOVE : -SHOVE; // away from the Humbug
     n.shoveY = d > 0 ? ((w.y - horde.y[i]) / d) * SHOVE : 0;
     n.cocoa--;
     n.safe = SAFE;
     if (n.cocoa === 0) n.asleep = true;
-    for (let j = 0; j < horde.x.length; j++) if (horde.alive[j] && dist(n, j) < CROWD) knock(n, j);
+    for (let j = 0; j < horde.x.length; j++) if (horde.grumpy(j) && dist(n, j) < CROWD) knock(n, j);
     return;
   }
 }

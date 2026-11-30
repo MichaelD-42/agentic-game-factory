@@ -38,17 +38,27 @@ const WEAR: Record<number, string>[] = [
   { 0: "...kRRRRk...", 1: "..kRhhhhRk..", 4: "rhhhwkhhwkhr", 5: "rhhhhhhhhhHr" }, // earmuffs
 ];
 
+/** A calmed Humbug's face, inside the outline: eyebrows gone, eyes closed in two happy arcs, the frown turned up. */
+const SMILE: Record<number, string> = { 3: "khhkhhhkhk", 4: "hhkhkhkhkh", 6: "hhhkhhhhkH", 7: "hhhhkkkkhH" };
+
 export const VARIANTS = FURS.length * FACES.length * WEAR.length;
 
-/** Every Humbug look in both waddle frames, as [texture key, rows]: `humbug-<variant>-<frame>`. */
+/** Every Humbug look in both waddle frames, grumpy and calmed, as [texture key, rows]:
+ * `humbug-<variant>-<frame>` and, pink and smiling, `humbug-<variant>-<frame>-calm`. */
 export function humbugs(): [string, string[]][] {
   const sprites: [string, string[]][] = [];
   for (let v = 0; v < VARIANTS; v++) {
     const [fur, shade] = FURS[v % FURS.length];
     const face = FACES[Math.floor(v / FURS.length) % FACES.length];
     const wear = WEAR[Math.floor(v / (FURS.length * FACES.length))];
-    const rows = BODY.map((row, y) => (wear[y] ?? face[y] ?? row).replace(/h/g, fur).replace(/H/g, shade));
-    WADDLE.forEach((feet, frame) => sprites.push([`humbug-${v}-${frame}`, [...rows, ...feet]]));
+    const grumpy = BODY.map((row, y) => wear[y] ?? face[y] ?? row);
+    const calm = grumpy.map((row, y) => (SMILE[y] ? row[0] + SMILE[y] + row[11] : row));
+    const tint = (rows: string[], a: string, b: string) =>
+      rows.map((row) => row.replace(/h/g, a).replace(/H/g, b));
+    WADDLE.forEach((feet, frame) => {
+      sprites.push([`humbug-${v}-${frame}`, [...tint(grumpy, fur, shade), ...feet]]);
+      sprites.push([`humbug-${v}-${frame}-calm`, [...tint(calm, "z", "Z"), ...feet]]);
+    });
   }
   return sprites;
 }
