@@ -119,6 +119,13 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       person's call: standing in chimneys, not faster grumps, is what makes moving cost). Habit: The agent checks its own work. Every test
       passed while the screenshots showed a hut hidden behind the Wichtel, an arrow lost beside the
       clock and a hold bar on the roof, and a control shot settled a guessed cause before any fix.
+- [ ] 7b. Gifts to deliver (the person's idea after quest 7): when a hut lights, a crashed sleigh
+      lights too, on the far side of the Wichtel from the hut; walking into it picks up its gift,
+      which he carries on his back, and only a carried gift can be delivered. The arrow points to the
+      sleigh until he carries the gift, then to the hut. A delivery bursts a shower of crumbs around
+      the hut, their number set from the balance sim. Done when: a test picks up the gift, delivers
+      it and reads `crumbs` rise, and the sim's delivering bot fetches first and still loses cocoa on
+      most nights while the dodging bot stays awake.
 - [ ] 8. The boss: four deliveries wake the Grumpy General, a giant nutcracker with a fixed,
       learnable pattern (telegraph, charge, open) and a grump bar; pacifying him wins the night.
       Rules: cool-downs between attacks that leave the boss open, each attack signalled the same way
