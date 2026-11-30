@@ -115,7 +115,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       bots showed what hand play hid: the dodger loses no cocoa even against a 10-a-second horde.
 - [ ] 7. Deliveries: chimneys light up one at a time; standing in one for two seconds delivers, the
       HUD counts 0/4, an arrow points to the lit chimney. Done when: a test walks to the chimney
-      and reads `delivered` rise.
+      and reads `delivered` rise, and the balance sim's delivering bot loses cocoa on most seeds (the
+      person's call: standing in chimneys, not faster grumps, is what makes moving cost).
 - [ ] 8. The boss: four deliveries wake the Grumpy General, a giant nutcracker with a fixed,
       learnable pattern (telegraph, charge, open) and a grump bar; pacifying him wins the night.
       Rules: cool-downs between attacks that leave the boss open, each attack signalled the same way
