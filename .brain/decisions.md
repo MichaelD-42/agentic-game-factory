@@ -21,3 +21,8 @@ Build the smallest playable version first and add layers around it, extending wh
 ## 2026-11-29: Browser tests use the GPU
 
 With CPU software rendering in 14 parallel browsers, the example's tests timed out on a machine well able to run a 2D pixel game. The person chose GPU rendering for the tests. Lost: capping Playwright workers.
+
+## 2026-11-30: Chimney deliveries, not faster grumps, make moving cost in Silent Night
+
+The balance sim showed a dodging bot loses no cocoa in 5 minutes, because Humbugs walk 40 px/s against the Wichtel's 90. The person chose to keep the speeds and let quest 7's two-second chimney stands bring the danger, checked by a
+delivering bot in the sim. Lost: until quest 7 ships, a player who keeps moving cannot lose.
