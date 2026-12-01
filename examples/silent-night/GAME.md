@@ -191,3 +191,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 - [ ] 19. Night 5, the ice castle: the Humbug King, a three-phase pacify fight, Santa freed and the
       ending. Done when: a test wins night 5 and reads the ending.
 - [ ] 20. (bonus) Gift evolutions, Banish and an opt-in Frost difficulty for more crumbs.
+- [ ] 21. Harder nights (the person's play after quest 8: way too easy overall). Make the balance sim
+      the judge first: a skilled bot that dodges, delivers and fights the General must lose cocoa on
+      most nights and sometimes fall asleep, then retune the waves, the General and the gifts against
+      it. Done when: the sim's new asserts pass and the person calls a night a challenge.

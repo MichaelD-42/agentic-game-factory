@@ -2,6 +2,7 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
+- [ ] Silent Night quest 21: harder nights; the person found the game way too easy after quest 8.
 - [ ] Silent Night quest 9: share it on GitHub Pages.
 - [ ] Silent Night quest 10: the hut keeps crumbs across nights, saved in localStorage.
 - [ ] Silent Night quest 11: four hut upgrades.
