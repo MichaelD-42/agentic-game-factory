@@ -145,10 +145,12 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 
 ### Layer 3: the hut
 
-- [ ] 10. The hut: after every night, won or asleep, the hut shows the crumbs kept; a door starts the
+- [x] 10. The hut: after every night, won or asleep, the hut shows the crumbs kept; a door starts the
       next night. Crumbs save in `localStorage`, read in `try`/`catch` with a fresh start as the
       fallback ([MDNStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)).
-      Done when: a test falls asleep, reloads and reads the crumbs back.
+      Done when: a test falls asleep, reloads and reads the crumbs back. Habit: CLAUDE.md as memory.
+      Writing the save format and the screen order down caught two notes the hut had already made
+      false, and the roaster found what no test could: a reload that opened on a bare night hid the save.
 - [ ] 11. Four hut upgrades in small steps (warmer cocoa, magnet mittens, quick boots, a fourth card).
       Done when: a test buys one, starts a night and reads the effect.
 - [ ] 12. The story: a short intro (the Humbug King traps Santa's joy in a snow globe), and the first
@@ -177,7 +179,10 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       glitter burst, flash and shake land the win; a "The Grumpy General wakes!" shout and the edge
       arrow on him while he is off screen; a charge hit that shakes harder than a Humbug's and a
       leaning charge frame with snow puffs; and the balance sim's delivering bot fights him, pinning
-      the fight at 20 to 40 s with the upgrades a real night has. Measure first: copy `tests/perf.spec.ts` for this page and keep
+      the fight at 20 to 40 s with the upgrades a real night has. From quest 10's roast: the hut shows "+N tonight"
+      above the total and counts it up, its door glows in candle yellow and the Wichtel steps through
+      it, a fade between the end screens and the hut, and the crumbs still lying in the snow at a win
+      swept to him and counted. Measure first: copy `tests/perf.spec.ts` for this page and keep
       200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
 
 ### Layer 5: the road to Santa

@@ -11,7 +11,7 @@
 - Tests reach state through `window.game.scene.getScene("night")` (public `night`: Wichtel, horde, cocoa).
 - Trees never block the Wichtel: the field stays open, as in the reference survivors-likes.
 - Humbugs: a 200-slot typed-array pool (`night/horde.ts`), spawned on a ring of half the view's diagonal plus 16 px, back to the ring past twice that, 40 px/s.
-- Cocoa: 5 mugs; a bump costs one, shoves him and clears 24 px, then 1 s safe (the person's choice); at 0 the `sleepy` scene starts a fresh, randomly seeded night.
+- Cocoa: 5 mugs; a bump costs one, shoves him and clears 24 px, then 1 s safe (the person's choice); at 0 the `sleepy` scene shows; a key opens the hut.
 - Cookies: every 0.7 s at the nearest grump within 160 px, 180 px/s (`night/cookies.ts`); two calm a Humbug, which waddles off pink and frees its slot after 2.5 s.
 - Crumbs: a calmed grump drops one; within 48 px it flies to him and counts (`night.crumbs`); the 200-slot pool drops the oldest when full.
 - Spawns: the table in `night/waves.ts`, one row per minute, the last held; nutcracker rows from minute 2 aim within 40 px of the Wichtel (the night's first 60 to 80 px, a warning) and leave the pool past twice the ring; from minute 3 every fourth row and one Humbug in four come from where he walks.
@@ -31,4 +31,6 @@
 - 40 grump points: 21 to 31 s at base tiers in the roast; unmeasured with a real night's upgrades (quest 15).
 - Humbugs give way to him: crowding pushes only them, and a costly bump's knock skips him, so his charge keeps the telegraphed line.
 - On 30 seeds (2026-12-01) the delivering bot still loses cocoa on 58 of 60 nights; the other 2 it wins at full cocoa, so the sim's `play` also stops at `won`.
-- Pacifying him sets `night.won`; the night stops on that step, before bumps, deliveries or cards; he smiles for 1.2 s, then the `won` scene; a key starts a fresh night until the hut (quest 10). Hit flashes still fade on a stopped night (`horde.fade`).
+- Pacifying him sets `night.won`; the night stops on that step, before bumps, deliveries or cards; he smiles for 1.2 s, then the `won` scene; a key opens the hut. Hit flashes still fade on a stopped night (`horde.fade`).
+- Screens: the game opens on the hut when crumbs are saved, else on a night (`main.ts`); `sleepy` or `won`, then a key, then the `home` hut (`home/scene.ts`), whose key or tap starts a fresh, randomly seeded night. Each goes through `endCard` in `night/sleepy.ts`, which takes one start per screen (Phaser 4.2.1 can run a frame's key events twice). The hut is drawn at 1x on the night's snow, so it keeps the art grid (roast, 2026-12-01).
+- Save: one `localStorage` entry `silent-night`, JSON `{ crumbs }` (`home/stash.ts`); `parse` turns anything missing, corrupt or impossible into 0. A night adds its crumbs once, on the first frame it is asleep or won (`NightScene.update()`); blocked storage only skips the save. A new field (quest 11's upgrades) goes into the same object.

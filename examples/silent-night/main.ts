@@ -4,6 +4,8 @@ import { NightScene } from "./night/scene";
 import { SleepyScene } from "./night/sleepy";
 import { CardsScene } from "./night/cards";
 import { WonScene } from "./night/won";
+import { HomeScene } from "./home/scene";
+import { kept } from "./home/stash";
 import { ART_H, ART_W, zoomFor } from "./view";
 
 // Before the first text, or Phaser draws a fallback font; a failed load still starts the game.
@@ -16,7 +18,11 @@ const game = new Phaser.Game({
   pixelArt: true,
   backgroundColor: "#0b1118",
   scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [NightScene, SleepyScene, CardsScene, WonScene],
+  // A player with crumbs saved opens on the hut, so the save shows; a new player opens on a night.
+  scene:
+    kept() > 0
+      ? [HomeScene, NightScene, SleepyScene, CardsScene, WonScene]
+      : [NightScene, SleepyScene, CardsScene, WonScene, HomeScene],
 });
 
 // One backing pixel per art pixel, scaled by CSS to a whole number of device pixels, so every art

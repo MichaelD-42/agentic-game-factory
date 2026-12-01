@@ -11,6 +11,7 @@ import { Shine } from "./shine";
 import { joyFor } from "./gifts";
 import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
+import { keep } from "../home/stash";
 
 const STEP = 1 / 60; // s: the simulation's fixed step, drawn between steps on any display rate
 const STRIDE = 0.14; // s per walk frame
@@ -124,9 +125,16 @@ export class NightScene extends Phaser.Scene {
     this.hud.clock(n.clock);
     this.hud.deliveries(n.chimney.delivered);
     this.hud.joy(n.joy, joyFor(n.level));
-    if (n.asleep && !this.dozing) this.doze(x, y);
-    if (n.won && !this.cheering) this.cheer();
+    if (!this.dozing && !this.cheering) this.end(x, y);
     if (n.offer.length > 0) this.cards();
+  }
+
+  /** The night's first frame asleep or won keeps its crumbs, once however it ends, and plays its end. */
+  private end(x: number, y: number) {
+    const n = this.night;
+    if (n.asleep || n.won) keep(n.crumbs);
+    if (n.asleep) this.doze(x, y);
+    if (n.won) this.cheer();
   }
 
   /** The last bump lays him in the snow; the sleepy screen follows once its shake has played. */

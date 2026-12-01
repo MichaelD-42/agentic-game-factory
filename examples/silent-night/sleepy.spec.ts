@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import "../../tests/game";
 import type { NightScene } from "./night/scene";
 
-test("the last bump puts the Wichtel to sleep, and a key starts a fresh night", async ({ page }) => {
+test("the last bump puts the Wichtel to sleep, and a key opens the hut", async ({ page }) => {
   await page.goto("/examples/silent-night/");
   await page.waitForFunction(() => window.game?.scene.isActive("night"));
   await page.evaluate(() => {
@@ -14,9 +14,8 @@ test("the last bump puts the Wichtel to sleep, and a key starts a fresh night", 
   await page.waitForTimeout(1500); // the sleepy screen ignores keys for a moment, so a held arrow can't skip it
   await page.keyboard.press("Space");
   await page.waitForFunction(
-    () => window.game.scene.isActive("night") && !window.game.scene.isActive("sleepy"),
+    () => window.game.scene.isActive("home") && !window.game.scene.isActive("sleepy"),
   );
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.cocoa)).toBe(5);
 });
 
 test("an arrow held through the last bump does not skip the sleepy screen", async ({ page }) => {

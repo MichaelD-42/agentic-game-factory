@@ -9,8 +9,14 @@ const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
 
 type Sleeper = { x: number; y: number; facing: number };
 
-/** An end screen's dim and three lines, [text, colour], over the paused night; after `deaf` ms a fresh key or a tap starts a new night. */
-export function endCard(scene: Phaser.Scene, alpha: number, lines: [string, string][], deaf: number) {
+/** A screen's dim and three lines, [text, colour]; after `deaf` ms a fresh key or a tap stops the night under it and starts `next`. */
+export function endCard(
+  scene: Phaser.Scene,
+  alpha: number,
+  lines: [string, string][],
+  deaf: number,
+  next: string,
+) {
   const dim = scene.add.rectangle(0, 0, 1, 1, 0x0b1118, alpha).setOrigin(0);
   const text = scene.add.container(
     0,
@@ -28,9 +34,12 @@ export function endCard(scene: Phaser.Scene, alpha: number, lines: [string, stri
   scene.scale.on("resize", layout);
   scene.events.once("shutdown", () => scene.scale.off("resize", layout));
   scene.time.delayedCall(deaf, () => {
+    let gone = false; // Phaser 4.2.1 can run a frame's key events twice, and a key and a tap can share a frame
     const again = () => {
-      scene.scene.stop();
-      scene.scene.start("night");
+      if (gone) return;
+      gone = true;
+      scene.scene.stop("night");
+      scene.scene.start(next);
     };
     // A held key auto-repeats keydown: only a fresh press counts.
     scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => event.repeat || again());
@@ -39,7 +48,7 @@ export function endCard(scene: Phaser.Scene, alpha: number, lines: [string, stri
   return { dim, text };
 }
 
-/** Over the paused night: the Wichtel is too sleepy, an elf carries him home; a new key or a tap starts afresh. */
+/** Over the paused night: the Wichtel is too sleepy, an elf carries him home; a new key or a tap opens the hut. */
 export class SleepyScene extends Phaser.Scene {
   constructor() {
     super("sleepy");
@@ -52,9 +61,10 @@ export class SleepyScene extends Phaser.Scene {
       [
         ["Too sleepy...", "#eef4f8"],
         ["An elf carries you home.", "#a9bcd6"],
-        ["A key or a tap: a new night", "#6d84a8"],
+        ["A key or a tap: home", "#6d84a8"],
       ],
       SETTLE + DEAF,
+      "home",
     );
     dim.setAlpha(0);
     text.setAlpha(0);
