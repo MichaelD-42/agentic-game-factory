@@ -140,8 +140,10 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 
 ### Layer 2: shared
 
-- [ ] 9. Share it: the game runs from `dist/` on GitHub Pages. Done when: the published URL plays a
-      night.
+- [x] 9. Share it: the game runs from `dist/` on GitHub Pages. Done when: the published URL plays a
+      night. Habit: Ship it. Every push already deployed, so shipping was proof, not a step: the
+      advisory scan was clean and a headless run of the live URL calmed a Humbug with no console
+      errors, a check a green deploy badge never makes.
 
 ### Layer 3: the hut
 
