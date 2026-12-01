@@ -21,6 +21,7 @@
 - On 30 seeds (2026-11-30): still bots sleep before 3:00 on 58 of 60 nights; the dodger lost no cocoa through 5:00 on 57 of 60, and survives even a 10-a-second horde.
 - Deliveries (`night/chimneys.ts`): one hut lit at a time, on the Humbugs' ring plus up to 40 px, so just outside any view; the k-th lights at k minutes plus 0:15, or at once if that has passed; 2 s inside the 10 by 5 px ring in front of its door delivers, stepping out restarts; 4 in all, then the boss (quest 8).
 - Gifts: each lit hut has a crashed sleigh half a turn round the Wichtel from it, as far out; within 10 px he takes its gift on his back (`chimney.carrying`), and only a carried gift delivers.
+- The sleigh stays straight across from the hut and huts light on the minute: the person kept both after quest 7b's roast asked for a random angle and a hut 20 s after each delivery (2026-12-01).
 - A delivery showers 12 crumbs 24 to 72 px around the hut, so half lie beyond his pull: 12 is the median joy bar at a delivery in the sim. Break-even with dodging would be 3, since the dodger earns 0.11 to 0.13 crumbs a second and a trip takes 12 to 22 s (2026-11-30).
 - A delivery holds back a full joy bar's cards for 1 s (`CHEER` in `night/night.ts`), or they cover the shower (roast, 2026-11-30).
 - The edge arrow points to the sleigh, then the hut (`chimney.goalX`), and keeps out of the HUD's band at the top of the screen: one inset clears the mugs and the clock.
