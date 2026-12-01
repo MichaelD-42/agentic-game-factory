@@ -2,6 +2,8 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-01: Silent Night plays live at https://michaeld-42.github.io/agentic-game-factory/examples/silent-night/, redeployed by every push to main.
+
 - 2026-12-01: Silent Night keeps crumbs across nights and reloads: after every night a hut screen shows the total saved in localStorage, a key starts the next night, and a player with crumbs saved opens on the hut.
 - 2026-12-01: Silent Night has a boss: after the 4th delivery the Grumpy General marches in, telegraphs, charges and stands open; pacifying him wins the night and shows a win screen.
 - 2026-11-30: Silent Night deliveries need a gift fetched from a crashed sleigh on the far side of the Wichtel; a delivery scatters 12 crumbs round the hut and holds the cards back 1 s.
