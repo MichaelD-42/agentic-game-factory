@@ -6,6 +6,7 @@ import { Crowd } from "./crowd";
 import { Treats } from "./treats";
 import { Hud } from "./hud";
 import { Hut } from "./hut";
+import { Boss } from "./boss";
 import { Shine } from "./shine";
 import { joyFor } from "./gifts";
 import { SAFE, night, stepNight, type Night } from "./night";
@@ -23,6 +24,7 @@ const DOZE = 700; // ms he lies asleep in the snow before the night pauses
 const HIT_STOP = 0.07; // s the night freezes on a bump, so the hit lands
 const BACK_X = 8; // px behind his middle the carried gift sits
 const BACK_Y = 4; // px above his feet
+const CHEERS = 1200; // ms the pacified General stands smiling before the win screen
 
 export class NightScene extends Phaser.Scene {
   night!: Night;
@@ -37,7 +39,9 @@ export class NightScene extends Phaser.Scene {
   private hud!: Hud;
   private shine!: Shine;
   private hut!: Hut;
+  private boss!: Boss;
   private dozing = false;
+  private cheering = false; // the night is won and the win screen is on its way
   private lag = 0;
   private frozen = 0; // s of hit-stop left
   private camX = 0; // the camera's eased position; the scroll itself is rounded so every layer agrees
@@ -63,7 +67,7 @@ export class NightScene extends Phaser.Scene {
     this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring()); // a restarted night starts fresh
     const w = this.night.wichtel;
     this.lag = this.walked = this.idle = this.frozen = 0;
-    this.dozing = false;
+    this.dozing = this.cheering = false;
     this.forest = new Forest(this, w.x, w.y);
     this.prints = new Prints(this);
     this.hut = new Hut(this);
@@ -73,6 +77,7 @@ export class NightScene extends Phaser.Scene {
     this.crowd = new Crowd(this);
     this.treats = new Treats(this);
     this.shine = new Shine(this);
+    this.boss = new Boss(this);
     this.hud = new Hud(this);
     this.controls = new Controls(this);
     const cam = this.cameras.main;
@@ -110,7 +115,8 @@ export class NightScene extends Phaser.Scene {
     cam.setScroll(Math.round(this.camX), Math.round(this.camY));
     this.forest.follow(cam, x, y);
     this.draw(Math.round(x), Math.round(y), delta, cam.scrollY);
-    this.crowd.draw(n.horde, x, time / 1000, cam.scrollY);
+    this.crowd.draw(n, x, time / 1000, cam.scrollY);
+    this.boss.draw(n, time / 1000, cam.scrollY);
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.hut.draw(n.chimney, Math.round(x), Math.round(y), cam, time / 1000);
@@ -119,6 +125,7 @@ export class NightScene extends Phaser.Scene {
     this.hud.deliveries(n.chimney.delivered);
     this.hud.joy(n.joy, joyFor(n.level));
     if (n.asleep && !this.dozing) this.doze(x, y);
+    if (n.won && !this.cheering) this.cheer();
     if (n.offer.length > 0) this.cards();
   }
 
@@ -135,6 +142,16 @@ export class NightScene extends Phaser.Scene {
       facing: this.night.wichtel.facing,
     });
     this.time.delayedCall(DOZE, () => this.scene.pause());
+  }
+
+  /** The General smiles: a moment to see it, then the win screen over the paused night. */
+  private cheer() {
+    this.cheering = true;
+    this.squash(0.75, 1.3);
+    this.time.delayedCall(CHEERS, () => {
+      this.scene.launch("won");
+      this.scene.pause();
+    });
   }
 
   /** A full joy bar: the cards show over the night, which waits until one is taken. */

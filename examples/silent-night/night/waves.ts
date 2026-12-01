@@ -60,7 +60,7 @@ export function marchRow(horde: Horde, w: Wichtel, ring: number, aim: Aim, soldi
     const along = aim.aside + (k - (soldiers - 1) / 2) * APART; // across the heading, -oy and ox
     const x = w.x + ox * ring - oy * along;
     const y = w.y + oy * ring + ox * along;
-    if (horde.spawnAt(x, y, NUTCRACKER, -ox * MARCH, -oy * MARCH)) spawned++;
+    if (horde.spawnAt(x, y, NUTCRACKER, -ox * MARCH, -oy * MARCH) >= 0) spawned++;
   }
   return spawned;
 }

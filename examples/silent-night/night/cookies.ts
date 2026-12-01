@@ -1,4 +1,4 @@
-import { MAX, RADIUS, type Horde } from "./horde";
+import { MAX, type Horde } from "./horde";
 import type { Wichtel } from "./walk";
 import type { Tiers } from "./gifts";
 
@@ -67,7 +67,10 @@ export class Cookies {
 
   private touching(c: number, horde: Horde) {
     for (let i = 0; i < MAX; i++) {
-      if (horde.grumpy(i) && Math.hypot(horde.x[i] - this.x[c], horde.y[i] - this.y[c]) < SIZE + RADIUS)
+      if (
+        horde.grumpy(i) &&
+        Math.hypot(horde.x[i] - this.x[c], horde.y[i] - this.y[c]) < SIZE + horde.radius(i)
+      )
         return i;
     }
     return -1;

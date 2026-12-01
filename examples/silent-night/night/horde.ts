@@ -8,9 +8,14 @@ export const HUMBUG = 0;
 export const NUTCRACKER = 1; // a wooden toy soldier that marches a straight line in a row
 export const NUT_GRUMP = 6; // grump points: three plain cookies calm a nutcracker
 export const MARCH = 30; // px/s a nutcracker marches: a third of the Wichtel's walk, so a row can be dodged
+export const GENERAL = 2; // the boss, a giant nutcracker; `General` in general.ts moves him
+export const GENERAL_GRUMP = 40; // grump points: twenty plain cookies; a guess to tune by play
+const GENERAL_RADIUS = 9; // px: his body, half his 18 px width
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit
+const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP]; // by kind
+const RADII = [RADIUS, RADIUS, GENERAL_RADIUS]; // by kind
 
 /** The Humbugs, pure TypeScript: a fixed pool in typed arrays, so a step allocates nothing. */
 export class Horde {
@@ -20,20 +25,20 @@ export class Horde {
   readonly grump = new Uint8Array(MAX); // grump points left before it smiles
   readonly calm = new Float32Array(MAX); // s left waddling off; 0 while grumpy
   readonly flash = new Float32Array(MAX); // s left of its hit flash
-  readonly kind = new Uint8Array(MAX); // HUMBUG or NUTCRACKER
+  readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER or GENERAL
   readonly vx = new Float32Array(MAX); // px/s a nutcracker marches; 0 for a Humbug
   readonly vy = new Float32Array(MAX);
   count = 0;
 
-  /** A new Humbug at a random point on the ring around (cx, cy); false when the pool is full. */
-  spawn(cx: number, cy: number, ring: number, rand: Random) {
+  /** A new grump at a random point on the ring around (cx, cy); its slot, or -1 when the pool is full. */
+  spawn(cx: number, cy: number, ring: number, rand: Random, kind = HUMBUG) {
     const angle = rand() * Math.PI * 2;
-    return this.spawnAt(cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring);
+    return this.spawnAt(cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring, kind);
   }
 
   spawnAt(x: number, y: number, kind = HUMBUG, vx = 0, vy = 0) {
     const i = this.alive.indexOf(0);
-    if (i < 0) return false;
+    if (i < 0) return -1;
     this.x[i] = x;
     this.y[i] = y;
     this.alive[i] = 1;
@@ -44,12 +49,17 @@ export class Horde {
     this.calm[i] = 0;
     this.flash[i] = 0;
     this.count++;
-    return true;
+    return i;
   }
 
   /** The grump points slot i's kind starts with. */
   full(i: number) {
-    return this.kind[i] === NUTCRACKER ? NUT_GRUMP : GRUMP;
+    return GRUMPS[this.kind[i]];
+  }
+
+  /** Slot i's body for hits and bumps. */
+  radius(i: number) {
+    return RADII[this.kind[i]];
   }
 
   /** A grumpy Humbug alive at i: the one cookies aim at and bumps come from. */
@@ -69,10 +79,10 @@ export class Horde {
   /** Every grumpy Humbug waddles at (tx, ty), every grumpy nutcracker marches its line, every calm one walks away;
    * crowds push apart; a Humbug left far behind returns to the ring, a nutcracker far past leaves the pool. */
   step(tx: number, ty: number, dt: number, ring: number, rand: Random) {
-    const { x, y, alive, calm, flash } = this;
+    const { x, y, alive, calm } = this;
+    this.fade(dt);
     for (let i = 0; i < MAX; i++) {
       if (!alive[i]) continue;
-      flash[i] = Math.max(0, flash[i] - dt);
       const dx = tx - x[i];
       const dy = ty - y[i];
       const d = Math.hypot(dx, dy) || 1;
@@ -80,6 +90,7 @@ export class Horde {
         this.waddleOff(i, dx / d, dy / d, dt);
         continue;
       }
+      if (this.kind[i] === GENERAL) continue;
       if (this.kind[i] === NUTCRACKER) {
         x[i] += this.vx[i] * dt;
         y[i] += this.vy[i] * dt;
@@ -96,6 +107,11 @@ export class Horde {
       y[i] += (dy / d) * SPEED * dt;
     }
     this.spread();
+  }
+
+  /** Hit flashes fade, also on a stopped night, so its last hit flashes and does not stay white. */
+  fade(dt: number) {
+    for (let i = 0; i < MAX; i++) this.flash[i] = Math.max(0, this.flash[i] - dt);
   }
 
   private waddleOff(i: number, nx: number, ny: number, dt: number) {
@@ -126,13 +142,19 @@ export class Horde {
     const dx = x[j] - x[i];
     const dy = y[j] - y[i];
     const d = Math.hypot(dx, dy);
-    if (d >= 2 * RADIUS) return;
-    const push = (2 * RADIUS - d) / 2;
+    const apart = this.radius(i) + this.radius(j);
+    if (d >= apart) return;
+    // The General is not pushed: his charge keeps the line the telegraph showed, and the grump gives way for both.
+    const gi = this.kind[i] === GENERAL;
+    const gj = this.kind[j] === GENERAL;
+    const push = apart - d;
+    const pi = gi ? 0 : gj ? push : push / 2;
+    const pj = gj ? 0 : gi ? push : push / 2;
     const nx = d > 0 ? dx / d : 1; // exactly on top of each other: part sideways
     const ny = d > 0 ? dy / d : 0;
-    x[i] -= nx * push;
-    y[i] -= ny * push;
-    x[j] += nx * push;
-    y[j] += ny * push;
+    x[i] -= nx * pi;
+    y[i] -= ny * pi;
+    x[j] += nx * pj;
+    y[j] += ny * pj;
   }
 }

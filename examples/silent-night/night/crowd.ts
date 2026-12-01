@@ -1,11 +1,15 @@
 import Phaser from "phaser";
-import { MAX, NUTCRACKER, type Horde } from "./horde";
+import { GENERAL, MAX, NUTCRACKER } from "./horde";
+import type { General } from "./general";
+import type { Night } from "./night";
 import { VARIANTS } from "./humbugs";
 
 const WADDLE = 0.2; // s per waddle frame
 const BAR_Y = 15; // px above the feet the grump bar floats, just over the head
 const BARS = Array.from({ length: 8 }, (_, fill) => `bar-${fill}`); // texture keys by eighths filled, made once
 const NUT = ["nut-0", "nut-1", "nut-0-calm", "nut-1-calm"]; // a nutcracker's looks, in the order of a slot's
+const GEN = ["general-0", "general-1", "general-0-calm", "general-1-calm"];
+const BLINK = 0.1; // s per red blink while the General telegraphs
 
 /** Draws the horde: one image per pool slot, made once, shown while its Humbug is alive. */
 export class Crowd {
@@ -30,11 +34,13 @@ export class Crowd {
   }
 
   // shortcut: Humbugs draw at the last step's position, not interpolated; fine at 60 Hz, add prev arrays if they judder at 120 Hz.
-  draw(horde: Horde, wx: number, time: number, top: number) {
+  draw(n: Night, wx: number, time: number, top: number) {
+    const { horde, general } = n;
     for (let i = 0; i < MAX; i++) {
       const image = this.images[i];
       const bar = this.bars[i];
-      const hurt = horde.grumpy(i) && horde.grump[i] < horde.full(i);
+      const boss = horde.kind[i] === GENERAL;
+      const hurt = !boss && horde.grumpy(i) && horde.grump[i] < horde.full(i); // the General's bar is the HUD's
       image.setVisible(horde.alive[i] === 1);
       this.shadows[i].setVisible(horde.alive[i] === 1);
       bar.setVisible(hurt);
@@ -45,11 +51,14 @@ export class Crowd {
       const calm = horde.calm[i] > 0;
       image
         .setPosition(x, y)
-        .setTexture((horde.kind[i] === NUTCRACKER ? NUT : this.looks[i])[frame + (calm ? 2 : 0)])
+        .setTexture(this.texture(n, i, frame, calm))
         .setFlipX(calm ? x < wx : x > wx) // a calm one faces the way it waddles, away from him; a nutcracker faces front either way
         .setDepth(y - top);
-      if (horde.flash[i] > 0) image.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-      else image.clearTint();
+      tint(
+        image,
+        boss && general.state === "telegraph" && Math.floor(time / BLINK) % 2 === 0,
+        horde.flash[i] > 0,
+      );
       if (hurt)
         bar
           .setPosition(x, y - BAR_Y)
@@ -58,4 +67,24 @@ export class Crowd {
       this.shadows[i].setPosition(x, y);
     }
   }
+
+  /** Slot i's look this frame: its own waddle, a nutcracker's march, or the General's stance. */
+  private texture({ horde, general }: Night, i: number, frame: number, calm: boolean) {
+    if (horde.kind[i] === GENERAL) return look(general, frame, calm);
+    return (horde.kind[i] === NUTCRACKER ? NUT : this.looks[i])[frame + (calm ? 2 : 0)];
+  }
+}
+
+/** The General's texture: dizzy while open, standing still while he telegraphs, else marching or dashing. */
+function look(general: General, frame: number, calm: boolean) {
+  if (calm) return GEN[frame + 2];
+  if (general.state === "open") return "general-0-dizzy";
+  return GEN[general.state === "telegraph" ? 0 : frame];
+}
+
+/** Red while the General telegraphs, white after a hit, else its own colours. */
+function tint(image: Phaser.GameObjects.Image, warn: boolean, hit: boolean) {
+  if (warn) image.setTint(0xc8423b).setTintMode(Phaser.TintModes.FILL);
+  else if (hit) image.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+  else image.clearTint();
 }

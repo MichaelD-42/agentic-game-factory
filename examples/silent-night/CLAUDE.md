@@ -26,3 +26,9 @@
 - A delivery holds back a full joy bar's cards for 1 s (`CHEER` in `night/night.ts`), or they cover the shower (roast, 2026-11-30).
 - The edge arrow points to the sleigh, then the hut (`chimney.goalX`), and keeps out of the HUD's band at the top of the screen: one inset clears the mugs and the clock.
 - The balance sim's delivering bot walks to the sleigh, then to the lit hut, and dodges between huts; on 30 seeds 58 of 60 nights cost cocoa and the dodger is awake on all 60 (2026-11-30, with sleighs; 41 of 60 before them). Its assert pools seeds 1 to 10 on both rings, each night its own test under the 5 s timeout, stopped at the first lost mug.
+- The Grumpy General (`night/general.ts`) is one horde slot of kind `GENERAL`, so every gift aims at him; `horde.radius(i)` gives his 9 px body to hits and bumps. He wakes on the ring after the 4th delivery and loops march (30 px/s to 120 px), telegraph 1 s (red blink, "!"), charge 0.6 s at 160 px/s on the aim taken as the telegraph began, open 2 s (dizzy); only a charge costs cocoa.
+- The charge is 96 px, so from 120 px it stops short, inside cookie range, and the open window is where his bar drops: at 144 px a dodger ended each charge beyond it (roast, 2026-12-01).
+- 40 grump points: 21 to 31 s at base tiers in the roast; unmeasured with a real night's upgrades (quest 15).
+- Humbugs give way to him: crowding pushes only them, and a costly bump's knock skips him, so his charge keeps the telegraphed line.
+- On 30 seeds (2026-12-01) the delivering bot still loses cocoa on 58 of 60 nights; the other 2 it wins at full cocoa, so the sim's `play` also stops at `won`.
+- Pacifying him sets `night.won`; the night stops on that step, before bumps, deliveries or cards; he smiles for 1.2 s, then the `won` scene; a key starts a fresh night until the hut (quest 10). Hit flashes still fade on a stopped night (`horde.fade`).

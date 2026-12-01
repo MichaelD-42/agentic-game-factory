@@ -1,4 +1,4 @@
-import { MAX, RADIUS, type Horde } from "./horde";
+import { MAX, type Horde } from "./horde";
 import { calmBy, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
 
@@ -27,10 +27,10 @@ export class Aura {
     this.wait -= dt;
     if (this.wait > 0) return 0;
     this.wait += PULSE;
-    const reach = auraReach(tier) + RADIUS;
+    const reach = auraReach(tier);
     let calmed = 0;
     for (let i = 0; i < MAX; i++) {
-      if (horde.grumpy(i) && Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) < reach)
+      if (horde.grumpy(i) && Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) < reach + horde.radius(i))
         calmed += calmBy(horde, crumbs, i, 1);
     }
     return calmed;
@@ -70,7 +70,7 @@ export class Cane {
         continue;
       }
       if (this.hit[i]) continue;
-      if (Math.hypot(horde.x[i] - this.x, horde.y[i] - this.y) >= CANE_SIZE + RADIUS) continue;
+      if (Math.hypot(horde.x[i] - this.x, horde.y[i] - this.y) >= CANE_SIZE + horde.radius(i)) continue;
       this.hit[i] = 1;
       calmed += calmBy(horde, crumbs, i, CANE_POINTS);
     }

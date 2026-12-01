@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { REACH } from "./chimneys";
 import { humbugs } from "./humbugs";
 import { huts } from "./huts";
-import { nutcrackers } from "./nutcrackers";
+import { general, nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 
 // Pixel art drawn in code: one character per pixel, "." transparent. Everything has a dark outline
@@ -92,6 +92,7 @@ const CANE = [
 ]; // a candy cane, red and white
 const SPARKLE = ["..k..", ".kzk.", "kzwzk", ".kzk.", "..k.."]; // one glint of the glitter aura
 const GLINT = [".z.", "zwz", ".z."]; // its twinkle: a small bright cross
+const STAR = ["..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."]; // one of the stars circling the dizzy General
 const MITTEN = [
   ".kkkk...",
   "krrrrk..",
@@ -204,7 +205,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "wichtel-stride", [...BODY, ...LEGS.stride]);
   for (const [key, rows] of woods()) draw(scene, key, rows);
   for (const [key, rows] of humbugs()) draw(scene, key, rows);
-  for (const [key, rows] of nutcrackers()) draw(scene, key, rows);
+  for (const [key, rows] of [...nutcrackers(), ...general()]) draw(scene, key, rows);
   draw(scene, "mug", MUG);
   draw(
     scene,
@@ -218,6 +219,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "cane", CANE);
   draw(scene, "sparkle", SPARKLE);
   draw(scene, "glint", GLINT);
+  draw(scene, "star", STAR);
   draw(scene, "mitten", MITTEN);
   draw(
     scene,

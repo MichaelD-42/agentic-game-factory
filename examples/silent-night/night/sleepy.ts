@@ -1,11 +1,43 @@
 import Phaser from "phaser";
 
 const SETTLE = 700; // ms the Wichtel lies in the snow before the screen dims and the text shows
-const DEAF = 600; // ms after that the screen ignores input, so a tap or key meant for the night can't skip it
+export const DEAF = 600; // ms an end screen ignores input, so a tap or key meant for the night can't skip it
 const DRIFT = 1500; // ms a z floats up before it fades out
 const ZS = 3; // z's in the air at once
 
+const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
+
 type Sleeper = { x: number; y: number; facing: number };
+
+/** An end screen's dim and three lines, [text, colour], over the paused night; after `deaf` ms a fresh key or a tap starts a new night. */
+export function endCard(scene: Phaser.Scene, alpha: number, lines: [string, string][], deaf: number) {
+  const dim = scene.add.rectangle(0, 0, 1, 1, 0x0b1118, alpha).setOrigin(0);
+  const text = scene.add.container(
+    0,
+    0,
+    lines.map(([line, color], k) =>
+      scene.add.text(0, [-20, -4, 16][k], line, { ...STYLE, color }).setOrigin(0.5, 0),
+    ),
+  );
+  const layout = () => {
+    const { width, height } = scene.scale;
+    dim.setSize(width, height);
+    text.setPosition(Math.round(width / 2), Math.round(height / 4)); // above the Wichtel and his crowd
+  };
+  layout();
+  scene.scale.on("resize", layout);
+  scene.events.once("shutdown", () => scene.scale.off("resize", layout));
+  scene.time.delayedCall(deaf, () => {
+    const again = () => {
+      scene.scene.stop();
+      scene.scene.start("night");
+    };
+    // A held key auto-repeats keydown: only a fresh press counts.
+    scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => event.repeat || again());
+    scene.input.once("pointerdown", again);
+  });
+  return { dim, text };
+}
 
 /** Over the paused night: the Wichtel is too sleepy, an elf carries him home; a new key or a tap starts afresh. */
 export class SleepyScene extends Phaser.Scene {
@@ -14,8 +46,18 @@ export class SleepyScene extends Phaser.Scene {
   }
 
   create({ x, y, facing }: Sleeper) {
-    const style = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
-    const dim = this.add.rectangle(0, 0, 1, 1, 0x0b1118, 0.85).setOrigin(0).setAlpha(0);
+    const { dim, text } = endCard(
+      this,
+      0.85,
+      [
+        ["Too sleepy...", "#eef4f8"],
+        ["An elf carries you home.", "#a9bcd6"],
+        ["A key or a tap: a new night", "#6d84a8"],
+      ],
+      SETTLE + DEAF,
+    );
+    dim.setAlpha(0);
+    text.setAlpha(0);
     // He sleeps above the dim, so the one thing worth seeing stays bright.
     this.add
       .image(x, y, "wichtel-idle")
@@ -23,7 +65,7 @@ export class SleepyScene extends Phaser.Scene {
       .setAngle(facing * -90)
       .setFlipX(facing < 0);
     for (let i = 0; i < ZS; i++) {
-      const z = this.add.text(x, y - 12, "z", { ...style, color: "#eef4f8" }).setAlpha(0);
+      const z = this.add.text(x, y - 12, "z", { ...STYLE, color: "#eef4f8" }).setAlpha(0);
       this.tweens.add({
         targets: z,
         props: {
@@ -36,29 +78,6 @@ export class SleepyScene extends Phaser.Scene {
         repeat: -1,
       });
     }
-    const lines = [
-      this.add.text(0, -20, "Too sleepy...", { ...style, color: "#eef4f8" }).setOrigin(0.5, 0),
-      this.add.text(0, -4, "An elf carries you home.", { ...style, color: "#a9bcd6" }).setOrigin(0.5, 0),
-      this.add.text(0, 16, "A key or a tap: a new night", { ...style, color: "#6d84a8" }).setOrigin(0.5, 0),
-    ];
-    const text = this.add.container(0, 0, lines).setAlpha(0);
-    const layout = () => {
-      const { width, height } = this.scale;
-      dim.setSize(width, height);
-      text.setPosition(Math.round(width / 2), Math.round(height / 4)); // above the sleeping Wichtel and his crowd
-    };
-    layout();
-    this.scale.on("resize", layout);
-    this.events.once("shutdown", () => this.scale.off("resize", layout));
     this.tweens.add({ targets: [dim, text], alpha: 1, delay: SETTLE, duration: 400 });
-    this.time.delayedCall(SETTLE + DEAF, () => {
-      const again = () => {
-        this.scene.stop();
-        this.scene.start("night");
-      };
-      // A held key auto-repeats keydown: only a fresh press counts.
-      this.input.keyboard?.on("keydown", (event: KeyboardEvent) => event.repeat || again());
-      this.input.once("pointerdown", again);
-    });
   }
 }

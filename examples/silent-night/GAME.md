@@ -128,12 +128,15 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       most nights while the dodging bot stays awake. Habit: Subagents. A subagent drew the sprites
       while the rules took shape, but its own report had checked them only as text; the screenshots
       caught the gift hidden behind his cap, and four parallel reviewers found a rule copied into five places.
-- [ ] 8. The boss: four deliveries wake the Grumpy General, a giant nutcracker with a fixed,
+- [x] 8. The boss: four deliveries wake the Grumpy General, a giant nutcracker with a fixed,
       learnable pattern (telegraph, charge, open) and a grump bar; pacifying him wins the night.
       Rules: cool-downs between attacks that leave the boss open, each attack signalled the same way
       all fight
       ([Bosses](https://www.gamedeveloper.com/design/the-evolution-of-boss-designs-in-video-games)).
-      Done when: a test reads his `state` go telegraph, charge, open, and the won state.
+      Done when: a test reads his `state` go telegraph, charge, open, and the won state. Habit: Small
+      diffs. Giving the boss a slot in the existing horde let every gift reach him without new
+      targeting code, and reading the whole diff found what passing tests never flag: a copied end
+      screen and sprite, and a balance sim that hung once a night could be won.
 
 ### Layer 2: shared
 
@@ -170,7 +173,11 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       arcing into the chimney on delivery, a glow on the snow round a lit hut, and no hut lit inside a
       thicket of firs. From quest 7b's roast: the delivery's crumbs arc out of the chimney with a
       flash, no prop drawn over a lit sleigh, and a plate behind the clock so a Humbug under it
-      does not blur the digits. Measure first: copy `tests/perf.spec.ts` for this page and keep
+      does not blur the digits. From quest 8's roast: the camera eases to the pacified General and a
+      glitter burst, flash and shake land the win; a "The Grumpy General wakes!" shout and the edge
+      arrow on him while he is off screen; a charge hit that shakes harder than a Humbug's and a
+      leaning charge frame with snow puffs; and the balance sim's delivering bot fights him, pinning
+      the fight at 20 to 40 s with the upgrades a real night has. Measure first: copy `tests/perf.spec.ts` for this page and keep
       200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
 
 ### Layer 5: the road to Santa

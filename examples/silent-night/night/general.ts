@@ -1,0 +1,70 @@
+import { GENERAL, MARCH, type Horde } from "./horde";
+import type { Random } from "./random";
+import type { Wichtel } from "./walk";
+
+export const NEAR = 120; // px from the Wichtel he stops marching and telegraphs
+export const TELEGRAPH = 1; // s he stands, flashing, aim taken
+export const CHARGE = 0.6; // s he dashes along that aim: 96 px, so from 120 px out he stops short, within cookie range (roast)
+export const DASH = 160; // px/s: faster than the Wichtel walks, so the telegraph is the warning to step aside
+export const OPEN = 2; // s he stands dizzy after a charge, harmless to touch
+
+export type Stance = "asleep" | "march" | "telegraph" | "charge" | "open";
+const NEXT: Record<"telegraph" | "charge" | "open", [Stance, number]> = {
+  telegraph: ["charge", CHARGE],
+  charge: ["open", OPEN],
+  open: ["march", 0],
+}; // each timed stance's successor and its length
+
+/** The Grumpy General: one slot of the horde, so every gift aims at him; this moves him through his fixed pattern. */
+export class General {
+  slot = -1; // his horde slot once awake
+  state: Stance = "asleep";
+  time = 0; // s left in this state
+  private aimX = 0;
+  private aimY = 0;
+
+  /** Only a charging General costs cocoa; every other grump always does. */
+  bumps(i: number) {
+    return i !== this.slot || this.state === "charge";
+  }
+
+  /** Pacified: the night is won. */
+  pacified(horde: Horde) {
+    return this.slot >= 0 && !horde.grumpy(this.slot);
+  }
+
+  step(w: Wichtel, horde: Horde, dt: number) {
+    const i = this.slot;
+    if (this.state === "asleep" || !horde.grumpy(i)) return;
+    const dx = w.x - horde.x[i];
+    const dy = w.y - horde.y[i];
+    const d = Math.hypot(dx, dy) || 1;
+    if (this.state === "march") {
+      horde.x[i] += (dx / d) * MARCH * dt;
+      horde.y[i] += (dy / d) * MARCH * dt;
+      if (d >= NEAR) return;
+      this.aimX = dx / d; // taken once, so the charge's line is the one the telegraph showed
+      this.aimY = dy / d;
+      this.state = "telegraph";
+      this.time = TELEGRAPH;
+      return;
+    }
+    if (this.state === "charge") {
+      horde.x[i] += this.aimX * DASH * dt;
+      horde.y[i] += this.aimY * DASH * dt;
+    }
+    this.time -= dt;
+    if (this.time > 1e-6) return; // summed 1/60 steps land a hair off zero
+    const [next, time] = NEXT[this.state];
+    this.state = next;
+    this.time = time;
+  }
+
+  /** He appears on the ring and starts marching in. */
+  wake(w: Wichtel, horde: Horde, ring: number, rand: Random) {
+    this.slot = horde.spawn(w.x, w.y, ring, rand, GENERAL);
+    if (this.slot < 0) return; // a full pool: he wakes on a later step
+    this.state = "march";
+    this.time = 0;
+  }
+}

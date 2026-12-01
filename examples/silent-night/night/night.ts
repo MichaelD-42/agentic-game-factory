@@ -1,7 +1,8 @@
 import { Horde, RADIUS, SPEED } from "./horde";
 import { Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
-import { Chimney } from "./chimneys";
+import { Chimney, DELIVERIES } from "./chimneys";
+import { General } from "./general";
 import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
 import { joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { random, type Random } from "./random";
@@ -46,6 +47,8 @@ export type Night = {
   offer: Upgrade[]; // the open level-up's cards; while any is open the night waits
   chimney: Chimney;
   cheer: number; // s left in which a delivery's shower holds back the cards
+  general: General;
+  won: boolean; // the General is pacified: the night is over
 };
 
 export function night(seed: number, ring: number): Night {
@@ -77,6 +80,8 @@ export function night(seed: number, ring: number): Night {
     offer: [],
     chimney: new Chimney(),
     cheer: 0,
+    general: new General(),
+    won: false,
   };
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
@@ -84,7 +89,8 @@ export function night(seed: number, ring: number): Night {
 
 /** One fixed step: the Wichtel walks by (mx, my), the horde follows, a touch costs cocoa. */
 export function stepNight(n: Night, mx: number, my: number, dt: number) {
-  if (n.asleep || n.offer.length > 0) return;
+  if (n.asleep || n.won) n.horde.fade(dt);
+  if (n.asleep || n.won || n.offer.length > 0) return;
   const { wichtel: w, horde } = n;
   n.clock += dt;
   walk(w, mx, my, dt);
@@ -94,6 +100,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.shoveY *= SETTLE;
   spawn(n, dt);
   horde.step(w.x, w.y, dt, n.ring, n.rand);
+  general(n, dt);
   n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.aura.step(w, horde, n.dropped, n.tiers.aura, dt);
   n.pacified += n.cane.step(w, horde, n.dropped, n.tiers.cane, dt);
@@ -102,11 +109,20 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.joy += caught;
   n.safe = Math.max(0, n.safe - dt);
   n.cheer = Math.max(0, n.cheer - dt);
+  n.won = n.general.pacified(horde);
+  if (n.won) return; // the win ends the night on this step: no bump, delivery or cards after it
   bump(n);
   if (!n.asleep) deliver(n, dt); // asleep, no delivery lands unseen
   if (n.asleep || n.cheer > 0 || n.joy < joyFor(n.level)) return;
   n.joy -= joyFor(n.level);
   levelUp(n);
+}
+
+/** The General wakes after the last delivery, then runs his pattern. */
+function general(n: Night, dt: number) {
+  const { general: g, wichtel: w, horde } = n;
+  if (g.state === "asleep" && n.chimney.delivered >= DELIVERIES) g.wake(w, horde, n.ring, n.rand);
+  g.step(w, horde, dt);
 }
 
 /** Steps the chimney; a delivery showers crumbs around the hut. */
@@ -157,14 +173,22 @@ function bump(n: Night) {
   const { horde, wichtel: w } = n;
   for (let i = 0; i < horde.x.length; i++) {
     const d = dist(n, i);
-    if (!horde.grumpy(i) || d >= BODY + RADIUS) continue;
+    if (!horde.grumpy(i) || d >= BODY + horde.radius(i) || !n.general.bumps(i)) continue;
     n.shoveX = d > 0 ? ((w.x - horde.x[i]) / d) * SHOVE : -SHOVE; // away from the Humbug
     n.shoveY = d > 0 ? ((w.y - horde.y[i]) / d) * SHOVE : 0;
     n.cocoa--;
     n.safe = SAFE;
     if (n.cocoa === 0) n.asleep = true;
-    for (let j = 0; j < horde.x.length; j++) if (horde.grumpy(j) && dist(n, j) < CROWD) knock(n, j);
+    clearCrowd(n);
     return;
+  }
+}
+
+/** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring; the General keeps his pattern. */
+function clearCrowd(n: Night) {
+  const { horde } = n;
+  for (let j = 0; j < horde.x.length; j++) {
+    if (horde.grumpy(j) && j !== n.general.slot && dist(n, j) < CROWD) knock(n, j);
   }
 }
 

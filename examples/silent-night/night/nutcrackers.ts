@@ -30,12 +30,79 @@ const MARCHING = [
   ["..kwkkwk..", "..kk..kk.."],
 ];
 
-/** Both marching frames, grumpy and calmed, as [texture key, rows]: `nut-<frame>` and `nut-<frame>-calm`. */
-export function nutcrackers(): [string, string[]][] {
+/** A soldier's marching frames, grumpy and calmed, as [texture key, rows]: `<key>-<frame>` and `<key>-<frame>-calm`. */
+function soldier(
+  key: string,
+  body: string[],
+  face: Record<number, string>,
+  legs: string[][],
+): [string, string[]][] {
   // Hat and coat both turn pink, so a calmed soldier reads at 16 px, not only by its face.
-  const calm = GRUMPY.map((row, y) => CALM[y] ?? row.replace(/r/g, "z").replace(/[RX]/g, "Z"));
-  return MARCHING.flatMap((legs, frame): [string, string[]][] => [
-    [`nut-${frame}`, [...GRUMPY, ...legs]],
-    [`nut-${frame}-calm`, [...calm, ...legs]],
+  const calm = body.map((row, y) => face[y] ?? row.replace(/r/g, "z").replace(/[RX]/g, "Z"));
+  return legs.flatMap((feet, frame): [string, string[]][] => [
+    [`${key}-${frame}`, [...body, ...feet]],
+    [`${key}-${frame}-calm`, [...calm, ...feet]],
   ]);
+}
+
+export function nutcrackers() {
+  return soldier("nut", GRUMPY, CALM, MARCHING);
+}
+
+// The Grumpy General: the same toy soldier at twice the size, a gold badge on his hat, a white moustache, gold epaulettes and belt.
+const GENERAL = [
+  "......kkkkkk......",
+  ".....kXXXXXXk.....",
+  "....kXXXXXXXXk....",
+  "....kXXXyyXXXk....",
+  "....kXXyyyyXXk....",
+  "....kXXXyyXXXk....",
+  "....kXXXXXXXXk....",
+  "...kkkkkkkkkkkk...",
+  "...knnnnnnnnnnk...",
+  "...kkkknnnnkkkk...", // heavy brows
+  "...knkwknnkwknk...",
+  "...knnnnNNnnnnk...",
+  "...kwwwwnnwwwwk...", // moustache
+  "...kWWWWWWWWWWk...",
+  "...kWkkkkkkkkWk...", // a clenched jaw
+  "...kWWWWWWWWWWk...",
+  "..kkkkkkkkkkkkkk..",
+  ".kyyyrrrrrrrryyyk.",
+  "kyyrrrrryyrrrrryyk",
+  "krRrrrrryyrrrrrRrk",
+  "krRrrrrrrrrrrrrRrk",
+  "krRwwwwwyywwwwwRrk",
+  "knRrrrrryyrrrrrRnk",
+  ".kkrrrrrrrrrrrrkk.",
+  "...kwwwwwwwwwwk...",
+  "...kwwwwkkwwwwk...",
+];
+/** Pacified: brows gone, eyes shut, pink cheeks and a smile. */
+const GENERAL_CALM: Record<number, string> = {
+  9: "...knnnnnnnnnnk...",
+  10: "...knkkknnkkknk...",
+  11: "...kznnnNNnnnzk...",
+  14: "...kWkWWWWWWkWk...",
+  15: "...kWWkkkkkkWWk...",
+};
+/** Dizzy while open: wide eyes, brows up, jaw dropped. */
+const GENERAL_DIZZY: Record<number, string> = {
+  8: "...knkkknnkkknk...",
+  9: "...knnnnnnnnnnk...",
+  10: "...knwkwnnwkwnk...",
+  14: "...kWkCCCCCCkWk...",
+};
+const GENERAL_LEGS = [
+  ["...kwwwk..kwwwk...", "...kXXXk..kXXXk...", "..kXXXXk..kXXXXk..", "..kkkkkk..kkkkkk.."],
+  ["....kwwk..kwwwk...", "....kXXk..kXXXk...", "...kXXXk..kXXXXk..", "...kkkkk..kkkkkk.."],
+];
+
+/** The General's marching frames as a soldier's, and `general-0-dizzy` standing. */
+export function general(): [string, string[]][] {
+  const dizzy = GENERAL.map((row, y) => GENERAL_DIZZY[y] ?? row);
+  return [
+    ...soldier("general", GENERAL, GENERAL_CALM, GENERAL_LEGS),
+    ["general-0-dizzy", [...dizzy, ...GENERAL_LEGS[0]]],
+  ];
 }

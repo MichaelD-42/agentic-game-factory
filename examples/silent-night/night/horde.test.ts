@@ -25,7 +25,7 @@ test("the pool never holds more than MAX", () => {
   const rand = random(2);
   for (let i = 0; i < MAX + 10; i++) horde.spawn(0, 0, RING, rand);
   expect(horde.count).toBe(MAX);
-  expect(horde.spawn(0, 0, RING, rand)).toBe(false);
+  expect(horde.spawn(0, 0, RING, rand)).toBe(-1);
 });
 
 test("a crowd pushes apart, so many Humbugs never stack into one", () => {

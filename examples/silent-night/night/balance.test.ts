@@ -41,10 +41,11 @@ const deliver: Bot = (n) => {
   return d < CHIMNEY / 4 ? [0, 0] : [dx / d, dy / d];
 };
 
-/** Plays one night to END, sleep or `stop`, taking the first card at each level-up; returns the night where it stopped. */
+/** Plays one night to END, sleep, a win or `stop`, taking the first card at each level-up; returns the night where it stopped. */
 function play(seed: number, ring: number, bot: Bot, stop: (n: Night) => boolean = () => false) {
   const n = night(seed, ring);
-  while (n.clock < END && !n.asleep && !stop(n)) {
+  while (n.clock < END && !n.asleep && !n.won && !stop(n)) {
+    // a won night stops its clock
     if (n.offer.length > 0) pick(n, 0);
     const [mx, my] = bot(n);
     stepNight(n, mx, my, STEP);
