@@ -4,7 +4,6 @@
 
 - [ ] Silent Night quest 21: harder nights; the person found the game way too easy after quest 8.
 - [ ] Silent Night quest 9: share it on GitHub Pages.
-- [ ] Silent Night quest 10: the hut keeps crumbs across nights, saved in localStorage.
 - [ ] Silent Night quest 11: four hut upgrades.
 - [ ] Silent Night quest 12: story intro and Elf Aino.
 - [ ] Silent Night quest 13: a code sound for every event, mute that survives a reload.
