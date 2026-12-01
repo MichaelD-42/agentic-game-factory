@@ -7,10 +7,9 @@ export type Tiers = Record<Exclude<Upgrade, "cocoa">, number>;
 export const GIFTS = ["aura", "cane"] as const; // upgrades that add a gift; the rest deepen cookies
 export const TOP = 5; // tiers per upgrade
 export const SLOTS = 4; // gifts the Wichtel carries at most, cookies included
-const CARDS = 3; // cards per level-up
 
 /** The part of a night that levels up. */
-type Leveling = { tiers: Tiers; level: number; offer: Upgrade[]; rand: Random };
+type Leveling = { tiers: Tiers; level: number; offer: Upgrade[]; rand: Random; cards: number };
 
 export function tiers(): Tiers {
   return { count: 0, power: 0, quick: 0, aura: 0, cane: 0 };
@@ -36,12 +35,12 @@ function legal(n: Leveling, u: Upgrade) {
   return !isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS;
 }
 
-/** Opens a level-up: up to three different legal upgrades in a random order, topped up with cocoa when fewer are left. */
+/** Opens a level-up: up to `cards` different legal upgrades in a random order, topped up with cocoa when fewer are left. */
 export function levelUp(n: Leveling) {
   n.level++;
   n.offer.length = 0;
   const pool = UPGRADES.filter((u) => legal(n, u)); // once a level-up, never per frame
-  while (n.offer.length < CARDS && pool.length > 0)
+  while (n.offer.length < n.cards && pool.length > 0)
     n.offer.push(pool.splice(Math.floor(n.rand() * pool.length), 1)[0]);
-  if (n.offer.length < CARDS) n.offer.push("cocoa");
+  if (n.offer.length < n.cards) n.offer.push("cocoa");
 }

@@ -103,6 +103,18 @@ const MITTEN = [
   "kwwwwwk.",
   ".kkkkk..",
 ]; // the quick-hands card: his red mitten
+const BOOT = ["..kkkk..", "..kbbk..", "..kbbk..", "..kbbk..", "..kbbkk.", ".kbbbbbk", "kbbbbbbk", ".kkkkkk."]; // the hut's quick boots: his felt boot
+const CARD = [
+  "kkkkkkk",
+  "kwwwwwk",
+  "kwwrwwk",
+  "kwrrrwk",
+  "krrrrrk",
+  "kwrrrwk",
+  "kwwrwwk",
+  "kwwwwwk",
+  "kkkkkkk",
+]; // the hut's fourth card: a diamond, never a first-aid cross
 const HEAP = [".kk....", "kuuk...", "kuukkk.", ".kkuuuk", "..kuuuk", "...kkk."]; // the HUD's crumbs, a small heap
 
 /** A bar filled to 1 to 7 eighths, `<key>-<eighths>`, on a dark track: red for grump points, yellow for a delivery. */
@@ -221,6 +233,8 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "glint", GLINT);
   draw(scene, "star", STAR);
   draw(scene, "mitten", MITTEN);
+  draw(scene, "boot", BOOT);
+  draw(scene, "card", CARD);
   draw(
     scene,
     "cookies",

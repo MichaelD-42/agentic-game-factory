@@ -47,10 +47,15 @@ const near = (page: Page) =>
 /** Crumbs he has, plus those lying within the shower's reach of the hut. */
 const loot = (page: Page) =>
   page.evaluate((scatter) => {
-    const { crumbs, dropped: d, chimney: c } = (window.game.scene.getScene("night") as NightScene).night;
+    const {
+      crumbs,
+      dropped: d,
+      chimney: c,
+      pull,
+    } = (window.game.scene.getScene("night") as NightScene).night;
     let lying = 0;
     for (let i = 0; i < d.alive.length; i++)
-      if (d.alive[i] && Math.hypot(d.x[i] - c.x, d.y[i] - c.y) <= scatter) lying++;
+      if (d.alive[i] && Math.hypot(d.x[i] - c.x, d.y[i] - c.y) <= scatter * pull) lying++;
     return crumbs + lying;
   }, SCATTER);
 

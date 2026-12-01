@@ -11,7 +11,7 @@ import { Shine } from "./shine";
 import { joyFor } from "./gifts";
 import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
-import { keep } from "../home/stash";
+import { keep, kept } from "../home/stash";
 
 const STEP = 1 / 60; // s: the simulation's fixed step, drawn between steps on any display rate
 const STRIDE = 0.14; // s per walk frame
@@ -65,7 +65,7 @@ export class NightScene extends Phaser.Scene {
 
   create() {
     bake(this, RADIUS);
-    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring()); // a restarted night starts fresh
+    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), kept().perks); // a restarted night starts fresh
     const w = this.night.wichtel;
     this.lag = this.walked = this.idle = this.frozen = 0;
     this.dozing = this.cheering = false;
@@ -79,7 +79,7 @@ export class NightScene extends Phaser.Scene {
     this.treats = new Treats(this);
     this.shine = new Shine(this);
     this.boss = new Boss(this);
-    this.hud = new Hud(this);
+    this.hud = new Hud(this, this.night.mugs);
     this.controls = new Controls(this);
     const cam = this.cameras.main;
     this.camX = w.x - cam.width / 2;

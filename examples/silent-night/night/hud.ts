@@ -1,10 +1,8 @@
 import Phaser from "phaser";
 import { DELIVERIES } from "./chimneys";
-import { COCOA } from "./night";
 
 const BAR = 51; // px: the joy bar's fill at full
-const PLATE_RIGHT = 2 + COCOA * 11 + 6; // px: the HUD plate's right and bottom edges on screen
-export const PLATE_BOTTOM = 2 + 45;
+export const PLATE_BOTTOM = 2 + 45; // px: the HUD plate's bottom edge on screen
 
 /** Cocoa mugs top left, fixed to the screen, the night's crumbs under them, the joy bar and the deliveries under those. */
 export class Hud {
@@ -19,16 +17,17 @@ export class Hud {
   private delivered = -1;
   private readonly scene: Phaser.Scene;
 
-  constructor(scene: Phaser.Scene) {
+  /** `mugs`: cocoa at most, so the plate fits every mug. */
+  constructor(scene: Phaser.Scene, mugs: number) {
     this.scene = scene;
     // A plate under the mugs and the crumbs, so they read over dark firs at the screen's edge.
     scene.add
-      .rectangle(2, 2, PLATE_RIGHT - 2, PLATE_BOTTOM - 2, 0x0b1118, 0.8)
+      .rectangle(2, 2, mugs * 11 + 6, PLATE_BOTTOM - 2, 0x0b1118, 0.8)
       .setOrigin(0)
       .setStrokeStyle(1, 0x6d84a8)
       .setScrollFactor(0)
       .setDepth(1e5 - 1);
-    for (let i = 0; i < COCOA; i++) {
+    for (let i = 0; i < mugs; i++) {
       this.mugs.push(
         scene.add
           .image(6 + i * 11, 6, "mug")

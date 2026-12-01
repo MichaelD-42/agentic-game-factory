@@ -10,8 +10,8 @@ export function wichtel(x: number, y: number): Wichtel {
 }
 
 /** One fixed step; (mx, my) is the input, clamped to length 1 so diagonals are no faster. */
-export function walk(w: Wichtel, mx: number, my: number, dt: number) {
-  const scale = Math.min(1, 1 / (Math.hypot(mx, my) || 1)) * SPEED * dt;
+export function walk(w: Wichtel, mx: number, my: number, dt: number, speed = SPEED) {
+  const scale = Math.min(1, 1 / (Math.hypot(mx, my) || 1)) * speed * dt;
   w.prevX = w.x;
   w.prevY = w.y;
   w.x += mx * scale;

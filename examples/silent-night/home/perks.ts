@@ -1,0 +1,32 @@
+// Hut upgrades bought with kept crumbs. Prices from the balance sim: a delivering night earns a
+// median 94 crumbs, a dodging one 38 (30 seeds, 2026-12-01), so the first buy takes about a night
+// and the whole set about eleven.
+
+/** Each perk's tier prices, in order. */
+export const PERKS = {
+  cocoa: [60, 150], // +1 mug a tier
+  magnet: [40, 80, 160], // magnet mittens: a wider crumb pull
+  boots: [40, 80, 160], // quick boots: a faster walk
+  cards: [250], // a fourth card at each level-up
+} as const;
+export type Perk = keyof typeof PERKS;
+export type Perks = Record<Perk, number>;
+export type Stash = { crumbs: number; perks: Perks };
+
+export function perks(): Perks {
+  return { cocoa: 0, magnet: 0, boots: 0, cards: 0 };
+}
+
+/** Perk k's next tier price; undefined at its top tier. */
+export function price(p: Perks, k: Perk): number | undefined {
+  return (PERKS[k] as readonly number[])[p[k]];
+}
+
+/** Buys perk k's next tier when the stash affords it; returns whether it did. */
+export function buy(stash: Stash, k: Perk) {
+  const cost = price(stash.perks, k);
+  if (cost === undefined || cost > stash.crumbs) return false;
+  stash.crumbs -= cost;
+  stash.perks[k]++;
+  return true;
+}

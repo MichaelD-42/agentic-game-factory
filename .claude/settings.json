@@ -38,6 +38,18 @@
     "deny": ["Read(./.env)", "Read(./.env.*)"]
   },
   "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && bun -e 'const p = JSON.parse(await Bun.stdin.text()).tool_input?.file_path; if (p?.startsWith(process.cwd() + \"/\")) Bun.spawnSync([\"bun\", \"--bun\", \"prettier\", \"--write\", \"--ignore-unknown\", p])'",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "matcher": "startup",

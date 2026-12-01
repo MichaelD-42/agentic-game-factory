@@ -6,7 +6,9 @@ import { General } from "./general";
 import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
 import { joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { random, type Random } from "./random";
-import { walk, wichtel, type Wichtel } from "./walk";
+import { SPEED as WALK, walk, wichtel, type Wichtel } from "./walk";
+import { PULL } from "./cookies";
+import { perks as none, type Perks } from "../home/perks";
 
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
 export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
@@ -14,15 +16,22 @@ const BODY = 6; // px: the Wichtel's body for bumps
 const FIRST = 3; // Humbugs on the ring when the night starts
 export const SHOWER = 12; // crumbs a delivery scatters around the hut; set from the balance sim
 export const CHEER = 1; // s after a delivery before a full joy bar opens the cards, so the shower is seen
-export const SCATTER = 72; // px out from the hut the shower lands at most, half of it beyond his pull, so it lies there to be seen
+export const SCATTER = 1.5; // the shower lands out to this times his pull (72 px before the magnet), half of it beyond, so it lies there to be seen
 const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const SETTLE = 0.86; // share of the shove left after each 60 Hz step
+const MITTENS = 12; // px of crumb pull each magnet-mitten tier adds
+const BOOTS = 10; // px/s each quick-boots tier adds: 5 went unfelt (roast, 2026-12-01)
+const CARDS = 3; // cards a level-up offers before the hut's fourth
 
 /** One night's state: the simulation Phaser draws. */
 export type Night = {
   wichtel: Wichtel;
   horde: Horde;
   cocoa: number;
+  mugs: number; // cocoa at most: 5 plus the hut's warmer cocoa
+  pull: number; // px a crumb flies to him from, wider with magnet mittens
+  speed: number; // px/s he walks, faster with quick boots
+  cards: number; // cards per level-up
   safe: number;
   asleep: boolean;
   spawnIn: number; // s to the next Humbug
@@ -51,11 +60,16 @@ export type Night = {
   won: boolean; // the General is pacified: the night is over
 };
 
-export function night(seed: number, ring: number): Night {
+/** A fresh night with the hut's perks; none for the tests and the balance sim. */
+export function night(seed: number, ring: number, perks: Perks = none()): Night {
   const n: Night = {
     wichtel: wichtel(240, 135),
     horde: new Horde(),
-    cocoa: COCOA,
+    cocoa: COCOA + perks.cocoa,
+    mugs: COCOA + perks.cocoa,
+    pull: PULL + MITTENS * perks.magnet,
+    speed: WALK + BOOTS * perks.boots,
+    cards: CARDS + perks.cards,
     safe: 0,
     asleep: false,
     spawnIn: WAVES[0].gap,
@@ -93,7 +107,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   if (n.asleep || n.won || n.offer.length > 0) return;
   const { wichtel: w, horde } = n;
   n.clock += dt;
-  walk(w, mx, my, dt);
+  walk(w, mx, my, dt, n.speed);
   w.x += n.shoveX * dt;
   w.y += n.shoveY * dt;
   n.shoveX *= SETTLE;
@@ -104,7 +118,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.aura.step(w, horde, n.dropped, n.tiers.aura, dt);
   n.pacified += n.cane.step(w, horde, n.dropped, n.tiers.cane, dt);
-  const caught = n.dropped.step(w, dt);
+  const caught = n.dropped.step(w, dt, n.pull);
   n.crumbs += caught;
   n.joy += caught;
   n.safe = Math.max(0, n.safe - dt);
@@ -134,7 +148,7 @@ function deliver(n: Night, dt: number) {
   n.cheer = CHEER;
   for (let i = 0; i < SHOWER; i++) {
     const angle = (i / SHOWER) * Math.PI * 2;
-    const d = SCATTER * (1 / 3 + (2 / 3) * n.rand());
+    const d = SCATTER * n.pull * (1 / 3 + (2 / 3) * n.rand());
     n.dropped.drop(c.x + Math.cos(angle) * d, c.y + Math.sin(angle) * d);
   }
 }
@@ -143,7 +157,7 @@ function deliver(n: Night, dt: number) {
 export function pick(n: Night, k: number) {
   const u = n.offer[k];
   n.offer.length = 0;
-  if (u === "cocoa") n.cocoa = Math.min(n.cocoa + 1, COCOA);
+  if (u === "cocoa") n.cocoa = Math.min(n.cocoa + 1, n.mugs);
   else n.tiers[u]++;
 }
 

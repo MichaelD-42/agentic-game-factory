@@ -10,7 +10,7 @@ const FLY = 180; // px/s, twice the Wichtel's walk
 const LIFE = RANGE / FLY; // s a cookie flies: as far as the range
 const SIZE = 3; // px: a cookie's body for hits, a little under its 7 px look
 export const FLYING = 32; // cookies in the air at once: 6 a throw every 0.31 s at the top tiers keeps about 18 aloft
-export const PULL = 48; // px around the Wichtel a crumb flies to him from
+export const PULL = 48; // px around the Wichtel a crumb flies to him from, before the hut's magnet mittens
 const ZIP = 200; // px/s a pulled crumb flies, faster than he walks
 const CAUGHT = 4; // px from him a crumb counts
 export const CRUMBS = 200; // crumbs lying in the snow at once
@@ -120,15 +120,15 @@ export class Crumbs {
     this.next = (this.next + 1) % CRUMBS;
   }
 
-  /** Crumbs within PULL fly to the Wichtel; returns how many reached him. */
-  step(w: Wichtel, dt: number) {
+  /** Crumbs within `pull` px fly to the Wichtel; returns how many reached him. */
+  step(w: Wichtel, dt: number, pull: number) {
     let caught = 0;
     for (let i = 0; i < CRUMBS; i++) {
       if (!this.alive[i]) continue;
       const dx = w.x - this.x[i];
       const dy = w.y - this.y[i];
       const d = Math.hypot(dx, dy);
-      if (d >= PULL) continue;
+      if (d >= pull) continue;
       if (d < CAUGHT + ZIP * dt) {
         this.alive[i] = 0;
         caught++;

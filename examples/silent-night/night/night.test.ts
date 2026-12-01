@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { SPEED } from "./horde";
 import { HOLD } from "./chimneys";
-import { CHEER, COCOA, SAFE, SHOWER, night, stepNight, type Night } from "./night";
+import { CHEER, COCOA, SAFE, SHOWER, night, pick, stepNight, type Night } from "./night";
+import { levelUp } from "./gifts";
 
 const STEP = 1 / 60;
 const RING = 300;
@@ -122,4 +123,24 @@ test("a delivery that fills the joy bar opens the cards only once its shower has
   expect(n.offer).toHaveLength(0);
   for (let t = 0; t < 0.1; t += STEP) stepNight(n, 0, 0, STEP);
   expect(n.offer.length).toBeGreaterThan(0);
+});
+
+test("hut perks deepen the night: more mugs, a wider pull, a faster walk, a fourth card", () => {
+  const base = night(1, RING);
+  const n = night(1, RING, { cocoa: 2, magnet: 3, boots: 3, cards: 1 });
+  expect(n.cocoa).toBe(COCOA + 2);
+  n.offer.push("cocoa");
+  pick(n, 0);
+  expect(n.cocoa).toBe(COCOA + 2); // a cocoa card fills to the bought mugs, never past
+  for (const m of [base, n]) {
+    m.horde.alive.fill(0); // no grump nearby to drop a crumb of its own
+    m.dropped.drop(m.wichtel.x + 70, m.wichtel.y); // beyond the base pull, inside three mitten tiers
+    m.joy = -100; // no cards in the way
+    for (let t = 0; t < 1; t += STEP) stepNight(m, 0, -1, STEP);
+  }
+  expect(base.crumbs).toBe(0);
+  expect(n.crumbs).toBe(1);
+  expect(base.wichtel.y - n.wichtel.y).toBeCloseTo(30, 0); // 3 boot tiers: 120 px/s against 90
+  levelUp(n);
+  expect(n.offer).toHaveLength(4);
 });

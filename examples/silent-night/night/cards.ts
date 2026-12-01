@@ -3,9 +3,9 @@ import { TOP, isGift, type Tiers, type Upgrade } from "./gifts";
 import { pick } from "./night";
 import type { NightScene } from "./scene";
 
-const W = 112; // px: a card, 12 characters with a margin
+const W = 104; // px: a card, 12 characters with a margin; four fit the 480 px view
 const H = 120;
-const GAP = 12;
+const GAP = 8;
 const LIFT = 4; // px the chosen card rises
 const FADE = 150; // ms the cards fade in over the night
 const DEAF = 300; // ms the cards ignore input, so a key or tap meant for the night can't pick blind
@@ -26,6 +26,20 @@ function label(u: Upgrade, tiers: Tiers) {
   if (u === "cocoa") return "";
   if (isGift(u) && tiers[u] === 0) return "New gift";
   return `Lv ${tiers[u] + 1}/${TOP}`;
+}
+
+const STEPS: Record<string, number> = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+
+/** Left and right step through a row of choices, Enter or Space takes; each key event once, as Phaser 4.2.1 runs a frame's key events again with each new one. */
+export function pickKeys(scene: Phaser.Scene, step: (by: number) => void, take: () => void) {
+  const seen = new WeakSet<KeyboardEvent>();
+  scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
+    if (seen.has(event) || event.repeat) return;
+    seen.add(event);
+    const by = STEPS[event.code] ?? 0;
+    if (by) step(by);
+    if (event.code === "Enter" || event.code === "Space") take();
+  });
 }
 
 /** Over the paused night: the open offer as cards; left and right choose, Enter or Space takes, a tap takes that card. */
@@ -88,19 +102,11 @@ export class CardsScene extends Phaser.Scene {
     }
     this.time.delayedCall(DEAF, () => {
       this.input.enabled = true;
-      this.listen();
-    });
-  }
-
-  /** Each key event once: Phaser 4.2.1 runs a frame's key events again with each new one. */
-  private listen() {
-    const seen = new WeakSet<KeyboardEvent>();
-    this.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
-      if (seen.has(event) || event.repeat) return;
-      seen.add(event);
-      const step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[event.code] ?? 0;
-      if (step) this.choose((this.chosen + step + this.cards.length) % this.cards.length);
-      if (event.code === "Enter" || event.code === "Space") this.take(this.chosen);
+      pickKeys(
+        this,
+        (by) => this.choose((this.chosen + by + this.cards.length) % this.cards.length),
+        () => this.take(this.chosen),
+      );
     });
   }
 

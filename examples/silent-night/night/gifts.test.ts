@@ -4,6 +4,7 @@ import { EVERY } from "./cookies";
 import { COCOA, night, pick, stepNight, type Night } from "./night";
 import { SLOTS, TOP, UPGRADES, isGift, joyFor, levelUp, owned, type Upgrade } from "./gifts";
 import { random } from "./random";
+import { perks } from "../home/perks";
 
 const STEP = 1 / 60;
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
@@ -12,16 +13,16 @@ function run(n: Night, seconds: number) {
   for (let t = 0; t < seconds; t += STEP) stepNight(n, 0, 0, STEP);
 }
 
-/** The offer has one to three different cards, each a legal upgrade, and cocoa only when fewer than three are legal. */
+/** The offer has one to `n.cards` different cards, each a legal upgrade, and cocoa only when fewer than that are legal. */
 function expectLegal(n: Night, offer: Upgrade[]) {
   expect(offer.length).toBeGreaterThan(0);
-  expect(offer.length).toBeLessThanOrEqual(3);
+  expect(offer.length).toBeLessThanOrEqual(n.cards);
   expect(new Set(offer).size).toBe(offer.length);
   const legal = UPGRADES.filter(
     (u) => u !== "cocoa" && n.tiers[u] < TOP && (!isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS),
   );
   for (const u of offer) {
-    if (u === "cocoa") expect(legal.length).toBeLessThan(3);
+    if (u === "cocoa") expect(legal.length).toBeLessThan(n.cards);
     else expect(legal).toContain(u);
   }
   expect(owned(n)).toBeLessThanOrEqual(SLOTS);
@@ -29,7 +30,7 @@ function expectLegal(n: Night, offer: Upgrade[]) {
 
 test("every offer is legal, over many nights of random picks", () => {
   for (let seed = 1; seed <= 200; seed++) {
-    const n = night(seed, FAR);
+    const n = night(seed, FAR, { ...perks(), cards: seed % 2 }); // odd seeds with the hut's fourth card
     const choose = random(seed * 7919);
     for (let level = 0; level < 100; level++) {
       levelUp(n);

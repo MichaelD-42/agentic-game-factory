@@ -40,7 +40,7 @@ test("after the last delivery the General telegraphs, charges and stands open, a
   await page.keyboard.press("Space");
   await page.waitForFunction(() => window.game.scene.isActive("home"));
   // a won night keeps its crumbs too
-  expect(await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).crumbs)).toBe(
+  expect(await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).stash.crumbs)).toBe(
     await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.crumbs),
   );
 });

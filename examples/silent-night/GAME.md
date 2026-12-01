@@ -153,8 +153,10 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       Done when: a test falls asleep, reloads and reads the crumbs back. Habit: CLAUDE.md as memory.
       Writing the save format and the screen order down caught two notes the hut had already made
       false, and the roaster found what no test could: a reload that opened on a bare night hid the save.
-- [ ] 11. Four hut upgrades in small steps (warmer cocoa, magnet mittens, quick boots, a fourth card).
-      Done when: a test buys one, starts a night and reads the effect.
+- [x] 11. Four hut upgrades in small steps (warmer cocoa, magnet mittens, quick boots, a fourth card).
+      Done when: a test buys one, starts a night and reads the effect. Habit: Hooks. A prettier hook
+      on every edit kept the agent's own files formatted, yet the gate still failed on a file changed
+      through a shell script: a hook guards only the path it is wired to, so the gate stays the judge.
 - [ ] 12. The story: a short intro (the Humbug King traps Santa's joy in a snow globe), and the first
       won night frees Elf Aino, who moves into the hut, adds the snowball-hug gift to the pool and
       tells two lines; from quest 7's roast, the first lit hut says once what the ring is for. Done
@@ -181,7 +183,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       glitter burst, flash and shake land the win; a "The Grumpy General wakes!" shout and the edge
       arrow on him while he is off screen; a charge hit that shakes harder than a Humbug's and a
       leaning charge frame with snow puffs; and the balance sim's delivering bot fights him, pinning
-      the fight at 20 to 40 s with the upgrades a real night has. From quest 10's roast: the hut shows "+N tonight"
+      the fight at 20 to 40 s with the upgrades a real night has. From quest 11's roast: a buy pops its card, flashes candle yellow and sends crumbs from the counter, a refused buy shakes its card, and the night after a buy shows the owned perks once (a pull ring for the magnet). From quest 10's roast: the hut shows "+N tonight"
       above the total and counts it up, its door glows in candle yellow and the Wichtel steps through
       it, a fade between the end screens and the hut, and the crumbs still lying in the snow at a win
       swept to him and counted. Measure first: copy `tests/perf.spec.ts` for this page and keep

@@ -3,7 +3,8 @@ import "../../tests/game";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 
-const shown = (page: Page) => page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).crumbs);
+const shown = (page: Page) =>
+  page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).stash.crumbs);
 
 /** Falls asleep with `crumbs` picked up, then a key opens the hut; returns the crumbs it shows. */
 async function sleepWith(page: Page, crumbs: number) {
@@ -42,4 +43,26 @@ test("the hut keeps a night's crumbs across a reload, and its door starts a fres
   await door(page);
   expect(await sleepWith(page, 3)).toBe(10);
   await door(page);
+});
+
+test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an extra mug", async ({
+  page,
+}) => {
+  await page.goto("/examples/silent-night/");
+  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":100}'));
+  await page.reload();
+  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await page.waitForTimeout(800); // the hut ignores keys for a moment
+  await page.keyboard.press("ArrowRight"); // from the door round to the first card, warmer cocoa
+  await page.keyboard.press("Enter");
+  expect(await shown(page)).toBe(40);
+  await page.reload(); // the buy is saved
+  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  expect(await shown(page)).toBe(40);
+  await page.waitForTimeout(800);
+  await page.keyboard.press("Space"); // the door is chosen first
+  await page.waitForFunction(
+    () => window.game.scene.isActive("night") && !window.game.scene.isActive("home"),
+  );
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.cocoa)).toBe(6);
 });

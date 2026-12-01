@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-01: Silent Night's hut sells four permanent perks for kept crumbs (cocoa, magnet, boots, a fourth card), saved with the crumbs.
 - 2026-12-01: Silent Night plays live at https://michaeld-42.github.io/agentic-game-factory/examples/silent-night/, redeployed by every push to main.
 
 - 2026-12-01: Silent Night keeps crumbs across nights and reloads: after every night a hut screen shows the total saved in localStorage, a key starts the next night, and a player with crumbs saved opens on the hut.

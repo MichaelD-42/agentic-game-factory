@@ -5,17 +5,17 @@ export const DEAF = 600; // ms an end screen ignores input, so a tap or key mean
 const DRIFT = 1500; // ms a z floats up before it fades out
 const ZS = 3; // z's in the air at once
 
-const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
+export const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
 
 type Sleeper = { x: number; y: number; facing: number };
 
-/** A screen's dim and three lines, [text, colour]; after `deaf` ms a fresh key or a tap stops the night under it and starts `next`. */
+/** A screen's dim and three lines, [text, colour]; with `next`, after `deaf` ms a fresh key or a tap stops the night under it and starts `next`. */
 export function endCard(
   scene: Phaser.Scene,
   alpha: number,
   lines: [string, string][],
   deaf: number,
-  next: string,
+  next?: string,
 ) {
   const dim = scene.add.rectangle(0, 0, 1, 1, 0x0b1118, alpha).setOrigin(0);
   const text = scene.add.container(
@@ -33,6 +33,7 @@ export function endCard(
   layout();
   scene.scale.on("resize", layout);
   scene.events.once("shutdown", () => scene.scale.off("resize", layout));
+  if (!next) return { dim, text };
   scene.time.delayedCall(deaf, () => {
     let gone = false; // Phaser 4.2.1 can run a frame's key events twice, and a key and a tap can share a frame
     const again = () => {
