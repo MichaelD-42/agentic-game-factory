@@ -3,8 +3,7 @@
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
 - [ ] Silent Night quest 21: harder nights; the person found the game way too easy after quest 8.
-- [ ] Silent Night quest 13: a code sound for every event, mute that survives a reload.
-- [ ] Silent Night quest 14: adaptive music.
+- [ ] Silent Night quest 14: adaptive music, plus quest 13's roast: sounds for the General's telegraph and charge, a HUD mute icon, menu clicks.
 - [ ] Silent Night quest 15: visual juice and the perf probe.
 - [ ] Silent Night quest 16: night 2, the village, Elf Eetu.
 - [ ] Silent Night quest 17: night 3, the frozen lake.
