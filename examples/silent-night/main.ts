@@ -7,6 +7,7 @@ import { WonScene } from "./night/won";
 import { HomeScene } from "./home/scene";
 import { IntroScene } from "./night/intro";
 import { kept } from "./home/stash";
+import { sound } from "./night/sound";
 import { ART_H, ART_W, zoomFor } from "./view";
 
 // Before the first text, or Phaser draws a fallback font; a failed load still starts the game.
@@ -24,6 +25,7 @@ const game = new Phaser.Game({
   height: ART_H,
   pixelArt: true,
   backgroundColor: "#0b1118",
+  audio: { noAudio: true }, // sound plays on the game's own AudioContext (night/sound.ts)
   scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH },
   // A player with anything saved opens on the hut, so the save shows; a new player opens on the story.
   scene: saved()
@@ -44,4 +46,4 @@ function fit() {
 fit();
 addEventListener("resize", fit);
 // On window so your tests can read game state, as the example's tests read it there.
-Object.assign(window, { game });
+Object.assign(window, { game, sound });

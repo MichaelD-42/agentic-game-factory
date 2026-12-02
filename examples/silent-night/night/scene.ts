@@ -13,6 +13,7 @@ import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
 import { ELVES } from "../home/elves";
+import { play } from "./sound";
 
 const STEP = 1 / 60; // s: the simulation's fixed step, drawn between steps on any display rate
 const STRIDE = 0.14; // s per walk frame
@@ -91,23 +92,9 @@ export class NightScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    const { night: n, controls } = this;
+    const { night: n } = this;
     const w = n.wichtel;
-    const cocoa = n.cocoa;
-    const delivered = n.chimney.delivered;
-    const carrying = n.chimney.carrying;
-    controls.read();
-    n.ring = this.ring();
-    this.frozen = Math.max(0, this.frozen - delta / 1000);
-    if (this.frozen === 0) this.lag += Math.min(delta, 250) / 1000;
-    while (this.lag >= STEP) {
-      stepNight(n, controls.move.x, controls.move.y, STEP);
-      this.lag -= STEP;
-    }
-    if (n.cocoa < cocoa) this.bumped();
-    if (n.chimney.delivered > delivered)
-      this.squash(0.75, 1.3); // stretched up with joy
-    else if (n.chimney.carrying && !carrying) this.squash(1.2, 0.85); // the gift's weight on his back
+    this.advance(delta);
     const t = this.lag / STEP;
     const x = Phaser.Math.Linear(w.prevX, w.x, t);
     const y = Phaser.Math.Linear(w.prevY, w.y, t);
@@ -133,6 +120,38 @@ export class NightScene extends Phaser.Scene {
     if (n.offer.length > 0) this.cards();
   }
 
+  /** Steps the night through this frame's time, and plays and shows what the steps changed. */
+  private advance(delta: number) {
+    const { night: n } = this;
+    const { cocoa, pacified, crumbs } = n;
+    const { delivered, carrying } = n.chimney;
+    const { thrown } = n.cookies;
+    const waking = n.general.state === "asleep";
+    this.run(delta);
+    if (n.cookies.thrown > thrown) play("throw");
+    if (n.pacified > pacified && !n.won) play("pacify"); // the win's jingle plays alone
+    if (n.crumbs > crumbs) play("crumb");
+    if (n.cocoa < cocoa) this.bumped();
+    if (waking && n.general.state !== "asleep") play("boss");
+    if (n.chimney.delivered > delivered) {
+      play("deliver");
+      this.squash(0.75, 1.3); // stretched up with joy
+    } else if (n.chimney.carrying && !carrying) this.squash(1.2, 0.85); // the gift's weight on his back
+  }
+
+  /** Runs the fixed steps this frame's time owes, none during hit-stop. */
+  private run(delta: number) {
+    const { night: n, controls } = this;
+    controls.read();
+    n.ring = this.ring();
+    this.frozen = Math.max(0, this.frozen - delta / 1000);
+    if (this.frozen === 0) this.lag += Math.min(delta, 250) / 1000;
+    while (this.lag >= STEP) {
+      stepNight(n, controls.move.x, controls.move.y, STEP);
+      this.lag -= STEP;
+    }
+  }
+
   /** The night's first frame asleep or won keeps its crumbs, once however it ends, and plays its end. */
   private end(x: number, y: number) {
     const n = this.night;
@@ -145,6 +164,7 @@ export class NightScene extends Phaser.Scene {
   /** The last bump lays him in the snow; the sleepy screen follows once its shake has played. */
   private doze(x: number, y: number) {
     this.dozing = true;
+    play("sleep");
     this.sprite.setVisible(false); // the sleepy scene draws him asleep, above its dim
     this.gift.setVisible(false);
     const cam = this.cameras.main;
@@ -160,6 +180,7 @@ export class NightScene extends Phaser.Scene {
   /** The General smiles: a moment to see it, then the win screen over the paused night. */
   private cheer() {
     this.cheering = true;
+    play("win");
     this.squash(0.75, 1.3);
     this.time.delayedCall(CHEERS, () => {
       this.scene.launch("won", { freed: this.freed });
@@ -170,11 +191,13 @@ export class NightScene extends Phaser.Scene {
   /** A full joy bar: the cards show over the night, which waits until one is taken. */
   private cards() {
     this.hud.joy(1, 1);
+    play("levelUp");
     this.scene.launch("cards");
     this.scene.pause();
   }
 
   private bumped() {
+    play("bump");
     this.cameras.main.shake(180, 0.015);
     this.frozen = HIT_STOP;
     this.squash(1.35, 0.7); // squashed by the shove

@@ -1,0 +1,118 @@
+// Sound as code: short soft blips on one AudioContext, no audio files (from `examples/present/systems/sound.ts`).
+const MUTE_KEY = "silent-night-muted"; // the site's origin is shared with the other games
+
+// Storage can be blocked (private mode, a sandboxed iframe): the game starts unmuted then.
+const muted = (() => {
+  try {
+    return localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
+
+// Made at load, suspended until the first input; master's gain is the mute.
+const audio = new AudioContext();
+const master = audio.createGain();
+master.gain.value = muted ? 0 : 1;
+master.connect(audio.destination);
+
+// Phaser reads keys inside its game loop, which autoplay rules may not count as a gesture, so real
+// input events resume the context, every kind until it runs (WebKit counts touchend and click, not
+// pointerdown); iOS can suspend it again, and the listeners come back then.
+const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+const unlock = () => void audio.resume();
+const listen = () => {
+  for (const gesture of GESTURES)
+    if (audio.state === "running") removeEventListener(gesture, unlock);
+    else addEventListener(gesture, unlock);
+};
+audio.onstatechange = listen;
+listen();
+
+type Voice = { type: OscillatorType; volume: number };
+
+function tone(frequency: number, start: number, seconds: number, slide: number, voice: Voice) {
+  const at = audio.currentTime + start;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = voice.type;
+  osc.frequency.setValueAtTime(frequency, at);
+  osc.frequency.exponentialRampToValueAtTime(frequency * slide, at + seconds);
+  gain.gain.setValueAtTime(voice.volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+  osc.connect(gain).connect(master);
+  osc.start(at);
+  osc.stop(at + seconds);
+}
+
+const bells = (notes: number[], step: number, volume = 0.04) =>
+  notes.forEach((f, i) => f && tone(f, i * step, step * 1.6, 1, { type: "triangle", volume }));
+
+const C5 = 523;
+const D5 = 587;
+const E5 = 659;
+const G5 = 784;
+const C6 = 1047;
+const E6 = 1319;
+const G6 = 1568;
+
+const jitter = () => 0.95 + Math.random() * 0.1; // ±5 % pitch, so a sound heard hundreds of times a night varies
+
+// Loudness follows how much a moment matters: a mistake or the boss above a reward, the frequent pops lowest.
+const SFX = {
+  throw: () => tone(620 * jitter(), 0, 0.06, 1.5, { type: "triangle", volume: 0.02 }), // a soft pop, every 0.7 s or faster
+  pacify: () => bells([E6 * jitter(), G6], 0.05, 0.025),
+  crumb: () => tone(1760 * jitter(), 0, 0.04, 1.2, { type: "sine", volume: 0.02 }),
+  levelUp: () => bells([C5, E5, G5, C6], 0.07),
+  bump: () => tone(200, 0, 0.25, 0.4, { type: "sawtooth", volume: 0.06 }),
+  deliver: () => bells([E6, C6], 0.2, 0.05), // a doorbell, unlike the level-up's rising run
+  boss: () => {
+    tone(110, 0, 0.7, 0.85, { type: "sawtooth", volume: 0.07 });
+    tone(330, 0.15, 0.6, 0.85, { type: "square", volume: 0.03 }); // phone speakers drop the low horn
+  },
+  // the first bar of Jingle Bells (public domain)
+  win: () => bells([E5, E5, E5, 0, E5, E5, E5, 0, E5, G5, C5, D5, E5], 0.14),
+  sleep: () => tone(520, 0.15, 0.9, 0.25, { type: "triangle", volume: 0.05 }), // a yawn sliding down, after the last bump's hit
+};
+export type Sound = keyof typeof SFX;
+
+/** Whether the game is muted, and how often each sound played; on `window` for tests. */
+export const sound = {
+  muted,
+  played: Object.fromEntries(Object.keys(SFX).map((s) => [s, 0])) as Record<Sound, number>,
+};
+
+declare global {
+  interface Window {
+    sound: typeof sound;
+  }
+}
+
+const GAP = 0.06; // s: the same sound plays at most this often, so a shower of crumbs ticks, not rattles
+const last = Object.fromEntries(Object.keys(SFX).map((s) => [s, -GAP])) as Record<Sound, number>;
+
+export function play(s: Sound) {
+  sound.played[s]++;
+  // Muted, no audio nodes are made; suspended (before the first input, or an iOS interruption), its
+  // clock stands still, so queued tones would all sound at once on resume.
+  if (sound.muted || audio.state !== "running" || audio.currentTime - last[s] < GAP) return;
+  last[s] = audio.currentTime;
+  SFX[s]();
+}
+
+/** M or the hut's speaker mutes and unmutes every sound, and the choice survives a reload. */
+export function toggleMute() {
+  sound.muted = !sound.muted;
+  master.gain.value = sound.muted ? 0 : 1; // silences what is already ringing
+  try {
+    localStorage.setItem(MUTE_KEY, sound.muted ? "1" : "0");
+  } catch {
+    // storage blocked: the mute lasts until the page reloads
+  }
+}
+// Added before Phaser's own window listener, so stopping M here keeps it from screens that take any key.
+addEventListener("keydown", (e) => {
+  if (e.code !== "KeyM" || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.stopImmediatePropagation();
+  if (!e.repeat) toggleMute();
+});

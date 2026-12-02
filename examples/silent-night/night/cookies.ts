@@ -23,12 +23,16 @@ export class Cookies {
   readonly vy = new Float32Array(FLYING);
   readonly life = new Float32Array(FLYING); // s left in the air; 0 is a free slot
   wait = EVERY; // s to the next throw
+  thrown = 0; // throws this night, read by the scene's sound
   private readonly targets = new Int16Array(MAX); // the grumps one throw aims at, nearest first
 
   /** Throws at the nearest grump when due, flies every cookie, and lets a hit calm; returns how many Humbugs it calmed. */
   step(w: Wichtel, horde: Horde, crumbs: Crumbs, tiers: Tiers, dt: number) {
     this.wait = Math.max(0, this.wait - dt);
-    if (this.wait === 0 && this.throwAt(w, horde, 1 + tiers.count)) this.wait = EVERY * QUICK ** tiers.quick;
+    if (this.wait === 0 && this.throwAt(w, horde, 1 + tiers.count)) {
+      this.wait = EVERY * QUICK ** tiers.quick;
+      this.thrown++;
+    }
     let calmed = 0;
     for (let c = 0; c < FLYING; c++) {
       if (this.life[c] <= 0) continue;

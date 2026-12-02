@@ -168,13 +168,19 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 
 ### Layer 4: juice
 
-- [ ] 13. Sound: a code sound for every event (throw, pacify, crumb, level-up, bump, deliver, boss,
+- [x] 13. Sound: a code sound for every event (throw, pacify, crumb, level-up, bump, deliver, boss,
       win, sleep) and a mute toggle that survives a reload; copy `sfx` and `muted` from
       `examples/present/systems/sound.ts`. Done when: a test reads each event's sound counter rise.
+      Habit: Measure first. Probing 200 grumps with sound on and cut showed no frame cost, so no cap
+      went in; what the numbers could not hear, the reviews did: M also left the sleepy screen, and a
+      crumb shower rattled.
 - [ ] 14. Music: a cosy tune from code notes, a layer added in the last minute and for the boss.
       Rules: take time from `AudioContext.currentTime`
       ([AudioClock](https://web.dev/articles/audio-scheduling)). Done when: a test reads the music
-      layer change.
+      layer change. From quest 13's roast: a sound on the General's telegraph and charge, on taking
+      the sleigh's gift and on a hut lighting; a speaker icon in the night's HUD with a thumb-sized
+      tap target, struck through when muted; quiet clicks for choosing and taking cards, buying a
+      perk, a refused buy and the hut's door.
 - [ ] 15. Visual juice: glitter bursts on pacify, squash on a turn, hit-stop on a boss hit, shake with
       an off switch, falling snow. From quest 4's roast: a level-up moment (the joy bar flashes, glitter
       bursts from the Wichtel, the taken card's icon pops onto him), a red-and-white trail behind the
