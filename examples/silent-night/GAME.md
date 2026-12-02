@@ -157,10 +157,14 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       Done when: a test buys one, starts a night and reads the effect. Habit: Hooks. A prettier hook
       on every edit kept the agent's own files formatted, yet the gate still failed on a file changed
       through a shell script: a hook guards only the path it is wired to, so the gate stays the judge.
-- [ ] 12. The story: a short intro (the Humbug King traps Santa's joy in a snow globe), and the first
+- [x] 12. The story: a short intro (the Humbug King traps Santa's joy in a snow globe), and the first
       won night frees Elf Aino, who moves into the hut, adds the snowball-hug gift to the pool and
       tells two lines; from quest 7's roast, the first lit hut says once what the ring is for. Done
-      when: a test wins a night and reads Aino in the hut and the gift in the pool.
+      when: a test wins a night and reads Aino in the hut and the gift in the pool. Habit: A skill of
+      your own. Writing `free-an-elf` before the code fixed where an elf's parts live, and building
+      Aino by it corrected the draft three times: her spot belonged in her row, the screen disproved
+      its line limit, and a gift test that held the crowd still missed a snowball landing where the
+      grumps had been.
 
 ### Layer 4: juice
 
@@ -186,7 +190,11 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       the fight at 20 to 40 s with the upgrades a real night has. From quest 11's roast: a buy pops its card, flashes candle yellow and sends crumbs from the counter, a refused buy shakes its card, and the night after a buy shows the owned perks once (a pull ring for the magnet). From quest 10's roast: the hut shows "+N tonight"
       above the total and counts it up, its door glows in candle yellow and the Wichtel steps through
       it, a fade between the end screens and the hut, and the crumbs still lying in the snow at a win
-      swept to him and counted. Measure first: copy `tests/perf.spec.ts` for this page and keep
+      swept to him and counted. From quest 12's roast: the calmed General drops a snow globe that pops and
+      Aino hops out before the win card; a speech bubble with a tail over the freed elf in the hut and
+      "Aino moved in!" on the first visit; a bigger snowball with a shadow on the snow, and a burst of
+      snow particles with a white flash on each grump it hugs; the first-night line kept inside the
+      view while its sleigh or hut is off screen. Measure first: copy `tests/perf.spec.ts` for this page and keep
       200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
 
 ### Layer 5: the road to Santa

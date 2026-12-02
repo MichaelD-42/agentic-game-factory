@@ -18,7 +18,7 @@ function expectLegal(n: Night, offer: Upgrade[]) {
   expect(offer.length).toBeGreaterThan(0);
   expect(offer.length).toBeLessThanOrEqual(n.cards);
   expect(new Set(offer).size).toBe(offer.length);
-  const legal = UPGRADES.filter(
+  const legal = n.pool.filter(
     (u) => u !== "cocoa" && n.tiers[u] < TOP && (!isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS),
   );
   for (const u of offer) {
@@ -30,7 +30,8 @@ function expectLegal(n: Night, offer: Upgrade[]) {
 
 test("every offer is legal, over many nights of random picks", () => {
   for (let seed = 1; seed <= 200; seed++) {
-    const n = night(seed, FAR, { ...perks(), cards: seed % 2 }); // odd seeds with the hut's fourth card
+    // odd seeds with the hut's fourth card, every third without Aino's snowball hug
+    const n = night(seed, FAR, { ...perks(), cards: seed % 2 }, seed % 3 ? 1 : 0);
     const choose = random(seed * 7919);
     for (let level = 0; level < 100; level++) {
       levelUp(n);
@@ -41,7 +42,7 @@ test("every offer is legal, over many nights of random picks", () => {
       expect(n.offer.length).toBe(0);
     }
     expect([...n.offer]).toEqual(["cocoa"]);
-    for (const u of UPGRADES) if (u !== "cocoa") expect(n.tiers[u]).toBe(TOP);
+    for (const u of UPGRADES) if (u !== "cocoa") expect(n.tiers[u]).toBe(n.pool.includes(u) ? TOP : 0);
   }
 });
 
@@ -180,4 +181,52 @@ test("the candy cane flies out at a grump, calms what it passes and comes back",
   expect(flew).toBe(true);
   expect(n.cane.out).toBe(-1); // home again
   expect(n.horde.grump[i]).toBeLessThan(GRUMP);
+});
+
+test("the snowball hug is in the pool only once Aino is freed by a won night", () => {
+  expect(night(1, FAR).pool).not.toContain("hug");
+  expect(night(1, FAR, perks(), 1).pool).toContain("hug");
+});
+
+test("the snowball hug follows the nearest grump, lands on him and calms a little of every grump in its burst", () => {
+  const n = night(1, FAR, perks(), 1);
+  n.tiers.hug = 1;
+  n.safe = 999;
+  n.spawnIn = 999;
+  n.cookies.wait = 999; // only the hug works here
+  const { x, y } = n.wichtel;
+  const first = n.horde.count;
+  for (const dy of [0, -12, 12]) n.horde.spawnAt(x + 80, y + dy); // a crowd the burst covers
+  const far = n.horde.spawnAt(x + 80, y + 60); // outside the burst
+  let landed = false;
+  for (let t = 0; t < 3 && !landed; t += STEP) {
+    // hold them against their waddle, and once the snowball flies move them all 40 px: it follows its grump
+    for (let i = first; i <= far; i++) n.horde.x[i] = x + (n.hug.out < 0 ? 80 : 40);
+    for (let i = first; i <= far; i++) n.horde.y[i] = y + [0, -12, 12, 60][i - first];
+    stepNight(n, 0, 0, STEP);
+    landed = n.hug.since === 0;
+  }
+  expect(landed).toBe(true);
+  for (let i = first; i < far; i++) expect(n.horde.grump[i]).toBe(GRUMP - 2);
+  expect(n.horde.grump[far]).toBe(GRUMP);
+});
+
+test("the snowball hug throws every 2 s at tier 1, its flight included", () => {
+  const n = night(1, FAR, perks(), 1);
+  n.tiers.hug = 1;
+  n.safe = 999;
+  n.spawnIn = 999;
+  n.cookies.wait = 999;
+  n.joy = -Infinity; // no cards
+  const i = n.horde.spawnAt(n.wichtel.x + 60, n.wichtel.y);
+  const throws: number[] = [];
+  for (let t = 0; t < 5 && throws.length < 2; t += STEP) {
+    n.horde.x[i] = n.wichtel.x + 60; // always one grump in range, never calmed
+    n.horde.y[i] = n.wichtel.y;
+    n.horde.grump[i] = GRUMP;
+    const out = n.hug.out;
+    stepNight(n, 0, 0, STEP);
+    if (out < 0 && n.hug.out >= 0) throws.push(n.clock);
+  }
+  expect(throws[1] - throws[0]).toBeCloseTo(2, 1);
 });

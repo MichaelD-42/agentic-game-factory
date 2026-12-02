@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
+import { open } from "./steps";
 import type { NightScene } from "./night/scene";
 import { joyFor } from "./night/gifts";
 
 test("a full joy bar shows three cards; Enter takes the chosen one and the night goes on", async ({
   page,
 }) => {
-  await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("night"));
+  await open(page);
   const first = await page.evaluate((need) => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.safe = 999; // bumps stay out of this rule

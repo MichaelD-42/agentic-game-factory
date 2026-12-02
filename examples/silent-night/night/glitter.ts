@@ -1,5 +1,5 @@
 import { MAX, type Horde } from "./horde";
-import { calmBy, nearest, type Crumbs } from "./cookies";
+import { calmBy, calmWithin, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
 
 const PULSE = 0.5; // s between the aura's sparkles landing
@@ -27,13 +27,7 @@ export class Aura {
     this.wait -= dt;
     if (this.wait > 0) return 0;
     this.wait += PULSE;
-    const reach = auraReach(tier);
-    let calmed = 0;
-    for (let i = 0; i < MAX; i++) {
-      if (horde.grumpy(i) && Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) < reach + horde.radius(i))
-        calmed += calmBy(horde, crumbs, i, 1);
-    }
-    return calmed;
+    return calmWithin(horde, crumbs, w, auraReach(tier), 1);
   }
 }
 

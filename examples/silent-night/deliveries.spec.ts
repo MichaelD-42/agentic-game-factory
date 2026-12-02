@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { open } from "./steps";
 import type { NightScene } from "./night/scene";
 import { HOLD } from "./night/chimneys";
 import { SCATTER, SHOWER } from "./night/night";
@@ -62,8 +63,7 @@ const loot = (page: Page) =>
 test("at 0:15 a chimney and its sleigh light; fetching the gift and standing in the chimney delivers and showers crumbs", async ({
   page,
 }) => {
-  await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("night"));
+  await open(page);
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.safe = 1e9; // bumps stay out of this rule

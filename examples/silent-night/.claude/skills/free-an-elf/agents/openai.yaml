@@ -1,0 +1,4 @@
+interface:
+  display_name: "Free an elf"
+  short_description: "Add an elf a won night frees, with her gift"
+  default_prompt: "Use $free-an-elf to add the next elf to Silent Night."

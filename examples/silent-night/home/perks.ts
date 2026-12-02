@@ -11,7 +11,7 @@ export const PERKS = {
 } as const;
 export type Perk = keyof typeof PERKS;
 export type Perks = Record<Perk, number>;
-export type Stash = { crumbs: number; perks: Perks };
+export type Stash = { crumbs: number; perks: Perks; nights: number }; // nights: won so far, each frees an elf
 
 export function perks(): Perks {
   return { cocoa: 0, magnet: 0, boots: 0, cards: 0 };
@@ -23,7 +23,7 @@ export function price(p: Perks, k: Perk): number | undefined {
 }
 
 /** Buys perk k's next tier when the stash affords it; returns whether it did. */
-export function buy(stash: Stash, k: Perk) {
+export function buy(stash: Pick<Stash, "crumbs" | "perks">, k: Perk) {
   const cost = price(stash.perks, k);
   if (cost === undefined || cost > stash.crumbs) return false;
   stash.crumbs -= cost;

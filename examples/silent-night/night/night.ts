@@ -4,11 +4,13 @@ import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES } from "./chimneys";
 import { General } from "./general";
 import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
-import { joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
+import { UPGRADES, joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
+import { Hug } from "./snowball";
 import { random, type Random } from "./random";
 import { SPEED as WALK, walk, wichtel, type Wichtel } from "./walk";
 import { PULL } from "./cookies";
 import { perks as none, type Perks } from "../home/perks";
+import { ELVES } from "../home/elves";
 
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
 export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
@@ -50,6 +52,8 @@ export type Night = {
   crumbs: number; // crumbs the Wichtel picked up this night
   aura: Aura;
   cane: Cane;
+  hug: Hug;
+  pool: readonly Upgrade[]; // upgrades this night may offer
   tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
   level: number;
   joy: number; // crumbs towards the next level-up
@@ -60,8 +64,8 @@ export type Night = {
   won: boolean; // the General is pacified: the night is over
 };
 
-/** A fresh night with the hut's perks; none for the tests and the balance sim. */
-export function night(seed: number, ring: number, perks: Perks = none()): Night {
+/** A fresh night with the hut's perks and the gifts of the elves `nights` won have freed; none for the tests and the balance sim. */
+export function night(seed: number, ring: number, perks: Perks = none(), nights = 0): Night {
   const n: Night = {
     wichtel: wichtel(240, 135),
     horde: new Horde(),
@@ -88,6 +92,8 @@ export function night(seed: number, ring: number, perks: Perks = none()): Night 
     crumbs: 0,
     aura: new Aura(),
     cane: new Cane(),
+    hug: new Hug(),
+    pool: UPGRADES.filter((u) => !ELVES.slice(nights).some((elf) => elf.gift === u)),
     tiers: tiers(),
     level: 1,
     joy: 0,
@@ -118,6 +124,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.aura.step(w, horde, n.dropped, n.tiers.aura, dt);
   n.pacified += n.cane.step(w, horde, n.dropped, n.tiers.cane, dt);
+  n.pacified += n.hug.step(w, horde, n.dropped, n.tiers.hug, dt);
   const caught = n.dropped.step(w, dt, n.pull);
   n.crumbs += caught;
   n.joy += caught;

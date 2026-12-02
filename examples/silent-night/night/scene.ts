@@ -12,6 +12,7 @@ import { joyFor } from "./gifts";
 import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
+import { ELVES } from "../home/elves";
 
 const STEP = 1 / 60; // s: the simulation's fixed step, drawn between steps on any display rate
 const STRIDE = 0.14; // s per walk frame
@@ -49,6 +50,7 @@ export class NightScene extends Phaser.Scene {
   private camY = 0;
   private walked = 0;
   private idle = 0;
+  private freed?: string; // the elf this night's win freed, once it is saved
 
   constructor() {
     super("night");
@@ -65,13 +67,15 @@ export class NightScene extends Phaser.Scene {
 
   create() {
     bake(this, RADIUS);
-    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), kept().perks); // a restarted night starts fresh
+    const { perks, nights } = kept();
+    this.freed = undefined;
+    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights); // a restarted night starts fresh
     const w = this.night.wichtel;
     this.lag = this.walked = this.idle = this.frozen = 0;
     this.dozing = this.cheering = false;
     this.forest = new Forest(this, w.x, w.y);
     this.prints = new Prints(this);
-    this.hut = new Hut(this);
+    this.hut = new Hut(this, nights === 0);
     this.shadow = this.add.image(w.x, w.y, "shadow").setAlpha(0.6);
     this.gift = this.add.image(w.x, w.y, "gift").setOrigin(0.5, 1).setVisible(false);
     this.sprite = this.add.image(w.x, w.y, "wichtel-idle").setOrigin(0.5, 1);
@@ -132,7 +136,8 @@ export class NightScene extends Phaser.Scene {
   /** The night's first frame asleep or won keeps its crumbs, once however it ends, and plays its end. */
   private end(x: number, y: number) {
     const n = this.night;
-    if (n.asleep || n.won) keep(n.crumbs);
+    const nights = n.asleep || n.won ? keep(n.crumbs, n.won) : undefined;
+    if (n.won && nights !== undefined) this.freed = ELVES[nights - 1]?.name; // a win frees the next elf, if one is left
     if (n.asleep) this.doze(x, y);
     if (n.won) this.cheer();
   }
@@ -157,7 +162,7 @@ export class NightScene extends Phaser.Scene {
     this.cheering = true;
     this.squash(0.75, 1.3);
     this.time.delayedCall(CHEERS, () => {
-      this.scene.launch("won");
+      this.scene.launch("won", { freed: this.freed });
       this.scene.pause();
     });
   }

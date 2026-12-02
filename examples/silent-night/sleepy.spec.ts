@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
+import { open } from "./steps";
 import type { NightScene } from "./night/scene";
 
 test("the last bump puts the Wichtel to sleep, and a key opens the hut", async ({ page }) => {
-  await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("night"));
+  await open(page);
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.cocoa = 1;
@@ -19,8 +19,7 @@ test("the last bump puts the Wichtel to sleep, and a key opens the hut", async (
 });
 
 test("an arrow held through the last bump does not skip the sleepy screen", async ({ page }) => {
-  await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("night"));
+  await open(page);
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.cocoa = 1;

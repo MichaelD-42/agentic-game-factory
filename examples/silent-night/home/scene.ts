@@ -6,6 +6,7 @@ import { RADIUS } from "../night/stick";
 import { MAX_VIEW } from "../view";
 import { PERKS, buy, price, type Perk, type Stash } from "./perks";
 import { kept, save } from "./stash";
+import { ELVES } from "./elves";
 
 // [texture, x, y] from the title's centre down to each sprite's base, drawn in this order, at 1x on the art grid
 const YARD: [string, number, number][] = [
@@ -21,6 +22,9 @@ const SHOP: Record<Perk, [string, string, string]> = {
   boots: ["boot", "Boots", "Faster"],
   cards: ["card", "4th card", "+1 card"],
 };
+const SAYS_X = -62; // px from the title's centre: the right edge of the newest elf's lines, left of the yard
+const SAYS_Y = 68; // and their middle, beside the yard and above the cards
+const SAYS_W = 168; // px: 21 characters
 const KEYS = Object.keys(PERKS) as Perk[];
 const DOOR = KEYS.length; // the choice after the perks: the hut's door
 const W = 72; // px: a perk card, 9 characters
@@ -31,6 +35,7 @@ const TOP = 110; // px below the title's centre: the cards' top edge, under the 
 /** Between nights: the Wichtel's hut shows the crumbs kept and sells perks; left and right choose, Enter, Space or a tap buys or takes the door. */
 export class HomeScene extends Phaser.Scene {
   stash!: Stash; // read by tests
+  elves!: string[]; // the freed elves' names, read by tests
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
   private count!: Phaser.GameObjects.Text;
@@ -62,6 +67,7 @@ export class HomeScene extends Phaser.Scene {
     );
     [, this.count, this.hint] = text.list as Phaser.GameObjects.Text[];
     for (const [key, x, y] of YARD) text.add(this.add.image(x, y, key).setOrigin(0.5, 1));
+    this.welcome(text);
     KEYS.forEach((k, i) => {
       const x = (i - (KEYS.length - 1) / 2) * (W + GAP);
       const [icon, name, effect] = SHOP[k];
@@ -96,6 +102,26 @@ export class HomeScene extends Phaser.Scene {
         () => this.take(this.chosen),
       );
     });
+  }
+
+  /** Each freed elf stands in the yard, and the newest says her lines beside it. */
+  private welcome(yard: Phaser.GameObjects.Container) {
+    const freed = ELVES.slice(0, this.stash.nights);
+    this.elves = freed.map((elf) => elf.name);
+    for (const { sprite, home } of freed) yard.add(this.add.image(...home, sprite).setOrigin(0.5, 1));
+    const newest = freed.at(-1);
+    if (!newest) return;
+    yard.add(
+      this.add
+        .text(SAYS_X, SAYS_Y, [`${newest.name}: ${newest.lines[0]}`, "", newest.lines[1]], {
+          ...STYLE,
+          color: "#eef4f8",
+          align: "right",
+          lineSpacing: 3,
+          wordWrap: { width: SAYS_W },
+        })
+        .setOrigin(1, 0.5),
+    );
   }
 
   private choose(i: number) {

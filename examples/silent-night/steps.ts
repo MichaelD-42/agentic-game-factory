@@ -1,0 +1,43 @@
+import { expect, type Page } from "@playwright/test";
+import type { NightScene } from "./night/scene";
+import { DELIVERIES } from "./night/chimneys";
+
+/** Opens the game as a new player and walks past the story into the first night. */
+export async function open(page: Page) {
+  await page.goto("/examples/silent-night/");
+  await page.waitForFunction(() => window.game?.scene.isActive("intro"));
+  // the story ignores keys for a moment on game time, which a slow start stretches: press until a night runs
+  await expect
+    .poll(async () => {
+      await page.keyboard.press("Space");
+      return page.evaluate(() => window.game.scene.isActive("night"));
+    })
+    .toBe(true);
+}
+
+/** Wins the running night: the last delivery wakes the General, and one hit calms him; waits for the won screen. */
+export async function win(page: Page) {
+  await page.evaluate((delivered) => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.safe = 1e9; // bumps stay out of it
+    night.joy = -Infinity; // so do level-ups
+    night.chimney.delivered = delivered;
+  }, DELIVERIES);
+  await page.waitForFunction(
+    () => (window.game.scene.getScene("night") as NightScene).night.general.state !== "asleep",
+  );
+  await page.evaluate(() => {
+    const { horde, general } = (window.game.scene.getScene("night") as NightScene).night;
+    horde.hit(general.slot, horde.grump[general.slot]); // a crowd would keep every cookie off him
+  });
+  await page.waitForFunction(() => window.game.scene.isActive("won"));
+}
+
+/** From the hut, a key at its door starts a fresh night. */
+export async function door(page: Page) {
+  await page.waitForTimeout(800); // the hut ignores keys for a moment
+  await page.keyboard.press("Space"); // the door is chosen first
+  await page.waitForFunction(
+    () => window.game.scene.isActive("night") && !window.game.scene.isActive("home"),
+  );
+}

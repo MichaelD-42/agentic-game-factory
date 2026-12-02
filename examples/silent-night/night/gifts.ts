@@ -1,18 +1,25 @@
 import type { Random } from "./random";
 
-/** What a level-up card offers: three cookie levers, two new gifts, and a mug of cocoa when little else is left. */
-export const UPGRADES = ["count", "power", "quick", "aura", "cane", "cocoa"] as const;
+/** What a level-up card offers: three cookie levers, new gifts, and a mug of cocoa when little else is left. */
+export const UPGRADES = ["count", "power", "quick", "aura", "cane", "hug", "cocoa"] as const;
 export type Upgrade = (typeof UPGRADES)[number];
 export type Tiers = Record<Exclude<Upgrade, "cocoa">, number>;
-export const GIFTS = ["aura", "cane"] as const; // upgrades that add a gift; the rest deepen cookies
+export const GIFTS = ["aura", "cane", "hug"] as const; // upgrades that add a gift; the rest deepen cookies
 export const TOP = 5; // tiers per upgrade
 export const SLOTS = 4; // gifts the Wichtel carries at most, cookies included
 
 /** The part of a night that levels up. */
-type Leveling = { tiers: Tiers; level: number; offer: Upgrade[]; rand: Random; cards: number };
+type Leveling = {
+  tiers: Tiers;
+  level: number;
+  offer: Upgrade[];
+  rand: Random;
+  cards: number;
+  pool: readonly Upgrade[]; // upgrades this night may offer: an elf's gift only once she is freed
+};
 
 export function tiers(): Tiers {
-  return { count: 0, power: 0, quick: 0, aura: 0, cane: 0 };
+  return { count: 0, power: 0, quick: 0, aura: 0, cane: 0, hug: 0 };
 }
 
 /** Crumbs that fill the joy bar at this level: the first card after 3 crumbs, each later one 3 crumbs further. */
@@ -39,7 +46,7 @@ function legal(n: Leveling, u: Upgrade) {
 export function levelUp(n: Leveling) {
   n.level++;
   n.offer.length = 0;
-  const pool = UPGRADES.filter((u) => legal(n, u)); // once a level-up, never per frame
+  const pool = n.pool.filter((u) => legal(n, u)); // once a level-up, never per frame
   while (n.offer.length < n.cards && pool.length > 0)
     n.offer.push(pool.splice(Math.floor(n.rand() * pool.length), 1)[0]);
   if (n.offer.length < n.cards) n.offer.push("cocoa");

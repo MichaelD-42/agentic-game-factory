@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { door, open } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 
@@ -22,27 +23,22 @@ async function sleepWith(page: Page, crumbs: number) {
   return shown(page);
 }
 
-/** A key at the hut's door starts a fresh night. */
-async function door(page: Page) {
-  await page.waitForTimeout(800); // the hut ignores keys for a moment, too
-  await page.keyboard.press("Space");
-  await page.waitForFunction(
-    () => window.game.scene.isActive("night") && !window.game.scene.isActive("home"),
-  );
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.cocoa)).toBe(5);
-}
+const cocoa = (page: Page) =>
+  page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.cocoa);
 
 test("the hut keeps a night's crumbs across a reload, and its door starts a fresh night", async ({
   page,
 }) => {
-  await page.goto("/examples/silent-night/");
+  await open(page);
   expect(await sleepWith(page, 7)).toBe(7);
   await page.reload(); // with crumbs saved, the game opens on the hut
   await page.waitForFunction(() => window.game?.scene.isActive("home"));
   expect(await shown(page)).toBe(7);
   await door(page);
+  expect(await cocoa(page)).toBe(5);
   expect(await sleepWith(page, 3)).toBe(10);
   await door(page);
+  expect(await cocoa(page)).toBe(5);
 });
 
 test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an extra mug", async ({
@@ -59,10 +55,6 @@ test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an
   await page.reload(); // the buy is saved
   await page.waitForFunction(() => window.game?.scene.isActive("home"));
   expect(await shown(page)).toBe(40);
-  await page.waitForTimeout(800);
-  await page.keyboard.press("Space"); // the door is chosen first
-  await page.waitForFunction(
-    () => window.game.scene.isActive("night") && !window.game.scene.isActive("home"),
-  );
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.cocoa)).toBe(6);
+  await door(page);
+  expect(await cocoa(page)).toBe(6);
 });

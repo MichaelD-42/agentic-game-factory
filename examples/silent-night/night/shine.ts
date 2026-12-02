@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { auraReach } from "./glitter";
+import { FLIGHT } from "./snowball";
 import type { Night } from "./night";
 
 const OUTER = 18; // sparkles on the aura's edge, where it calms
@@ -10,15 +11,21 @@ const INNER = 0.55; // share of the reach the inner ring circles at
 const TWINKLE = 8; // swaps a second between a big and a small glint
 const MIDDLE = 8; // px above the feet: the Wichtel's middle, where the aura circles and the cane flies
 const SPIN = 900; // degrees the cane turns per second
+const LOB = 28; // px a snowball rises at the top of its arc
+const BURST_FOR = 0.3; // s the hug's burst ring shows, fading
 
-/** Draws the glitter aura and the candy cane: images made once, moved every frame. */
+/** Draws the glitter aura, the candy cane and the snowball hug: images made once, moved every frame. */
 export class Shine {
   private readonly glints: Phaser.GameObjects.Image[] = [];
   private readonly cane: Phaser.GameObjects.Image;
+  private readonly snowball: Phaser.GameObjects.Image;
+  private readonly burst: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene) {
     for (let i = 0; i < GLINTS; i++) this.glints.push(scene.add.image(0, 0, "sparkle").setVisible(false));
     this.cane = scene.add.image(0, 0, "cane").setVisible(false);
+    this.snowball = scene.add.image(0, 0, "snowball").setVisible(false);
+    this.burst = scene.add.image(0, 0, "burst").setVisible(false);
   }
 
   /** (x, y) is where the Wichtel is drawn this frame, so the aura stays on him. */
@@ -37,7 +44,8 @@ export class Shine {
         .setTexture((Math.floor(time * TWINKLE) + i) % 3 === 0 ? "glint" : "sparkle")
         .setDepth(gy + MIDDLE - top);
     }
-    const flying = n.cane.out >= 0 && !n.asleep; // asleep, the night stops: no cane left hanging over him
+    this.hug(n, top);
+    const flying = n.cane.out >= 0 && !n.asleep && !n.won; // a stopped night leaves no cane hanging in the air
     this.cane.setVisible(flying);
     if (!flying) return;
     // Drawn from where he is drawn, as the aura is, so the cane keeps step with him between simulation steps.
@@ -46,5 +54,29 @@ export class Shine {
       .setPosition(Math.round(x + n.cane.x - n.wichtel.x), cy - MIDDLE)
       .setAngle(Math.round((time * SPIN) / 90) * 90) // quarter turns, so the pixels stay square
       .setDepth(cy - top + 1);
+  }
+
+  /** A lobbed snowball arcs from where it was thrown to where it lands, then its burst ring fades there. */
+  private hug(n: Night, top: number) {
+    const { hug } = n;
+    const flying = hug.out >= 0 && !n.asleep && !n.won; // as the cane
+    this.snowball.setVisible(flying);
+    if (flying) {
+      const t = hug.out / FLIGHT;
+      const y = Math.round(Phaser.Math.Linear(hug.fromY, hug.y, t));
+      this.snowball
+        .setPosition(
+          Math.round(Phaser.Math.Linear(hug.fromX, hug.x, t)),
+          y - MIDDLE - Math.round(Math.sin(Math.PI * t) * LOB),
+        )
+        .setDepth(y - top + 1);
+    }
+    const bursting = hug.since < BURST_FOR && !n.asleep && !n.won;
+    this.burst.setVisible(bursting);
+    if (bursting)
+      this.burst
+        .setPosition(Math.round(hug.x), Math.round(hug.y))
+        .setAlpha(1 - hug.since / BURST_FOR)
+        .setDepth(-1e5 + 3); // on the snow, under the grumps it hugs
   }
 }

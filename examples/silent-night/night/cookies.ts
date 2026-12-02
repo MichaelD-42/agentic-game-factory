@@ -84,6 +84,22 @@ export function calmBy(horde: Horde, crumbs: Crumbs, i: number, points: number) 
   return 1;
 }
 
+/** Takes `points` off every grumpy Humbug within `reach` of `at`, edge to edge; returns how many it calmed. */
+export function calmWithin(
+  horde: Horde,
+  crumbs: Crumbs,
+  at: { x: number; y: number },
+  reach: number,
+  points: number,
+) {
+  let calmed = 0;
+  for (let i = 0; i < MAX; i++) {
+    if (horde.grumpy(i) && Math.hypot(horde.x[i] - at.x, horde.y[i] - at.y) < reach + horde.radius(i))
+      calmed += calmBy(horde, crumbs, i, points);
+  }
+  return calmed;
+}
+
 const NONE = new Int16Array(0);
 
 /** Whether i is among the first `taken` of `list`: a loop, so the step allocates nothing. */

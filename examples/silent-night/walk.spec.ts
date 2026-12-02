@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { open } from "./steps";
 import type { NightScene } from "./night/scene";
 
 const x = (page: Page) => page.evaluate(() => (window.game.scene.getScene("night") as NightScene).wichtel.x);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("night"));
+  await open(page);
 });
 
 test("the right arrow walks the Wichtel right, and the camera keeps him near the centre", async ({

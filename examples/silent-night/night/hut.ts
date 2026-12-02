@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { HOLD, type Chimney } from "./chimneys";
 import { PLATE_BOTTOM } from "./hud";
+import { STYLE } from "./sleepy";
 
 const PUFFS = 4;
 const RISE = 18; // px a puff of smoke climbs before it fades
@@ -15,6 +16,8 @@ const BELOW = 10; // px under his feet the warm bar shows, just below the ring: 
 const EDGE = 20; // px the arrow keeps from the screen's edge
 const NUDGE = 2; // px the arrow bobs towards the hut
 const NUDGE_RATE = 6; // rad a second
+const TELL_Y = 46; // px above the spot the first hut's line sits, over its smoke
+const TELL_SLEIGH = 20; // px above the sleigh's foot its line sits
 const WARM = Array.from({ length: 8 }, (_, fill) => `warm-${fill}`); // texture keys by eighths filled, made once
 
 /** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, and an arrow at the screen's edge to the sleigh, then the hut. */
@@ -26,8 +29,10 @@ export class Hut {
   private readonly arrow: Phaser.GameObjects.Image;
   private readonly sleigh: Phaser.GameObjects.Image;
   private readonly sleighSpot: Phaser.GameObjects.Image;
+  private readonly tell?: Phaser.GameObjects.Text; // what to do there, over the first sleigh, then its hut
 
-  constructor(scene: Phaser.Scene) {
+  /** `teach`: before the first won night, the first sleigh and hut say what to do there. */
+  constructor(scene: Phaser.Scene, teach: boolean) {
     this.sleighSpot = scene.add
       .image(0, 0, "spot")
       .setDepth(-1e5 + 2)
@@ -41,6 +46,19 @@ export class Hut {
     for (let i = 0; i < PUFFS; i++) this.puffs.push(scene.add.image(0, 0, "smoke").setVisible(false));
     this.bar = scene.add.image(0, 0, "warm-1").setVisible(false);
     this.arrow = scene.add.image(0, 0, "arrow").setScrollFactor(0).setDepth(1e5).setVisible(false);
+    if (teach)
+      this.tell = scene.add
+        .text(0, 0, "", {
+          ...STYLE,
+          color: "#fde68a",
+          align: "center",
+          lineSpacing: 2,
+          backgroundColor: "#0b1118", // a plate, so the line reads over firs and snow
+          padding: { x: 3, y: 3 },
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(1e5 - 1)
+        .setVisible(false);
   }
 
   /** (x, y) is where the Wichtel is drawn this frame. */
@@ -63,6 +81,10 @@ export class Hut {
       .setPosition(sx, sy)
       .setDepth(sy - top);
     this.sleighSpot.setVisible(c.lit && !c.carrying).setPosition(sx, sy);
+    this.tell
+      ?.setVisible(c.lit && c.delivered === 0)
+      .setText(c.carrying ? "Stand in the ring" : "Fetch the sleigh's gift") // re-renders only on a change
+      .setPosition(Math.round(c.goalX), Math.round(c.goalY) - (c.carrying ? TELL_Y : TELL_SLEIGH));
     for (let i = 0; i < PUFFS; i++) {
       const rise = (time * PUFF_RATE + i / PUFFS) % 1;
       this.puffs[i]
