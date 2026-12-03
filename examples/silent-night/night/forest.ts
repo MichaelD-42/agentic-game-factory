@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import type { Chimney } from "./chimneys";
 import { BUSH_KEYS, PROPS, TREES } from "./woods";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
@@ -12,6 +13,8 @@ const LONERS = 34;
 const SCATTERED = 70; // stumps, logs and bushes in the open snow
 const MARGIN = 48; // px beyond the view's edge where a tree wraps, more than the biggest fir
 const SEE_THROUGH = 0.45; // alpha of a tree standing in front of the Wichtel, so he never vanishes
+const CLEAR = 36; // px beside and behind a hut no tree stands
+const TALL = 52; // px in front of it: the tallest fir and a little snow
 const SMALL = TREES.filter((key) => !/^fir-[a-z]+$/.test(key)); // lone trees: mid firs and saplings
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 
@@ -55,7 +58,7 @@ export class Forest {
    * Moves the snow and every tree to the camera's view, depth by screen y so the Wichtel walks behind
    * trees; a tree in front of him at (wx, wy) turns see-through.
    */
-  follow(cam: Phaser.Cameras.Scene2D.Camera, wx: number, wy: number) {
+  follow(cam: Phaser.Cameras.Scene2D.Camera, wx: number, wy: number, c: Chimney) {
     if (this.snow.width !== cam.width || this.snow.height !== cam.height)
       this.snow.setSize(cam.width, cam.height);
     this.snow.setTilePosition(Math.round(cam.scrollX), Math.round(cam.scrollY));
@@ -69,9 +72,21 @@ export class Forest {
       tree
         .setPosition(Math.round(x), Math.round(y))
         .setDepth(y - cam.scrollY)
+        .setVisible(!inTheWay(c, x, y))
         .setAlpha(covers ? SEE_THROUGH : 1);
     }
   }
+}
+
+/** Whether a tree at (x, y) would hide the hut or its lit sleigh: it steps aside, so neither stands in a thicket. */
+function inTheWay(c: Chimney, x: number, y: number) {
+  return (
+    ((c.lit || c.delivered > 0) && near(x - c.x, y - c.y)) || (c.lit && near(x - c.sleighX, y - c.sleighY))
+  );
+}
+
+function near(dx: number, dy: number) {
+  return Math.abs(dx) < CLEAR && dy > -CLEAR && dy < TALL;
 }
 
 function wrap(value: number, period: number) {

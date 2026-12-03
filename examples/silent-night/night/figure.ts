@@ -7,8 +7,8 @@ const BOB = 1; // px he lifts on a stride
 const NOD = 0.45; // s per head position while he stands: up, down, up
 const BLINK = 0.1; // s per blink while a bump keeps him safe
 const HIT = 0.15; // s he flashes red after a bump: only him, never the whole screen
-const BACK_X = 8; // px behind his middle the carried gift sits
-const BACK_Y = 4; // px above his feet
+export const BACK_X = 8; // px behind his middle the carried gift sits
+export const BACK_Y = 4; // px above his feet
 const TURN = 0.7; // how narrow he squashes as he turns
 
 /** Draws the Wichtel: his walk and nod, the gift on his back, his shadow and his footprints. */
@@ -75,7 +75,7 @@ export class Figure {
   /** The gift on his back while he carries one: it blinks and flashes with him. */
   private carry(n: Night, x: number, y: number, hit: boolean) {
     this.gift
-      .setVisible(n.chimney.carrying)
+      .setVisible(n.chimney.carrying && n.chimney.tossed === 0)
       .setPosition(x - n.wichtel.facing * BACK_X, y - BACK_Y)
       .setDepth(this.sprite.depth - 0.5) // behind him
       .setAlpha(this.sprite.alpha);

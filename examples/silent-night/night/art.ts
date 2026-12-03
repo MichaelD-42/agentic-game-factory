@@ -6,7 +6,7 @@ import { general, nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 import { elves } from "./elves";
 import { BURST } from "./snowball";
-import { flakes, snow } from "./snow";
+import { flakes, glow, snow } from "./snow";
 import { toggles } from "./toggles";
 
 // Pixel art drawn in code: one character per pixel, "." transparent. Everything has a dark outline
@@ -230,4 +230,5 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "shadow", SHADOW);
   snow(scene);
   flakes(scene);
+  glow(scene);
 }

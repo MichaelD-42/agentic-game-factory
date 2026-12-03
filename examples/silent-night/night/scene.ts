@@ -105,14 +105,14 @@ export class NightScene extends Phaser.Scene {
     this.camY = Phaser.Math.Linear(this.camY, y - AIM_Y - cam.height / 2, follow);
     this.juice.step(delta / 1000);
     cam.setScroll(Math.round(this.camX) + this.juice.shakeX, Math.round(this.camY) + this.juice.shakeY);
-    this.forest.follow(cam, x, y);
+    this.forest.follow(cam, x, y, n.chimney);
     if (!this.dozing)
       this.figure.draw(n, Math.round(x), Math.round(y), this.controls.move.lengthSq() > 0, delta);
     this.crowd.draw(n, x, time / 1000, cam.scrollY);
     this.boss.draw(n, time / 1000, cam.scrollY);
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
-    this.hut.draw(n.chimney, Math.round(x), Math.round(y), cam, time / 1000);
+    this.hut.draw(n, Math.round(x), Math.round(y), cam, time / 1000);
     this.speaker.draw();
     this.shaker.draw();
     this.juice.draw(cam, time / 1000);

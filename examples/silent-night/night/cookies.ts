@@ -14,6 +14,7 @@ export const PULL = 48; // px around the Wichtel a crumb flies to him from, befo
 const ZIP = 200; // px/s a pulled crumb flies, faster than he walks
 const CAUGHT = 4; // px from him a crumb counts
 export const CRUMBS = 200; // crumbs lying in the snow at once
+export const ARC = 0.5; // s a delivery's crumb flies out of the chimney before it can be caught
 
 /** Cookies in flight: a fixed pool in typed arrays, so a step allocates nothing. */
 export class Cookies {
@@ -131,9 +132,14 @@ export class Crumbs {
   readonly x = new Float32Array(CRUMBS);
   readonly y = new Float32Array(CRUMBS);
   readonly alive = new Uint8Array(CRUMBS);
+  readonly air = new Float32Array(CRUMBS); // s left of its arc out of the chimney
+  fromX = 0; // the hut the arcing crumbs fly from
+  fromY = 0;
   private next = 0;
 
-  drop(x: number, y: number) {
+  /** `air`: s it first flies from (fromX, fromY), out of reach. */
+  drop(x: number, y: number, air = 0) {
+    this.air[this.next] = air;
     this.x[this.next] = x;
     this.y[this.next] = y;
     this.alive[this.next] = 1;
@@ -145,6 +151,10 @@ export class Crumbs {
     let caught = 0;
     for (let i = 0; i < CRUMBS; i++) {
       if (!this.alive[i]) continue;
+      if (this.air[i] > 0) {
+        this.air[i] = Math.max(0, this.air[i] - dt);
+        continue;
+      }
       const dx = w.x - this.x[i];
       const dy = w.y - this.y[i];
       const d = Math.hypot(dx, dy);

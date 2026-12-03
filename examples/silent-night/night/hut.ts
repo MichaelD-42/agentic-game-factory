@@ -1,6 +1,8 @@
 import Phaser from "phaser";
 import { HOLD, type Chimney } from "./chimneys";
+import { BACK_X, BACK_Y } from "./figure";
 import { PLATE_BOTTOM } from "./hud";
+import { CHEER, type Night } from "./night";
 import { STYLE } from "./sleepy";
 
 const PUFFS = 4;
@@ -18,12 +20,16 @@ const NUDGE = 2; // px the arrow bobs towards the hut
 const NUDGE_RATE = 6; // rad a second
 const TELL_Y = 46; // px above the spot the first hut's line sits, over its smoke
 const TELL_SLEIGH = 20; // px above the sleigh's foot its line sits
+const FLASH = 0.12; // s the hut flashes as a gift lands
+const LOB = 16; // px the gift rises over its way into the chimney
 const WARM = Array.from({ length: 8 }, (_, fill) => `warm-${fill}`); // texture keys by eighths filled, made once
 
 /** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, and an arrow at the screen's edge to the sleigh, then the hut. */
 export class Hut {
   private readonly hut: Phaser.GameObjects.Image;
   private readonly spot: Phaser.GameObjects.Image;
+  private readonly glow: Phaser.GameObjects.Image;
+  private readonly gift: Phaser.GameObjects.Image; // on its way into the chimney
   private readonly puffs: Phaser.GameObjects.Image[] = [];
   private readonly bar: Phaser.GameObjects.Image;
   private readonly arrow: Phaser.GameObjects.Image;
@@ -39,6 +45,12 @@ export class Hut {
       .setVisible(false); // the hut's glow, so the wreck reads as a goal
     this.sleigh = scene.add.image(0, 0, "sleigh").setOrigin(0.5, 1).setVisible(false);
     this.hut = scene.add.image(0, 0, "hut").setOrigin(0.5, 1).setVisible(false);
+    this.glow = scene.add
+      .image(0, 0, "glow")
+      .setBlendMode(Phaser.BlendModes.ADD) // light brightens the snow; mixed in, it reads as mud
+      .setDepth(-1e5 - 1) // on the snow, under the shadows and footprints
+      .setVisible(false);
+    this.gift = scene.add.image(0, 0, "gift").setVisible(false);
     this.spot = scene.add
       .image(0, 0, "spot")
       .setDepth(-1e5 + 2)
@@ -62,7 +74,8 @@ export class Hut {
   }
 
   /** (x, y) is where the Wichtel is drawn this frame. */
-  draw(c: Chimney, x: number, y: number, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
+  draw(n: Night, x: number, y: number, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
+    const c = n.chimney;
     const top = cam.scrollY;
     const hx = Math.round(c.x);
     const hy = Math.round(c.y);
@@ -72,6 +85,8 @@ export class Hut {
       .setTexture(c.lit ? "hut-lit" : "hut")
       .setPosition(hx, hy - STEP)
       .setDepth(hy - STEP - top);
+    this.glow.setVisible(c.lit).setPosition(hx, hy);
+    this.deliver(n, x, y, top);
     this.spot.setVisible(c.lit).setPosition(hx, hy);
     const sx = Math.round(c.sleighX);
     const sy = Math.round(c.sleighY);
@@ -104,6 +119,21 @@ export class Hut {
         .setPosition(x, y + BELOW)
         .setDepth(1e5 - 2);
     this.point(c, cam, time);
+  }
+
+  /** The gift flies from his back at (x, y) into the chimney, and the hut flashes as it lands. */
+  private deliver({ chimney: c, wichtel: w, cheer }: Night, x: number, y: number, top: number) {
+    if (cheer > CHEER - FLASH) this.hut.setTint(0xfde68a).setTintMode(Phaser.TintModes.FILL);
+    else this.hut.clearTint();
+    const t = c.tossed;
+    this.gift.setVisible(t > 0);
+    if (t === 0) return;
+    this.gift
+      .setPosition(
+        Math.round(Phaser.Math.Linear(x - w.facing * BACK_X, c.x + CHIMNEY_X, t)),
+        Math.round(Phaser.Math.Linear(y - BACK_Y * 2, c.y - CHIMNEY_Y, t) - Math.sin(Math.PI * t) * LOB),
+      )
+      .setDepth(y - top + 2);
   }
 
   /** While the sleigh, or once he carries its gift the lit hut, is off screen, the arrow sits on the screen's edge in its direction, in eight steps so the pixels stay square. */

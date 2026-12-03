@@ -4,6 +4,7 @@ import type { Wichtel } from "./walk";
 export const DELIVERIES = 4; // the night's deliveries; the boss comes after them
 export const HOLD = 2; // s the Wichtel stands in a lit chimney to deliver
 export const FIRST = 15; // s into the night the first chimney lights; each next a minute later, or at once if that has passed
+const TOSS = 0.4; // s before the delivery the gift flies from his back into the chimney
 export const SPREAD = 40; // px beyond the Humbugs' ring, just outside the view, a chimney may light
 export const REACH = 10; // px: the ring in front of the door he stands in, this wide each way and half as tall
 export const GRAB = 10; // px from the crashed sleigh he picks up its gift
@@ -27,6 +28,11 @@ export class Chimney {
     return this.carrying ? this.y : this.sleighY;
   }
   delivered = 0;
+
+  /** How far the gift has flown into the chimney, 0 to 1. */
+  get tossed() {
+    return this.carrying ? Math.max(0, 1 - (HOLD - this.held) / TOSS) : 0;
+  }
 
   step(w: Wichtel, clock: number, ring: number, rand: Random, dt: number) {
     if (!this.lit) {

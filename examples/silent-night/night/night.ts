@@ -1,5 +1,5 @@
 import { Horde, MARCH, NUTCRACKER, RADIUS, SPEED } from "./horde";
-import { Cookies, Crumbs } from "./cookies";
+import { ARC, Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES } from "./chimneys";
 import { General } from "./general";
@@ -157,10 +157,12 @@ function deliver(n: Night, dt: number) {
   c.step(n.wichtel, n.clock, n.ring, n.rand, dt);
   if (c.delivered === delivered) return;
   n.cheer = CHEER;
+  n.dropped.fromX = c.x;
+  n.dropped.fromY = c.y;
   for (let i = 0; i < SHOWER; i++) {
     const angle = (i / SHOWER) * Math.PI * 2;
     const d = SCATTER * n.pull * (1 / 3 + (2 / 3) * n.rand());
-    n.dropped.drop(c.x + Math.cos(angle) * d, c.y + Math.sin(angle) * d);
+    n.dropped.drop(c.x + Math.cos(angle) * d, c.y + Math.sin(angle) * d, ARC);
   }
 }
 

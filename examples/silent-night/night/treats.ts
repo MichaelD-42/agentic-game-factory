@@ -1,7 +1,9 @@
 import Phaser from "phaser";
-import { CRUMBS, FLYING, type Cookies, type Crumbs } from "./cookies";
+import { CHIMNEY_X, CHIMNEY_Y } from "./hut";
+import { ARC, CRUMBS, FLYING, type Cookies, type Crumbs } from "./cookies";
 
 const HAND = 8; // px above the feet a cookie flies at: the Wichtel's mittens
+const LOB = 26; // px a delivery's crumb rises over its way out of the chimney
 const SPIN = 720; // degrees a cookie turns per second
 
 /** Draws cookies in the air and crumbs in the snow: one image per pool slot, made once. */
@@ -28,8 +30,12 @@ export class Treats {
     for (let i = 0; i < CRUMBS; i++) {
       const image = this.crumbs[i].setVisible(crumbs.alive[i] === 1);
       if (!crumbs.alive[i]) continue;
-      const y = Math.round(crumbs.y[i]);
-      image.setPosition(Math.round(crumbs.x[i]), y - 1).setDepth(y - top);
+      const t = 1 - crumbs.air[i] / ARC; // 1 once it lies in the snow
+      const x = Phaser.Math.Linear(crumbs.fromX + CHIMNEY_X, crumbs.x[i], t);
+      const y = Phaser.Math.Linear(crumbs.fromY - CHIMNEY_Y, crumbs.y[i], t) - Math.sin(Math.PI * t) * LOB;
+      image
+        .setPosition(Math.round(x), Math.round(y) - 1)
+        .setDepth(Math.round(crumbs.y[i]) - top + (t < 1 ? 100 : 0)); // flying, over the hut
     }
   }
 }

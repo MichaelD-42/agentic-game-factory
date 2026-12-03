@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { CALM, GRUMP } from "./horde";
-import { EVERY, PULL } from "./cookies";
+import { ARC, EVERY, PULL } from "./cookies";
 import { COCOA, night, stepNight } from "./night";
 
 const STEP = 1 / 60;
@@ -68,4 +68,14 @@ test("a crumb within reach flies to the Wichtel and counts; a far one waits in t
   run(n, 0.5);
   expect(n.crumbs).toBe(1);
   expect(n.dropped.alive.filter((a) => a === 1).length).toBe(1);
+});
+
+test("a delivery's crumb cannot be caught until it lands", () => {
+  const n = night(1, 300);
+  const { x, y } = n.wichtel;
+  n.dropped.drop(x, y, ARC);
+  for (let t = 0; t < ARC - 0.1; t += 1 / 60) stepNight(n, 0, 0, 1 / 60);
+  expect(n.crumbs).toBe(0);
+  for (let t = 0; t < 0.3; t += 1 / 60) stepNight(n, 0, 0, 1 / 60);
+  expect(n.crumbs).toBe(1);
 });

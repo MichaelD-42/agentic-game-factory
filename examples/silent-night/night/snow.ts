@@ -30,6 +30,22 @@ export function snow(scene: Phaser.Scene) {
   texture.refresh();
 }
 
+// The warm light a lit hut throws on the snow: two flat ellipses with dithered rims, as the art has no soft gradients.
+export function glow(scene: Phaser.Scene) {
+  const texture = scene.textures.createCanvas("glow", 96, 48)!;
+  const ctx = texture.getContext();
+  ctx.fillStyle = "rgba(255, 176, 70, 0.22)";
+  const rims = [47, 41, 30, 24]; // px: each ellipse's dithered rim, then its solid middle
+  for (let i = 0; i < 96 * 48; i++) {
+    const x = i % 96;
+    const y = Math.floor(i / 96);
+    const r = Math.hypot(x - 47.5, (y - 23.5) * 2);
+    const solid = rims.filter((rim, k) => r < rim && (k % 2 === 1 || (x + y) % 2 === 0)).length;
+    for (let k = 0; k < Math.ceil(solid / 2); k++) ctx.fillRect(x, y, 1, 1);
+  }
+  texture.refresh();
+}
+
 // Falling snow, seamless: mostly single pixels, a few of two, so near flakes read as nearer.
 export function flakes(scene: Phaser.Scene) {
   const size = 256;
