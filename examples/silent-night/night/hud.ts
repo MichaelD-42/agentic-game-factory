@@ -11,6 +11,7 @@ export class Hud {
   private shown = 0;
   private readonly fill: Phaser.GameObjects.Rectangle;
   private filled = 0;
+  private readonly flare: Phaser.GameObjects.Rectangle; // over the joy bar as a level-up lands
   private readonly time: Phaser.GameObjects.Text;
   private second = -1;
   private readonly houses: Phaser.GameObjects.Text;
@@ -43,6 +44,12 @@ export class Hud {
       .setDepth(1e5);
     scene.add.rectangle(6, 29, BAR, 3, 0x232f45).setOrigin(0).setScrollFactor(0).setDepth(1e5);
     this.fill = scene.add.rectangle(6, 29, 0, 3, 0xf472b6).setOrigin(0).setScrollFactor(0).setDepth(1e5);
+    this.flare = scene.add
+      .rectangle(5, 28, BAR + 2, 5, 0xeef4f8)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(1e5)
+      .setAlpha(0);
     scene.add.image(6, 35, "house").setOrigin(0).setScrollFactor(0).setDepth(1e5);
     this.houses = scene.add
       .text(17, 39, "", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
@@ -72,6 +79,10 @@ export class Hud {
     if (width === this.filled) return;
     this.filled = width;
     this.fill.setSize(width, 3);
+  }
+
+  flash() {
+    this.scene.tweens.add({ targets: this.flare, alpha: { from: 1, to: 0 }, duration: 500 });
   }
 
   /** The crumb count, rewritten only when it changes, so a frame builds no string. */

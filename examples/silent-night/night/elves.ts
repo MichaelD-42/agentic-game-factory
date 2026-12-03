@@ -25,7 +25,19 @@ const AINO = [
   "...kkkk..kkkk...",
 ];
 
-const SNOWBALL = ["..kkk..", ".kwwwk.", "kwwwwSk", "kwwwwSk", "kwwSwSk", ".kSSSk.", "..kkk.."];
+const SNOWBALL = [
+  "...kkkkk...",
+  "..kwwwwwk..",
+  ".kwwwwwwwk.",
+  "kwwwwwwwwwk",
+  "kwwwwwwwwSk",
+  "kwwwwwwwwSk",
+  "kwwwwwwwSSk",
+  "kwwwwwwSSSk",
+  ".kSwwSSSSk.",
+  "..kSSSSSk..",
+  "...kkkkk...",
+];
 
 const CROWN = ["k..kk..k", "kykyykyk", "kyyyyyyk", "kyryyryk", "kkkkkkkk"]; // the Humbug King's, red stones in gold
 const GLASS = 20; // px: the globe's glass, a circle

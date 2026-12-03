@@ -124,9 +124,10 @@ export class CardsScene extends Phaser.Scene {
   private take(k: number) {
     const scene = this.scene.get("night") as NightScene;
     if (scene.night.offer.length === 0) return; // taken already this frame
+    const [icon] = CARDS[scene.night.offer[k]];
     pick(scene.night, k);
     play("take");
-    scene.joy();
+    scene.joy(icon);
     this.scene.resume("night");
     this.scene.stop();
   }

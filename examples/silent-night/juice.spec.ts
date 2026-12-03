@@ -128,9 +128,10 @@ test("a hot cocoa card fills a mug in the HUD at once", async ({ page }) => {
   await page.waitForFunction(() => !window.game.scene.isActive("cards"));
   const full = await page.evaluate(
     () =>
-      window.game.scene
-        .getScene("night")
-        .children.list.filter((o) => (o as Phaser.GameObjects.Image).texture?.key === "mug").length,
+      window.game.scene.getScene("night").children.list.filter((o) => {
+        const image = o as Phaser.GameObjects.Image;
+        return image.texture?.key === "mug" && image.scrollFactorX === 0; // the HUD's, not the card's icon on him
+      }).length,
   );
   expect(full).toBe(3);
 });

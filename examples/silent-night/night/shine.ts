@@ -12,6 +12,8 @@ const TWINKLE = 8; // swaps a second between a big and a small glint
 const MIDDLE = 8; // px above the feet: the Wichtel's middle, where the aura circles and the cane flies
 const SPIN = 900; // degrees the cane turns per second
 const LOB = 28; // px a snowball rises at the top of its arc
+const TRAIL = 60; // dots a second the flying cane leaves behind
+const SNOW = 24; // flakes the snowball bursts into
 const BURST_FOR = 0.3; // s the hug's burst ring shows, fading
 
 /** Draws the glitter aura, the candy cane and the snowball hug: images made once, moved every frame. */
@@ -20,12 +22,41 @@ export class Shine {
   private readonly cane: Phaser.GameObjects.Image;
   private readonly snowball: Phaser.GameObjects.Image;
   private readonly burst: Phaser.GameObjects.Image;
+  private readonly landing: Phaser.GameObjects.Image; // the flying snowball's shadow on the snow
+  private readonly trail: Phaser.GameObjects.Particles.ParticleEmitter;
+  private readonly snow: Phaser.GameObjects.Particles.ParticleEmitter;
+  private dot = 0; // the trail's last dot, counted from the scene's start
+  private burstAt = Infinity; // s since the last burst, last frame: it falls as a new one lands
 
   constructor(scene: Phaser.Scene) {
     for (let i = 0; i < GLINTS; i++) this.glints.push(scene.add.image(0, 0, "sparkle").setVisible(false));
     this.cane = scene.add.image(0, 0, "cane").setVisible(false);
     this.snowball = scene.add.image(0, 0, "snowball").setVisible(false);
     this.burst = scene.add.image(0, 0, "burst").setVisible(false);
+    this.landing = scene.add
+      .image(0, 0, "shadow")
+      .setAlpha(0.6)
+      .setDepth(-1e5 + 1)
+      .setVisible(false);
+    this.trail = scene.add
+      .particles(0, 0, "flake", {
+        emitting: false,
+        maxAliveParticles: 60,
+        lifespan: 350,
+        tint: [0xc8423b, 0xeef4f8], // the cane's red and white
+        alpha: { start: 1, end: 0 },
+      })
+      .setDepth(1e5 - 5);
+    this.snow = scene.add
+      .particles(0, 0, "flake", {
+        emitting: false,
+        maxAliveParticles: 2 * SNOW,
+        lifespan: { min: 250, max: 500 },
+        speed: { min: 30, max: 100 },
+        gravityY: 120,
+        tint: [0xeef4f8, 0xa9bcd6],
+      })
+      .setDepth(1e5 - 4);
   }
 
   /** (x, y) is where the Wichtel is drawn this frame, so the aura stays on him. */
@@ -54,6 +85,9 @@ export class Shine {
       .setPosition(Math.round(x + n.cane.x - n.wichtel.x), cy - MIDDLE)
       .setAngle(Math.round((time * SPIN) / 90) * 90) // quarter turns, so the pixels stay square
       .setDepth(cy - top + 1);
+    const dot = Math.floor(time * TRAIL); // by time, so a fast display draws no thicker trail
+    if (dot !== this.dot) this.trail.emitParticleAt(this.cane.x, this.cane.y);
+    this.dot = dot;
   }
 
   /** A lobbed snowball arcs from where it was thrown to where it lands, then its burst ring fades there. */
@@ -61,9 +95,11 @@ export class Shine {
     const { hug } = n;
     const flying = hug.out >= 0 && !n.asleep && !n.won; // as the cane
     this.snowball.setVisible(flying);
+    this.landing.setVisible(flying);
     if (flying) {
       const t = hug.out / FLIGHT;
       const y = Math.round(Phaser.Math.Linear(hug.fromY, hug.y, t));
+      this.landing.setPosition(Math.round(Phaser.Math.Linear(hug.fromX, hug.x, t)), y);
       this.snowball
         .setPosition(
           Math.round(Phaser.Math.Linear(hug.fromX, hug.x, t)),
@@ -71,6 +107,8 @@ export class Shine {
         )
         .setDepth(y - top + 1);
     }
+    if (hug.since < this.burstAt) this.snow.explode(SNOW, hug.x, hug.y - MIDDLE);
+    this.burstAt = hug.since;
     const bursting = hug.since < BURST_FOR && !n.asleep && !n.won;
     this.burst.setVisible(bursting);
     if (bursting)

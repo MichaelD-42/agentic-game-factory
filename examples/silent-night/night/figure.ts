@@ -9,6 +9,8 @@ const BLINK = 0.1; // s per blink while a bump keeps him safe
 const HIT = 0.15; // s he flashes red after a bump: only him, never the whole screen
 export const BACK_X = 8; // px behind his middle the carried gift sits
 export const BACK_Y = 4; // px above his feet
+const TAKE = 0.6; // s a taken card's icon pops over his head, then drops onto him
+const OVER = 34; // px above his feet it pops up
 const TURN = 0.7; // how narrow he squashes as he turns
 
 /** Draws the Wichtel: his walk and nod, the gift on his back, his shadow and his footprints. */
@@ -18,6 +20,8 @@ export class Figure {
   private readonly shadow: Phaser.GameObjects.Image;
   private readonly gift: Phaser.GameObjects.Image;
   private readonly sprite: Phaser.GameObjects.Image;
+  private readonly icon: Phaser.GameObjects.Image; // the card just taken
+  private taking = 0; // s left of its drop
   private walked = 0;
   private idle = 0;
 
@@ -30,11 +34,23 @@ export class Figure {
       .setDepth(-1e5 + 1);
     this.gift = scene.add.image(0, 0, "gift").setOrigin(0.5, 1).setVisible(false);
     this.sprite = scene.add.image(0, 0, "wichtel-idle").setOrigin(0.5, 1);
+    this.icon = scene.add
+      .image(0, 0, "cookie")
+      .setScale(2)
+      .setDepth(1e5 - 5)
+      .setVisible(false);
   }
 
   hide() {
     this.sprite.setVisible(false);
     this.gift.setVisible(false);
+    this.icon.setVisible(false);
+  }
+
+  /** The taken card's icon pops over his head and drops onto him. */
+  take(icon: string) {
+    this.icon.setTexture(icon);
+    this.taking = TAKE;
   }
 
   /** Scales him and springs him back. */
@@ -69,6 +85,9 @@ export class Figure {
     else this.sprite.clearTint();
     this.carry(n, x, y - lift, hit);
     this.shadow.setPosition(x, y);
+    this.taking = Math.max(0, this.taking - delta / 1000);
+    const t = 1 - this.taking / TAKE;
+    this.icon.setVisible(this.taking > 0).setPosition(x, Math.round(y - OVER + t ** 4 * (OVER - 10)));
     this.prints.follow(x, y, depth, delta);
   }
 

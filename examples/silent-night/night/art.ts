@@ -134,6 +134,7 @@ function bars(key: string, color: string): [string, string[]][] {
 const PRINT = ["lp", "pl"]; // one boot's dent, the size of his 2 px boots
 const SHADOW = ["..oooooooo..", "oooooooooooo", "..oooooooo.."];
 const PUFF = ["w"];
+const FLAKE = ["ww", "ww"]; // the cane's trail and the snowball's burst
 
 function draw(scene: Phaser.Scene, key: string, rows: string[]) {
   const texture = scene.textures.createCanvas(key, rows[0].length, rows.length)!;
@@ -224,6 +225,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   for (const [key, rows] of huts()) draw(scene, key, rows);
   spot(scene, REACH);
   draw(scene, "puff", PUFF);
+  draw(scene, "flake", FLAKE);
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);
   ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
