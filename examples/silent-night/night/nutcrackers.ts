@@ -45,8 +45,37 @@ function soldier(
   ]);
 }
 
+// The same soldier from the side, facing right: marching sideways he strides instead of sliding.
+const SIDE = [
+  "...kkkk...",
+  "..kXXXXk..",
+  "..kXXXyk..",
+  "..kXXXXk..",
+  ".kkkkkkkk.",
+  "..knnkkkk.", // a heavy brow
+  "..knnnkwk.",
+  "..knnnnnNk",
+  "..kWWWWWk.",
+  "..kWWkkkk.", // a clenched jaw
+  "..kWWWWWk.",
+  "..krrrrrk.",
+  "..krRRryk.",
+  "..krRrrrk.",
+];
+const SIDE_CALM: Record<number, string> = {
+  5: "..knnnnnk.",
+  6: "..knnkkkk.",
+  7: "..knnznnNk",
+  9: "..kWkWWkk.",
+  10: "..kWWkkWk.",
+};
+const STRIDING = [
+  ["..kwwkwwk.", ".kkk..kkk."],
+  ["...kwwk...", "...kkkk..."],
+];
+
 export function nutcrackers() {
-  return soldier("nut", GRUMPY, CALM, MARCHING);
+  return [...soldier("nut", GRUMPY, CALM, MARCHING), ...soldier("nut-side", SIDE, SIDE_CALM, STRIDING)];
 }
 
 // The Grumpy General: the same toy soldier at twice the size, a gold badge on his hat, a white moustache, gold epaulettes and belt.

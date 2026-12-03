@@ -1,4 +1,4 @@
-import { Horde, RADIUS, SPEED } from "./horde";
+import { Horde, MARCH, NUTCRACKER, RADIUS, SPEED } from "./horde";
 import { Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES } from "./chimneys";
@@ -213,7 +213,25 @@ function bump(n: Night) {
 function clearCrowd(n: Night) {
   const { horde } = n;
   for (let j = 0; j < horde.x.length; j++) {
-    if (horde.grumpy(j) && j !== n.general.slot && dist(n, j) < CROWD) knock(n, j);
+    if (!horde.grumpy(j) || j === n.general.slot || dist(n, j) >= CROWD) continue;
+    if (horde.kind[j] === NUTCRACKER) stepBack(n, j);
+    else knock(n, j);
+  }
+}
+
+/** Nutcracker i's whole row steps back the way it came, so it keeps its line; one already past him marches on. */
+function stepBack({ horde, wichtel: w }: Night, i: number) {
+  const { x, y, vx, vy } = horde;
+  const ux = vx[i] / MARCH;
+  const uy = vy[i] / MARCH;
+  const ahead = (w.x - x[i]) * ux + (w.y - y[i]) * uy;
+  if (ahead < -BODY) return;
+  const back = CLEAR - ahead;
+  for (let j = 0; j < x.length; j++) {
+    // a row shares one exact march, and nobody else has it
+    if (!horde.grumpy(j) || horde.kind[j] !== NUTCRACKER || vx[j] !== vx[i] || vy[j] !== vy[i]) continue;
+    x[j] -= ux * back;
+    y[j] -= uy * back;
   }
 }
 

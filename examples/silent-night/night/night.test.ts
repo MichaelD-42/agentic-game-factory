@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
-import { SPEED } from "./horde";
+import { MARCH, NUTCRACKER, SPEED } from "./horde";
 import { HOLD } from "./chimneys";
 import { CHEER, COCOA, SAFE, SHOWER, night, pick, stepNight, type Night } from "./night";
 import { levelUp } from "./gifts";
+import { marchRow } from "./waves";
 
 const STEP = 1 / 60;
 const RING = 300;
@@ -152,4 +153,22 @@ test("a won night holds the Wichtel still between steps", () => {
   n.won = true;
   stepNight(n, 1, 0, 1 / 60);
   expect(n.wichtel.prevX).toBe(n.wichtel.x);
+});
+
+test("a bump steps a nutcracker row back together, so it keeps its line", () => {
+  const n = night(1, RING);
+  const w = n.wichtel;
+  marchRow(n.horde, w, 0, { angle: 0.5, aside: 3 }, 8); // on him
+  const row = [...n.horde.kind.keys()].filter((i) => n.horde.alive[i] && n.horde.kind[i] === NUTCRACKER);
+  const [vx, vy] = [n.horde.vx[row[0]], n.horde.vy[row[0]]];
+  stepNight(n, 0, 0, STEP);
+  expect(n.cocoa).toBe(COCOA - 1);
+  // how far each soldier still has to march to pass him, and how far it stands from its neighbour
+  const ahead = row.map((i) => ((w.x - n.horde.x[i]) * vx + (w.y - n.horde.y[i]) * vy) / MARCH);
+  for (const a of ahead) expect(a).toBeCloseTo(ahead[0], 1);
+  expect(ahead[0]).toBeGreaterThan(MARCH * SAFE); // the safe second is a way out
+  for (let k = 1; k < row.length; k++)
+    expect(
+      Math.hypot(n.horde.x[row[k]] - n.horde.x[row[k - 1]], n.horde.y[row[k]] - n.horde.y[row[k - 1]]),
+    ).toBeCloseTo(14, 1);
 });
