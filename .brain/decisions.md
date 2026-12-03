@@ -26,3 +26,7 @@ With CPU software rendering in 14 parallel browsers, the example's tests timed o
 
 The balance sim showed a dodging bot loses no cocoa in 5 minutes, because Humbugs walk 40 px/s against the Wichtel's 90. The person chose to keep the speeds and let quest 7's two-second chimney stands bring the danger, checked by a
 delivering bot in the sim. Lost: until quest 7 ships, a player who keeps moving cannot lose.
+
+## 2026-12-03: Silent Night's music plays CC0 samples through smplr
+
+The person asked for original music with CC0 Christmas tunes woven in, played with `smplr`. Its built-in instruments load from another site at runtime, which the project forbids, so 18 CC0 samples (315 KB) ship with the game. Lost: music from code oscillators, as the effects are.

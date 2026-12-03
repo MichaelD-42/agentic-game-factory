@@ -2,8 +2,8 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
+- [ ] Example game: the autopilot in `tests/game.ts` can lose all three lives at x = 8062, just before the laptop, depending on the moment it starts (3 of 31 start delays from 200 to 440 ms, 2026-12-03), so `tests/autopilot.spec.ts` fails a full gate now and then. Make the bot vary its timing after a death.
 - [ ] Silent Night quest 21: harder nights; the person found the game way too easy after quest 8.
-- [ ] Silent Night quest 14: adaptive music, plus quest 13's roast: sounds for the General's telegraph and charge, a HUD mute icon, menu clicks.
 - [ ] Silent Night quest 15: visual juice and the perf probe.
 - [ ] Silent Night quest 16: night 2, the village, Elf Eetu.
 - [ ] Silent Night quest 17: night 3, the frozen lake.
