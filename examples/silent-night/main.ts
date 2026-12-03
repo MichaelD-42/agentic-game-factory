@@ -4,6 +4,7 @@ import { NightScene } from "./night/scene";
 import { SleepyScene } from "./night/sleepy";
 import { CardsScene } from "./night/cards";
 import { WonScene } from "./night/won";
+import { CreditsScene } from "./home/credits";
 import { HomeScene } from "./home/scene";
 import { IntroScene } from "./night/intro";
 import { kept } from "./home/stash";
@@ -30,8 +31,8 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH },
   // A player with anything saved opens on the hut, so the save shows; a new player opens on the story.
   scene: saved()
-    ? [HomeScene, NightScene, SleepyScene, CardsScene, WonScene]
-    : [IntroScene, NightScene, SleepyScene, CardsScene, WonScene, HomeScene],
+    ? [HomeScene, NightScene, SleepyScene, CardsScene, WonScene, CreditsScene]
+    : [IntroScene, NightScene, SleepyScene, CardsScene, WonScene, HomeScene, CreditsScene],
 });
 
 // One backing pixel per art pixel, scaled by CSS to a whole number of device pixels, so every art

@@ -40,6 +40,7 @@ export class HomeScene extends Phaser.Scene {
   stash!: Stash; // read by tests
   elves!: string[]; // the freed elves' names, read by tests
   speaker!: Speaker; // read by tests
+  private credits!: Phaser.GameObjects.Text;
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
   private count!: Phaser.GameObjects.Text;
@@ -97,11 +98,13 @@ export class HomeScene extends Phaser.Scene {
       frame.on("pointerdown", () => this.take(i));
     });
     this.speaker = new Speaker(this);
+    this.credits = this.toCredits();
     music("calm");
     this.show();
     this.input.enabled = false;
     this.time.delayedCall(DEAF, () => {
       this.input.enabled = true;
+      this.input.keyboard?.on("keydown-C", () => this.scene.start("credits"));
       pickKeys(
         this,
         (by) => this.choose((this.chosen + by + this.frames.length) % this.frames.length),
@@ -112,6 +115,16 @@ export class HomeScene extends Phaser.Scene {
 
   update() {
     this.speaker.draw();
+    this.credits.setPosition(this.scale.width, this.scale.height); // the view can resize
+  }
+
+  /** Bottom right, as C does; placed by update(). */
+  private toCredits() {
+    return this.add
+      .text(0, 0, "C: credits", { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: 12 } }) // room for a thumb
+      .setOrigin(1)
+      .setInteractive()
+      .on("pointerdown", () => this.scene.start("credits"));
   }
 
   /** Each freed elf stands in the yard, and the newest says her lines beside it. */

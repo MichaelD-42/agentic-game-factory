@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-03: Silent Night has a credits screen, opened from the hut, with a link to the full licence texts.
 - 2026-12-03: Silent Night has its own music with Christmas carols varied in it; it builds with the crowd, releases on a delivery and marches for the General. A speaker icon mutes by tap.
 - 2026-12-02: Silent Night plays a code sound for every night event; M or the hut's label mutes, and the mute survives a reload.
 - 2026-12-02: Silent Night opens on a story for new players; a won night is saved and frees Elf Aino, who stays in the hut and adds the snowball hug gift.

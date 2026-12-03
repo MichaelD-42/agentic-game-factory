@@ -51,3 +51,4 @@
 - The music's tempo never changes while a piece plays: `smplr` 1.3.0 schedules 0.2 s ahead and drops or doubles notes on a change (code review, 2026-12-03).
 - Judge the mix by recording `master` in the running game and measuring it (2026-12-03): music about -42 dB, the warning cues -37 dB. Restart the dev server first, or Vite loads a second copy of `sound.ts` and the recording is silent.
 - The speaker icon (`night/speaker.ts`) sits top right in the night and the hut, with a tap target of 44 CSS px; M still mutes anywhere.
+- Credits (`home/credits.ts`): C or a tap in the hut; its link opens `licenses.md`, which only the build writes, so it is a 404 on the dev server. Anything the game ships from elsewhere gets a line there and a row in `CREDITS.md`.
