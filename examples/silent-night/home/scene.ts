@@ -7,7 +7,9 @@ import { MAX_VIEW } from "../view";
 import { PERKS, buy, price, type Perk, type Stash } from "./perks";
 import { kept, save } from "./stash";
 import { ELVES } from "./elves";
-import { sound, toggleMute } from "../night/sound";
+import { music } from "../night/music";
+import { play } from "../night/sound";
+import { Speaker } from "../night/speaker";
 
 // [texture, x, y] from the title's centre down to each sprite's base, drawn in this order, at 1x on the art grid
 const YARD: [string, number, number][] = [
@@ -37,7 +39,7 @@ const TOP = 110; // px below the title's centre: the cards' top edge, under the 
 export class HomeScene extends Phaser.Scene {
   stash!: Stash; // read by tests
   elves!: string[]; // the freed elves' names, read by tests
-  speaker!: Phaser.GameObjects.Text; // a tap mutes or unmutes, as M does anywhere
+  speaker!: Speaker; // read by tests
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
   private count!: Phaser.GameObjects.Text;
@@ -94,8 +96,8 @@ export class HomeScene extends Phaser.Scene {
       frame.setInteractive().on("pointerover", () => this.choose(i));
       frame.on("pointerdown", () => this.take(i));
     });
-    this.speaker = this.add.text(0, 6, "", { ...STYLE, color: "#a9bcd6" }).setOrigin(1, 0); // placed by update()
-    this.speaker.setInteractive().on("pointerdown", toggleMute);
+    this.speaker = new Speaker(this);
+    music("calm");
     this.show();
     this.input.enabled = false;
     this.time.delayedCall(DEAF, () => {
@@ -109,8 +111,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   update() {
-    this.speaker.x = this.cameras.main.width - 6; // the view can resize
-    this.speaker.setText(sound.muted ? "M: sound off" : "M: sound on"); // M can change it on any frame
+    this.speaker.draw();
   }
 
   /** Each freed elf stands in the yard, and the newest says her lines beside it. */
@@ -134,6 +135,7 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private choose(i: number) {
+    if (i !== this.chosen) play("choose");
     this.chosen = i;
     this.show();
   }
@@ -143,8 +145,12 @@ export class HomeScene extends Phaser.Scene {
     if (i === DOOR) {
       if (this.gone) return;
       this.gone = true;
+      play("door");
       this.scene.start("night");
-    } else if (buy(this.stash, KEYS[i])) save(this.stash);
+    } else if (buy(this.stash, KEYS[i])) {
+      save(this.stash);
+      play("take");
+    } else play("refuse");
     this.show();
   }
 

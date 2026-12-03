@@ -3,6 +3,7 @@ import { bake } from "./art";
 import { STYLE } from "./sleepy";
 import { RADIUS } from "./stick";
 import { MAX_VIEW } from "../view";
+import { music } from "./music";
 
 const DEAF = 300; // ms the story ignores input, so a tap that opened the page can't skip it unseen
 const BEAT = 3200; // ms each beat plays before the next starts on its own
@@ -133,7 +134,9 @@ export class IntroScene extends Phaser.Scene {
         .setScale(actor === this.king || actor === this.crown ? 3 : 1);
     this.caption.setText(CAPTIONS[this.beat]);
     this.hint.setAlpha(0);
-    this[BEATS[this.beat]]();
+    const beat = BEATS[this.beat];
+    music(beat === "home" || beat === "calm" ? "calm" : "boss"); // the King marches in
+    this[beat]();
     if (this.beat < CAPTIONS.length - 1) this.time.delayedCall(BEAT, () => this.next());
     else
       this.tweens.add({

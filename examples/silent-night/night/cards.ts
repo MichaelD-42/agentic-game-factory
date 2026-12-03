@@ -2,6 +2,8 @@ import Phaser from "phaser";
 import { TOP, isGift, type Tiers, type Upgrade } from "./gifts";
 import { pick } from "./night";
 import type { NightScene } from "./scene";
+import { music } from "./music";
+import { play, sound } from "./sound";
 
 const W = 104; // px: a card, 12 characters with a margin; four fit the 480 px view
 const H = 120;
@@ -57,6 +59,7 @@ export class CardsScene extends Phaser.Scene {
   create() {
     const scene = this.scene.get("night") as NightScene;
     const { offer, tiers } = scene.night;
+    music(sound.mood); // the choice is a breather
     this.chosen = 0;
     this.cards = [];
     this.frames = [];
@@ -112,6 +115,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   private choose(k: number) {
+    if (k !== this.chosen) play("choose");
     this.chosen = k;
     this.frames.forEach((frame, j) => frame.setStrokeStyle(1, j === k ? 0xfde68a : 0x6d84a8));
     this.cards.forEach((card, j) => (card.y = this.top - (j === k ? LIFT : 0)));
@@ -121,6 +125,7 @@ export class CardsScene extends Phaser.Scene {
     const scene = this.scene.get("night") as NightScene;
     if (scene.night.offer.length === 0) return; // taken already this frame
     pick(scene.night, k);
+    play("take");
     this.scene.resume("night");
     this.scene.stop();
   }

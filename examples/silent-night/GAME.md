@@ -61,8 +61,8 @@ Art grid 480x270 (scaled by whole numbers, x4 to 1920x1080), 16 px tiles, 16 px 
 sprite is pixel art drawn by Claude in code, a grid of characters baked into a texture at boot
 (`bake` in `examples/present/design/art.ts`); no image files and nothing taken from reference
 games. Juice everywhere: shake scaled to the moment (off switch), hit flashes, squash and stretch,
-hit-stop on the boss, glitter and crumb particles from pooled emitters. Sound and music are code on
-one `AudioContext` (`examples/present/systems/sound.ts`).
+hit-stop on the boss, glitter and crumb particles from pooled emitters. Effects are code; the music
+is its own score with Christmas carols varied in it, played on CC0 samples (`CREDITS.md`).
 
 The Wichtel is a Finnish tonttu from the folk tales: a tall red pointed cap that hides the eyes, a
 grey wool tunic, a bushy white beard, felt boots. Humbugs are original: round fuzzy grumps with heavy
@@ -174,13 +174,13 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       Habit: Measure first. Probing 200 grumps with sound on and cut showed no frame cost, so no cap
       went in; what the numbers could not hear, the reviews did: M also left the sleepy screen, and a
       crumb shower rattled.
-- [ ] 14. Music: a cosy tune from code notes, a layer added in the last minute and for the boss.
-      Rules: take time from `AudioContext.currentTime`
-      ([AudioClock](https://web.dev/articles/audio-scheduling)). Done when: a test reads the music
-      layer change. From quest 13's roast: a sound on the General's telegraph and charge, on taking
-      the sleigh's gift and on a hut lighting; a speaker icon in the night's HUD with a thumb-sized
-      tap target, struck through when muted; quiet clicks for choosing and taking cards, buying a
-      perk, a refused buy and the hut's door.
+- [x] 14. Music: a waltz and a march of the game's own, with Christmas carols varied in them, played on
+      CC0 samples through `smplr`. It follows play: a crowd, lost cocoa or a carried gift builds it up,
+      a delivery releases it, the last delivery adds a layer and the General has his march. Done when:
+      a test reads the music layer change. From quest 13's roast: sounds for the General's telegraph
+      and charge, the gift, a hut lighting and the menus; a speaker icon in the night's HUD.
+      Habit: Test first. The first music test read only the mood and passed while most instruments
+      were silent; counting the notes each one starts caught it.
 - [ ] 15. Visual juice: glitter bursts on pacify, squash on a turn, hit-stop on a boss hit, shake with
       an off switch, falling snow. From quest 4's roast: a level-up moment (the joy bar flashes, glitter
       bursts from the Wichtel, the taken card's icon pops onto him), a red-and-white trail behind the

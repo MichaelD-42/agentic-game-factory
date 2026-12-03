@@ -6,6 +6,7 @@ import { general, nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 import { elves } from "./elves";
 import { BURST } from "./snowball";
+import { speakers } from "./speaker";
 
 // Pixel art drawn in code: one character per pixel, "." transparent. Everything has a dark outline
 // so it reads on snow.
@@ -219,7 +220,8 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "wichtel-stride", [...BODY, ...LEGS.stride]);
   for (const [key, rows] of woods()) draw(scene, key, rows);
   for (const [key, rows] of humbugs()) draw(scene, key, rows);
-  for (const [key, rows] of [...nutcrackers(), ...general(), ...elves()]) draw(scene, key, rows);
+  for (const [key, rows] of [...nutcrackers(), ...general(), ...elves(), ...speakers()])
+    draw(scene, key, rows);
   draw(scene, "mug", MUG);
   draw(
     scene,

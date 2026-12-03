@@ -13,7 +13,11 @@ import { SAFE, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
 import { ELVES } from "../home/elves";
+import { music } from "./music";
+import { mood } from "./score";
 import { play } from "./sound";
+import { Speaker } from "./speaker";
+import { Tension } from "./tension";
 
 const STEP = 1 / 60; // s: the simulation's fixed step, drawn between steps on any display rate
 const STRIDE = 0.14; // s per walk frame
@@ -31,6 +35,8 @@ const CHEERS = 1200; // ms the pacified General stands smiling before the win sc
 
 export class NightScene extends Phaser.Scene {
   night!: Night;
+  speaker!: Speaker; // read by tests
+  private tension!: Tension;
   private controls!: Controls;
   private forest!: Forest;
   private prints!: Prints;
@@ -85,6 +91,8 @@ export class NightScene extends Phaser.Scene {
     this.shine = new Shine(this);
     this.boss = new Boss(this);
     this.hud = new Hud(this, this.night.mugs);
+    this.speaker = new Speaker(this);
+    this.tension = new Tension();
     this.controls = new Controls(this);
     const cam = this.cameras.main;
     this.camX = w.x - cam.width / 2;
@@ -112,6 +120,9 @@ export class NightScene extends Phaser.Scene {
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.hut.draw(n.chimney, Math.round(x), Math.round(y), cam, time / 1000);
+    this.speaker.draw();
+    this.tension.step(n, delta / 1000);
+    music(mood(n), this.tension.notch, this.tension.relieved);
     this.hud.crumbs(n.crumbs);
     this.hud.clock(n.clock);
     this.hud.deliveries(n.chimney.delivered);
@@ -124,19 +135,30 @@ export class NightScene extends Phaser.Scene {
   private advance(delta: number) {
     const { night: n } = this;
     const { cocoa, pacified, crumbs } = n;
-    const { delivered, carrying } = n.chimney;
+    const { delivered, carrying, x: hutX } = n.chimney;
     const { thrown } = n.cookies;
-    const waking = n.general.state === "asleep";
+    const stance = n.general.state;
     this.run(delta);
     if (n.cookies.thrown > thrown) play("throw");
     if (n.pacified > pacified && !n.won) play("pacify"); // the win's jingle plays alone
     if (n.crumbs > crumbs) play("crumb");
     if (n.cocoa < cocoa) this.bumped();
-    if (waking && n.general.state !== "asleep") play("boss");
+    if (n.general.state !== stance) this.warn(stance === "asleep");
+    if (n.chimney.x !== hutX) play("lit"); // a frame can deliver and light the next, so `lit` may not change
     if (n.chimney.delivered > delivered) {
       play("deliver");
       this.squash(0.75, 1.3); // stretched up with joy
-    } else if (n.chimney.carrying && !carrying) this.squash(1.2, 0.85); // the gift's weight on his back
+    } else if (n.chimney.carrying && !carrying) {
+      play("gift");
+      this.squash(1.2, 0.85); // the gift's weight on his back
+    }
+  }
+
+  /** The General's new stance sounds where it asks something of the player. */
+  private warn(woke: boolean) {
+    const { state } = this.night.general;
+    if (woke) play("boss");
+    else if (state === "telegraph" || state === "charge") play(state);
   }
 
   /** Runs the fixed steps this frame's time owes, none during hit-stop. */

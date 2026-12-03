@@ -8,10 +8,13 @@ export async function open(page: Page) {
   await page.waitForFunction(() => window.game?.scene.isActive("intro"));
   // the story ignores keys for a moment on game time, which a slow start stretches: press until a night runs
   await expect
-    .poll(async () => {
-      await page.keyboard.press("Space");
-      return page.evaluate(() => window.game.scene.isActive("night"));
-    })
+    .poll(
+      async () => {
+        await page.keyboard.press("Space");
+        return page.evaluate(() => window.game.scene.isActive("night"));
+      },
+      { intervals: [200] }, // the default slows to a press a second, too few for five beats
+    )
     .toBe(true);
 }
 

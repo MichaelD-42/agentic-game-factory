@@ -26,6 +26,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   backgroundColor: "#0b1118",
   audio: { noAudio: true }, // sound plays on the game's own AudioContext (night/sound.ts)
+  input: { activePointers: 2 }, // a second thumb taps the speaker while the first steers
   scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH },
   // A player with anything saved opens on the hut, so the save shows; a new player opens on the story.
   scene: saved()

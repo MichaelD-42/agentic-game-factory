@@ -1,4 +1,6 @@
-// Sound as code: short soft blips on one AudioContext, no audio files (from `examples/present/systems/sound.ts`).
+// The effects as code: short soft blips on one AudioContext, shared with the music (from `examples/present/systems/sound.ts`).
+import type { Mood } from "./score";
+
 const MUTE_KEY = "silent-night-muted"; // the site's origin is shared with the other games
 
 // Storage can be blocked (private mode, a sandboxed iframe): the game starts unmuted then.
@@ -11,8 +13,8 @@ const muted = (() => {
 })();
 
 // Made at load, suspended until the first input; master's gain is the mute.
-const audio = new AudioContext();
-const master = audio.createGain();
+export const audio = new AudioContext();
+export const master = audio.createGain();
 master.gain.value = muted ? 0 : 1;
 master.connect(audio.destination);
 
@@ -28,6 +30,11 @@ const listen = () => {
 };
 audio.onstatechange = listen;
 listen();
+// Phaser stops the night in a hidden tab; the music stops with it.
+document.addEventListener(
+  "visibilitychange",
+  () => void (document.hidden ? audio.suspend() : audio.resume()),
+);
 
 type Voice = { type: OscillatorType; volume: number };
 
@@ -51,6 +58,7 @@ const bells = (notes: number[], step: number, volume = 0.04) =>
 const C5 = 523;
 const D5 = 587;
 const E5 = 659;
+const F5 = 698;
 const G5 = 784;
 const C6 = 1047;
 const E6 = 1319;
@@ -70,15 +78,27 @@ const SFX = {
     tone(110, 0, 0.7, 0.85, { type: "sawtooth", volume: 0.07 });
     tone(330, 0.15, 0.6, 0.85, { type: "square", volume: 0.03 }); // phone speakers drop the low horn
   },
-  // the first bar of Jingle Bells (public domain)
-  win: () => bells([E5, E5, E5, 0, E5, E5, E5, 0, E5, G5, C5, D5, E5], 0.14),
+  telegraph: () => bells([E5, C6], 0.12, 0.08), // "!": step aside
+  charge: () => tone(160, 0, 0.35, 0.4, { type: "sawtooth", volume: 0.07 }),
+  lit: () => bells([G5, E6], 0.1, 0.03),
+  gift: () => bells([C6, G6], 0.08, 0.04),
+  choose: () => tone(880, 0, 0.03, 1, { type: "triangle", volume: 0.02 }),
+  take: () => bells([G5, C6], 0.06, 0.03),
+  refuse: () => tone(180, 0, 0.12, 0.7, { type: "square", volume: 0.02 }),
+  door: () => tone(90, 0, 0.3, 1.6, { type: "triangle", volume: 0.06 }),
+  // the last line of Silent Night (public domain)
+  win: () => bells([C6, 0, G5, 0, E5, 0, G5, 0, 0, F5, D5, 0, C5], 0.16),
   sleep: () => tone(520, 0.15, 0.9, 0.25, { type: "triangle", volume: 0.05 }), // a yawn sliding down, after the last bump's hit
 };
 export type Sound = keyof typeof SFX;
 
-/** Whether the game is muted, and how often each sound played; on `window` for tests. */
+/** Whether the game is muted, what the music plays and with what, and how often each sound played; on `window` for tests. */
 export const sound = {
   muted,
+  mood: "quiet" as Mood,
+  tension: 0,
+  relieved: false,
+  notes: { kantele: 0, harp: 0, glock: 0, kit: 0 }, // notes each instrument started
   played: Object.fromEntries(Object.keys(SFX).map((s) => [s, 0])) as Record<Sound, number>,
 };
 
@@ -100,7 +120,7 @@ export function play(s: Sound) {
   SFX[s]();
 }
 
-/** M or the hut's speaker mutes and unmutes every sound, and the choice survives a reload. */
+/** M or the speaker icon mutes and unmutes every sound, and the choice survives a reload. */
 export function toggleMute() {
   sound.muted = !sound.muted;
   master.gain.value = sound.muted ? 0 : 1; // silences what is already ringing
