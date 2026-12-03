@@ -69,5 +69,12 @@ export function music(mood: score.Mood, tension = 0, relieved = false) {
   const piece = PIECES[mood];
   if (piece !== waltz) waltz.stop();
   if (piece !== march) march.stop();
-  if (piece?.state === "stopped") piece.start();
+  begin();
 }
+
+/** Starts the mood's piece once audio runs: before the first input, Chrome warns about every note. */
+function begin() {
+  const piece = PIECES[sound.mood];
+  if (audio.state === "running" && piece?.state === "stopped") piece.start();
+}
+audio.addEventListener("statechange", begin);

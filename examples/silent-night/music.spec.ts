@@ -62,3 +62,20 @@ test("a crowd builds the music's tension, and a delivery releases it", async ({ 
   await expect.poll(() => page.evaluate(() => window.sound.tension)).toBe(0);
   expect(await band(page)).toEqual(["kantele", "harp", "glock"]); // the relief
 });
+
+test("the music waits for the first input, then plays", async ({ page }) => {
+  // The game waits for its font: late, it starts with every sample already loaded.
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("AudioContext")) warnings.push(message.text());
+  });
+  await page.goto("/examples/silent-night/");
+  await page.waitForTimeout(3000); // reading the page would count as an input
+  expect(warnings).toEqual([]);
+  await page.keyboard.press("Space");
+  expect(await band(page)).toContain("kantele");
+});
