@@ -3,6 +3,7 @@
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
 - [ ] Example game: the autopilot in `tests/game.ts` can lose all three lives at x = 8062, just before the laptop, depending on the moment it starts (3 of 31 start delays from 200 to 440 ms, 2026-12-03), so `tests/autopilot.spec.ts` fails a full gate now and then. Make the bot vary its timing after a death.
+- [ ] CI: `tests/boot.spec.ts` sometimes fails on GitHub's runner with "CONTEXT_LOST_WEBGL: loseContext" (2026-11-30 on the starter, 2026-12-03 on the example game; 2 of the last 30 runs). Not reproduced locally without a GPU on 2 cores. Not yet explained.
 - [ ] Silent Night quest 21: harder nights; the person found the game way too easy after quest 8.
 - [ ] Silent Night quest 15: visual juice and the perf probe.
 - [ ] Silent Night quest 16: night 2, the village, Elf Eetu.
