@@ -1,16 +1,10 @@
 // The effects as code: short soft blips on one AudioContext, shared with the music (from `examples/present/systems/sound.ts`).
 import type { Mood } from "./score";
+import { hotkey, recall, remember } from "./settings";
 
 const MUTE_KEY = "silent-night-muted"; // the site's origin is shared with the other games
 
-// Storage can be blocked (private mode, a sandboxed iframe): the game starts unmuted then.
-const muted = (() => {
-  try {
-    return localStorage.getItem(MUTE_KEY) === "1";
-  } catch {
-    return false;
-  }
-})();
+const muted = recall(MUTE_KEY) ?? false;
 
 // Made at load, suspended until the first input; master's gain is the mute.
 export const audio = new AudioContext();
@@ -25,8 +19,8 @@ const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 const unlock = () => void audio.resume();
 const listen = () => {
   for (const gesture of GESTURES)
-    if (audio.state === "running") removeEventListener(gesture, unlock);
-    else addEventListener(gesture, unlock);
+    if (audio.state === "running") removeEventListener(gesture, unlock, true);
+    else addEventListener(gesture, unlock, true); // capturing, so a hotkey that stops its key still unlocks
 };
 audio.onstatechange = listen;
 listen();
@@ -124,15 +118,6 @@ export function play(s: Sound) {
 export function toggleMute() {
   sound.muted = !sound.muted;
   master.gain.value = sound.muted ? 0 : 1; // silences what is already ringing
-  try {
-    localStorage.setItem(MUTE_KEY, sound.muted ? "1" : "0");
-  } catch {
-    // storage blocked: the mute lasts until the page reloads
-  }
+  remember(MUTE_KEY, sound.muted);
 }
-// Added before Phaser's own window listener, so stopping M here keeps it from screens that take any key.
-addEventListener("keydown", (e) => {
-  if (e.code !== "KeyM" || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.stopImmediatePropagation();
-  if (!e.repeat) toggleMute();
-});
+hotkey("KeyM", toggleMute);

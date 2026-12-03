@@ -144,3 +144,12 @@ test("hut perks deepen the night: more mugs, a wider pull, a faster walk, a four
   levelUp(n);
   expect(n.offer).toHaveLength(4);
 });
+
+test("a won night holds the Wichtel still between steps", () => {
+  const n = night(1, 291);
+  stepNight(n, 1, 0, 1 / 60);
+  expect(n.wichtel.prevX).not.toBe(n.wichtel.x);
+  n.won = true;
+  stepNight(n, 1, 0, 1 / 60);
+  expect(n.wichtel.prevX).toBe(n.wichtel.x);
+});

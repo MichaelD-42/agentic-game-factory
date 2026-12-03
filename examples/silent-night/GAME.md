@@ -181,27 +181,42 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       and charge, the gift, a hut lighting and the menus; a speaker icon in the night's HUD.
       Habit: Test first. The first music test read only the mood and passed while most instruments
       were silent; counting the notes each one starts caught it.
-- [ ] 15. Visual juice: glitter bursts on pacify, squash on a turn, hit-stop on a boss hit, shake with
-      an off switch, falling snow. From quest 4's roast: a level-up moment (the joy bar flashes, glitter
-      bursts from the Wichtel, the taken card's icon pops onto him), a red-and-white trail behind the
-      candy cane, and crumbs shaped unlike snow and aura glints. From quest 5's roast: nutcrackers seen
-      from the side so a row marching sideways does not slide, and a row that keeps its line after a bump. From quest 7's roast: a glitter burst and a present
-      arcing into the chimney on delivery, a glow on the snow round a lit hut, and no hut lit inside a
-      thicket of firs. From quest 7b's roast: the delivery's crumbs arc out of the chimney with a
-      flash, no prop drawn over a lit sleigh, and a plate behind the clock so a Humbug under it
-      does not blur the digits. From quest 8's roast: the camera eases to the pacified General and a
-      glitter burst, flash and shake land the win; a "The Grumpy General wakes!" shout and the edge
-      arrow on him while he is off screen; a charge hit that shakes harder than a Humbug's and a
-      leaning charge frame with snow puffs; and the balance sim's delivering bot fights him, pinning
-      the fight at 20 to 40 s with the upgrades a real night has. From quest 11's roast: a buy pops its card, flashes candle yellow and sends crumbs from the counter, a refused buy shakes its card, and the night after a buy shows the owned perks once (a pull ring for the magnet). From quest 10's roast: the hut shows "+N tonight"
-      above the total and counts it up, its door glows in candle yellow and the Wichtel steps through
-      it, a fade between the end screens and the hut, and the crumbs still lying in the snow at a win
-      swept to him and counted. From quest 12's roast: the calmed General drops a snow globe that pops and
-      Aino hops out before the win card; a speech bubble with a tail over the freed elf in the hut and
-      "Aino moved in!" on the first visit; a bigger snowball with a shadow on the snow, and a burst of
-      snow particles with a white flash on each grump it hugs; the first-night line kept inside the
-      view while its sleigh or hut is off screen. Measure first: copy `tests/perf.spec.ts` for this page and keep
-      200 grumps within 16.7 ms. Done when: screenshots show each effect and the probe passes.
+- [x] 15. Visual juice, first part: glitter bursts when a grump is pacified, a card is taken, a gift is
+      delivered and the General smiles, squash on a turn, hit-stop on a boss hit, shake with an off
+      switch, falling snow. Measure first: copy `tests/perf.spec.ts` for this page and keep 200 grumps
+      within 16.7 ms. Done when: screenshots show each effect and the probe passes. Habit: Measure
+      first. The probe showed the effects cost nothing (5.2 to 5.7 ms a frame before, 5.3 to 5.7 ms
+      after), and measuring the shake showed what watching missed: it threw the HUD off the screen, and
+      a Humbug's bump shook harder than the General.
+- [ ] 21. Harder nights (the person's play after quest 8: way too easy overall). Make the balance sim
+      the judge first: a skilled bot that dodges, delivers and fights the General must lose cocoa on
+      most nights and sometimes fall asleep, and the General's fight must take 20 to 40 s with the
+      upgrades a real night has (quest 8's roast); then retune the waves, the General and the gifts
+      against it. Done when: the sim's new asserts pass and the person calls a night a challenge.
+- [ ] 15b. Juice in the night: from quest 4's roast, the joy bar flashes on a level-up and the taken
+      card's icon pops onto him, a red-and-white trail behind the candy cane, and crumbs shaped unlike
+      snow and aura glints. From quest 5's: nutcrackers seen from the side so a row marching sideways
+      does not slide, and a row that keeps its line after a bump. From quest 7's: a present arcing into
+      the chimney on delivery, a glow on the snow round a lit hut, and no hut lit inside a thicket of
+      firs. From quest 7b's: the delivery's crumbs arc out of the chimney with a flash, no prop drawn
+      over a lit sleigh, and a plate behind the clock so a Humbug under it does not blur the digits,
+      and one behind the General's name and bar (quest 15's roast). From quest 12's: a bigger
+      snowball with a shadow on the snow, a burst of snow particles with a white flash on each grump it
+      hugs, and the first-night line kept inside the view while its sleigh or hut is off screen. Done
+      when: screenshots show each effect and the probe passes.
+- [ ] 15c. Juice for the General and the win: from quest 8's roast, the camera eases to the pacified
+      General and a flash lands the win, a "The Grumpy General wakes!" shout and the edge arrow on him
+      while he is off screen, a charge hit that shakes harder than a Humbug's and a leaning charge frame
+      with snow puffs. From quest 10's: the crumbs still lying in the snow at a win swept to him and
+      counted. From quest 12's: the calmed General drops a snow globe that pops and Aino hops out before
+      the win card. Done when: screenshots show each effect and the probe passes.
+- [ ] 15d. Juice in the hut: from quest 10's roast, "+N tonight" above the total, which counts up, a door
+      that glows in candle yellow with the Wichtel stepping through it, and a fade between the end
+      screens and the hut. From quest 11's: a buy pops its card, flashes candle yellow and sends crumbs
+      from the counter, a refused buy shakes its card, and the night after a buy shows the owned perks
+      once (a pull ring for the magnet). From quest 12's: a speech bubble with a tail over the freed elf
+      and "Aino moved in!" on the first visit, whole on a phone, where the left edge cuts her lines today
+      (quest 15's roast). Done when: screenshots show each effect.
 
 ### Layer 5: the road to Santa
 
@@ -214,7 +229,3 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 - [ ] 19. Night 5, the ice castle: the Humbug King, a three-phase pacify fight, Santa freed and the
       ending. Done when: a test wins night 5 and reads the ending.
 - [ ] 20. (bonus) Gift evolutions, Banish and an opt-in Frost difficulty for more crumbs.
-- [ ] 21. Harder nights (the person's play after quest 8: way too easy overall). Make the balance sim
-      the judge first: a skilled bot that dodges, delivers and fights the General must lose cocoa on
-      most nights and sometimes fall asleep, then retune the waves, the General and the gifts against
-      it. Done when: the sim's new asserts pass and the person calls a night a challenge.

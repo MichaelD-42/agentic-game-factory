@@ -109,9 +109,13 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
 
 /** One fixed step: the Wichtel walks by (mx, my), the horde follows, a touch costs cocoa. */
 export function stepNight(n: Night, mx: number, my: number, dt: number) {
-  if (n.asleep || n.won) n.horde.fade(dt);
-  if (n.asleep || n.won || n.offer.length > 0) return;
   const { wichtel: w, horde } = n;
+  if (n.asleep || n.won) {
+    horde.fade(dt);
+    w.prevX = w.x; // or he is drawn back and forth over his last step
+    w.prevY = w.y;
+  }
+  if (n.asleep || n.won || n.offer.length > 0) return;
   n.clock += dt;
   walk(w, mx, my, dt, n.speed);
   w.x += n.shoveX * dt;

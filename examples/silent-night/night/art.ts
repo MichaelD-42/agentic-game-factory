@@ -6,7 +6,8 @@ import { general, nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 import { elves } from "./elves";
 import { BURST } from "./snowball";
-import { speakers } from "./speaker";
+import { flakes, snow } from "./snow";
+import { toggles } from "./toggles";
 
 // Pixel art drawn in code: one character per pixel, "." transparent. Everything has a dark outline
 // so it reads on snow.
@@ -147,36 +148,6 @@ function draw(scene: Phaser.Scene, key: string, rows: string[]) {
   texture.refresh();
 }
 
-// Moonlit snow, seamless: night-blue base, curved drifts lit on top and shaded below,
-// and sparkles, from a seeded generator so every load looks the same. Pixels wrap at the edges.
-function snow(scene: Phaser.Scene) {
-  const size = 512; // big enough that its repeat hides among the trees
-  const texture = scene.textures.createCanvas("snow", size, size)!;
-  const ctx = texture.getContext();
-  ctx.fillStyle = "#4a5f80";
-  ctx.fillRect(0, 0, size, size);
-  const random = new Phaser.Math.RandomDataGenerator(["snow"]);
-  const dot = (x: number, y: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.fillRect((x + size) % size, (y + size) % size, 1, 1);
-  };
-  for (let i = 0; i < 190; i++) {
-    const x = random.between(0, size - 1);
-    const y = random.between(0, size - 1);
-    const length = random.between(10, 30);
-    const height = random.between(1, 3);
-    for (let d = 0; d < length; d++) {
-      const lift = Math.round(Math.sin((Math.PI * d) / length) * height);
-      dot(x + d, y - lift, "#6d84a8");
-      dot(x + d, y - lift + 1, "#3d5070");
-    }
-  }
-  for (let i = 0; i < 960; i++) {
-    dot(random.between(0, size - 1), random.between(0, size - 1), i % 3 ? "#8ea3c4" : "#eef4f8");
-  }
-  texture.refresh();
-}
-
 // The touch stick in the game's style: a 1 px snow ring with a dark outline, and a filled knob.
 function ring(scene: Phaser.Scene, key: string, radius: number, filled: boolean) {
   const size = 2 * radius + 5;
@@ -220,7 +191,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "wichtel-stride", [...BODY, ...LEGS.stride]);
   for (const [key, rows] of woods()) draw(scene, key, rows);
   for (const [key, rows] of humbugs()) draw(scene, key, rows);
-  for (const [key, rows] of [...nutcrackers(), ...general(), ...elves(), ...speakers()])
+  for (const [key, rows] of [...nutcrackers(), ...general(), ...elves(), ...toggles()])
     draw(scene, key, rows);
   draw(scene, "mug", MUG);
   draw(
@@ -235,6 +206,11 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "cane", CANE);
   draw(scene, "sparkle", SPARKLE);
   draw(scene, "glint", GLINT);
+  draw(
+    scene,
+    "spark",
+    GLINT.map((row) => row.replace(/z/g, "w")),
+  ); // white, so a burst tints it
   draw(scene, "star", STAR);
   draw(scene, "mitten", MITTEN);
   draw(scene, "boot", BOOT);
@@ -253,4 +229,5 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
   draw(scene, "shadow", SHADOW);
   snow(scene);
+  flakes(scene);
 }

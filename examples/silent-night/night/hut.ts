@@ -6,8 +6,8 @@ import { STYLE } from "./sleepy";
 const PUFFS = 4;
 const RISE = 18; // px a puff of smoke climbs before it fades
 const PUFF_RATE = 0.5; // puff cycles a second
-const CHIMNEY_X = 7; // px from the door to the chimney's middle
-const CHIMNEY_Y = 32; // px from the spot up to the chimney top
+export const CHIMNEY_X = 7; // px from the door to the chimney's middle
+export const CHIMNEY_Y = 32; // px from the spot up to the chimney top
 const HALF = 16; // px: half the hut's width
 const SLEIGH_UP = 7; // px from the sleigh's foot up to its middle, where the arrow aims
 const SLEIGH_HALF = 12; // px: half the sleigh's width

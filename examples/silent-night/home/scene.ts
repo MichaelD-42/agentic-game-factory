@@ -9,7 +9,7 @@ import { kept, save } from "./stash";
 import { ELVES } from "./elves";
 import { music } from "../night/music";
 import { play } from "../night/sound";
-import { Speaker } from "../night/speaker";
+import { SPEAKER, Toggle } from "../night/toggles";
 
 // [texture, x, y] from the title's centre down to each sprite's base, drawn in this order, at 1x on the art grid
 const YARD: [string, number, number][] = [
@@ -39,7 +39,7 @@ const TOP = 110; // px below the title's centre: the cards' top edge, under the 
 export class HomeScene extends Phaser.Scene {
   stash!: Stash; // read by tests
   elves!: string[]; // the freed elves' names, read by tests
-  speaker!: Speaker; // read by tests
+  speaker!: Toggle; // read by tests
   private credits!: Phaser.GameObjects.Text;
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
@@ -97,7 +97,7 @@ export class HomeScene extends Phaser.Scene {
       frame.setInteractive().on("pointerover", () => this.choose(i));
       frame.on("pointerdown", () => this.take(i));
     });
-    this.speaker = new Speaker(this);
+    this.speaker = new Toggle(this, SPEAKER);
     this.credits = this.toCredits();
     music("calm");
     this.show();

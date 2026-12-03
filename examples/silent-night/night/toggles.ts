@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { shakes, toggleShake } from "./juice";
 import { sound, toggleMute } from "./sound";
 
 const EDGE = 6; // px from the view's top right corner
@@ -41,18 +42,53 @@ const OFF = [
   "................",
   "................",
 ];
-export const speakers = (): [string, string[]][] => [
+// The camera's shake: a box between two motion lines; off, a still box with the speaker's cross.
+const SHAKE = [
+  "................",
+  "................",
+  "................",
+  "..kyk.kkkk.kyk..",
+  ".kyk.kwwwwk.kyk.",
+  "kyk..kwwwwk..kyk",
+  "kyk..kwwwwk..kyk",
+  "kyk..kwwwwk..kyk",
+  "kyk..kwwwwk..kyk",
+  ".kyk.kSSSSk.kyk.",
+  "..kyk.kkkk.kyk..",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+];
+const STILL = OFF.map((row, y) =>
+  y < 4 || y > 10 ? "................" : (y % 6 === 4 ? "kkkkkk." : "kwwwwk.") + row.slice(7),
+);
+export const toggles = (): [string, string[]][] => [
   ["speaker", ON],
   ["speaker-off", OFF],
+  ["shake", SHAKE],
+  ["shake-off", STILL],
 ];
 
-/** The speaker top right: a tap mutes or unmutes, as M does anywhere. */
-export class Speaker {
+type Setting = { look: () => string; flip: () => void };
+export const SPEAKER: Setting = {
+  look: () => (sound.muted ? "speaker-off" : "speaker"),
+  flip: toggleMute,
+};
+export const SHAKER: Setting = { look: () => (shakes() ? "shake" : "shake-off"), flip: toggleShake };
+
+/** An icon top right, the `nth` from the corner: a tap flips its setting, as its key does anywhere. */
+export class Toggle {
   readonly icon: Phaser.GameObjects.Image;
   private readonly plate: Phaser.GameObjects.Rectangle;
+  private readonly setting: Setting;
+  private readonly right: number; // px from the view's right edge to the icon's
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, setting: Setting, nth = 0) {
+    this.setting = setting;
     const reach = Math.max(SIZE + EDGE, THUMB / scene.scale.zoom); // from the view's corner, in art px
+    this.right = EDGE + nth * Math.max(SIZE + 10, reach); // so no tap target covers the next
     // The HUD's plate, so the icon reads over snowy firs.
     this.plate = scene.add
       .rectangle(0, 2, SIZE + 8, SIZE + 8, 0x0b1118, 0.8)
@@ -61,7 +97,7 @@ export class Speaker {
       .setScrollFactor(0)
       .setDepth(1e5 - 1);
     this.icon = scene.add
-      .image(0, EDGE, "speaker")
+      .image(0, EDGE, setting.look())
       .setOrigin(1, 0)
       .setScrollFactor(0)
       .setDepth(1e5)
@@ -69,8 +105,8 @@ export class Speaker {
         new Phaser.Geom.Rectangle(SIZE + EDGE - reach, -EDGE, reach, reach),
         (area: Phaser.Geom.Rectangle, x: number, y: number) => area.contains(x, y),
       )
-      .on("pointerdown", toggleMute);
-    // Under the cards and end screens the paused night takes no taps, so it shows no speaker.
+      .on("pointerdown", setting.flip);
+    // Under the cards and end screens the paused night takes no taps, so it shows no icon.
     const show = (on: boolean) => void (this.icon.setVisible(on), this.plate.setVisible(on));
     const hide = () => show(false);
     const back = () => show(true);
@@ -79,7 +115,8 @@ export class Speaker {
   }
 
   draw() {
-    this.plate.x = this.icon.scene.scale.width - SIZE - 10;
-    this.icon.setX(this.icon.scene.scale.width - EDGE).setTexture(sound.muted ? "speaker-off" : "speaker");
+    const x = this.icon.scene.scale.width - this.right;
+    this.plate.x = x - SIZE - 4;
+    this.icon.setX(x).setTexture(this.setting.look());
   }
 }

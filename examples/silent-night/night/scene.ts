@@ -1,48 +1,42 @@
 import Phaser from "phaser";
 import { bake } from "./art";
 import { Forest } from "./forest";
-import { Prints } from "./prints";
+import { Figure } from "./figure";
 import { Crowd } from "./crowd";
 import { Treats } from "./treats";
 import { Hud } from "./hud";
-import { Hut } from "./hut";
+import { CHIMNEY_X, CHIMNEY_Y, Hut } from "./hut";
 import { Boss } from "./boss";
 import { Shine } from "./shine";
 import { joyFor } from "./gifts";
-import { SAFE, night, stepNight, type Night } from "./night";
+import { night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
 import { ELVES } from "../home/elves";
 import { music } from "./music";
 import { mood } from "./score";
 import { play } from "./sound";
-import { Speaker } from "./speaker";
+import { SHAKER, SPEAKER, Toggle } from "./toggles";
+import { Juice } from "./juice";
 import { Tension } from "./tension";
 
 const STEP = 1 / 60; // s: the simulation's fixed step, drawn between steps on any display rate
-const STRIDE = 0.14; // s per walk frame
-const BOB = 1; // px the Wichtel lifts on a stride
-const NOD = 0.45; // s per head position while he stands: up, down, up
 const LERP = 0.12; // share of the gap the camera closes per 60 Hz frame
 const AIM_Y = 8; // px above the feet the camera centres on: the Wichtel's middle
-const BLINK = 0.1; // s per blink while a bump keeps him safe
-const HIT = 0.15; // s the Wichtel flashes red after a bump: only him, never the whole screen
 const DOZE = 700; // ms he lies asleep in the snow before the night pauses
 const HIT_STOP = 0.07; // s the night freezes on a bump, so the hit lands
-const BACK_X = 8; // px behind his middle the carried gift sits
-const BACK_Y = 4; // px above his feet
 const CHEERS = 1200; // ms the pacified General stands smiling before the win screen
 
 export class NightScene extends Phaser.Scene {
   night!: Night;
-  speaker!: Speaker; // read by tests
+  speaker!: Toggle; // read by tests
+  private shaker!: Toggle;
+  juice!: Juice; // read by tests
+  private staggered = false; // this dizzy spell's first hit has landed
   private tension!: Tension;
   private controls!: Controls;
   private forest!: Forest;
-  private prints!: Prints;
-  private sprite!: Phaser.GameObjects.Image;
-  private gift!: Phaser.GameObjects.Image;
-  private shadow!: Phaser.GameObjects.Image;
+  private figure!: Figure;
   private crowd!: Crowd;
   private treats!: Treats;
   private hud!: Hud;
@@ -55,8 +49,6 @@ export class NightScene extends Phaser.Scene {
   private frozen = 0; // s of hit-stop left
   private camX = 0; // the camera's eased position; the scroll itself is rounded so every layer agrees
   private camY = 0;
-  private walked = 0;
-  private idle = 0;
   private freed?: string; // the elf this night's win freed, once it is saved
 
   constructor() {
@@ -78,20 +70,19 @@ export class NightScene extends Phaser.Scene {
     this.freed = undefined;
     this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights); // a restarted night starts fresh
     const w = this.night.wichtel;
-    this.lag = this.walked = this.idle = this.frozen = 0;
+    this.lag = this.frozen = 0;
     this.dozing = this.cheering = false;
     this.forest = new Forest(this, w.x, w.y);
-    this.prints = new Prints(this);
     this.hut = new Hut(this, nights === 0);
-    this.shadow = this.add.image(w.x, w.y, "shadow").setAlpha(0.6);
-    this.gift = this.add.image(w.x, w.y, "gift").setOrigin(0.5, 1).setVisible(false);
-    this.sprite = this.add.image(w.x, w.y, "wichtel-idle").setOrigin(0.5, 1);
-    this.crowd = new Crowd(this);
+    this.figure = new Figure(this);
+    this.juice = new Juice(this);
+    this.crowd = new Crowd(this, this.juice);
     this.treats = new Treats(this);
     this.shine = new Shine(this);
     this.boss = new Boss(this);
     this.hud = new Hud(this, this.night.mugs);
-    this.speaker = new Speaker(this);
+    this.speaker = new Toggle(this, SPEAKER);
+    this.shaker = new Toggle(this, SHAKER, 1);
     this.tension = new Tension();
     this.controls = new Controls(this);
     const cam = this.cameras.main;
@@ -109,18 +100,22 @@ export class NightScene extends Phaser.Scene {
     // The camera is moved here, not by startFollow, so the snow, trees and Wichtel all draw at this
     // frame's scroll, and it aims at the feet, not the bobbing sprite.
     const cam = this.cameras.main;
-    const follow = 1 - (1 - LERP) ** (delta / 16.67); // the same trail at any display rate
+    const follow = this.dozing ? 0 : 1 - (1 - LERP) ** (delta / 16.67); // the same trail at any display rate; asleep, he stays where the sleepy scene draws him
     this.camX = Phaser.Math.Linear(this.camX, x - cam.width / 2, follow);
     this.camY = Phaser.Math.Linear(this.camY, y - AIM_Y - cam.height / 2, follow);
-    cam.setScroll(Math.round(this.camX), Math.round(this.camY));
+    this.juice.step(delta / 1000);
+    cam.setScroll(Math.round(this.camX) + this.juice.shakeX, Math.round(this.camY) + this.juice.shakeY);
     this.forest.follow(cam, x, y);
-    this.draw(Math.round(x), Math.round(y), delta, cam.scrollY);
+    if (!this.dozing)
+      this.figure.draw(n, Math.round(x), Math.round(y), this.controls.move.lengthSq() > 0, delta);
     this.crowd.draw(n, x, time / 1000, cam.scrollY);
     this.boss.draw(n, time / 1000, cam.scrollY);
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.hut.draw(n.chimney, Math.round(x), Math.round(y), cam, time / 1000);
     this.speaker.draw();
+    this.shaker.draw();
+    this.juice.draw(cam, time / 1000);
     this.tension.step(n, delta / 1000);
     music(mood(n), this.tension.notch, this.tension.relieved);
     this.hud.crumbs(n.crumbs);
@@ -135,10 +130,12 @@ export class NightScene extends Phaser.Scene {
   private advance(delta: number) {
     const { night: n } = this;
     const { cocoa, pacified, crumbs } = n;
-    const { delivered, carrying, x: hutX } = n.chimney;
+    const { delivered, carrying, x: hutX, y: hutY } = n.chimney;
     const { thrown } = n.cookies;
     const stance = n.general.state;
+    const grump = n.horde.grump[n.general.slot];
     this.run(delta);
+    this.stagger(grump);
     if (n.cookies.thrown > thrown) play("throw");
     if (n.pacified > pacified && !n.won) play("pacify"); // the win's jingle plays alone
     if (n.crumbs > crumbs) play("crumb");
@@ -147,18 +144,37 @@ export class NightScene extends Phaser.Scene {
     if (n.chimney.x !== hutX) play("lit"); // a frame can deliver and light the next, so `lit` may not change
     if (n.chimney.delivered > delivered) {
       play("deliver");
-      this.squash(0.75, 1.3); // stretched up with joy
+      this.juice.burst(hutX + CHIMNEY_X, hutY - CHIMNEY_Y, 24);
+      this.figure.squash(0.75, 1.3); // stretched up with joy
     } else if (n.chimney.carrying && !carrying) {
       play("gift");
-      this.squash(1.2, 0.85); // the gift's weight on his back
+      this.figure.squash(1.2, 0.85); // the gift's weight on his back
     }
+  }
+
+  /** The first hit of each dizzy spell stops the night for a moment: on every cookie the fight would stutter. */
+  private stagger(grump: number) {
+    const { general, horde } = this.night;
+    if (general.state !== "open") this.staggered = false;
+    else if (!this.staggered && horde.grump[general.slot] < grump) {
+      this.staggered = true;
+      this.frozen = HIT_STOP;
+    }
+  }
+
+  /** A taken card bursts from him; a mug of cocoa shows at once. */
+  joy() {
+    this.hud.show(this.night.cocoa);
+    this.juice.burst(this.wichtel.x, this.wichtel.y - AIM_Y, 30);
   }
 
   /** The General's new stance sounds where it asks something of the player. */
   private warn(woke: boolean) {
     const { state } = this.night.general;
-    if (woke) play("boss");
-    else if (state === "telegraph" || state === "charge") play(state);
+    if (woke) {
+      play("boss");
+      this.juice.shake(0.4, 8);
+    } else if (state === "telegraph" || state === "charge") play(state);
   }
 
   /** Runs the fixed steps this frame's time owes, none during hit-stop. */
@@ -187,13 +203,11 @@ export class NightScene extends Phaser.Scene {
   private doze(x: number, y: number) {
     this.dozing = true;
     play("sleep");
-    this.sprite.setVisible(false); // the sleepy scene draws him asleep, above its dim
-    this.gift.setVisible(false);
-    const cam = this.cameras.main;
+    this.figure.hide(); // the sleepy scene draws him asleep, above its dim
     // The sleepy scene runs from now, so the Zzz keeps floating once the night pauses.
     this.scene.launch("sleepy", {
-      x: x - cam.scrollX,
-      y: y - cam.scrollY,
+      x: x - Math.round(this.camX), // where he lies once the shake ends
+      y: y - Math.round(this.camY),
       facing: this.night.wichtel.facing,
     });
     this.time.delayedCall(DOZE, () => this.scene.pause());
@@ -203,7 +217,8 @@ export class NightScene extends Phaser.Scene {
   private cheer() {
     this.cheering = true;
     play("win");
-    this.squash(0.75, 1.3);
+    this.juice.shake(0.2, 10);
+    this.figure.squash(0.75, 1.3);
     this.time.delayedCall(CHEERS, () => {
       this.scene.launch("won", { freed: this.freed });
       this.scene.pause();
@@ -220,50 +235,9 @@ export class NightScene extends Phaser.Scene {
 
   private bumped() {
     play("bump");
-    this.cameras.main.shake(180, 0.015);
+    this.juice.shake(0.2, 6);
     this.frozen = HIT_STOP;
-    this.squash(1.35, 0.7); // squashed by the shove
+    this.figure.squash(1.35, 0.7); // squashed by the shove
     this.hud.show(this.night.cocoa);
-  }
-
-  /** Scales the Wichtel and springs him back. */
-  private squash(x: number, y: number) {
-    this.tweens.killTweensOf(this.sprite); // a bump and a delivery close together would fight over the scale
-    this.sprite.setScale(x, y);
-    this.tweens.add({ targets: this.sprite, scaleX: 1, scaleY: 1, duration: 220, ease: "Back.easeOut" });
-  }
-
-  /** The gift on his back while he carries one, at (x, y) his feet this frame: it blinks and flashes with him. */
-  private carry(x: number, y: number, hit: boolean) {
-    this.gift
-      .setVisible(this.night.chimney.carrying)
-      .setPosition(x - this.wichtel.facing * BACK_X, y - BACK_Y)
-      .setDepth(this.sprite.depth - 0.5) // behind him
-      .setAlpha(this.sprite.alpha);
-    if (hit) this.gift.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
-    else this.gift.clearTint();
-  }
-
-  private draw(x: number, y: number, delta: number, top: number) {
-    if (this.dozing) return;
-    const { safe } = this.night;
-    const moving = this.controls.move.lengthSq() > 0;
-    this.walked = moving ? this.walked + delta / 1000 : 0;
-    this.idle = moving ? 0 : this.idle + delta / 1000;
-    const stride = moving && Math.floor(this.walked / STRIDE) % 2 === 0;
-    const nod = !moving && Math.floor(this.idle / NOD) % 2 === 1;
-    const lift = stride ? BOB : 0;
-    this.sprite
-      .setPosition(x, y - lift)
-      .setTexture(stride ? "wichtel-stride" : nod ? "wichtel-bob" : "wichtel-idle")
-      .setFlipX(this.wichtel.facing < 0)
-      .setAlpha(Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1)
-      .setDepth(y - top + (safe > 0 ? 1000 : 0)); // safe, he stays in sight above the crowd
-    const hit = safe > SAFE - HIT;
-    if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
-    else this.sprite.clearTint();
-    this.carry(x, y - lift, hit);
-    this.shadow.setPosition(x, y).setDepth(-1e5 + 1);
-    this.prints.follow(x, y, y - top, delta);
   }
 }

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { GENERAL, MAX, NUTCRACKER } from "./horde";
+import type { Juice } from "./juice";
 import type { General } from "./general";
 import type { Night } from "./night";
 import { VARIANTS } from "./humbugs";
@@ -10,6 +11,8 @@ const BARS = Array.from({ length: 8 }, (_, fill) => `bar-${fill}`); // texture k
 const NUT = ["nut-0", "nut-1", "nut-0-calm", "nut-1-calm"]; // a nutcracker's looks, in the order of a slot's
 const GEN = ["general-0", "general-1", "general-0-calm", "general-1-calm"];
 const BLINK = 0.1; // s per red blink while the General telegraphs
+const GLITTER = 10; // sparks a calmed grump bursts into
+const BOSS_GLITTER = 60;
 
 /** Draws the horde: one image per pool slot, made once, shown while its Humbug is alive. */
 export class Crowd {
@@ -17,8 +20,11 @@ export class Crowd {
   private readonly shadows: Phaser.GameObjects.Image[] = [];
   private readonly bars: Phaser.GameObjects.Image[] = [];
   private readonly looks: string[][] = []; // each slot's looks, built once: two grumpy waddle frames, then two calm
+  private readonly smiled = new Uint8Array(MAX); // slots whose calming has burst
+  private readonly juice: Juice;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, juice: Juice) {
+    this.juice = juice;
     for (let i = 0; i < MAX; i++) {
       this.shadows.push(
         scene.add
@@ -54,11 +60,8 @@ export class Crowd {
         .setTexture(this.texture(n, i, frame, calm))
         .setFlipX(calm ? x < wx : x > wx) // a calm one faces the way it waddles, away from him; a nutcracker faces front either way
         .setDepth(y - top);
-      tint(
-        image,
-        boss && general.state === "telegraph" && Math.floor(time / BLINK) % 2 === 0,
-        horde.flash[i] > 0,
-      );
+      tint(image, boss && !calm && warning(general, time), horde.flash[i] > 0);
+      this.smile(i, calm, boss);
       if (hurt)
         bar
           .setPosition(x, y - BAR_Y)
@@ -66,6 +69,14 @@ export class Crowd {
           .setDepth(y - top + 0.5);
       this.shadows[i].setPosition(x, y);
     }
+  }
+
+  /** Glitter from slot i's middle, once as it calms. */
+  private smile(i: number, calm: boolean, boss: boolean) {
+    const image = this.images[i];
+    if (calm && !this.smiled[i])
+      this.juice.burst(image.x, image.y - image.height / 2, boss ? BOSS_GLITTER : GLITTER);
+    this.smiled[i] = calm ? 1 : 0;
   }
 
   /** Slot i's look this frame: its own waddle, a nutcracker's march, or the General's stance. */
@@ -80,6 +91,11 @@ function look(general: General, frame: number, calm: boolean) {
   if (calm) return GEN[frame + 2];
   if (general.state === "open") return "general-0-dizzy";
   return GEN[general.state === "telegraph" ? 0 : frame];
+}
+
+/** The General's red blink before a charge. */
+function warning(general: General, time: number) {
+  return general.state === "telegraph" && Math.floor(time / BLINK) % 2 === 0;
 }
 
 /** Red while the General telegraphs, white after a hit, else its own colours. */

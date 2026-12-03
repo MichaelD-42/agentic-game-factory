@@ -1,0 +1,68 @@
+import { expect, test, type Page } from "@playwright/test";
+import "../../tests/game";
+import { open } from "./steps";
+import type { NightScene } from "./night/scene";
+import { TOP } from "./night/gifts";
+import { MAX } from "./night/horde";
+
+// Frame-time probe, from `tests/perf.spec.ts` (its header says how it measures): a full horde, refilled as it is
+// calmed, against every gift at its top tier. `busy` ms of extra work a frame is the control.
+async function probe(page: Page, busy: number) {
+  await open(page);
+  return page.evaluate(
+    ([top, busy]) =>
+      new Promise<{ work: number; gap: number; pacified: number; grumps: number; gpu: boolean }>(
+        (resolve) => {
+          const { night: n } = window.game.scene.getScene("night") as NightScene;
+          n.safe = 1e9;
+          n.joy = -Infinity;
+          for (const gift of Object.keys(n.tiers) as (keyof typeof n.tiers)[]) n.tiers[gift] = top;
+          const work: number[] = [];
+          const gaps: number[] = [];
+          let begin = 0;
+          let last = 0;
+          const fill = () => {
+            begin = performance.now();
+            for (let a = n.horde.count; n.horde.count < n.horde.x.length; a++)
+              n.horde.spawnAt(n.wichtel.x + Math.cos(a) * (60 + (a % 160)), n.wichtel.y + Math.sin(a) * 110);
+            while (performance.now() - begin < busy);
+          };
+          const done = () => {
+            const now = performance.now();
+            work.push(now - begin);
+            gaps.push(now - last);
+            last = now;
+            if (work.length < 610) return;
+            window.game.events.off("prestep", fill).off("postrender", done);
+            const p95 = (all: number[]) => all.slice(10).sort((a, b) => a - b)[570];
+            const gl = document.createElement("canvas").getContext("webgl")!;
+            const info = gl.getExtension("WEBGL_debug_renderer_info");
+            const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "SwiftShader";
+            resolve({
+              work: p95(work),
+              gap: p95(gaps),
+              pacified: n.pacified,
+              grumps: n.horde.count,
+              gpu: !renderer.includes("SwiftShader"),
+            });
+          };
+          window.game.events.on("prestep", fill).on("postrender", done);
+        },
+      ),
+    [TOP, busy] as const,
+  );
+}
+
+test("200 grumps and every gift stay within the frame budget", async ({ page }) => {
+  test.setTimeout(60_000);
+  const { work, gap, pacified, grumps, gpu } = await probe(page, 0);
+  console.log(`p95 work ${work.toFixed(1)} ms, frame ${gap.toFixed(1)} ms, ${pacified} pacified, GPU ${gpu}`);
+  expect(grumps).toBeGreaterThan(MAX * 0.9);
+  expect(work).toBeLessThan(gpu ? 16.7 : 100); // SwiftShader draws on the CPU: there only a stall fails
+  if (gpu) expect(gap).toBeLessThan(25); // an occasional dropped frame at most
+});
+
+test("the probe sees slow frames", async ({ page }) => {
+  test.setTimeout(60_000);
+  expect((await probe(page, 22)).work).toBeGreaterThan(16.7);
+});

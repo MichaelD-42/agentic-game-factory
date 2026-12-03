@@ -1,0 +1,136 @@
+import { expect, test, type Page } from "@playwright/test";
+import "../../tests/game";
+import { open } from "./steps";
+import type { NightScene } from "./night/scene";
+import { DELIVERIES } from "./night/chimneys";
+
+/** Bumps the Wichtel, and reads whether the camera shook on the frames after it. */
+const bump = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const scene = window.game.scene.getScene("night") as NightScene;
+        const { night: n } = scene;
+        const { cocoa } = n;
+        let frames = 0;
+        let moved = false;
+        n.safe = 0;
+        n.horde.spawnAt(n.wichtel.x, n.wichtel.y);
+        const look = () => {
+          if (n.cocoa === cocoa) return;
+          moved ||= scene.juice.shakeX !== 0 || scene.juice.shakeY !== 0;
+          if (++frames < 8) return;
+          window.game.events.off("postrender", look);
+          resolve(moved);
+        };
+        window.game.events.on("postrender", look);
+      }),
+  );
+
+test("V switches the camera shake off, and the choice survives a reload", async ({ page }) => {
+  await open(page);
+  expect(await bump(page)).toBe(true);
+  await page.waitForTimeout(400); // the shake ends
+  await page.keyboard.press("v");
+  expect(await bump(page)).toBe(false);
+  await page.reload();
+  await open(page);
+  expect(await bump(page)).toBe(false);
+});
+
+test("a dizzy General's first hit stops the night for a moment, later ones do not", async ({ page }) => {
+  await open(page);
+  await page.evaluate((delivered) => {
+    const { night: n } = window.game.scene.getScene("night") as NightScene;
+    n.safe = 1e9;
+    n.joy = -Infinity;
+    n.chimney.delivered = delivered;
+  }, DELIVERIES);
+  await page.waitForFunction(
+    () => (window.game.scene.getScene("night") as NightScene).night.general.state !== "asleep",
+  );
+  const stops = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const { night: n } = window.game.scene.getScene("night") as NightScene;
+        const { horde, general: g } = n;
+        n.cookies.wait = 1e9; // only the cookie below hits him
+        horde.x[g.slot] = n.wichtel.x + 60;
+        horde.y[g.slot] = n.wichtel.y;
+        g.state = "open";
+        g.time = 3;
+        let [last, still, stops, frames, since] = [n.clock, 0, 0, 0, performance.now()];
+        const hit = () => {
+          // a cookie on him at frames 10 and 40
+          if (frames === 10 || frames === 40) {
+            n.cookies.x[0] = horde.x[g.slot];
+            n.cookies.y[0] = horde.y[g.slot];
+            n.cookies.vx[0] = n.cookies.vy[0] = 0;
+            n.cookies.life[0] = 0.5;
+          }
+        };
+        const look = () => {
+          const now = performance.now();
+          if (n.clock === last) still++;
+          else {
+            if (still > 0 && now - since > 50) stops++; // a hit-stop holds the clock 70 ms, a fast display's empty frame a few
+            [still, since, last] = [0, now, n.clock];
+          }
+          if (++frames < 70) return;
+          window.game.events.off("prestep", hit).off("postrender", look);
+          resolve(stops);
+        };
+        window.game.events.on("prestep", hit).on("postrender", look);
+      }),
+  );
+  expect(stops).toBe(1);
+});
+
+test("a calmed grump bursts into glitter, once", async ({ page }) => {
+  await open(page);
+  const alive = await page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const scene = window.game.scene.getScene("night") as NightScene;
+        const { night: n } = scene;
+        const glitter = scene.children.list.find(
+          (o) =>
+            o.type === "ParticleEmitter" &&
+            (o as Phaser.GameObjects.Particles.ParticleEmitter).texture.key === "spark",
+        ) as Phaser.GameObjects.Particles.ParticleEmitter;
+        n.cookies.wait = 1e9;
+        const i = n.horde.spawnAt(n.wichtel.x + 60, n.wichtel.y);
+        const seen: number[] = [];
+        n.horde.hit(i, n.horde.grump[i]);
+        const look = () => {
+          seen.push(glitter.getAliveParticleCount());
+          if (seen.length < 20) return;
+          window.game.events.off("postrender", look);
+          resolve(seen);
+        };
+        window.game.events.on("postrender", look);
+      }),
+  );
+  expect(Math.max(...alive)).toBe(10);
+});
+
+test("a hot cocoa card fills a mug in the HUD at once", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { night: n } = window.game.scene.getScene("night") as NightScene;
+    n.safe = 1e9;
+    n.cocoa = 2;
+    n.offer = ["cocoa"];
+  });
+  await page.waitForFunction(() => window.game.scene.isActive("cards"));
+  await page.waitForTimeout(500); // the cards ignore input for a moment
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !window.game.scene.isActive("cards"));
+  const full = await page.evaluate(
+    () =>
+      window.game.scene
+        .getScene("night")
+        .children.list.filter((o) => (o as Phaser.GameObjects.Image).texture?.key === "mug").length,
+  );
+  expect(full).toBe(3);
+});

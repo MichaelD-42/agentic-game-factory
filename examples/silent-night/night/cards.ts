@@ -126,6 +126,7 @@ export class CardsScene extends Phaser.Scene {
     if (scene.night.offer.length === 0) return; // taken already this frame
     pick(scene.night, k);
     play("take");
+    scene.joy();
     this.scene.resume("night");
     this.scene.stop();
   }
