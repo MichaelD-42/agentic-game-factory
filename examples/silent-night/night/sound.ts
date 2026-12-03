@@ -6,10 +6,11 @@ const MUTE_KEY = "silent-night-muted"; // the site's origin is shared with the o
 
 const muted = recall(MUTE_KEY) ?? false;
 
+const LEVEL = 2.5; // the whole game's loudness
 // Made at load, suspended until the first input; master's gain is the mute.
 export const audio = new AudioContext();
 export const master = audio.createGain();
-master.gain.value = muted ? 0 : 1;
+master.gain.value = muted ? 0 : LEVEL;
 master.connect(audio.destination);
 
 // Phaser reads keys inside its game loop, which autoplay rules may not count as a gesture, so real
@@ -117,7 +118,7 @@ export function play(s: Sound) {
 /** M or the speaker icon mutes and unmutes every sound, and the choice survives a reload. */
 export function toggleMute() {
   sound.muted = !sound.muted;
-  master.gain.value = sound.muted ? 0 : 1; // silences what is already ringing
+  master.gain.value = sound.muted ? 0 : LEVEL; // silences what is already ringing
   remember(MUTE_KEY, sound.muted);
 }
 hotkey("KeyM", toggleMute);

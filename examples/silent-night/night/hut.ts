@@ -18,6 +18,8 @@ const BELOW = 10; // px under his feet the warm bar shows, just below the ring: 
 const EDGE = 20; // px the arrow keeps from the screen's edge
 const NUDGE = 2; // px the arrow bobs towards the hut
 const NUDGE_RATE = 6; // rad a second
+const INSET = 4; // px the first night's line keeps from the view's edges
+const BESIDE = 10; // px between it and the arrow
 const TELL_Y = 46; // px above the spot the first hut's line sits, over its smoke
 const TELL_SLEIGH = 20; // px above the sleigh's foot its line sits
 const FLASH = 0.12; // s the hut flashes as a gift lands
@@ -96,10 +98,6 @@ export class Hut {
       .setPosition(sx, sy)
       .setDepth(sy - top);
     this.sleighSpot.setVisible(c.lit && !c.carrying).setPosition(sx, sy);
-    this.tell
-      ?.setVisible(c.lit && c.delivered === 0)
-      .setText(c.carrying ? "Stand in the ring" : "Fetch the sleigh's gift") // re-renders only on a change
-      .setPosition(Math.round(c.goalX), Math.round(c.goalY) - (c.carrying ? TELL_Y : TELL_SLEIGH));
     for (let i = 0; i < PUFFS; i++) {
       const rise = (time * PUFF_RATE + i / PUFFS) % 1;
       this.puffs[i]
@@ -119,6 +117,25 @@ export class Hut {
         .setPosition(x, y + BELOW)
         .setDepth(1e5 - 2);
     this.point(c, cam, time);
+    this.teach(c, cam);
+  }
+
+  /** The first night's line over the sleigh, then the hut; beside the arrow while that goal is outside the view. */
+  private teach(c: Chimney, cam: Phaser.Cameras.Scene2D.Camera) {
+    if (!this.tell) return;
+    this.tell
+      .setVisible(c.lit && c.delivered === 0)
+      .setText(c.carrying ? "Stand in the ring" : "Fetch the sleigh's gift"); // re-renders only on a change
+    const { width, height } = this.tell;
+    const { arrow } = this;
+    const beside = arrow.y < cam.height / 2 ? BESIDE + height : -BESIDE; // below an arrow at the top, else above it
+    const x = arrow.visible ? arrow.x : c.goalX - cam.scrollX;
+    const y = arrow.visible ? arrow.y + beside : c.goalY - cam.scrollY - (c.carrying ? TELL_Y : TELL_SLEIGH);
+    const side = width / 2 + INSET;
+    this.tell.setPosition(
+      Math.round(cam.scrollX + Phaser.Math.Clamp(x, side, cam.width - side)),
+      Math.round(cam.scrollY + Phaser.Math.Clamp(y, PLATE_BOTTOM + height, cam.height - INSET)),
+    );
   }
 
   /** The gift flies from his back at (x, y) into the chimney, and the hut flashes as it lands. */

@@ -13,6 +13,7 @@ export class Hud {
   private filled = 0;
   private readonly flare: Phaser.GameObjects.Rectangle; // over the joy bar as a level-up lands
   private readonly time: Phaser.GameObjects.Text;
+  private readonly plate: Phaser.GameObjects.Rectangle;
   private second = -1;
   private readonly houses: Phaser.GameObjects.Text;
   private delivered = -1;
@@ -56,6 +57,11 @@ export class Hud {
       .setOrigin(0, 0.5) // the pop grows right from the house, within the plate
       .setScrollFactor(0)
       .setDepth(1e5);
+    this.plate = scene.add
+      .rectangle(0, 2, 48, 13, 0x0b1118, 0.8)
+      .setOrigin(0.5, 0)
+      .setScrollFactor(0)
+      .setDepth(1e5 - 1); // so a Humbug under the clock does not blur its digits
     this.time = scene.add
       .text(0, 6, "0:00", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
       .setOrigin(0.5, 0)
@@ -71,6 +77,7 @@ export class Hud {
     this.time
       .setText(`${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`)
       .setX(Math.round(this.scene.scale.width / 2));
+    this.plate.setX(this.time.x);
   }
 
   /** The joy bar, resized only when its width in pixels changes. */

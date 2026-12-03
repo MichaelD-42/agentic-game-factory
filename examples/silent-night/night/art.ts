@@ -81,7 +81,7 @@ const LEGS = {
 const MUG = [".kkkkk...", "kCCCCCk..", "kmmmmmkkk", "kmwmmmk.k", "kmwmmmkkk", "kmmmmmk..", ".kkkkk..."];
 
 const COOKIE = ["..kkk..", ".kuuuk.", "kuCuuuk", "kuuuCuk", "kuCuuuk", ".kuuuk.", "..kkk.."];
-const CRUMB = ["..k..", ".kyk.", "kyyuk", ".kuk.", "..k.."]; // a glinting diamond, unlike the round cookie
+const CRUMB = [".kkkk..", "kyyyyk.", "kyuyyyk", "kyyyuyk", ".kuuuk.", "..kkk.."]; // a broken-off chunk, unlike the round cookie, snow and glints
 const CANE = [
   "..kkkk..",
   ".krwwrk.",
