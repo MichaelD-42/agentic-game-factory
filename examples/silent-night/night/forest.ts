@@ -78,11 +78,11 @@ export class Forest {
   }
 }
 
-/** Whether a tree at (x, y) would hide the hut or its lit sleigh: it steps aside, so neither stands in a thicket. */
+/** Whether a tree at (x, y) would hide a hut or the lit one's sleigh: it steps aside, so neither stands in a thicket. */
 function inTheWay(c: Chimney, x: number, y: number) {
-  return (
-    ((c.lit || c.delivered > 0) && near(x - c.x, y - c.y)) || (c.lit && near(x - c.sleighX, y - c.sleighY))
-  );
+  if ((c.lit || c.delivered > 0) && near(x - c.x, y - c.y)) return true;
+  if (!c.lit) return false;
+  return near(x - c.sleighX, y - c.sleighY) || (c.delivered > 0 && near(x - c.lastX, y - c.lastY));
 }
 
 function near(dx: number, dy: number) {

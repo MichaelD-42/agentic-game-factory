@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-03: Silent Night shows each delivery, taken card and gift landing, its nutcracker rows march in profile, and its sound is 12 dB louder.
 - 2026-12-03: Silent Night has glitter bursts, falling snow and a camera shake that V or an icon switches off; a frame-time test plays 200 grumps.
 - 2026-12-03: Silent Night has a credits screen, opened from the hut, with a link to the full licence texts.
 - 2026-12-03: Silent Night has its own music with Christmas carols varied in it; it builds with the crowd, releases on a delivery and marches for the General. A speaker icon mutes by tap.

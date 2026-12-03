@@ -193,7 +193,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       most nights and sometimes fall asleep, and the General's fight must take 20 to 40 s with the
       upgrades a real night has (quest 8's roast); then retune the waves, the General and the gifts
       against it. Done when: the sim's new asserts pass and the person calls a night a challenge.
-- [ ] 15b. Juice in the night: from quest 4's roast, the joy bar flashes on a level-up and the taken
+- [x] 15b. Juice in the night: from quest 4's roast, the joy bar flashes on a level-up and the taken
       card's icon pops onto him, a red-and-white trail behind the candy cane, and crumbs shaped unlike
       snow and aura glints. From quest 5's: nutcrackers seen from the side so a row marching sideways
       does not slide, and a row that keeps its line after a bump. From quest 7's: a present arcing into
@@ -203,8 +203,10 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       and one behind the General's name and bar (quest 15's roast). From quest 12's: a bigger
       snowball with a shadow on the snow, a burst of snow particles with a white flash on each grump it
       hugs, and the first-night line kept inside the view while its sleigh or hut is off screen. Done
-      when: screenshots show each effect and the probe passes.
-- [ ] 15c. Juice for the General and the win: from quest 8's roast, the camera eases to the pacified
+      when: screenshots show each effect and the probe passes. Habit: Git save points. Each group of
+      effects got its own commit, so when the review found the row rule wrong, only that part was redone.
+- [ ] 15c. Juice for the General and the win: from quest 15b's roast, the trees step aside for the General,
+      whose telegraph's "!" gets lost between firs. From quest 8's, the camera eases to the pacified
       General and a flash lands the win, a "The Grumpy General wakes!" shout and the edge arrow on him
       while he is off screen, a charge hit that shakes harder than a Humbug's and a leaning charge frame
       with snow puffs. From quest 10's: the crumbs still lying in the snow at a win swept to him and

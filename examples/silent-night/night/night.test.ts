@@ -155,20 +155,32 @@ test("a won night holds the Wichtel still between steps", () => {
   expect(n.wichtel.prevX).toBe(n.wichtel.x);
 });
 
-test("a bump steps a nutcracker row back together, so it keeps its line", () => {
+test.each([0, 4, 11, 40])(
+  "a nutcracker row %i px off costs a still Wichtel one mug and keeps its line",
+  (off) => {
+    const n = night(1, RING);
+    const w = n.wichtel;
+    n.cookies.wait = 1e9; // the row stays grumpy
+    n.horde.alive.fill(0); // no Humbug nudges a soldier
+    n.spawnIn = 1e9;
+    marchRow(n.horde, w, off, { angle: 0.5, aside: 3 }, 8);
+    const row = [...n.horde.kind.keys()].filter((i) => n.horde.alive[i] && n.horde.kind[i] === NUTCRACKER);
+    const [vx, vy] = [n.horde.vx[row[0]], n.horde.vy[row[0]]];
+    for (let t = 0; t < 4; t += STEP) stepNight(n, 0, 0, STEP);
+    expect(n.cocoa).toBe(COCOA - 1);
+    const along = row.map((i) => (n.horde.x[i] * vx + n.horde.y[i] * vy) / MARCH);
+    for (const a of along) expect(a).toBeCloseTo(along[0], 1);
+  },
+);
+
+test("the next hut lights only once the delivery's shower has been seen", () => {
   const n = night(1, RING);
-  const w = n.wichtel;
-  marchRow(n.horde, w, 0, { angle: 0.5, aside: 3 }, 8); // on him
-  const row = [...n.horde.kind.keys()].filter((i) => n.horde.alive[i] && n.horde.kind[i] === NUTCRACKER);
-  const [vx, vy] = [n.horde.vx[row[0]], n.horde.vy[row[0]]];
-  stepNight(n, 0, 0, STEP);
-  expect(n.cocoa).toBe(COCOA - 1);
-  // how far each soldier still has to march to pass him, and how far it stands from its neighbour
-  const ahead = row.map((i) => ((w.x - n.horde.x[i]) * vx + (w.y - n.horde.y[i]) * vy) / MARCH);
-  for (const a of ahead) expect(a).toBeCloseTo(ahead[0], 1);
-  expect(ahead[0]).toBeGreaterThan(MARCH * SAFE); // the safe second is a way out
-  for (let k = 1; k < row.length; k++)
-    expect(
-      Math.hypot(n.horde.x[row[k]] - n.horde.x[row[k - 1]], n.horde.y[row[k]] - n.horde.y[row[k - 1]]),
-    ).toBeCloseTo(14, 1);
+  n.safe = 1e9;
+  n.clock = 80; // the second hut is due
+  Object.assign(n.chimney, { x: n.wichtel.x, y: n.wichtel.y, lit: true, carrying: true, held: 1.99 });
+  while (n.chimney.delivered === 0) stepNight(n, 0, 0, STEP);
+  for (let t = 0; t < 0.9; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.chimney.lit).toBe(false);
+  for (let t = 0; t < 0.2; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.chimney.lit).toBe(true);
 });

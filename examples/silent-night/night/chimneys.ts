@@ -13,6 +13,8 @@ export const GRAB = 10; // px from the crashed sleigh he picks up its gift
 export class Chimney {
   x = 0;
   y = 0;
+  lastX = 0; // the hut before this one: it stays standing
+  lastY = 0;
   sleighX = 0;
   sleighY = 0;
   carrying = false; // he has the sleigh's gift on his back; only then can he deliver
@@ -51,6 +53,8 @@ export class Chimney {
   private light(w: Wichtel, ring: number, rand: Random) {
     const angle = rand() * Math.PI * 2;
     const d = ring + rand() * SPREAD;
+    this.lastX = this.x;
+    this.lastY = this.y;
     this.x = w.x + Math.cos(angle) * d;
     this.y = w.y + Math.sin(angle) * d;
     const far = ring + rand() * SPREAD; // the sleigh: half a turn round from the hut

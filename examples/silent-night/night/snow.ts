@@ -34,7 +34,7 @@ export function snow(scene: Phaser.Scene) {
 export function glow(scene: Phaser.Scene) {
   const texture = scene.textures.createCanvas("glow", 96, 48)!;
   const ctx = texture.getContext();
-  ctx.fillStyle = "rgba(255, 176, 70, 0.22)";
+  ctx.fillStyle = "rgba(255, 130, 0, 0.3)";
   const rims = [47, 41, 30, 24]; // px: each ellipse's dithered rim, then its solid middle
   for (let i = 0; i < 96 * 48; i++) {
     const x = i % 96;

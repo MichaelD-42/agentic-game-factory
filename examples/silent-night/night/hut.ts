@@ -29,6 +29,7 @@ const WARM = Array.from({ length: 8 }, (_, fill) => `warm-${fill}`); // texture 
 /** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, and an arrow at the screen's edge to the sleigh, then the hut. */
 export class Hut {
   private readonly hut: Phaser.GameObjects.Image;
+  private readonly last: Phaser.GameObjects.Image; // the hut delivered before this one
   private readonly spot: Phaser.GameObjects.Image;
   private readonly glow: Phaser.GameObjects.Image;
   private readonly gift: Phaser.GameObjects.Image; // on its way into the chimney
@@ -47,6 +48,7 @@ export class Hut {
       .setVisible(false); // the hut's glow, so the wreck reads as a goal
     this.sleigh = scene.add.image(0, 0, "sleigh").setOrigin(0.5, 1).setVisible(false);
     this.hut = scene.add.image(0, 0, "hut").setOrigin(0.5, 1).setVisible(false);
+    this.last = scene.add.image(0, 0, "hut").setOrigin(0.5, 1).setVisible(false);
     this.glow = scene.add
       .image(0, 0, "glow")
       .setBlendMode(Phaser.BlendModes.ADD) // light brightens the snow; mixed in, it reads as mud
@@ -81,7 +83,7 @@ export class Hut {
     const top = cam.scrollY;
     const hx = Math.round(c.x);
     const hy = Math.round(c.y);
-    // The last delivered hut stays, its candle out, until the next one lights.
+    // The last delivered hut stays, its candle out.
     this.hut
       .setVisible(c.lit || c.delivered > 0)
       .setTexture(c.lit ? "hut-lit" : "hut")
@@ -125,7 +127,7 @@ export class Hut {
     if (!this.tell) return;
     this.tell
       .setVisible(c.lit && c.delivered === 0)
-      .setText(c.carrying ? "Stand in the ring" : "Fetch the sleigh's gift"); // re-renders only on a change
+      .setText(c.carrying ? "Stand in\nthe ring" : "Fetch the\nsleigh's gift"); // re-renders only on a change
     const { width, height } = this.tell;
     const { arrow } = this;
     const beside = arrow.y < cam.height / 2 ? BESIDE + height : -BESIDE; // below an arrow at the top, else above it
@@ -139,10 +141,14 @@ export class Hut {
   }
 
   /** The gift flies from his back at (x, y) into the chimney, and the hut flashes as it lands. */
-  private deliver({ chimney: c, wichtel: w, cheer }: Night, x: number, y: number, top: number) {
+  private deliver({ chimney: c, wichtel: w, cheer, asleep }: Night, x: number, y: number, top: number) {
+    this.last
+      .setVisible(c.lit && c.delivered > 0)
+      .setPosition(Math.round(c.lastX), Math.round(c.lastY) - STEP)
+      .setDepth(Math.round(c.lastY) - STEP - top);
     if (cheer > CHEER - FLASH) this.hut.setTint(0xfde68a).setTintMode(Phaser.TintModes.FILL);
     else this.hut.clearTint();
-    const t = c.tossed;
+    const t = asleep ? 0 : c.tossed; // a stopped night leaves no gift hanging in the air
     this.gift.setVisible(t > 0);
     if (t === 0) return;
     this.gift

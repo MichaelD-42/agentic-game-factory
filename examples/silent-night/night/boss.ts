@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import type { Night } from "./night";
 
 const BAR = 80; // px: the General's grump bar at full, top centre under the clock
-const BAR_Y = 19; // px from the top of the screen
+const BAR_Y = 22; // px from the top of the screen
 const MARK_Y = 36; // px above his feet the telegraph's "!" floats, over his hat
 const STARS = 2; // glints circling his hat while he stands dizzy
 const ORBIT = 9; // px out from the middle of his hat they circle
@@ -24,6 +24,7 @@ export class Boss {
     this.plate = scene.add
       .rectangle(0, BAR_Y - 4, 120, 19, 0x0b1118, 0.8)
       .setOrigin(0.5, 0)
+      .setStrokeStyle(1, 0x6d84a8)
       .setScrollFactor(0)
       .setDepth(1e5 - 1);
     this.track = scene.add

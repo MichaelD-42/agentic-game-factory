@@ -38,7 +38,7 @@ export class Hud {
           .setDepth(1e5),
       );
     }
-    scene.add.image(6, 18, "heap").setOrigin(0).setScrollFactor(0).setDepth(1e5);
+    scene.add.image(6, 18, "crumb").setOrigin(0).setScrollFactor(0).setDepth(1e5);
     this.count = scene.add
       .text(16, 18, "0", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
       .setScrollFactor(0)
@@ -60,6 +60,7 @@ export class Hud {
     this.plate = scene.add
       .rectangle(0, 2, 48, 13, 0x0b1118, 0.8)
       .setOrigin(0.5, 0)
+      .setStrokeStyle(1, 0x6d84a8)
       .setScrollFactor(0)
       .setDepth(1e5 - 1); // so a Humbug under the clock does not blur its digits
     this.time = scene.add

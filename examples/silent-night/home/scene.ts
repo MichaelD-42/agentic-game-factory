@@ -21,7 +21,7 @@ const YARD: [string, number, number][] = [
 // Each perk's icon, name and effect; the magnet shows crumbs, as the mitten is the level-up's quick hands
 const SHOP: Record<Perk, [string, string, string]> = {
   cocoa: ["mug", "Cocoa", "+1 mug"],
-  magnet: ["heap", "Magnet", "Pull far"],
+  magnet: ["crumb", "Magnet", "Pull far"],
   boots: ["boot", "Boots", "Faster"],
   cards: ["card", "4th card", "+1 card"],
 };

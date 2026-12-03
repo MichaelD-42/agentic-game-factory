@@ -10,7 +10,8 @@ const HIT = 0.15; // s he flashes red after a bump: only him, never the whole sc
 export const BACK_X = 8; // px behind his middle the carried gift sits
 export const BACK_Y = 4; // px above his feet
 const TAKE = 0.6; // s a taken card's icon pops over his head, then drops onto him
-const OVER = 34; // px above his feet it pops up
+const OVER = 40; // px above his feet it pops up
+const CAP = 24; // px above his feet it lands: his cap's tip, not his face
 const TURN = 0.7; // how narrow he squashes as he turns
 
 /** Draws the Wichtel: his walk and nod, the gift on his back, his shadow and his footprints. */
@@ -36,7 +37,6 @@ export class Figure {
     this.sprite = scene.add.image(0, 0, "wichtel-idle").setOrigin(0.5, 1);
     this.icon = scene.add
       .image(0, 0, "cookie")
-      .setScale(2)
       .setDepth(1e5 - 5)
       .setVisible(false);
   }
@@ -87,7 +87,7 @@ export class Figure {
     this.shadow.setPosition(x, y);
     this.taking = Math.max(0, this.taking - delta / 1000);
     const t = 1 - this.taking / TAKE;
-    this.icon.setVisible(this.taking > 0).setPosition(x, Math.round(y - OVER + t ** 4 * (OVER - 10)));
+    this.icon.setVisible(this.taking > 0).setPosition(x, Math.round(y - OVER + t ** 4 * (OVER - CAP)));
     this.prints.follow(x, y, depth, delta);
   }
 

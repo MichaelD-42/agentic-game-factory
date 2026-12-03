@@ -152,6 +152,7 @@ function general(n: Night, dt: number) {
 
 /** Steps the chimney; a delivery showers crumbs around the hut. */
 function deliver(n: Night, dt: number) {
+  if (n.cheer > 0) return; // the next hut waits until this one's flash and shower are seen
   const c = n.chimney;
   const delivered = c.delivered;
   c.step(n.wichtel, n.clock, n.ring, n.rand, dt);
@@ -211,29 +212,16 @@ function bump(n: Night) {
   }
 }
 
-/** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring; the General keeps his pattern. */
+/** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring. The General keeps his pattern and a
+ * nutcracker row its line: it marches on and he is shoved through it, so one row costs one mug. */
 function clearCrowd(n: Night) {
   const { horde } = n;
   for (let j = 0; j < horde.x.length; j++) {
     if (!horde.grumpy(j) || j === n.general.slot || dist(n, j) >= CROWD) continue;
-    if (horde.kind[j] === NUTCRACKER) stepBack(n, j);
-    else knock(n, j);
-  }
-}
-
-/** Nutcracker i's whole row steps back the way it came, so it keeps its line; one already past him marches on. */
-function stepBack({ horde, wichtel: w }: Night, i: number) {
-  const { x, y, vx, vy } = horde;
-  const ux = vx[i] / MARCH;
-  const uy = vy[i] / MARCH;
-  const ahead = (w.x - x[i]) * ux + (w.y - y[i]) * uy;
-  if (ahead < -BODY) return;
-  const back = CLEAR - ahead;
-  for (let j = 0; j < x.length; j++) {
-    // a row shares one exact march, and nobody else has it
-    if (!horde.grumpy(j) || horde.kind[j] !== NUTCRACKER || vx[j] !== vx[i] || vy[j] !== vy[i]) continue;
-    x[j] -= ux * back;
-    y[j] -= uy * back;
+    if (horde.kind[j] === NUTCRACKER) {
+      n.shoveX = (-horde.vx[j] / MARCH) * SHOVE;
+      n.shoveY = (-horde.vy[j] / MARCH) * SHOVE;
+    } else knock(n, j);
   }
 }
 

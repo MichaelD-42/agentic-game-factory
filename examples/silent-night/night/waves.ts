@@ -14,6 +14,7 @@ export const WAVES = [
 ] as const;
 
 const APART = 14; // px between soldiers side by side
+const APART_DOWN = 17; // px when they stand one below the other, marching sideways: closer, each hides the next one's legs
 const AIM = 40; // px at most a row's path passes beside the Wichtel
 const WARN = 60; // px at least the night's first row passes beside him, so he sees a row before one hits
 const AHEAD = 3; // the table row from which rows and Humbugs come from where he walks
@@ -55,9 +56,10 @@ export function humbug(horde: Horde, w: Wichtel, ring: number, rand: Random, wav
 export function marchRow(horde: Horde, w: Wichtel, ring: number, aim: Aim, soldiers: number) {
   const ox = Math.cos(aim.angle); // from the Wichtel out to the row's start
   const oy = Math.sin(aim.angle);
+  const apart = Math.abs(ox) > Math.abs(oy) ? APART_DOWN : APART;
   let spawned = 0;
   for (let k = 0; k < soldiers; k++) {
-    const along = aim.aside + (k - (soldiers - 1) / 2) * APART; // across the heading, -oy and ox
+    const along = aim.aside + (k - (soldiers - 1) / 2) * apart; // across the heading, -oy and ox
     const x = w.x + ox * ring - oy * along;
     const y = w.y + oy * ring + ox * along;
     if (horde.spawnAt(x, y, NUTCRACKER, -ox * MARCH, -oy * MARCH) >= 0) spawned++;

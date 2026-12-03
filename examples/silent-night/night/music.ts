@@ -3,7 +3,7 @@ import { audio, master, sound } from "./sound";
 import * as score from "./score";
 import { NOTCHES } from "./tension";
 
-const VOLUME = 0.2; // under the effects, which carry the news
+const VOLUME = 0.12; // under the effects, which carry the news
 const FILES = import.meta.glob<string>("../assets/*.mp3", { eager: true, query: "?url", import: "default" });
 
 const bus = audio.createGain();

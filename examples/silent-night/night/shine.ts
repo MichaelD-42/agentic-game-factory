@@ -39,11 +39,12 @@ export class Shine {
       .setDepth(-1e5 + 1)
       .setVisible(false);
     this.trail = scene.add
-      .particles(0, 0, "flake", {
+      .particles(0, 0, "puff", {
         emitting: false,
         maxAliveParticles: 60,
-        lifespan: 350,
-        tint: [0xc8423b, 0xeef4f8], // the cane's red and white
+        lifespan: 450,
+        scale: 3,
+        tint: { onEmit: () => (this.dot % 4 < 2 ? 0xc8423b : 0xeef4f8) }, // the cane's red and white stripes
         alpha: { start: 1, end: 0 },
       })
       .setDepth(1e5 - 5);

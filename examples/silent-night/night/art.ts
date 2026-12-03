@@ -119,7 +119,6 @@ const CARD = [
   "kwwwwwk",
   "kkkkkkk",
 ]; // the hut's fourth card: a diamond, never a first-aid cross
-const HEAP = [".kk....", "kuuk...", "kuukkk.", ".kkuuuk", "..kuuuk", "...kkk."]; // the HUD's crumbs, a small heap
 
 /** A bar filled to 1 to 7 eighths, `<key>-<eighths>`, on a dark track: red for grump points, yellow for a delivery. */
 function bars(key: string, color: string): [string, string[]][] {
@@ -203,7 +202,6 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "print", PRINT);
   draw(scene, "cookie", COOKIE);
   draw(scene, "crumb", CRUMB);
-  draw(scene, "heap", HEAP);
   draw(scene, "cane", CANE);
   draw(scene, "sparkle", SPARKLE);
   draw(scene, "glint", GLINT);

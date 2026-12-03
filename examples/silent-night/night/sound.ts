@@ -6,7 +6,7 @@ const MUTE_KEY = "silent-night-muted"; // the site's origin is shared with the o
 
 const muted = recall(MUTE_KEY) ?? false;
 
-const LEVEL = 2.5; // the whole game's loudness
+const LEVEL = 4; // the whole game's loudness
 // Made at load, suspended until the first input; master's gain is the mute.
 export const audio = new AudioContext();
 export const master = audio.createGain();
