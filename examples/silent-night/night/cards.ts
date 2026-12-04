@@ -42,13 +42,8 @@ const STEPS: Record<string, number> = {
   KeyS: 1,
 };
 
-/** The arrows or WASD step through a row or list of choices, Enter or Space takes, Escape goes back; each key event once, as Phaser 4.2.1 runs a frame's key events again with each new one. */
-export function pickKeys(
-  scene: Phaser.Scene,
-  step: (by: number) => void,
-  take: () => void,
-  back?: () => void,
-) {
+/** The arrows or WASD step through a row or list of choices, Enter or Space takes; each key event once, as Phaser 4.2.1 runs a frame's key events again with each new one. */
+export function pickKeys(scene: Phaser.Scene, step: (by: number) => void, take: () => void) {
   const seen = new WeakSet<KeyboardEvent>();
   scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
     if (seen.has(event) || event.repeat) return;
@@ -56,7 +51,6 @@ export function pickKeys(
     const by = STEPS[event.code] ?? 0;
     if (by) step(by);
     if (event.code === "Enter" || event.code === "Space") take();
-    if (event.code === "Escape") back?.();
   });
 }
 

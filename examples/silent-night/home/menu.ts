@@ -20,22 +20,23 @@ const UNDER_YARD = 110; // and on the start menu
 
 type Entry = [label: string, take: () => void];
 
-/** Opens the game, and pauses a night: continue, or a new game that asks before it erases anything. */
+/** Opens the game, and opens over any screen on Escape: continue, or a new game that asks before it erases anything. */
 export class MenuScene extends Phaser.Scene {
   labels!: string[]; // the entries shown, read by tests
   frames!: Phaser.GameObjects.Rectangle[]; // read by tests
   private entries!: Entry[];
   private shown!: Phaser.GameObjects.GameObject[]; // what the entries on screen are made of
   private chosen!: number;
-  private paused!: boolean; // over a night, not at the start
+  private over!: string[]; // the screens paused under it, none at the start
   private text!: Phaser.GameObjects.Container;
 
   constructor() {
     super("menu");
   }
 
-  create({ paused = false }: { paused?: boolean }) {
-    this.paused = paused;
+  create({ over = [] }: { over?: string[] }) {
+    this.over = over;
+    const paused = over.length > 0;
     this.frames = [];
     this.shown = [];
     if (paused) this.scene.bringToTop();
@@ -49,7 +50,7 @@ export class MenuScene extends Phaser.Scene {
       ["", "#eef4f8"],
       ["Arrows + Enter, or tap", "#a9bcd6"],
     ];
-    this.text = endCard(this, paused ? 0.8 : 0.5, lines, 0).text;
+    this.text = endCard(this, paused ? (over[0] === "night" ? 0.8 : 0.97) : 0.5, lines, 0).text;
     if (!paused) this.yard();
     this.main();
     this.input.enabled = false;
@@ -59,9 +60,6 @@ export class MenuScene extends Phaser.Scene {
         this,
         (by) => this.choose((this.chosen + by + this.entries.length) % this.entries.length),
         () => this.take(this.chosen),
-        () => {
-          if (this.paused || this.labels[0] === "No") this.take(0); // the first entry is the safe one
-        },
       );
     });
   }
@@ -87,12 +85,12 @@ export class MenuScene extends Phaser.Scene {
     const elves = Math.min(nights, ELVES.length);
     const summary = `${crumbs} crumbs kept${elves > 0 ? `, ${elves} ${elves > 1 ? "elves" : "elf"} free` : ""}`;
     const goOn: Entry = ["Continue", () => this.goOn()];
-    const fresh: Entry = ["New game", () => (this.paused || saved() ? this.ask() : this.fresh())];
-    this.show(saved() ? summary : "", this.paused || saved() ? [goOn, fresh] : [fresh]);
+    const fresh: Entry = ["New game", () => (this.over.length > 0 || saved() ? this.ask() : this.fresh())];
+    this.show(saved() ? summary : "", this.over.length > 0 || saved() ? [goOn, fresh] : [fresh]);
   }
 
   private ask() {
-    const question = saved() ? "Erase crumbs, perks and elves?" : "Leave this night and start over?";
+    const question = saved() ? "Erase crumbs, perks and elves?" : "Start over?";
     this.show(question, [
       ["No", () => this.main()],
       ["Yes, start over", () => this.fresh()],
@@ -100,18 +98,23 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private goOn() {
-    if (!this.paused) {
+    if (this.over.length === 0) {
       this.scene.start("home");
       return;
     }
-    this.scene.resume("night");
+    for (const key of this.over) this.scene.resume(key);
     this.scene.stop();
   }
 
   private fresh() {
     forget();
-    this.scene.stop("night");
+    for (const key of [...this.over, "night"]) this.scene.stop(key); // the cards' night is paused, not running
     this.scene.start("intro");
+  }
+
+  /** Escape: the first entry is the safe one, Continue or No; the start menu has nothing to go back to. */
+  back() {
+    if (this.input.enabled && (this.over.length > 0 || this.labels[0] === "No")) this.take(0);
   }
 
   /** The line under the title and the entries, the first one chosen. */
@@ -121,7 +124,7 @@ export class MenuScene extends Phaser.Scene {
     this.entries = entries;
     this.labels = entries.map(([label]) => label);
     const h = Math.max(H, Math.ceil(THUMB / this.scale.zoom));
-    const top = (i: number) => (this.paused ? TOP : UNDER_YARD) + i * (h + GAP);
+    const top = (i: number) => (this.over.length > 0 ? TOP : UNDER_YARD) + i * (h + GAP);
     this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h, 0x232f45).setOrigin(0.5, 0));
     const names = entries.map(([label], i) =>
       this.add.text(0, top(i) + h / 2, label, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5),

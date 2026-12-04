@@ -12,8 +12,8 @@ hut: smaller, but the game still opens on the hut and has no pause. An HTML menu
   story, then the first night.
 - With a save, "New game" first asks "Erase crumbs, perks and elves?", "No" selected. Yes removes only the save: mute
   and shake stay.
-- Escape, or a pause icon beside the speaker and shake icons, pauses a running night under the same menu; "Continue"
-  resumes it where it stopped.
+- Escape on any screen, or the night's pause icon beside the speaker and shake icons, pauses what runs under the same
+  menu; "Continue" resumes it where it stopped.
 - Arrows plus Enter or Space, or a tap. Hovering never moves the keys' choice.
 
 **Anti-goals.** No settings screen, no save slots, no accidental erase.

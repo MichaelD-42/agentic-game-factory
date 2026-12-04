@@ -8,11 +8,19 @@ import { CreditsScene } from "./home/credits";
 import { HomeScene } from "./home/scene";
 import { MenuScene } from "./home/menu";
 import { IntroScene } from "./night/intro";
+import { openMenu } from "./night/pause";
+import { hotkey } from "./night/settings";
 import { sound } from "./night/sound";
 import { ART_H, ART_W, zoomFor } from "./view";
 
 // Before the first text, or Phaser draws a fallback font; a failed load still starts the game.
 await document.fonts.load('8px "Press Start 2P"').catch(() => undefined);
+
+// Before Phaser's own listener, so Escape never counts as the any key a screen waits for.
+hotkey("Escape", () => {
+  if (game.scene.isActive("menu")) game.scene.getScene<MenuScene>("menu").back();
+  else openMenu(game);
+});
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

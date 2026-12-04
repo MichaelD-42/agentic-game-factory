@@ -112,3 +112,57 @@ test("an arrow let go while paused does not keep the Wichtel walking", async ({ 
   });
   expect(moved).toBe(0);
 });
+
+const active = (page: Page) =>
+  page.evaluate(() => window.game.scene.getScenes(true).map((scene) => scene.scene.key));
+
+/** Escape opens the menu over the screen shown, and Enter on Continue gives exactly that screen back. */
+async function pauses(page: Page, screens: string[]) {
+  await expect.poll(() => active(page)).toEqual(screens);
+  await page.keyboard.press("Escape");
+  await menu(page);
+  expect(await active(page)).toEqual(["menu"]);
+  expect((await labels(page))[0]).toBe("Continue");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300); // time for the screen to take that Enter as its own
+  expect(await active(page)).toEqual(screens);
+}
+
+test("Escape opens the menu over the story, the level-up cards and the sleepy screen", async ({ page }) => {
+  await page.goto("/examples/silent-night/");
+  await menu(page);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => window.game.scene.isActive("intro"));
+  await page.waitForTimeout(400);
+  await pauses(page, ["intro"]);
+  await open(page);
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.offer = ["count", "power", "quick"];
+  });
+  await page.waitForFunction(() => window.game.scene.isActive("cards"));
+  await page.waitForTimeout(400);
+  await pauses(page, ["cards"]);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => window.game.scene.isActive("night"));
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.cocoa = 1;
+    night.horde.spawnAt(night.wichtel.x, night.wichtel.y);
+  });
+  await page.waitForFunction(() => window.game.scene.isActive("sleepy"));
+  await page.waitForTimeout(1500);
+  await pauses(page, ["sleepy"]);
+});
+
+test("Escape opens the menu in the hut, and a new game from there starts over", async ({ page }) => {
+  await openWith(page, 12);
+  await hut(page);
+  await page.waitForTimeout(800); // the hut ignores input for a moment
+  await pauses(page, ["home"]);
+  await page.keyboard.press("Escape");
+  await menu(page);
+  for (const key of ["ArrowDown", "Enter", "ArrowDown", "Enter"]) await page.keyboard.press(key);
+  await expect.poll(() => active(page)).toEqual(["intro"]);
+  expect(await save(page)).toBeNull();
+});

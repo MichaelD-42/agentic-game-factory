@@ -14,6 +14,7 @@ import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
 import { ELVES } from "../home/elves";
 import { music } from "./music";
+import { openMenu } from "./pause";
 import { mood } from "./score";
 import { play } from "./sound";
 import { SHAKER, SPEAKER, Toggle } from "./toggles";
@@ -84,8 +85,7 @@ export class NightScene extends Phaser.Scene {
     this.hud = new Hud(this, this.night.mugs);
     this.speaker = new Toggle(this, SPEAKER);
     this.shaker = new Toggle(this, SHAKER, 1);
-    this.pauser = new Toggle(this, { look: () => "pause", flip: () => this.menu() }, 2);
-    this.input.keyboard?.on("keydown-ESC", () => this.menu());
+    this.pauser = new Toggle(this, { look: () => "pause", flip: () => openMenu(this.game) }, 2);
     this.tension = new Tension();
     this.controls = new Controls(this);
     const cam = this.cameras.main;
@@ -236,13 +236,6 @@ export class NightScene extends Phaser.Scene {
     this.hud.joy(1, 1);
     play("levelUp");
     this.scene.launch("cards");
-    this.scene.pause();
-  }
-
-  /** Pauses the night under the menu, unless it is ending. */
-  private menu() {
-    if (this.dozing || this.cheering) return;
-    this.scene.launch("menu", { paused: true });
     this.scene.pause();
   }
 
