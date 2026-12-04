@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { open, win } from "./steps";
+import { hut, open, win } from "./steps";
 import type { NightScene } from "./night/scene";
 import type { HomeScene } from "./home/scene";
 import { DELIVERIES } from "./night/chimneys";
@@ -90,7 +90,7 @@ test("the General's waking, telegraph, charge and calming each play their sound"
 test("the hut clicks on a choice, a buy, a refused buy and its door", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":40}'));
   await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
   await hears(page, "choose", () => page.keyboard.press("ArrowRight")); // cocoa, 60 crumbs
   await hears(page, "refuse", () => page.keyboard.press("Enter"));
@@ -122,9 +122,9 @@ test("M mutes, and the mute survives a reload; the hut's speaker unmutes", async
   expect(await page.evaluate(() => window.sound.muted)).toBe(false);
   await page.keyboard.press("m");
   expect(await page.evaluate(() => window.sound.muted)).toBe(true);
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":1}')); // open on the hut
+  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":1}')); // a save, so the menu continues to the hut
   await page.reload();
-  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await hut(page);
   expect(await page.evaluate(() => window.sound.muted)).toBe(true);
   await page.waitForTimeout(800); // the hut ignores input for a moment
   const at = await page.evaluate(() => {

@@ -1,0 +1,147 @@
+import Phaser from "phaser";
+import { bake } from "../night/art";
+import { pickKeys } from "../night/cards";
+import { NOD } from "../night/figure";
+import { music } from "../night/music";
+import { DEAF, STYLE, endCard } from "../night/sleepy";
+import { play, sound } from "../night/sound";
+import { RADIUS } from "../night/stick";
+import { THUMB } from "../night/toggles";
+import { MAX_VIEW } from "../view";
+import { ELVES } from "./elves";
+import { YARD } from "./scene";
+import { forget, kept, saved } from "./stash";
+
+const W = 136; // px: an entry, 17 characters
+const H = 20; // at least; on a phone an entry is as tall as a thumb needs
+const GAP = 6;
+const TOP = 40; // px below the title's centre: the first entry's top edge over a night
+const UNDER_YARD = 110; // and on the start menu
+
+type Entry = [label: string, take: () => void];
+
+/** Opens the game, and pauses a night: continue, or a new game that asks before it erases anything. */
+export class MenuScene extends Phaser.Scene {
+  labels!: string[]; // the entries shown, read by tests
+  frames!: Phaser.GameObjects.Rectangle[]; // read by tests
+  private entries!: Entry[];
+  private shown!: Phaser.GameObjects.GameObject[]; // what the entries on screen are made of
+  private chosen!: number;
+  private paused!: boolean; // over a night, not at the start
+  private text!: Phaser.GameObjects.Container;
+
+  constructor() {
+    super("menu");
+  }
+
+  create({ paused = false }: { paused?: boolean }) {
+    this.paused = paused;
+    this.frames = [];
+    this.shown = [];
+    if (paused) this.scene.bringToTop();
+    else {
+      bake(this, RADIUS); // the game opens here, before any night baked the art
+      this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
+    }
+    music(paused ? sound.mood : "calm");
+    const lines: [string, string][] = [
+      [paused ? "Paused" : "Silent Night", "#fde68a"],
+      ["", "#eef4f8"],
+      ["Arrows + Enter, or tap", "#a9bcd6"],
+    ];
+    this.text = endCard(this, paused ? 0.8 : 0.5, lines, 0).text;
+    if (!paused) this.yard();
+    this.main();
+    this.input.enabled = false;
+    this.time.delayedCall(DEAF / 2, () => {
+      this.input.enabled = true;
+      pickKeys(
+        this,
+        (by) => this.choose((this.chosen + by + this.entries.length) % this.entries.length),
+        () => this.take(this.chosen),
+        () => {
+          if (this.paused || this.labels[0] === "No") this.take(0); // the first entry is the safe one
+        },
+      );
+    });
+  }
+
+  /** The hut's yard, the Wichtel nodding in it. */
+  private yard() {
+    const yard = YARD.map(([key, x, y]) => this.add.image(x, y, key).setOrigin(0.5, 1));
+    this.text.add(yard);
+    const wichtel = yard[YARD.length - 1];
+    let up = false;
+    this.time.addEvent({
+      delay: NOD * 1000,
+      loop: true,
+      callback: () => {
+        up = !up;
+        wichtel.setTexture(up ? "wichtel-bob" : "wichtel-idle");
+      },
+    });
+  }
+
+  private main() {
+    const { crumbs, nights } = kept();
+    const elves = Math.min(nights, ELVES.length);
+    const summary = `${crumbs} crumbs kept${elves > 0 ? `, ${elves} ${elves > 1 ? "elves" : "elf"} free` : ""}`;
+    const goOn: Entry = ["Continue", () => this.goOn()];
+    const fresh: Entry = ["New game", () => (this.paused || saved() ? this.ask() : this.fresh())];
+    this.show(saved() ? summary : "", this.paused || saved() ? [goOn, fresh] : [fresh]);
+  }
+
+  private ask() {
+    const question = saved() ? "Erase crumbs, perks and elves?" : "Leave this night and start over?";
+    this.show(question, [
+      ["No", () => this.main()],
+      ["Yes, start over", () => this.fresh()],
+    ]);
+  }
+
+  private goOn() {
+    if (!this.paused) {
+      this.scene.start("home");
+      return;
+    }
+    this.scene.resume("night");
+    this.scene.stop();
+  }
+
+  private fresh() {
+    forget();
+    this.scene.stop("night");
+    this.scene.start("intro");
+  }
+
+  /** The line under the title and the entries, the first one chosen. */
+  private show(line: string, entries: Entry[]) {
+    (this.text.list[1] as Phaser.GameObjects.Text).setText(line);
+    for (const old of this.shown) old.destroy();
+    this.entries = entries;
+    this.labels = entries.map(([label]) => label);
+    const h = Math.max(H, Math.ceil(THUMB / this.scale.zoom));
+    const top = (i: number) => (this.paused ? TOP : UNDER_YARD) + i * (h + GAP);
+    this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h, 0x232f45).setOrigin(0.5, 0));
+    const names = entries.map(([label], i) =>
+      this.add.text(0, top(i) + h / 2, label, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5),
+    );
+    // no hover: a resting mouse must not move what Enter takes
+    this.frames.forEach((frame, i) =>
+      frame.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(i)),
+    );
+    this.shown = [...this.frames, ...names];
+    this.text.add(this.shown);
+    this.choose(0);
+  }
+
+  private choose(i: number) {
+    this.chosen = i;
+    this.frames.forEach((frame, j) => frame.setStrokeStyle(1, j === i ? 0xfde68a : 0x6d84a8));
+  }
+
+  private take(i: number) {
+    play("take");
+    this.entries[i][1]();
+  }
+}

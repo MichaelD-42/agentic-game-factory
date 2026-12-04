@@ -4,7 +4,7 @@ import { sound, toggleMute } from "./sound";
 
 const EDGE = 6; // px from the view's top right corner
 const SIZE = 16; // px: the icon
-const THUMB = 44; // CSS px: the tap target a thumb needs
+export const THUMB = 44; // CSS px: the tap target a thumb needs
 
 const ON = [
   "................",
@@ -61,6 +61,9 @@ const SHAKE = [
   "................",
   "................",
 ];
+const PAUSE = Array.from({ length: 16 }, (_, y) =>
+  y < 3 || y > 12 ? "................" : y === 3 || y === 12 ? "...kkkk..kkkk..." : "...kwwk..kwwk...",
+);
 const STILL = OFF.map((row, y) =>
   y < 4 || y > 10 ? "................" : (y % 6 === 4 ? "kkkkkk." : "kwwwwk.") + row.slice(7),
 );
@@ -69,6 +72,7 @@ export const toggles = (): [string, string[]][] => [
   ["speaker-off", OFF],
   ["shake", SHAKE],
   ["shake-off", STILL],
+  ["pause", PAUSE],
 ];
 
 type Setting = { look: () => string; flip: () => void };

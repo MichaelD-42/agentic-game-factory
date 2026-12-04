@@ -6,19 +6,13 @@ import { CardsScene } from "./night/cards";
 import { WonScene } from "./night/won";
 import { CreditsScene } from "./home/credits";
 import { HomeScene } from "./home/scene";
+import { MenuScene } from "./home/menu";
 import { IntroScene } from "./night/intro";
-import { kept } from "./home/stash";
 import { sound } from "./night/sound";
 import { ART_H, ART_W, zoomFor } from "./view";
 
 // Before the first text, or Phaser draws a fallback font; a failed load still starts the game.
 await document.fonts.load('8px "Press Start 2P"').catch(() => undefined);
-
-/** Whether the hut holds anything yet. */
-function saved() {
-  const { crumbs, perks, nights } = kept();
-  return crumbs > 0 || nights > 0 || Object.values(perks).some((tier) => tier > 0);
-}
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -29,10 +23,16 @@ const game = new Phaser.Game({
   audio: { noAudio: true }, // sound plays on the game's own AudioContext (night/sound.ts)
   input: { activePointers: 2 }, // a second thumb taps the speaker while the first steers
   scale: { mode: Phaser.Scale.NONE, autoCenter: Phaser.Scale.CENTER_BOTH },
-  // A player with anything saved opens on the hut, so the save shows; a new player opens on the story.
-  scene: saved()
-    ? [HomeScene, NightScene, SleepyScene, CardsScene, WonScene, CreditsScene]
-    : [IntroScene, NightScene, SleepyScene, CardsScene, WonScene, HomeScene, CreditsScene],
+  scene: [
+    MenuScene, // the first one opens the game
+    IntroScene,
+    NightScene,
+    SleepyScene,
+    CardsScene,
+    WonScene,
+    HomeScene,
+    CreditsScene,
+  ],
 });
 
 // One backing pixel per art pixel, scaled by CSS to a whole number of device pixels, so every art

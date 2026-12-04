@@ -2,11 +2,11 @@ import { expect, type Page } from "@playwright/test";
 import type { NightScene } from "./night/scene";
 import { DELIVERIES } from "./night/chimneys";
 
-/** Opens the game as a new player and walks past the story into the first night. */
+/** Opens the game as a new player and walks through the menu and the story into the first night. */
 export async function open(page: Page) {
   await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("intro"));
-  // the story ignores keys for a moment on game time, which a slow start stretches: press until a night runs
+  await page.waitForFunction(() => window.game?.scene.isActive("menu"));
+  // the menu and the story ignore keys for a moment on game time, which a slow start stretches: press until a night runs
   await expect
     .poll(
       async () => {
@@ -14,6 +14,20 @@ export async function open(page: Page) {
         return page.evaluate(() => window.game.scene.isActive("night"));
       },
       { intervals: [200] }, // the default slows to a press a second, too few for five beats
+    )
+    .toBe(true);
+}
+
+/** From the menu a saved game opens on, Continue opens the hut. */
+export async function hut(page: Page) {
+  await page.waitForFunction(() => window.game?.scene.isActive("menu"));
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press("Enter"); // ignored for a moment, and by the hut's first moment
+        return page.evaluate(() => window.game.scene.isActive("home"));
+      },
+      { intervals: [200] },
     )
     .toBe(true);
 }

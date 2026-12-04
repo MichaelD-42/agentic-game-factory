@@ -4,7 +4,7 @@ import { SAFE, type Night } from "./night";
 
 const STRIDE = 0.14; // s per walk frame
 const BOB = 1; // px he lifts on a stride
-const NOD = 0.45; // s per head position while he stands: up, down, up
+export const NOD = 0.45; // s per head position while he stands: up, down, up
 const BLINK = 0.1; // s per blink while a bump keeps him safe
 const HIT = 0.15; // s he flashes red after a bump: only him, never the whole screen
 export const BACK_X = 8; // px behind his middle the carried gift sits

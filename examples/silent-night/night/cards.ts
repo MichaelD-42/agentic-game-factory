@@ -31,10 +31,24 @@ function label(u: Upgrade, tiers: Tiers) {
   return `Lv ${tiers[u] + 1}/${TOP}`;
 }
 
-const STEPS: Record<string, number> = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+const STEPS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowUp: -1,
+  KeyA: -1,
+  KeyW: -1,
+  ArrowRight: 1,
+  ArrowDown: 1,
+  KeyD: 1,
+  KeyS: 1,
+};
 
-/** Left and right step through a row of choices, Enter or Space takes; each key event once, as Phaser 4.2.1 runs a frame's key events again with each new one. */
-export function pickKeys(scene: Phaser.Scene, step: (by: number) => void, take: () => void) {
+/** The arrows or WASD step through a row or list of choices, Enter or Space takes, Escape goes back; each key event once, as Phaser 4.2.1 runs a frame's key events again with each new one. */
+export function pickKeys(
+  scene: Phaser.Scene,
+  step: (by: number) => void,
+  take: () => void,
+  back?: () => void,
+) {
   const seen = new WeakSet<KeyboardEvent>();
   scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
     if (seen.has(event) || event.repeat) return;
@@ -42,6 +56,7 @@ export function pickKeys(scene: Phaser.Scene, step: (by: number) => void, take: 
     const by = STEPS[event.code] ?? 0;
     if (by) step(by);
     if (event.code === "Enter" || event.code === "Space") take();
+    if (event.code === "Escape") back?.();
   });
 }
 

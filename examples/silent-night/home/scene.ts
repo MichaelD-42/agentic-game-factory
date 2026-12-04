@@ -12,7 +12,7 @@ import { play } from "../night/sound";
 import { SPEAKER, Toggle } from "../night/toggles";
 
 // [texture, x, y] from the title's centre down to each sprite's base, drawn in this order, at 1x on the art grid
-const YARD: [string, number, number][] = [
+export const YARD: [string, number, number][] = [
   ["fir-snowy", -46, 96],
   ["fir-mid-dusted", 44, 92],
   ["hut-lit", 0, 100],

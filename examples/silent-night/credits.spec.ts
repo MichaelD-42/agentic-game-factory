@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
+import { hut } from "./steps";
 import type { CreditsScene } from "./home/credits";
 
 test("the hut opens the credits, their link shows the licences, and a key goes back", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":1}')); // open on the hut
+  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":1}')); // a save, so the menu continues to the hut
   await page.goto("/examples/silent-night/");
-  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
   await page.keyboard.press("c");
   await page.waitForFunction(() => window.game.scene.isActive("credits"));

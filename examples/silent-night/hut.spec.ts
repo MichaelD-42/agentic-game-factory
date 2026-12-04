@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { door, open } from "./steps";
+import { door, hut, open } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 
@@ -31,8 +31,8 @@ test("the hut keeps a night's crumbs across a reload, and its door starts a fres
 }) => {
   await open(page);
   expect(await sleepWith(page, 7)).toBe(7);
-  await page.reload(); // with crumbs saved, the game opens on the hut
-  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await page.reload(); // the crumbs are saved
+  await hut(page);
   expect(await shown(page)).toBe(7);
   await door(page);
   expect(await cocoa(page)).toBe(5);
@@ -47,13 +47,13 @@ test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an
   await page.goto("/examples/silent-night/");
   await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":100}'));
   await page.reload();
-  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await hut(page);
   await page.waitForTimeout(800); // the hut ignores keys for a moment
   await page.keyboard.press("ArrowRight"); // from the door round to the first card, warmer cocoa
   await page.keyboard.press("Enter");
   expect(await shown(page)).toBe(40);
   await page.reload(); // the buy is saved
-  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await hut(page);
   expect(await shown(page)).toBe(40);
   await door(page);
   expect(await cocoa(page)).toBe(6);
@@ -63,7 +63,7 @@ test("a mouse resting on a card does not stop Enter from starting the night", as
   await page.goto("/examples/silent-night/");
   await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":12}')); // too few to buy anything
   await page.reload();
-  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
   const [x, y] = await page.evaluate(() => {
     const { scale } = window.game;

@@ -31,6 +31,7 @@ export class NightScene extends Phaser.Scene {
   night!: Night;
   speaker!: Toggle; // read by tests
   private shaker!: Toggle;
+  pauser!: Toggle; // read by tests
   juice!: Juice; // read by tests
   private staggered = false; // this dizzy spell's first hit has landed
   private tension!: Tension;
@@ -83,6 +84,8 @@ export class NightScene extends Phaser.Scene {
     this.hud = new Hud(this, this.night.mugs);
     this.speaker = new Toggle(this, SPEAKER);
     this.shaker = new Toggle(this, SHAKER, 1);
+    this.pauser = new Toggle(this, { look: () => "pause", flip: () => this.menu() }, 2);
+    this.input.keyboard?.on("keydown-ESC", () => this.menu());
     this.tension = new Tension();
     this.controls = new Controls(this);
     const cam = this.cameras.main;
@@ -115,6 +118,7 @@ export class NightScene extends Phaser.Scene {
     this.hut.draw(n, Math.round(x), Math.round(y), cam, time / 1000);
     this.speaker.draw();
     this.shaker.draw();
+    this.pauser.draw();
     this.juice.draw(cam, time / 1000);
     this.tension.step(n, delta / 1000);
     music(mood(n), this.tension.notch, this.tension.relieved);
@@ -232,6 +236,13 @@ export class NightScene extends Phaser.Scene {
     this.hud.joy(1, 1);
     play("levelUp");
     this.scene.launch("cards");
+    this.scene.pause();
+  }
+
+  /** Pauses the night under the menu, unless it is ending. */
+  private menu() {
+    if (this.dozing || this.cheering) return;
+    this.scene.launch("menu", { paused: true });
     this.scene.pause();
   }
 

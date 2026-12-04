@@ -34,6 +34,21 @@ export function kept() {
   }
 }
 
+/** Whether the hut holds anything yet. */
+export function saved() {
+  const { crumbs, perks, nights } = kept();
+  return crumbs > 0 || nights > 0 || Object.values(perks).some((tier) => tier > 0);
+}
+
+/** A new game: erases the stash, never the mute and shake choices. */
+export function forget() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // storage blocked: nothing was saved
+  }
+}
+
 /** Writes the stash, after a buy in the hut; returns whether it was saved. */
 export function save(stash: Stash) {
   try {
