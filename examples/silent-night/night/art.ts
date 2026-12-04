@@ -2,7 +2,8 @@ import Phaser from "phaser";
 import { REACH } from "./chimneys";
 import { humbugs } from "./humbugs";
 import { huts } from "./huts";
-import { general, nutcrackers } from "./nutcrackers";
+import { general } from "./generals";
+import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 import { elves } from "./elves";
 import { BURST } from "./snowball";
@@ -134,6 +135,9 @@ function bars(key: string, color: string): [string, string[]][] {
 
 const PRINT = ["lp", "pl"]; // one boot's dent, the size of his 2 px boots
 const SHADOW = ["..oooooooo..", "oooooooooooo", "..oooooooo.."];
+const BIG_SHADOW = [4, 1, 0, 1, 4].map(
+  (edge) => ".".repeat(edge) + "o".repeat(28 - 2 * edge) + ".".repeat(edge),
+); // the General's
 const PUFF = ["w"];
 const FLAKE = ["ww", "ww"]; // the cane's trail and the snowball's burst
 
@@ -230,6 +234,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   ring(scene, "knob", 4, true);
   ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
   draw(scene, "shadow", SHADOW);
+  draw(scene, "shadow-big", BIG_SHADOW);
   snow(scene);
   flakes(scene);
   glow(scene);

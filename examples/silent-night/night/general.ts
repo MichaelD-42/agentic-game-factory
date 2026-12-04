@@ -3,7 +3,8 @@ import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
 export const NEAR = 100; // px from the Wichtel he stops marching and telegraphs: near enough that the charge hits one who stands still
-export const TELEGRAPH = 1; // s he stands, flashing, aim taken
+export const FLAT = 1.3; // how much more a px up or down counts towards NEAR: the view is wider than tall, and his hat must stay below the clock
+export const TELEGRAPH = 1; // s he stands, flashing, his aim on the Wichtel
 export const CHARGE = 0.6; // s he dashes along that aim: 96 px, so he ends within cookie range (roast)
 export const DASH = 160; // px/s: faster than the Wichtel walks, so the telegraph is the warning to step aside
 export const OPEN = 2; // s he stands dizzy after a charge, harmless to touch
@@ -20,7 +21,7 @@ export class General {
   slot = -1; // his horde slot once awake
   state: Stance = "asleep";
   time = 0; // s left in this state
-  aimX = 0; // the charge's line, taken as the telegraph begins
+  aimX = 0; // the charge's line: on the Wichtel until he starts to run
   aimY = 0;
 
   /** Only a charging General costs cocoa; every other grump always does. */
@@ -40,12 +41,14 @@ export class General {
     const dx = w.x - horde.x[i];
     const dy = w.y - horde.y[i];
     const d = Math.hypot(dx, dy) || 1;
+    if (this.state !== "charge") {
+      this.aimX = dx / d;
+      this.aimY = dy / d;
+    }
     if (this.state === "march") {
       horde.x[i] += (dx / d) * MARCH * dt;
       horde.y[i] += (dy / d) * MARCH * dt;
-      if (d >= NEAR) return;
-      this.aimX = dx / d; // taken once, so the charge's line is the one the telegraph showed
-      this.aimY = dy / d;
+      if (Math.hypot(dx, dy * FLAT) >= NEAR) return;
       this.state = "telegraph";
       this.time = TELEGRAPH;
       return;

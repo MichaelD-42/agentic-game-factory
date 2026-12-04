@@ -17,7 +17,7 @@ const SEE_THROUGH = 0.45; // alpha of a tree standing in front of the Wichtel, s
 const CLEAR = 36; // px beside and behind a hut no tree stands
 const TALL = 52; // px in front of it: the tallest fir and a little snow
 const SMALL = TREES.filter((key) => !/^fir-[a-z]+$/.test(key)); // lone trees: mid firs and saplings
-const ROOM = 34; // px around the General every tree fades within, so none hides him or his "!"
+const ROOM = 46; // px around the General every tree fades within, so none hides him or his "!"
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 
 export class Forest {

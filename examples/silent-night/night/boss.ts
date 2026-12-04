@@ -5,10 +5,12 @@ import { STYLE } from "./sleepy";
 const BAR = 80; // px: the General's grump bar at full, bottom centre
 const UP = 19; // px from the bottom of the screen to his bar: at the top it hid him as he telegraphed from above (roast, 2026-12-04)
 export const PLATE_TOP = UP + 4; // px from the bottom of the screen to its plate's top edge
-const MARK_Y = 36; // px above his feet the telegraph's "!" floats, over his hat
+const STARS_Y = 50; // px above his feet his dizzy stars circle, over his hat
 const PUFFS = 40; // snow puffs a second his charge kicks up
+const BESIDE = 22; // px beside him and above his feet his "!" shows, next to his hat: over it, it slid under the clock
+const HAT = 30;
 const STARS = 2; // glints circling his hat while he stands dizzy
-const ORBIT = 9; // px out from the middle of his hat they circle
+const ORBIT = 13; // px out from the middle of his hat they circle
 const SPIN = 4; // radians a second they circle
 
 /** What only the General has: his named grump bar in the HUD, a "!" before every charge, stars while he stands open. */
@@ -35,7 +37,12 @@ export class Boss {
       .setScrollFactor(0)
       .setDepth(1e5);
     this.mark = scene.add
-      .text(0, 0, "!", { ...STYLE, color: "#fde68a" })
+      .text(0, 0, "!", {
+        ...STYLE,
+        color: "#fde68a",
+        backgroundColor: "#0b1118",
+        padding: { x: 3, y: 3 },
+      })
       .setOrigin(0.5, 1)
       .setDepth(1e5 - 5); // over every fir
     this.shout = scene.add
@@ -75,7 +82,7 @@ export class Boss {
     this.bar.setVisible(true).setPosition(Math.round(across / 2), height - UP);
     const width = Math.max(1, Math.round((BAR * horde.grump[g.slot]) / horde.full[g.slot]));
     if (width !== this.filled) this.fill.setSize((this.filled = width), 3);
-    this.mark.setVisible(g.state === "telegraph").setPosition(x, y - MARK_Y);
+    this.mark.setVisible(g.state === "telegraph").setPosition(x + BESIDE, y - HAT);
     const puff = Math.floor(time * PUFFS); // by time, so a fast display kicks up no more
     if (g.state === "charge" && !n.asleep && puff !== this.puff) this.snow.emitParticleAt(x, y);
     this.puff = puff;
@@ -83,7 +90,7 @@ export class Boss {
       const a = time * SPIN + (i * Math.PI * 2) / STARS;
       this.stars[i]
         .setVisible(g.state === "open")
-        .setPosition(Math.round(x + Math.cos(a) * ORBIT), Math.round(y - MARK_Y + 2 + Math.sin(a) * 2))
+        .setPosition(Math.round(x + Math.cos(a) * ORBIT), Math.round(y - STARS_Y + 2 + Math.sin(a) * 2))
         .setDepth(y - top + 0.5);
     }
   }

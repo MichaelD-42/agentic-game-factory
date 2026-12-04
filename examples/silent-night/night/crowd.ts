@@ -15,8 +15,15 @@ const STEP = 9; // grump points per step of a Humbug's toughness: a minute or tw
 const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
   Array.from({ length: STEPS }, (_, step) => looks(`humbug-${look}-${step}`)),
 );
-const GEN = looks("general");
-const LEANING = ["general-0-lean", "general-1-lean"];
+const MARCHING = ["grumpy", "blink", "chomp"].map((face) =>
+  [0, 1, 2].map((legs) => `general-${face}-${legs}`),
+);
+const LEGS = [1, 0, 2, 0]; // his march: left boot up, down, right up, down
+const MOODS = [0, 0, 0, 0, 1, 0, 0, 2, 0, 2, 0, 0, 0, 0, 1, 2]; // the face he makes every quarter second: grumpy, a blink, a snap of the jaw
+const STOMPS = ["general-chomp-1", "general-grumpy-0", "general-chomp-2", "general-grumpy-0"]; // he telegraphs
+const LEANING = ["general-lean-0", "general-lean-1"];
+const REELING = ["general-dizzy-0", "general-dizzy-1"];
+const WAVES = ["calm-0", "calm-0", "calm-1", "calm-2", "calm-1", "calm-2"].map((pose) => `general-${pose}`);
 const BLINK = 0.1; // s per red blink while the General telegraphs
 const GLITTER = 10; // sparks a calmed grump bursts into
 const BOSS_GLITTER = 60;
@@ -61,7 +68,7 @@ export class Crowd {
       const calm = horde.calm[i] > 0;
       image
         .setPosition(x, y)
-        .setTexture(texture(n, i, frame, calm))
+        .setTexture(texture(n, i, frame, calm, time))
         .setFlipX(flipped(n, i, calm ? x < wx : x > wx)) // a calm one faces the way it waddles, away from him
         .setDepth(y - top);
       tint(image, boss && !calm && warning(general, time), horde.flash[i] > 0);
@@ -71,7 +78,7 @@ export class Crowd {
           .setPosition(x, y - BAR_Y)
           .setTexture(BARS[Math.min(7, Math.max(1, Math.round((8 * horde.grump[i]) / horde.full[i])))])
           .setDepth(y - top + 0.5);
-      this.shadows[i].setPosition(x, y);
+      this.shadows[i].setPosition(x, y).setTexture(boss ? "shadow-big" : "shadow");
     }
   }
 
@@ -85,8 +92,8 @@ export class Crowd {
 }
 
 /** Slot i's look this frame: its own waddle by how tough it is, a nutcracker's march, or the General's stance. */
-function texture({ horde, general }: Night, i: number, frame: number, calm: boolean) {
-  if (horde.kind[i] === GENERAL) return look(general, frame, calm);
+function texture({ horde, general }: Night, i: number, frame: number, calm: boolean, time: number) {
+  if (horde.kind[i] === GENERAL) return look(general, time, calm);
   return (horde.kind[i] === NUTCRACKER ? soldier(horde, i) : humbug(horde, i))[frame + (calm ? 2 : 0)];
 }
 
@@ -109,12 +116,18 @@ function flipped({ horde, general }: Night, i: number, left: boolean) {
   return horde.kind[i] === NUTCRACKER && horde.calm[i] === 0 ? horde.vx[i] < 0 : left;
 }
 
-/** The General's texture: dizzy while open, standing still while he telegraphs, else marching or dashing. */
-function look(general: General, frame: number, calm: boolean) {
-  if (calm) return GEN[frame + 2];
-  if (general.state === "open") return "general-0-dizzy";
-  if (general.state === "charge") return LEANING[frame];
-  return GEN[general.state === "telegraph" ? 0 : frame];
+/** The General's texture: each stance moves its own way, and he never stands still. */
+function look(general: General, time: number, calm: boolean) {
+  if (calm) return cycle(WAVES, time, 0.25);
+  if (general.state === "open") return cycle(REELING, time, 0.3);
+  if (general.state === "charge") return cycle(LEANING, time, 0.08);
+  if (general.state === "telegraph") return cycle(STOMPS, time, 0.1);
+  return MARCHING[cycle(MOODS, time, 0.25)][cycle(LEGS, time, 0.18)];
+}
+
+/** The frame at `time`, each shown `s` seconds. */
+function cycle<T>(frames: readonly T[], time: number, s: number) {
+  return frames[Math.floor(time / s) % frames.length];
 }
 
 /** The General's red blink before a charge. */
