@@ -144,3 +144,14 @@ test("his charge reaches a Wichtel who stands still", () => {
   run(n, 1 + TELEGRAPH + CHARGE);
   expect(n.cocoa).toBe(COCOA - 1);
 });
+
+test("with no one else near, a throw of several cookies sends only one at him", () => {
+  const n = awake();
+  const { general: g, horde, wichtel: w } = n;
+  n.tiers.count = 3;
+  horde.x[g.slot] = w.x + 100;
+  horde.y[g.slot] = w.y;
+  n.cookies.wait = 0;
+  stepNight(n, 0, 0, STEP);
+  expect(n.cookies.life.filter((life) => life > 0)).toHaveLength(1);
+});

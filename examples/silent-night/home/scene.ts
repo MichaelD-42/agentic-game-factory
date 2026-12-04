@@ -94,8 +94,8 @@ export class HomeScene extends Phaser.Scene {
     text.add(door);
     this.frames.push(door);
     this.frames.forEach((frame, i) => {
-      frame.setInteractive().on("pointerover", () => this.choose(i));
-      frame.on("pointerdown", () => this.take(i));
+      // a resting mouse must not move the keys' choice off the door, or Enter never starts the night
+      frame.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(i));
     });
     this.speaker = new Toggle(this, SPEAKER);
     this.credits = this.toCredits();
@@ -179,7 +179,7 @@ export class HomeScene extends Phaser.Scene {
         .setText(next === undefined ? "Max" : String(next))
         .setColor(next === undefined ? "#f472b6" : next <= crumbs ? "#fde68a" : "#6d84a8");
     });
-    this.hint.setText(this.chosen === DOOR ? "Arrows + Enter: go out" : "Arrows + Enter: buy");
+    this.hint.setText(this.chosen === DOOR ? "Enter or tap the hut: start the night" : "Arrows + Enter: buy");
     this.frames.forEach((frame, i) => {
       frame.setStrokeStyle(1, i === this.chosen ? 0xfde68a : 0x6d84a8); // the door's too, so a touch player sees the way out
     });

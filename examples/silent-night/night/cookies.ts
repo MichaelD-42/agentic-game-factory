@@ -1,4 +1,4 @@
-import { MAX, type Horde } from "./horde";
+import { GENERAL, MAX, type Horde } from "./horde";
 import type { Wichtel } from "./walk";
 import type { Tiers } from "./gifts";
 
@@ -48,7 +48,7 @@ export class Cookies {
     return calmed;
   }
 
-  /** Throws `count` cookies, each at the next-nearest grump, spares at those again; false when none flew. */
+  /** Throws `count` cookies, each at the next-nearest grump, spares at those again but never twice at the General; false when none flew. */
   private throwAt(w: Wichtel, horde: Horde, count: number) {
     let found = 0;
     while (found < count) {
@@ -60,6 +60,7 @@ export class Cookies {
       const c = this.life.indexOf(0);
       if (c < 0) return k > 0; // a full pool: try again next step unless one flew
       const i = this.targets[k % found];
+      if (k >= found && horde.kind[i] === GENERAL) continue; // all at him, cookies first calmed him in a median 14 s
       const d = Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) || 1;
       this.x[c] = w.x;
       this.y[c] = w.y;

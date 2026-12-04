@@ -58,3 +58,21 @@ test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an
   await door(page);
   expect(await cocoa(page)).toBe(6);
 });
+
+test("a mouse resting on a card does not stop Enter from starting the night", async ({ page }) => {
+  await page.goto("/examples/silent-night/");
+  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":12}')); // too few to buy anything
+  await page.reload();
+  await page.waitForFunction(() => window.game?.scene.isActive("home"));
+  await page.waitForTimeout(800); // the hut ignores input for a moment
+  const [x, y] = await page.evaluate(() => {
+    const { scale } = window.game;
+    const { left, top } = scale.canvas.getBoundingClientRect();
+    const px = (art: number) => art * scale.zoom;
+    return [left + px(scale.width / 2 - 40), top + px(scale.height / 4 + 140)]; // the magnet's card
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.move(x + 4, y);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => window.game.scene.isActive("night"), undefined, { timeout: 3000 });
+});
