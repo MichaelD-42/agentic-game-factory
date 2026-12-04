@@ -3,13 +3,13 @@ import type { Random } from "./random";
 export const MAX = 200; // Humbugs alive at once: the pool, made once
 export const SPEED = 40; // px/s: under half the Wichtel's 90, so he can always walk away
 export const RADIUS = 6; // px: a Humbug's body for bumps and crowding
-export const GRUMP = 4; // grump points: two plain cookies calm a Humbug; shortcut: tuned with the spawn stopgap, retune in quest 6
+export const GRUMP = 4; // grump points before the spawn table's `tough`: two plain cookies
 export const HUMBUG = 0;
 export const NUTCRACKER = 1; // a wooden toy soldier that marches a straight line in a row
-export const NUT_GRUMP = 6; // grump points: three plain cookies calm a nutcracker
+export const NUT_GRUMP = 6; // grump points before `tough`: three plain cookies
 export const MARCH = 30; // px/s a nutcracker marches: a third of the Wichtel's walk, so a row can be dodged
 export const GENERAL = 2; // the boss, a giant nutcracker; `General` in general.ts moves him
-export const GENERAL_GRUMP = 40; // grump points: twenty plain cookies; a guess to tune by play
+export const GENERAL_GRUMP = 120; // grump points: 20 to 40 s with a night's upgrades, set from the balance sim
 const GENERAL_RADIUS = 9; // px: his body, half his 18 px width
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
@@ -24,11 +24,14 @@ export class Horde {
   readonly alive = new Uint8Array(MAX);
   readonly grump = new Uint8Array(MAX); // grump points left before it smiles
   readonly calm = new Float32Array(MAX); // s left waddling off; 0 while grumpy
+  readonly full = new Uint8Array(MAX); // grump points it started with
   readonly flash = new Float32Array(MAX); // s left of its hit flash
   readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER or GENERAL
   readonly vx = new Float32Array(MAX); // px/s a nutcracker marches; 0 for a Humbug
   readonly vy = new Float32Array(MAX);
   count = 0;
+  dizzy = -1; // the General's slot while he stands dizzy: a throw aims at him first
+  tough = 0; // grump points new grumps have beyond their kind's, by the spawn table; the General none
 
   /** A new grump at a random point on the ring around (cx, cy); its slot, or -1 when the pool is full. */
   spawn(cx: number, cy: number, ring: number, rand: Random, kind = HUMBUG) {
@@ -45,16 +48,12 @@ export class Horde {
     this.kind[i] = kind;
     this.vx[i] = vx;
     this.vy[i] = vy;
-    this.grump[i] = this.full(i);
+    this.full[i] = GRUMPS[kind] + (kind === GENERAL ? 0 : this.tough);
+    this.grump[i] = this.full[i];
     this.calm[i] = 0;
     this.flash[i] = 0;
     this.count++;
     return i;
-  }
-
-  /** The grump points slot i's kind starts with. */
-  full(i: number) {
-    return GRUMPS[this.kind[i]];
   }
 
   /** Slot i's body for hits and bumps. */
@@ -141,8 +140,9 @@ export class Horde {
     const { x, y } = this;
     const dx = x[j] - x[i];
     const dy = y[j] - y[i];
-    const d = Math.hypot(dx, dy);
     const apart = this.radius(i) + this.radius(j);
+    if (Math.abs(dx) >= apart || Math.abs(dy) >= apart) return; // most pairs: hypot on each took half the step
+    const d = Math.hypot(dx, dy);
     if (d >= apart) return;
     // The General is not pushed: his charge keeps the line the telegraph showed, and the grump gives way for both.
     const gi = this.kind[i] === GENERAL;

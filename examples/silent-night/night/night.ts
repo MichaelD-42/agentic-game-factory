@@ -14,7 +14,7 @@ import { ELVES } from "../home/elves";
 
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
 export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
-const BODY = 6; // px: the Wichtel's body for bumps
+export const BODY = 6; // px: the Wichtel's body for bumps
 const FIRST = 3; // Humbugs on the ring when the night starts
 export const SHOWER = 12; // crumbs a delivery scatters around the hut; set from the balance sim
 export const CHEER = 1; // s after a delivery before a full joy bar opens the cards, so the shower is seen
@@ -179,6 +179,7 @@ export function pick(n: Night, k: number) {
 function spawn(n: Night, dt: number) {
   const { horde, wichtel: w } = n;
   const row = WAVES[(n.wave = wave(n.clock))];
+  horde.tough = row.tough;
   n.spawnIn -= dt;
   if (n.spawnIn <= 0) {
     humbug(horde, w, n.ring, n.rand, n.wave);
@@ -200,8 +201,9 @@ function bump(n: Night) {
   if (n.safe > 0) return;
   const { horde, wichtel: w } = n;
   for (let i = 0; i < horde.x.length; i++) {
+    if (!horde.grumpy(i)) continue;
     const d = dist(n, i);
-    if (!horde.grumpy(i) || d >= BODY + horde.radius(i) || !n.general.bumps(i)) continue;
+    if (d >= BODY + horde.radius(i) || !n.general.bumps(i)) continue;
     n.shoveX = d > 0 ? ((w.x - horde.x[i]) / d) * SHOVE : -SHOVE; // away from the Humbug
     n.shoveY = d > 0 ? ((w.y - horde.y[i]) / d) * SHOVE : 0;
     n.cocoa--;

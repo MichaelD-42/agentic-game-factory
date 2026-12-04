@@ -188,7 +188,7 @@ test("the snowball hug is in the pool only once Aino is freed by a won night", (
   expect(night(1, FAR, perks(), 1).pool).toContain("hug");
 });
 
-test("the snowball hug follows the nearest grump, lands on him and calms a little of every grump in its burst", () => {
+test("the snowball hug follows the nearest grump, lands on him and calms some of every grump in its burst", () => {
   const n = night(1, FAR, perks(), 1);
   n.tiers.hug = 1;
   n.safe = 999;
@@ -198,6 +198,7 @@ test("the snowball hug follows the nearest grump, lands on him and calms a littl
   const first = n.horde.count;
   for (const dy of [0, -12, 12]) n.horde.spawnAt(x + 80, y + dy); // a crowd the burst covers
   const far = n.horde.spawnAt(x + 80, y + 60); // outside the burst
+  n.horde.grump.fill(10, first); // late-night grumps: one snowball does not calm them
   let landed = false;
   for (let t = 0; t < 3 && !landed; t += STEP) {
     // hold them against their waddle, and once the snowball flies move them all 40 px: it follows its grump
@@ -207,8 +208,8 @@ test("the snowball hug follows the nearest grump, lands on him and calms a littl
     landed = n.hug.since === 0;
   }
   expect(landed).toBe(true);
-  for (let i = first; i < far; i++) expect(n.horde.grump[i]).toBe(GRUMP - 2);
-  expect(n.horde.grump[far]).toBe(GRUMP);
+  for (let i = first; i < far; i++) expect(n.horde.grump[i]).toBe(10 - 6);
+  expect(n.horde.grump[far]).toBe(10);
 });
 
 test("the snowball hug throws every 2 s at tier 1, its flight included", () => {
@@ -223,7 +224,7 @@ test("the snowball hug throws every 2 s at tier 1, its flight included", () => {
   for (let t = 0; t < 5 && throws.length < 2; t += STEP) {
     n.horde.x[i] = n.wichtel.x + 60; // always one grump in range, never calmed
     n.horde.y[i] = n.wichtel.y;
-    n.horde.grump[i] = GRUMP;
+    n.horde.grump[i] = 99;
     const out = n.hug.out;
     stepNight(n, 0, 0, STEP);
     if (out < 0 && n.hug.out >= 0) throws.push(n.clock);

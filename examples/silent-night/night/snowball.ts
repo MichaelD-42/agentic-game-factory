@@ -6,11 +6,11 @@ const FIRST = 0.5; // s after the pick to the first throw, so a new gift shows a
 const EVERY = 2; // s between snowballs at tier 1
 const TIER = 0.25; // s less per tier
 export const FLIGHT = 0.5; // s a snowball arcs to where its grump stood
-export const BURST = 20; // px around the landing every grump gets a hug
-const POINTS = 2; // grump points the burst takes from each grump in it: half a Humbug
+export const BURST = 28; // px around the landing every grump gets a hug
+const POINTS = 6; // grump points a tier the burst takes from each grump in it: at a flat 2, winning Aino made the next nights harder (sim, 2026-12-04)
 const RETRY = 0.1; // s to the next look when no grump is in range
 
-/** Aino's snowball hug: lobbed at the nearest grump, it bursts on him and calms a little of every grump nearby. */
+/** Aino's snowball hug: lobbed at the nearest grump, it bursts on him and takes grump points off every grump nearby. */
 export class Hug {
   out = -1; // s into its flight; -1 while none flies
   fromX = 0; // where it was thrown from
@@ -34,7 +34,7 @@ export class Hug {
     if (this.out < FLIGHT) return 0;
     this.out = -1;
     this.since = 0;
-    return calmWithin(horde, crumbs, this, BURST, POINTS);
+    return calmWithin(horde, crumbs, this, BURST, POINTS * tier);
   }
 
   /** Moves the landing onto its grump; once that slot is not grumpy it may refill with another, so it stops following. */

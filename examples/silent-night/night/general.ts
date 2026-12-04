@@ -2,9 +2,9 @@ import { GENERAL, MARCH, type Horde } from "./horde";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
-export const NEAR = 120; // px from the Wichtel he stops marching and telegraphs
+export const NEAR = 100; // px from the Wichtel he stops marching and telegraphs: near enough that the charge hits one who stands still
 export const TELEGRAPH = 1; // s he stands, flashing, aim taken
-export const CHARGE = 0.6; // s he dashes along that aim: 96 px, so from 120 px out he stops short, within cookie range (roast)
+export const CHARGE = 0.6; // s he dashes along that aim: 96 px, so he ends within cookie range (roast)
 export const DASH = 160; // px/s: faster than the Wichtel walks, so the telegraph is the warning to step aside
 export const OPEN = 2; // s he stands dizzy after a charge, harmless to touch
 
@@ -20,8 +20,8 @@ export class General {
   slot = -1; // his horde slot once awake
   state: Stance = "asleep";
   time = 0; // s left in this state
-  private aimX = 0;
-  private aimY = 0;
+  aimX = 0; // the charge's line, taken as the telegraph begins
+  aimY = 0;
 
   /** Only a charging General costs cocoa; every other grump always does. */
   bumps(i: number) {
@@ -35,6 +35,7 @@ export class General {
 
   step(w: Wichtel, horde: Horde, dt: number) {
     const i = this.slot;
+    horde.dizzy = this.state === "open" ? i : -1;
     if (this.state === "asleep" || !horde.grumpy(i)) return;
     const dx = w.x - horde.x[i];
     const dy = w.y - horde.y[i];

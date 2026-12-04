@@ -211,7 +211,10 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       while he is off screen, a charge hit that shakes harder than a Humbug's and a leaning charge frame
       with snow puffs. From quest 10's: the crumbs still lying in the snow at a win swept to him and
       counted. From quest 12's: the calmed General drops a snow globe that pops and Aino hops out before
-      the win card. Done when: screenshots show each effect and the probe passes.
+      the win card. From quest 21's roast: tougher grumps that look it, so a later Humbug reads as
+      grumpier and not as weaker cookies, a snowball that does not turn a whole crowd white, the
+      General's name and bar clear of the grumps walking in, and a sleepy screen that says how
+      grumpy he still was. Done when: screenshots show each effect and the probe passes.
 - [ ] 15d. Juice in the hut: from quest 10's roast, "+N tonight" above the total, which counts up, a door
       that glows in candle yellow with the Wichtel stepping through it, and a fade between the end
       screens and the hut. From quest 11's: a buy pops its card, flashes candle yellow and sends crumbs

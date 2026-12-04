@@ -1,0 +1,121 @@
+// The balance sim's skilled player, test code only: it sees grumps coming, delivers, collects crumbs and fights the General.
+import { CHARGE, DASH } from "./general";
+import type { Upgrade } from "./gifts";
+import { MAX, NUTCRACKER, SPEED } from "./horde";
+import { BODY, pick, stepNight, type Night } from "./night";
+import { SPEED as WALK } from "./walk";
+
+const STEP = 1 / 60;
+const REACT = 15; // steps between decisions: 0.25 s, a person's reaction
+const EASE = REACT * STEP; // s: he slows to land on a goal within one decision
+const AHEAD = [0.15, 0.35, 0.6, 0.9]; // s ahead he checks for a bump
+const SIGHT = 180; // px within which he heeds a grump
+const CIRCLE = 90; // px he keeps from the General, near enough to draw the charge
+const WAYS = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)]);
+
+export type Bot = (n: Night) => [number, number];
+
+/** Plays `n` to `end` s, sleep or a win, taking the first card offered from `wants`, else the first card. */
+export function play(n: Night, bot: Bot, end: number, wants: readonly Upgrade[] = []) {
+  while (n.clock < end && !n.asleep && !n.won) {
+    if (n.offer.length > 0)
+      pick(
+        n,
+        Math.max(
+          0,
+          n.offer.findIndex((u) => wants.includes(u)),
+        ),
+      );
+    const [mx, my] = bot(n);
+    stepNight(n, mx, my, STEP);
+  }
+  return n;
+}
+
+/** A skilled player for one night: every REACT steps he takes the way that best trades danger against his goal. */
+export function skilled(): Bot {
+  let step = 0;
+  let way: [number, number] = [0, 0];
+  return (n) => {
+    if (step++ % REACT === 0) way = decide(n);
+    return way;
+  };
+}
+
+function decide(n: Night): [number, number] {
+  const [gx, gy] = goal(n);
+  const dx = gx - n.wichtel.x;
+  const dy = gy - n.wichtel.y;
+  const far = Math.hypot(dx, dy) || 1;
+  let best = -danger(n, 0, 0); // standing still
+  let way: [number, number] = [0, 0];
+  for (const [ux, uy] of WAYS) {
+    const towards = (ux * dx + uy * dy) / far;
+    const pace = Math.min(WALK / n.speed, towards > 0.9 ? far / (n.speed * EASE) : 1); // boots or not, he steps no faster than he can steer
+    const mx = ux * pace;
+    const my = uy * pace;
+    const left = Math.hypot(dx - mx * n.speed * EASE, dy - my * n.speed * EASE);
+    const score = far - left - danger(n, mx, my);
+    if (score <= best) continue;
+    best = score;
+    way = [mx, my];
+  }
+  return way;
+}
+
+/** Where he wants to be: circling the General, at the lit hut's errand, else at the nearest crumb. */
+function goal({ wichtel: w, horde, general: g, chimney: c, dropped }: Night): [number, number] {
+  if (g.slot >= 0) {
+    const dx = w.x - horde.x[g.slot];
+    const dy = w.y - horde.y[g.slot];
+    const d = Math.hypot(dx, dy) || 1;
+    return [horde.x[g.slot] + (dx * CIRCLE - dy * 30) / d, horde.y[g.slot] + (dy * CIRCLE + dx * 30) / d];
+  }
+  if (c.lit) return [c.goalX, c.goalY];
+  let near = SIGHT;
+  let at: [number, number] = [w.x, w.y];
+  for (let i = 0; i < dropped.x.length; i++) {
+    const d = Math.hypot(dropped.x[i] - w.x, dropped.y[i] - w.y);
+    if (!dropped.alive[i] || d >= near) continue;
+    near = d;
+    at = [dropped.x[i], dropped.y[i]];
+  }
+  return at;
+}
+
+/** How close walking by (mx, my) brings him to the grumps he sees, nearer in time weighing more. */
+function danger(n: Night, mx: number, my: number) {
+  const { wichtel: w, horde } = n;
+  const charging = n.general.state === "telegraph" || n.general.state === "charge";
+  let sum = 0;
+  for (let i = 0; i < MAX; i++) {
+    if (!horde.grumpy(i) || Math.hypot(w.x - horde.x[i], w.y - horde.y[i]) > SIGHT) continue;
+    if (i === n.general.slot && !charging) continue; // harmless to touch
+    for (const t of AHEAD) {
+      const px = w.x + mx * n.speed * t;
+      const py = w.y + my * n.speed * t;
+      const gap = gapTo(n, i, px, py, t) - BODY - horde.radius(i);
+      if (gap < 4) sum += 60 / (t + 0.2);
+      else if (gap < 30) sum += (30 - gap) / 6;
+    }
+  }
+  return sum;
+}
+
+/** px from (px, py) to where grump i will be in t s; for the General, to the line he charges along. */
+function gapTo({ wichtel: w, horde, general: g }: Night, i: number, px: number, py: number, t: number) {
+  const x = horde.x[i];
+  const y = horde.y[i];
+  if (i === g.slot) {
+    const along = Math.max(
+      0,
+      Math.min(DASH * (g.state === "charge" ? g.time : CHARGE), (px - x) * g.aimX + (py - y) * g.aimY),
+    );
+    return Math.hypot(px - x - g.aimX * along, py - y - g.aimY * along);
+  }
+  const marches = horde.kind[i] === NUTCRACKER;
+  const d = Math.hypot(w.x - x, w.y - y) || 1;
+  const vx = marches ? horde.vx[i] : ((w.x - x) / d) * SPEED;
+  const vy = marches ? horde.vy[i] : ((w.y - y) / d) * SPEED;
+  return Math.hypot(px - x - vx * t, py - y - vy * t);
+}

@@ -47,7 +47,7 @@ export class Crowd {
       const image = this.images[i];
       const bar = this.bars[i];
       const boss = horde.kind[i] === GENERAL;
-      const hurt = !boss && horde.grumpy(i) && horde.grump[i] < horde.full(i); // the General's bar is the HUD's
+      const hurt = !boss && horde.grumpy(i) && horde.grump[i] < horde.full[i]; // the General's bar is the HUD's
       image.setVisible(horde.alive[i] === 1);
       this.shadows[i].setVisible(horde.alive[i] === 1);
       bar.setVisible(hurt);
@@ -66,7 +66,7 @@ export class Crowd {
       if (hurt)
         bar
           .setPosition(x, y - BAR_Y)
-          .setTexture(BARS[Math.min(7, Math.max(1, Math.round((8 * horde.grump[i]) / horde.full(i))))])
+          .setTexture(BARS[Math.min(7, Math.max(1, Math.round((8 * horde.grump[i]) / horde.full[i])))])
           .setDepth(y - top + 0.5);
       this.shadows[i].setPosition(x, y);
     }

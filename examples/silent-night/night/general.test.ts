@@ -120,3 +120,27 @@ test("Humbugs neither crowd him nor knock him off his spot when they bump the Wi
   expect(n.cocoa).toBe(COCOA - 1);
   expect([horde.x[g.slot], horde.y[g.slot]]).toEqual([w.x + 20, w.y]);
 });
+
+test("while he is dizzy a throw aims at him first, past a nearer Humbug", () => {
+  const n = awake();
+  const { general: g, horde, wichtel: w } = n;
+  g.state = "open";
+  g.time = 1e9;
+  horde.x[g.slot] = w.x;
+  horde.y[g.slot] = w.y - 100;
+  horde.spawnAt(w.x + 40, w.y); // nearer, off to the side
+  n.cookies.wait = STEP * 1.5; // after a step that marks him dizzy
+  stepNight(n, 0, 0, STEP);
+  stepNight(n, 0, 0, STEP);
+  expect(n.cookies.vy[n.cookies.life.findIndex((life) => life > 0)]).toBeLessThan(-100);
+});
+
+test("his charge reaches a Wichtel who stands still", () => {
+  const n = awake();
+  const { general: g, horde, wichtel: w } = n;
+  n.cookies.wait = 1e9;
+  horde.x[g.slot] = w.x + NEAR + 5;
+  horde.y[g.slot] = w.y;
+  run(n, 1 + TELEGRAPH + CHARGE);
+  expect(n.cocoa).toBe(COCOA - 1);
+});

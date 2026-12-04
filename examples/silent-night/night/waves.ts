@@ -3,14 +3,14 @@ import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
 /** The spawn table, one row per minute of the night from 0:00, the last held: s between new Humbugs, s between
- * nutcracker rows (0: none) and soldiers per row. */
+ * nutcracker rows (0: none), soldiers per row and the grump points new grumps have beyond their kind's. */
 export const WAVES = [
-  { gap: 2.5, march: 0, soldiers: 0 },
-  { gap: 2.0, march: 0, soldiers: 0 },
-  { gap: 1.2, march: 6, soldiers: 8 },
-  { gap: 0.9, march: 6, soldiers: 9 },
-  { gap: 0.7, march: 6, soldiers: 10 },
-  { gap: 0.5, march: 5, soldiers: 11 },
+  { gap: 2.5, march: 0, soldiers: 0, tough: 0 },
+  { gap: 2.0, march: 0, soldiers: 0, tough: 5 },
+  { gap: 1.2, march: 6, soldiers: 8, tough: 11 },
+  { gap: 0.9, march: 6, soldiers: 9, tough: 18 },
+  { gap: 0.7, march: 6, soldiers: 10, tough: 25 },
+  { gap: 0.5, march: 5, soldiers: 11, tough: 32 },
 ] as const;
 
 const APART = 14; // px between soldiers side by side

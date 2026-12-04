@@ -62,7 +62,7 @@ test("a nutcracker far past the Wichtel frees its slot", () => {
 test("three plain cookie hits calm a nutcracker", () => {
   const horde = new Horde();
   horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
-  expect(horde.full(0)).toBe(NUT_GRUMP);
+  expect(horde.full[0]).toBe(NUT_GRUMP);
   expect(horde.hit(0, 2)).toBe(false);
   expect(horde.hit(0, 2)).toBe(false);
   expect(horde.hit(0, 2)).toBe(true);

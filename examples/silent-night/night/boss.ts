@@ -69,7 +69,7 @@ export class Boss {
     this.track.setVisible(true).setX(left + BAR / 2);
     this.name.setVisible(true).setX(left + BAR / 2);
     this.fill.setVisible(true).setX(left);
-    const width = Math.max(1, Math.round((BAR * horde.grump[g.slot]) / horde.full(g.slot)));
+    const width = Math.max(1, Math.round((BAR * horde.grump[g.slot]) / horde.full[g.slot]));
     if (width !== this.filled) this.fill.setSize((this.filled = width), 3);
     this.mark
       .setVisible(g.state === "telegraph")

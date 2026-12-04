@@ -113,8 +113,11 @@ function listed(list: Int16Array, taken: number, i: number) {
   return false;
 }
 
-/** The grumpy Humbug nearest the Wichtel within RANGE, leaving out the first `taken` of `skip`; or -1. */
+/** The grump to aim at within RANGE: the dizzy General, else the nearest one, leaving out the first `taken` of `skip`; or -1. */
 export function nearest(w: Wichtel, horde: Horde, skip = NONE, taken = 0) {
+  const g = horde.dizzy;
+  if (g >= 0 && taken === 0 && horde.grumpy(g) && Math.hypot(horde.x[g] - w.x, horde.y[g] - w.y) < RANGE)
+    return g;
   let best = -1;
   let bestD = RANGE;
   for (let i = 0; i < MAX; i++) {

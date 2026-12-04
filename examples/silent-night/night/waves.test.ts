@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Horde, MARCH, MAX, NUTCRACKER } from "./horde";
+import { GRUMP, Horde, MARCH, MAX, NUTCRACKER } from "./horde";
 import { night, stepNight } from "./night";
 import { random } from "./random";
 import { wichtel } from "./walk";
@@ -128,4 +128,19 @@ test("a fresh night starts at 0:00, wave 0", () => {
   const n = night(1, RING);
   expect(n.clock).toBe(0);
   expect(n.wave).toBe(0);
+});
+
+test("a grump that comes later in the night takes more grump points, the first minute's none", () => {
+  const newest = (clock: number) => {
+    const n = night(1, RING);
+    n.horde.alive.fill(0);
+    n.clock = clock;
+    n.spawnIn = 0;
+    stepNight(n, 0, 0, STEP);
+    return n.horde.grump[0];
+  };
+  expect(newest(0)).toBe(GRUMP);
+  expect(newest(60)).toBe(GRUMP + WAVES[1].tough);
+  expect(newest(240)).toBe(GRUMP + WAVES[4].tough);
+  expect(WAVES[4].tough).toBeGreaterThan(WAVES[1].tough);
 });

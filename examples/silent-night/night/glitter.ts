@@ -6,19 +6,19 @@ const PULSE = 0.5; // s between the aura's sparkles landing
 const AURA = 28; // px the aura reaches at tier 1
 const AURA_TIER = 8; // px more per tier
 const CANE_FIRST = 0.5; // s after the pick to the first throw, so a new gift shows at once
-const CANE_EVERY = 2.6; // s between canes at tier 1
+const CANE_EVERY = 2.4; // s between canes at tier 1
 const CANE_TIER = 0.3; // s less per tier
 const FLIGHT = 1.2; // s out and back
 const REACH = 100; // px the cane flies out
 const CANE_SIZE = 4; // px: the cane's body for hits
-const CANE_POINTS = 2; // grump points a cane takes from each Humbug it passes, once a flight
+const CANE_POINTS = 7; // grump points a tier a cane takes from each grump it passes, once a flight
 
 /** The aura's reach at a tier. */
 export function auraReach(tier: number) {
   return AURA + (tier - 1) * AURA_TIER;
 }
 
-/** Glitter around the Wichtel: every pulse, one grump point off each grumpy Humbug within reach. */
+/** Glitter around the Wichtel: every pulse, grump points off each grump within reach: 3 at tier 1, 2 more a tier. */
 export class Aura {
   wait = PULSE;
 
@@ -27,7 +27,7 @@ export class Aura {
     this.wait -= dt;
     if (this.wait > 0) return 0;
     this.wait += PULSE;
-    return calmWithin(horde, crumbs, w, auraReach(tier), 1);
+    return calmWithin(horde, crumbs, w, auraReach(tier), 1 + 2 * tier);
   }
 }
 
@@ -66,7 +66,7 @@ export class Cane {
       if (this.hit[i]) continue;
       if (Math.hypot(horde.x[i] - this.x, horde.y[i] - this.y) >= CANE_SIZE + horde.radius(i)) continue;
       this.hit[i] = 1;
-      calmed += calmBy(horde, crumbs, i, CANE_POINTS);
+      calmed += calmBy(horde, crumbs, i, CANE_POINTS * tier);
     }
     return calmed;
   }
