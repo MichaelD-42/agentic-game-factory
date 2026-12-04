@@ -188,11 +188,6 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       first. The probe showed the effects cost nothing (5.2 to 5.7 ms a frame before, 5.3 to 5.7 ms
       after), and measuring the shake showed what watching missed: it threw the HUD off the screen, and
       a Humbug's bump shook harder than the General.
-- [ ] 21. Harder nights (the person's play after quest 8: way too easy overall). Make the balance sim
-      the judge first: a skilled bot that dodges, delivers and fights the General must lose cocoa on
-      most nights and sometimes fall asleep, and the General's fight must take 20 to 40 s with the
-      upgrades a real night has (quest 8's roast); then retune the waves, the General and the gifts
-      against it. Done when: the sim's new asserts pass and the person calls a night a challenge.
 - [x] 15b. Juice in the night: from quest 4's roast, the joy bar flashes on a level-up and the taken
       card's icon pops onto him, a red-and-white trail behind the candy cane, and crumbs shaped unlike
       snow and aura glints. From quest 5's: nutcrackers seen from the side so a row marching sideways
@@ -233,4 +228,10 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       reads a belt carry the Wichtel.
 - [ ] 19. Night 5, the ice castle: the Humbug King, a three-phase pacify fight, Santa freed and the
       ending. Done when: a test wins night 5 and reads the ending.
+- [ ] 21. Harder nights (the person's play after quest 8: way too easy overall). Make the balance sim
+      the judge first: a skilled bot that dodges, delivers and fights the General must lose cocoa on
+      most nights and sometimes fall asleep, and the General's fight must take 20 to 40 s with the
+      upgrades a real night has (quest 8's roast); then retune the waves, the General and the gifts
+      against it. Built on 2026-12-04; left from the person's play that day, for later: the first two
+      minutes are a bit too easy, and the crumbs of one night buy far too much in the hut. Done when: the sim's new asserts pass and the person calls a night a challenge.
 - [ ] 20. (bonus) Gift evolutions, Banish and an opt-in Frost difficulty for more crumbs.
