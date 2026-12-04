@@ -35,6 +35,7 @@ export type Night = {
   speed: number; // px/s he walks, faster with quick boots
   cards: number; // cards per level-up
   safe: number;
+  bumper: number; // the horde slot that cost the last mug
   asleep: boolean;
   spawnIn: number; // s to the next Humbug
   marchIn: number; // s to the next nutcracker row, counted only while the table marches
@@ -75,6 +76,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     speed: WALK + BOOTS * perks.boots,
     cards: CARDS + perks.cards,
     safe: 0,
+    bumper: -1,
     asleep: false,
     spawnIn: WAVES[0].gap,
     marchIn: 0,
@@ -115,6 +117,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
     w.prevX = w.x; // or he is drawn back and forth over his last step
     w.prevY = w.y;
   }
+  if (n.won) n.crumbs += n.dropped.sweep(w);
   if (n.asleep || n.won || n.offer.length > 0) return;
   n.clock += dt;
   walk(w, mx, my, dt, n.speed);
@@ -135,7 +138,11 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.safe = Math.max(0, n.safe - dt);
   n.cheer = Math.max(0, n.cheer - dt);
   n.won = n.general.pacified(horde);
-  if (n.won) return; // the win ends the night on this step: no bump, delivery or cards after it
+  if (n.won) {
+    horde.soothe();
+    n.safe = 0; // or he stands half-blinked through the win
+    return; // the win ends the night on this step: no bump, delivery or cards after it
+  }
   bump(n);
   if (!n.asleep) deliver(n, dt); // asleep, no delivery lands unseen
   if (n.asleep || n.cheer > 0 || n.joy < joyFor(n.level)) return;
@@ -200,18 +207,27 @@ const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it 
 function bump(n: Night) {
   if (n.safe > 0) return;
   const { horde, wichtel: w } = n;
-  for (let i = 0; i < horde.x.length; i++) {
-    if (!horde.grumpy(i)) continue;
-    const d = dist(n, i);
-    if (d >= BODY + horde.radius(i) || !n.general.bumps(i)) continue;
-    n.shoveX = d > 0 ? ((w.x - horde.x[i]) / d) * SHOVE : -SHOVE; // away from the Humbug
-    n.shoveY = d > 0 ? ((w.y - horde.y[i]) / d) * SHOVE : 0;
-    n.cocoa--;
-    n.safe = SAFE;
-    if (n.cocoa === 0) n.asleep = true;
-    clearCrowd(n);
-    return;
-  }
+  const i = hitter(n);
+  if (i < 0) return;
+  const d = dist(n, i);
+  n.shoveX = d > 0 ? ((w.x - horde.x[i]) / d) * SHOVE : -SHOVE; // away from the Humbug
+  n.shoveY = d > 0 ? ((w.y - horde.y[i]) / d) * SHOVE : 0;
+  n.cocoa--;
+  n.bumper = i;
+  n.safe = SAFE;
+  if (n.cocoa === 0) n.asleep = true;
+  clearCrowd(n);
+}
+
+/** The slot that bumps the Wichtel, the charging General before any Humbug beside him; -1 for none. */
+function hitter(n: Night) {
+  if (touches(n, n.general.slot)) return n.general.slot;
+  for (let i = 0; i < n.horde.x.length; i++) if (touches(n, i)) return i;
+  return -1;
+}
+
+function touches(n: Night, i: number) {
+  return n.horde.grumpy(i) && dist(n, i) < BODY + n.horde.radius(i) && n.general.bumps(i);
 }
 
 /** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring. The General keeps his pattern and a

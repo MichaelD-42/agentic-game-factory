@@ -108,6 +108,11 @@ export class Horde {
     this.spread();
   }
 
+  /** A won night calms every grump still about; none drops a crumb for it. */
+  soothe() {
+    for (let i = 0; i < MAX; i++) if (this.grumpy(i)) this.calm[i] = CALM;
+  }
+
   /** Hit flashes fade, also on a stopped night, so its last hit flashes and does not stay white. */
   fade(dt: number) {
     for (let i = 0; i < MAX; i++) this.flash[i] = Math.max(0, this.flash[i] - dt);

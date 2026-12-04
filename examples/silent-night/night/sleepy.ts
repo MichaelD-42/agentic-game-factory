@@ -7,9 +7,9 @@ const ZS = 3; // z's in the air at once
 
 export const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
 
-type Sleeper = { x: number; y: number; facing: number };
+type Sleeper = { x: number; y: number; facing: number; general: number };
 
-/** A screen's dim and three lines, [text, colour]; with `next`, after `deaf` ms a fresh key or a tap stops the night under it and starts `next`. */
+/** A screen's dim and its three or four lines, [text, colour]; with `next`, after `deaf` ms a fresh key or a tap stops the night under it and starts `next`. */
 export function endCard(
   scene: Phaser.Scene,
   alpha: number,
@@ -17,13 +17,12 @@ export function endCard(
   deaf: number,
   next?: string,
 ) {
+  const rows = lines.length > 3 ? [-20, -4, 8, 24] : [-20, -4, 16];
   const dim = scene.add.rectangle(0, 0, 1, 1, 0x0b1118, alpha).setOrigin(0);
   const text = scene.add.container(
     0,
     0,
-    lines.map(([line, color], k) =>
-      scene.add.text(0, [-20, -4, 16][k], line, { ...STYLE, color }).setOrigin(0.5, 0),
-    ),
+    lines.map(([line, color], k) => scene.add.text(0, rows[k], line, { ...STYLE, color }).setOrigin(0.5, 0)),
   );
   const layout = () => {
     const { width, height } = scene.scale;
@@ -55,13 +54,17 @@ export class SleepyScene extends Phaser.Scene {
     super("sleepy");
   }
 
-  create({ x, y, facing }: Sleeper) {
+  /** `general`: how grumpy the General still was, in percent; 0 before he woke. */
+  create({ x, y, facing, general }: Sleeper) {
     const { dim, text } = endCard(
       this,
       0.85,
       [
         ["Too sleepy...", "#eef4f8"],
         ["An elf carries you home.", "#a9bcd6"],
+        ...(general > 0
+          ? [[`The General was still ${general}% grumpy.`, "#a9bcd6"] as [string, string]]
+          : []),
         ["A key or a tap: home", "#6d84a8"],
       ],
       SETTLE + DEAF,

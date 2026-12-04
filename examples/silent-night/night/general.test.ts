@@ -155,3 +155,69 @@ test("with no one else near, a throw of several cookies sends only one at him", 
   stepNight(n, 0, 0, STEP);
   expect(n.cookies.life.filter((life) => life > 0)).toHaveLength(1);
 });
+
+test("a win brings him every crumb still in the snow, however far, and counts it", () => {
+  const n = awake();
+  n.dropped.drop(n.wichtel.x + 2000, n.wichtel.y);
+  n.dropped.drop(n.wichtel.x, n.wichtel.y - 60);
+  const { crumbs } = n;
+  n.horde.hit(n.general.slot, n.horde.grump[n.general.slot]);
+  stepNight(n, 0, 0, STEP);
+  expect(n.won).toBe(true);
+  expect(n.dropped.lying).toBe(2);
+  run(n, 1.5);
+  expect(n.crumbs - crumbs).toBe(2);
+  expect(n.dropped.lying).toBe(0);
+});
+
+test("the night knows whether the General or a Humbug cost the last mug", () => {
+  const n = awake();
+  const { general: g, horde, wichtel: w } = n;
+  horde.x[g.slot] = w.x;
+  horde.y[g.slot] = w.y;
+  g.state = "charge";
+  g.time = 1;
+  stepNight(n, 0, 0, STEP);
+  expect(n.cocoa).toBe(COCOA - 1);
+  expect(n.bumper).toBe(g.slot);
+  n.safe = 0;
+  g.state = "open";
+  g.time = 1;
+  const i = horde.spawnAt(w.x, w.y);
+  stepNight(n, 0, 0, STEP);
+  expect(n.bumper).toBe(i);
+});
+
+test("a win right after a bump leaves the Wichtel whole, not stuck mid-blink", () => {
+  const n = awake();
+  n.safe = 0.9;
+  n.horde.hit(n.general.slot, n.horde.grump[n.general.slot]);
+  stepNight(n, 0, 0, STEP);
+  expect(n.won).toBe(true);
+  expect(n.safe).toBe(0);
+});
+
+test("his charge counts as the General's hit even with a Humbug on the Wichtel too", () => {
+  const n = night(1, RING); // Humbugs in the lower slots
+  n.chimney.delivered = DELIVERIES;
+  stepNight(n, 0, 0, STEP);
+  const { general: g, horde, wichtel: w } = n;
+  horde.x[0] = w.x + 8;
+  horde.x[g.slot] = w.x - 10; // apart, or crowding pushes the Humbug off before it bumps
+  horde.y[0] = horde.y[g.slot] = w.y;
+  g.state = "charge";
+  g.time = 1;
+  stepNight(n, 0, 0, STEP);
+  expect(n.cocoa).toBe(COCOA - 1);
+  expect(n.bumper).toBe(g.slot);
+});
+
+test("a win calms every grump, and none drops a crumb for it", () => {
+  const n = awake();
+  for (let k = 0; k < 5; k++) n.horde.spawnAt(n.wichtel.x + 60 + k * 14, n.wichtel.y);
+  n.horde.hit(n.general.slot, n.horde.grump[n.general.slot]);
+  stepNight(n, 0, 0, STEP);
+  expect(n.won).toBe(true);
+  expect([...n.horde.alive.keys()].filter((i) => n.horde.grumpy(i))).toEqual([]);
+  expect(n.dropped.lying).toBe(0);
+});

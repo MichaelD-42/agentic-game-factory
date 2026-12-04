@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { open } from "./steps";
+import { open, wake } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 import { DELIVERIES } from "./night/chimneys";
@@ -31,6 +31,7 @@ test("after the last delivery the General telegraphs, charges and stands open, a
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     const { horde, general } = night;
+    night.dropped.drop(night.wichtel.x + 400, night.wichtel.y); // left in the snow: the win brings it home
     night.crumbs += 11; // so the kept crumbs below can't pass as 0 = 0
     horde.hit(general.slot, horde.grump[general.slot]); // a crowd would keep every cookie off him
   });
@@ -43,4 +44,23 @@ test("after the last delivery the General telegraphs, charges and stands open, a
   expect(await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).stash.crumbs)).toBe(
     await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.crumbs),
   );
+});
+
+test("the edge arrow points to the General while he is off screen", async ({ page }) => {
+  await open(page);
+  await wake(page);
+  const pointing = () =>
+    page.evaluate(() =>
+      window.game.scene.getScene("night").children.list.some((o) => {
+        const image = o as Phaser.GameObjects.Image;
+        return image.visible && image.texture?.key.startsWith("arrow");
+      }),
+    );
+  await expect.poll(pointing).toBe(true);
+  await page.evaluate(() => {
+    const { wichtel, horde, general } = (window.game.scene.getScene("night") as NightScene).night;
+    horde.x[general.slot] = wichtel.x + 60;
+    horde.y[general.slot] = wichtel.y;
+  });
+  await expect.poll(pointing).toBe(false);
 });

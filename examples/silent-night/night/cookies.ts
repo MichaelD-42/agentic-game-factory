@@ -12,6 +12,7 @@ const SIZE = 3; // px: a cookie's body for hits, a little under its 7 px look
 export const FLYING = 32; // cookies in the air at once: 6 a throw every 0.31 s at the top tiers keeps about 18 aloft
 export const PULL = 48; // px around the Wichtel a crumb flies to him from, before the hut's magnet mittens
 const ZIP = 200; // px/s a pulled crumb flies, faster than he walks
+const SWEEP = 0.92; // share of its way to him each crumb has left after a step of a won night's sweep: any distance takes under 1.5 s
 const CAUGHT = 4; // px from him a crumb counts
 export const CRUMBS = 200; // crumbs lying in the snow at once
 export const ARC = 0.5; // s a delivery's crumb flies out of the chimney before it can be caught
@@ -148,6 +149,27 @@ export class Crumbs {
     this.y[this.next] = y;
     this.alive[this.next] = 1;
     this.next = (this.next + 1) % CRUMBS;
+  }
+
+  get lying() {
+    let lying = 0;
+    for (let i = 0; i < CRUMBS; i++) lying += this.alive[i];
+    return lying;
+  }
+
+  /** A won night's crumbs all fly to the Wichtel, however far; returns how many reached him. */
+  sweep(w: Wichtel) {
+    let caught = 0;
+    for (let i = 0; i < CRUMBS; i++) {
+      if (!this.alive[i]) continue;
+      this.air[i] = 0;
+      this.x[i] = w.x + (this.x[i] - w.x) * SWEEP;
+      this.y[i] = w.y + (this.y[i] - w.y) * SWEEP;
+      if (Math.hypot(this.x[i] - w.x, this.y[i] - w.y) >= CAUGHT) continue;
+      this.alive[i] = 0;
+      caught++;
+    }
+    return caught;
   }
 
   /** Crumbs within `pull` px fly to the Wichtel; returns how many reached him. */

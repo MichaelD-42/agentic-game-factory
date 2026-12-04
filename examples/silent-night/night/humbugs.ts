@@ -1,5 +1,5 @@
 // The Humbugs' pixel art as character grids (palette in art.ts): one round fuzzy grump facing right,
-// varied by fur, face and accessory, so a crowd reads as many characters. Original, not a Grinch.
+// varied by face and accessory, so a crowd reads as many characters, its fur and scowl by how tough it is. Original, not a Grinch.
 
 const BODY = [
   "...k.kk.k...",
@@ -18,12 +18,15 @@ const WADDLE = [
   ["...kk...kk..", "...kk...kk.."],
 ];
 
-/** Fur colour: the body's h and H swapped for another pair. */
-const FURS = [
-  ["h", "H"], // moss green
-  ["j", "J"], // grumpy lavender
-  ["q", "Q"], // muddy brown
+const BROWS = ".kkkkkhkkkk."; // row 3: one thick scowl
+/** From the mildest to the toughest: the fur the body's h and H are swapped for, and the rows that replace the face's. */
+const TOUGH: [string, string, Record<number, string>][] = [
+  ["h", "H", {}], // moss green
+  ["q", "Q", {}], // muddy brown
+  ["j", "J", { 3: BROWS }], // grumpy lavender
+  ["d", "D", { 3: BROWS, 6: "khhkkkkkkhHk", 7: "khhkwkwkwkHk" }], // stormy red, baring its teeth
 ];
+export const STEPS = TOUGH.length;
 /** Faces as rows that replace the base's eyes (row 4) and mouth (rows 6 and 7). */
 const FACES: Record<number, string>[] = [
   {}, // the frown
@@ -41,23 +44,24 @@ const WEAR: Record<number, string>[] = [
 /** A calmed Humbug's face, inside the outline: eyebrows gone, eyes closed in two happy arcs, the frown turned up. */
 const SMILE: Record<number, string> = { 3: "khhkhhhkhk", 4: "hhkhkhkhkh", 6: "hhhkhhhhkH", 7: "hhhhkkkkhH" };
 
-export const VARIANTS = FURS.length * FACES.length * WEAR.length;
+export const LOOKS = FACES.length * WEAR.length;
 
 /** Every Humbug look in both waddle frames, grumpy and calmed, as [texture key, rows]:
- * `humbug-<variant>-<frame>` and, pink and smiling, `humbug-<variant>-<frame>-calm`. */
+ * `humbug-<look>-<step of toughness>-<frame>` and, pink and smiling, the same with `-calm`. */
 export function humbugs(): [string, string[]][] {
   const sprites: [string, string[]][] = [];
-  for (let v = 0; v < VARIANTS; v++) {
-    const [fur, shade] = FURS[v % FURS.length];
-    const face = FACES[Math.floor(v / FURS.length) % FACES.length];
-    const wear = WEAR[Math.floor(v / (FURS.length * FACES.length))];
-    const grumpy = BODY.map((row, y) => wear[y] ?? face[y] ?? row);
+  for (let v = 0; v < LOOKS * STEPS; v++) {
+    const [fur, shade, scowl] = TOUGH[v % STEPS];
+    const look = Math.floor(v / STEPS);
+    const face = FACES[look % FACES.length];
+    const wear = WEAR[Math.floor(look / FACES.length)];
+    const grumpy = BODY.map((row, y) => wear[y] ?? scowl[y] ?? face[y] ?? row);
     const calm = grumpy.map((row, y) => (SMILE[y] ? row[0] + SMILE[y] + row[11] : row));
     const tint = (rows: string[], a: string, b: string) =>
       rows.map((row) => row.replace(/h/g, a).replace(/H/g, b));
     WADDLE.forEach((feet, frame) => {
-      sprites.push([`humbug-${v}-${frame}`, [...tint(grumpy, fur, shade), ...feet]]);
-      sprites.push([`humbug-${v}-${frame}-calm`, [...tint(calm, "z", "Z"), ...feet]]);
+      sprites.push([`humbug-${look}-${v % STEPS}-${frame}`, [...tint(grumpy, fur, shade), ...feet]]);
+      sprites.push([`humbug-${look}-${v % STEPS}-${frame}-calm`, [...tint(calm, "z", "Z"), ...feet]]);
     });
   }
   return sprites;

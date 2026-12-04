@@ -60,11 +60,35 @@ function globe() {
   return [...rows, ...BASE];
 }
 
+const TRAPPED = [
+  "...ff...",
+  "..ffff..",
+  ".FFFFFF.",
+  ".ynkkny.",
+  ".ynnnny.",
+  "..rrrr..",
+  ".rrrrrr.",
+  ".rrrrrr.",
+]; // an elf, small enough for the glass
+const IN_X = 6; // px into the globe she stands
+const IN_Y = 7;
+
+/** The globe with an elf inside. */
+function trap() {
+  return globe().map((row, y) =>
+    Array.from(row, (char, x) => {
+      const elf = TRAPPED[y - IN_Y]?.[x - IN_X] ?? ".";
+      return elf === "." ? char : elf;
+    }).join(""),
+  );
+}
+
 export function elves(): [string, string[]][] {
   return [
     ["aino", AINO],
     ["snowball", SNOWBALL],
     ["crown", CROWN],
     ["globe", globe()],
+    ["globe-elf", trap()],
   ];
 }

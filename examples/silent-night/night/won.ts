@@ -11,11 +11,11 @@ export class WonScene extends Phaser.Scene {
   create({ freed }: { freed?: string }) {
     endCard(
       this,
-      0.6,
+      0.4, // light enough to see who is free
       [
         ["Silent night!", "#fde68a"],
         [freed ? `Four gifts, and Elf ${freed} is free!` : "Four gifts, and the General smiles.", "#eef4f8"],
-        ["A key or a tap: home", "#6d84a8"],
+        ["A key or a tap: home", "#a9bcd6"],
       ],
       DEAF,
       "home",

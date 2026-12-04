@@ -14,10 +14,10 @@ const GLOBE_X = 50; // the globe floats over the King's raised arm
 const GLOBE_Y = -6; // its base
 const JOY_Y = -40; // the trapped star, in the middle of the glass
 // The King's grumps: [x, y, look], each waddling in behind him.
-const GRUMPS: [number, number, number][] = [
-  [30, GROUND + 6, 4],
-  [140, GROUND + 10, 10],
-  [150, GROUND - 14, 17],
+const GRUMPS: [number, number, string][] = [
+  [30, GROUND + 6, "1-2"],
+  [140, GROUND + 10, "3-2"],
+  [150, GROUND - 14, "5-1"],
 ];
 const BEATS = ["home", "arrive", "trap", "elves", "calm"] as const; // each beat's method, in order
 const CAPTIONS = [
@@ -99,7 +99,7 @@ export class IntroScene extends Phaser.Scene {
     this.aino = at("aino");
     this.globe = at("globe");
     this.grumps = GRUMPS.map(([, , look]) => at(`humbug-${look}-0`));
-    this.king = at("humbug-0-0").setScale(3);
+    this.king = at("humbug-0-0-0").setScale(3);
     this.crown = at("crown").setScale(3);
     this.wichtel = at("wichtel-idle");
     this.cookies = GRUMPS.map(() => at("cookie").setOrigin(0.5));

@@ -38,6 +38,8 @@ const PALETTE: Record<string, string> = {
   J: "#5c566b",
   q: "#8a7458", // brown Humbug
   Q: "#66553f",
+  d: "#8a4248", // stormy red Humbug
+  D: "#643039",
   z: "#f472b6", // calmed Humbug, glitter pink
   Z: "#c94f92",
   u: "#d9a066", // cookie, gingerbread

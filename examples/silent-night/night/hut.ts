@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { Arrow } from "./arrow";
 import { HOLD, type Chimney } from "./chimneys";
 import { BACK_X, BACK_Y } from "./figure";
 import { PLATE_BOTTOM } from "./hud";
@@ -15,9 +16,8 @@ const SLEIGH_UP = 7; // px from the sleigh's foot up to its middle, where the ar
 const SLEIGH_HALF = 12; // px: half the sleigh's width
 const STEP = 4; // px from the spot up to the door: he stands in front of the hut, not on it
 const BELOW = 10; // px under his feet the warm bar shows, just below the ring: above his cap it sat on the roof
-const EDGE = 20; // px the arrow keeps from the screen's edge
-const NUDGE = 2; // px the arrow bobs towards the hut
-const NUDGE_RATE = 6; // rad a second
+const BOSS_UP = 15; // px: half the General's height
+const BOSS_HALF = 9; // px: half his width
 const INSET = 4; // px the first night's line keeps from the view's edges
 const BESIDE = 10; // px between it and the arrow
 const TELL_Y = 46; // px above the spot the first hut's line sits, over its smoke
@@ -26,7 +26,7 @@ const FLASH = 0.12; // s the hut flashes as a gift lands
 const LOB = 16; // px the gift rises over its way into the chimney
 const WARM = Array.from({ length: 8 }, (_, fill) => `warm-${fill}`); // texture keys by eighths filled, made once
 
-/** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, and an arrow at the screen's edge to the sleigh, then the hut. */
+/** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, and an arrow at the screen's edge to the sleigh, the hut, then the General. */
 export class Hut {
   private readonly hut: Phaser.GameObjects.Image;
   private readonly last: Phaser.GameObjects.Image; // the hut delivered before this one
@@ -35,7 +35,7 @@ export class Hut {
   private readonly gift: Phaser.GameObjects.Image; // on its way into the chimney
   private readonly puffs: Phaser.GameObjects.Image[] = [];
   private readonly bar: Phaser.GameObjects.Image;
-  private readonly arrow: Phaser.GameObjects.Image;
+  private readonly arrow: Arrow;
   private readonly sleigh: Phaser.GameObjects.Image;
   private readonly sleighSpot: Phaser.GameObjects.Image;
   private readonly tell?: Phaser.GameObjects.Text; // what to do there, over the first sleigh, then its hut
@@ -61,7 +61,7 @@ export class Hut {
       .setVisible(false); // on the snow, under every footprint
     for (let i = 0; i < PUFFS; i++) this.puffs.push(scene.add.image(0, 0, "smoke").setVisible(false));
     this.bar = scene.add.image(0, 0, "warm-1").setVisible(false);
-    this.arrow = scene.add.image(0, 0, "arrow").setScrollFactor(0).setDepth(1e5).setVisible(false);
+    this.arrow = new Arrow(scene);
     if (teach)
       this.tell = scene.add
         .text(0, 0, "", {
@@ -118,7 +118,7 @@ export class Hut {
         .setTexture(WARM[Phaser.Math.Clamp(Math.floor((c.held / HOLD) * 8), 1, 7)])
         .setPosition(x, y + BELOW)
         .setDepth(1e5 - 2);
-    this.point(c, cam, time);
+    this.point(n);
     this.teach(c, cam);
   }
 
@@ -129,7 +129,7 @@ export class Hut {
       .setVisible(c.lit && c.delivered === 0)
       .setText(c.carrying ? "Stand in\nthe ring" : "Fetch the\nsleigh's gift"); // re-renders only on a change
     const { width, height } = this.tell;
-    const { arrow } = this;
+    const { image: arrow } = this.arrow;
     const beside = arrow.y < cam.height / 2 ? BESIDE + height : -BESIDE; // below an arrow at the top, else above it
     const x = arrow.visible ? arrow.x : c.goalX - cam.scrollX;
     const y = arrow.visible ? arrow.y + beside : c.goalY - cam.scrollY - (c.carrying ? TELL_Y : TELL_SLEIGH);
@@ -159,30 +159,13 @@ export class Hut {
       .setDepth(y - top + 2);
   }
 
-  /** While the sleigh, or once he carries its gift the lit hut, is off screen, the arrow sits on the screen's edge in its direction, in eight steps so the pixels stay square. */
-  private point(c: Chimney, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
-    const up = c.carrying ? CHIMNEY_Y / 2 : SLEIGH_UP;
-    const sx = c.goalX - cam.scrollX;
-    const sy = c.goalY - up - cam.scrollY;
-    // Off once no part of the target, from its foot up to its top, is in view.
-    const half = c.carrying ? HALF : SLEIGH_HALF;
-    const off = sx < -half || sx > cam.width + half || sy < -up || sy > cam.height + up;
-    this.arrow.setVisible(c.lit && off);
-    if (!c.lit || !off) return;
-    const dx = sx - cam.width / 2;
-    const dy = sy - cam.height / 2;
-    const top = PLATE_BOTTOM + EDGE / 2; // the HUD owns the band above: the arrow clears the mugs and the clock
-    const t = Math.min(
-      (cam.width / 2 - EDGE) / Math.abs(dx),
-      (dy < 0 ? cam.height / 2 - top : cam.height / 2 - EDGE) / Math.abs(dy),
-    );
-    const nudge = (NUDGE * (Math.sin(time * NUDGE_RATE) + 1)) / 2 / Math.hypot(dx, dy);
-    const k = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) & 7; // eighths of a turn, clockwise from right
-    const ax = Math.round(cam.width / 2 + dx * (t + nudge));
-    const ay = Math.round(cam.height / 2 + dy * (t + nudge));
-    this.arrow
-      .setTexture(k % 2 === 0 ? "arrow" : "arrow-diag")
-      .setAngle((k - (k % 2)) * 45)
-      .setPosition(ax, ay);
+  /** The arrow's goal: the sleigh, once he carries its gift the lit hut, and at last the grumpy General. */
+  private point({ chimney: c, general: g, horde, asleep }: Night) {
+    const { carrying } = c;
+    if (c.lit)
+      this.arrow.point(c.goalX, c.goalY, carrying ? HALF : SLEIGH_HALF, carrying ? CHIMNEY_Y / 2 : SLEIGH_UP);
+    else if (g.slot >= 0 && horde.grumpy(g.slot) && !asleep)
+      this.arrow.point(horde.x[g.slot], horde.y[g.slot], BOSS_HALF, BOSS_UP, true);
+    else this.arrow.hide();
   }
 }

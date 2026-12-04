@@ -200,7 +200,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       hugs, and the first-night line kept inside the view while its sleigh or hut is off screen. Done
       when: screenshots show each effect and the probe passes. Habit: Git save points. Each group of
       effects got its own commit, so when the review found the row rule wrong, only that part was redone.
-- [ ] 15c. Juice for the General and the win: from quest 15b's roast, the trees step aside for the General,
+- [x] 15c. Juice for the General and the win: from quest 15b's roast, the trees step aside for the General,
       whose telegraph's "!" gets lost between firs. From quest 8's, the camera eases to the pacified
       General and a flash lands the win, a "The Grumpy General wakes!" shout and the edge arrow on him
       while he is off screen, a charge hit that shakes harder than a Humbug's and a leaning charge frame
@@ -209,7 +209,9 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       the win card. From quest 21's roast: tougher grumps that look it, so a later Humbug reads as
       grumpier and not as weaker cookies, a snowball that does not turn a whole crowd white, the
       General's name and bar clear of the grumps walking in, and a sleepy screen that says how
-      grumpy he still was. Done when: screenshots show each effect and the probe passes.
+      grumpy he still was. Done when: screenshots show each effect and the probe passes. Habit: The agent checks its own work.
+      Every test was green while the screenshots showed a Wichtel stuck half-transparent through the win and faces lost under a tint,
+      and the roaster's played night caught what staged shots could not: the General telegraphing behind his own name.
 - [ ] 15d. Juice in the hut: from quest 10's roast, "+N tonight" above the total, which counts up, a door
       that glows in candle yellow with the Wichtel stepping through it, and a fade between the end
       screens and the hut. From quest 11's: a buy pops its card, flashes candle yellow and sends crumbs

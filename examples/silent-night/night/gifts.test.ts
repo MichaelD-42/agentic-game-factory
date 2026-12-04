@@ -199,6 +199,7 @@ test("the snowball hug follows the nearest grump, lands on him and calms some of
   for (const dy of [0, -12, 12]) n.horde.spawnAt(x + 80, y + dy); // a crowd the burst covers
   const far = n.horde.spawnAt(x + 80, y + 60); // outside the burst
   n.horde.grump.fill(10, first); // late-night grumps: one snowball does not calm them
+  n.horde.flash[far] = 99; // just hit by another gift: the burst leaves its flash alone
   let landed = false;
   for (let t = 0; t < 3 && !landed; t += STEP) {
     // hold them against their waddle, and once the snowball flies move them all 40 px: it follows its grump
@@ -210,6 +211,8 @@ test("the snowball hug follows the nearest grump, lands on him and calms some of
   expect(landed).toBe(true);
   for (let i = first; i < far; i++) expect(n.horde.grump[i]).toBe(10 - 6);
   expect(n.horde.grump[far]).toBe(10);
+  const white = [...n.horde.flash.keys()].filter((i) => n.horde.flash[i] > 0);
+  expect(white).toEqual([first, far]); // of the crowd it lands in, only the grump it lands on
 });
 
 test("the snowball hug throws every 2 s at tier 1, its flight included", () => {

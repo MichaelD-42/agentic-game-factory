@@ -1,4 +1,4 @@
-import type { Horde } from "./horde";
+import { GENERAL, MAX, type Horde } from "./horde";
 import { calmWithin, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
 
@@ -20,6 +20,7 @@ export class Hug {
   private target = -1; // the grump's slot while it is followed; -1 once it was calmed or left
   since = Infinity; // s since the last burst, for drawing it
   private wait = FIRST;
+  private readonly flashes = new Float32Array(MAX); // each grump's hit flash before the burst
 
   step(w: Wichtel, horde: Horde, crumbs: Crumbs, tier: number, dt: number) {
     if (tier === 0) return 0;
@@ -34,7 +35,11 @@ export class Hug {
     if (this.out < FLIGHT) return 0;
     this.out = -1;
     this.since = 0;
-    return calmWithin(horde, crumbs, this, BURST, POINTS * tier);
+    this.flashes.set(horde.flash);
+    const calmed = calmWithin(horde, crumbs, this, BURST, POINTS * tier);
+    for (let i = 0; i < MAX; i++)
+      if (i !== this.target && horde.kind[i] !== GENERAL) horde.flash[i] = this.flashes[i]; // a crowd all in white hid its grumps (roast, 2026-12-04)
+    return calmed;
   }
 
   /** Moves the landing onto its grump; once that slot is not grumpy it may refill with another, so it stops following. */

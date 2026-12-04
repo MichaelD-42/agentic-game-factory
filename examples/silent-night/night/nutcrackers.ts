@@ -75,7 +75,13 @@ const STRIDING = [
 ];
 
 export function nutcrackers() {
-  return [...soldier("nut", GRUMPY, CALM, MARCHING), ...soldier("nut-side", SIDE, SIDE_CALM, STRIDING)];
+  const guard = (rows: string[]) => rows.map((row) => row.replace(/r/g, "X").replace(/R/g, "k")); // the late night's tougher soldiers wear black
+  return [
+    ...soldier("nut", GRUMPY, CALM, MARCHING),
+    ...soldier("nut-side", SIDE, SIDE_CALM, STRIDING),
+    ...soldier("guard", guard(GRUMPY), CALM, MARCHING),
+    ...soldier("guard-side", guard(SIDE), SIDE_CALM, STRIDING),
+  ];
 }
 
 // The Grumpy General: the same toy soldier at twice the size, a gold badge on his hat, a white moustache, gold epaulettes and belt.
@@ -127,11 +133,25 @@ const GENERAL_LEGS = [
   ["....kwwk..kwwwk...", "....kXXk..kXXXk...", "...kXXXk..kXXXXk..", "...kkkkk..kkkkkk.."],
 ];
 
-/** The General's marching frames as a soldier's, and `general-0-dizzy` standing. */
+const LEAN = 7; // px his hat leads his boots as he charges
+
+/** The rows sheared to the right, the top the most. */
+function lean(rows: string[]) {
+  return rows.map((row, y) => {
+    const by = Math.round((LEAN * (rows.length - 1 - y)) / rows.length);
+    return ".".repeat(LEAN + by) + row + ".".repeat(LEAN - by); // padded on both sides, so his boots stay where he stands
+  });
+}
+
+/** The General's marching frames as a soldier's, `general-0-dizzy` standing, and `general-<frame>-lean` charging right. */
 export function general(): [string, string[]][] {
   const dizzy = GENERAL.map((row, y) => GENERAL_DIZZY[y] ?? row);
   return [
     ...soldier("general", GENERAL, GENERAL_CALM, GENERAL_LEGS),
     ["general-0-dizzy", [...dizzy, ...GENERAL_LEGS[0]]],
+    ...GENERAL_LEGS.map((legs, frame): [string, string[]] => [
+      `general-${frame}-lean`,
+      lean([...GENERAL, ...legs]),
+    ]),
   ];
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { open } from "./steps";
+import { open, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 
 test("the last bump puts the Wichtel to sleep, and a key opens the hut", async ({ page }) => {
@@ -33,4 +33,25 @@ test("an arrow held through the last bump does not skip the sleepy screen", asyn
   }
   expect(await page.evaluate(() => window.game.scene.isActive("sleepy"))).toBe(true);
   await page.keyboard.up("ArrowRight");
+});
+
+test("asleep in the General's fight, the screen says how grumpy he still was", async ({ page }) => {
+  await open(page);
+  await wake(page);
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    const { horde, general } = night;
+    horde.grump[general.slot] = horde.full[general.slot] / 4;
+    night.cocoa = 1;
+    night.safe = 0;
+    night.horde.spawnAt(night.wichtel.x, night.wichtel.y);
+  });
+  await page.waitForFunction(() => window.game.scene.isActive("sleepy"));
+  const lines = await page.evaluate(() =>
+    window.game.scene
+      .getScene("sleepy")
+      .children.list.flatMap((o) => (o as Phaser.GameObjects.Container).list ?? [])
+      .map((o) => (o as Phaser.GameObjects.Text).text),
+  );
+  expect(lines).toContain("The General was still 25% grumpy.");
 });

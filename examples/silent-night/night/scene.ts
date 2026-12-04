@@ -18,6 +18,7 @@ import { openMenu } from "./pause";
 import { mood } from "./score";
 import { play } from "./sound";
 import { SHAKER, SPEAKER, Toggle } from "./toggles";
+import { finale } from "./finale";
 import { Juice } from "./juice";
 import { Tension } from "./tension";
 
@@ -26,7 +27,8 @@ const LERP = 0.12; // share of the gap the camera closes per 60 Hz frame
 const AIM_Y = 8; // px above the feet the camera centres on: the Wichtel's middle
 const DOZE = 700; // ms he lies asleep in the snow before the night pauses
 const HIT_STOP = 0.07; // s the night freezes on a bump, so the hit lands
-const CHEERS = 1200; // ms the pacified General stands smiling before the win screen
+const GLIDE = 0.05; // the same on a win, as it eases over to the General
+const SPOT = 0.6; // share of the way from the Wichtel to him it goes, so both stay in view
 
 export class NightScene extends Phaser.Scene {
   night!: Night;
@@ -51,7 +53,7 @@ export class NightScene extends Phaser.Scene {
   private frozen = 0; // s of hit-stop left
   private camX = 0; // the camera's eased position; the scroll itself is rounded so every layer agrees
   private camY = 0;
-  private freed?: string; // the elf this night's win freed, once it is saved
+  private freed?: (typeof ELVES)[number]; // the elf this night's win freed, once it is saved
 
   constructor() {
     super("night");
@@ -103,12 +105,10 @@ export class NightScene extends Phaser.Scene {
     // The camera is moved here, not by startFollow, so the snow, trees and Wichtel all draw at this
     // frame's scroll, and it aims at the feet, not the bobbing sprite.
     const cam = this.cameras.main;
-    const follow = this.dozing ? 0 : 1 - (1 - LERP) ** (delta / 16.67); // the same trail at any display rate; asleep, he stays where the sleepy scene draws him
-    this.camX = Phaser.Math.Linear(this.camX, x - cam.width / 2, follow);
-    this.camY = Phaser.Math.Linear(this.camY, y - AIM_Y - cam.height / 2, follow);
+    if (!this.dozing) this.follow(x, y, delta); // asleep, he stays where the sleepy scene draws him
     this.juice.step(delta / 1000);
     cam.setScroll(Math.round(this.camX) + this.juice.shakeX, Math.round(this.camY) + this.juice.shakeY);
-    this.forest.follow(cam, x, y, n.chimney);
+    this.forest.follow(cam, x, y, n);
     if (!this.dozing)
       this.figure.draw(n, Math.round(x), Math.round(y), this.controls.move.lengthSq() > 0, delta);
     this.crowd.draw(n, x, time / 1000, cam.scrollY);
@@ -128,6 +128,17 @@ export class NightScene extends Phaser.Scene {
     this.hud.joy(n.joy, joyFor(n.level));
     if (!this.dozing && !this.cheering) this.end(x, y);
     if (n.offer.length > 0) this.cards();
+  }
+
+  /** Eases the camera after the Wichtel, or on a win towards the General. */
+  private follow(x: number, y: number, delta: number) {
+    const { horde, general, won } = this.night;
+    const cam = this.cameras.main;
+    const share = 1 - (1 - (won ? GLIDE : LERP)) ** (delta / 16.67); // the same trail at any display rate
+    const toX = won ? Phaser.Math.Linear(x, horde.x[general.slot], SPOT) : x;
+    const toY = won ? Phaser.Math.Linear(y, horde.y[general.slot], SPOT) : y;
+    this.camX = Phaser.Math.Linear(this.camX, toX - cam.width / 2, share);
+    this.camY = Phaser.Math.Linear(this.camY, toY - AIM_Y - cam.height / 2, share);
   }
 
   /** Steps the night through this frame's time, and plays and shows what the steps changed. */
@@ -199,14 +210,16 @@ export class NightScene extends Phaser.Scene {
   /** The night's first frame asleep or won keeps its crumbs, once however it ends, and plays its end. */
   private end(x: number, y: number) {
     const n = this.night;
-    const nights = n.asleep || n.won ? keep(n.crumbs, n.won) : undefined;
-    if (n.won && nights !== undefined) this.freed = ELVES[nights - 1]?.name; // a win frees the next elf, if one is left
+    if (!n.asleep && !n.won) return;
+    const nights = keep(n.crumbs + (n.won ? n.dropped.lying : 0), n.won); // those still flying to him count too
+    if (n.won && nights !== undefined) this.freed = ELVES[nights - 1]; // a win frees the next elf, if one is left
     if (n.asleep) this.doze(x, y);
     if (n.won) this.cheer();
   }
 
   /** The last bump lays him in the snow; the sleepy screen follows once its shake has played. */
   private doze(x: number, y: number) {
+    const { general, horde } = this.night;
     this.dozing = true;
     play("sleep");
     this.figure.hide(); // the sleepy scene draws him asleep, above its dim
@@ -215,6 +228,7 @@ export class NightScene extends Phaser.Scene {
       x: x - Math.round(this.camX), // where he lies once the shake ends
       y: y - Math.round(this.camY),
       facing: this.night.wichtel.facing,
+      general: general.slot < 0 ? 0 : Math.ceil((100 * horde.grump[general.slot]) / horde.full[general.slot]),
     });
     this.time.delayedCall(DOZE, () => this.scene.pause());
   }
@@ -225,8 +239,8 @@ export class NightScene extends Phaser.Scene {
     play("win");
     this.juice.shake(0.2, 10);
     this.figure.squash(0.75, 1.3);
-    this.time.delayedCall(CHEERS, () => {
-      this.scene.launch("won", { freed: this.freed });
+    this.time.delayedCall(finale(this, this.night, this.juice, this.freed?.sprite), () => {
+      this.scene.launch("won", { freed: this.freed?.name });
       this.scene.pause();
     });
   }
@@ -241,7 +255,8 @@ export class NightScene extends Phaser.Scene {
 
   private bumped() {
     play("bump");
-    this.juice.shake(0.2, 6);
+    const charged = this.night.bumper === this.night.general.slot;
+    this.juice.shake(charged ? 0.35 : 0.2, charged ? 9 : 6);
     this.frozen = HIT_STOP;
     this.figure.squash(1.35, 0.7); // squashed by the shove
     this.hud.show(this.night.cocoa);

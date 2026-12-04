@@ -3,14 +3,20 @@ import { GENERAL, MAX, NUTCRACKER, type Horde } from "./horde";
 import type { Juice } from "./juice";
 import type { General } from "./general";
 import type { Night } from "./night";
-import { VARIANTS } from "./humbugs";
+import { LOOKS, STEPS } from "./humbugs";
 
 const WADDLE = 0.2; // s per waddle frame
 const BAR_Y = 15; // px above the feet the grump bar floats, just over the head
 const BARS = Array.from({ length: 8 }, (_, fill) => `bar-${fill}`); // texture keys by eighths filled, made once
-const NUT = ["nut-0", "nut-1", "nut-0-calm", "nut-1-calm"]; // a nutcracker's looks, in the order of a slot's
-const NUT_SIDE = ["nut-side-0", "nut-side-1", "nut-side-0-calm", "nut-side-1-calm"];
-const GEN = ["general-0", "general-1", "general-0-calm", "general-1-calm"];
+const looks = (key: string) => [`${key}-0`, `${key}-1`, `${key}-0-calm`, `${key}-1-calm`]; // two grumpy frames, then two calm
+const NUTS = ["nut", "nut-side", "guard", "guard-side"].map(looks);
+const GUARD = 24; // grump points from which a nutcracker is of the black guard: minute three on
+const STEP = 9; // grump points per step of a Humbug's toughness: a minute or two each
+const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
+  Array.from({ length: STEPS }, (_, step) => looks(`humbug-${look}-${step}`)),
+);
+const GEN = looks("general");
+const LEANING = ["general-0-lean", "general-1-lean"];
 const BLINK = 0.1; // s per red blink while the General telegraphs
 const GLITTER = 10; // sparks a calmed grump bursts into
 const BOSS_GLITTER = 60;
@@ -20,7 +26,6 @@ export class Crowd {
   private readonly images: Phaser.GameObjects.Image[] = [];
   private readonly shadows: Phaser.GameObjects.Image[] = [];
   private readonly bars: Phaser.GameObjects.Image[] = [];
-  private readonly looks: string[][] = []; // each slot's looks, built once: two grumpy waddle frames, then two calm
   private readonly smiled = new Uint8Array(MAX); // slots whose calming has burst
   private readonly juice: Juice;
 
@@ -33,9 +38,7 @@ export class Crowd {
           .setAlpha(0.6)
           .setDepth(-1e5 + 1),
       );
-      const v = (i * 7) % VARIANTS; // a stride coprime to VARIANTS, so neighbouring slots look different
-      this.looks.push([`humbug-${v}-0`, `humbug-${v}-1`, `humbug-${v}-0-calm`, `humbug-${v}-1-calm`]);
-      this.images.push(scene.add.image(0, 0, this.looks[i][0]).setOrigin(0.5, 1));
+      this.images.push(scene.add.image(0, 0, "humbug-0-0-0").setOrigin(0.5, 1));
       this.bars.push(scene.add.image(0, 0, "bar-1").setVisible(false));
     }
   }
@@ -58,8 +61,8 @@ export class Crowd {
       const calm = horde.calm[i] > 0;
       image
         .setPosition(x, y)
-        .setTexture(this.texture(n, i, frame, calm))
-        .setFlipX(flipped(horde, i, calm ? x < wx : x > wx)) // a calm one faces the way it waddles, away from him
+        .setTexture(texture(n, i, frame, calm))
+        .setFlipX(flipped(n, i, calm ? x < wx : x > wx)) // a calm one faces the way it waddles, away from him
         .setDepth(y - top);
       tint(image, boss && !calm && warning(general, time), horde.flash[i] > 0);
       this.smile(i, calm, boss);
@@ -79,13 +82,21 @@ export class Crowd {
       this.juice.burst(image.x, image.y - image.height / 2, boss ? BOSS_GLITTER : GLITTER);
     this.smiled[i] = calm ? 1 : 0;
   }
+}
 
-  /** Slot i's look this frame: its own waddle, a nutcracker's march, or the General's stance. */
-  private texture({ horde, general }: Night, i: number, frame: number, calm: boolean) {
-    if (horde.kind[i] === GENERAL) return look(general, frame, calm);
-    const looks = horde.kind[i] !== NUTCRACKER ? this.looks[i] : sideways(horde, i) ? NUT_SIDE : NUT;
-    return looks[frame + (calm ? 2 : 0)];
-  }
+/** Slot i's look this frame: its own waddle by how tough it is, a nutcracker's march, or the General's stance. */
+function texture({ horde, general }: Night, i: number, frame: number, calm: boolean) {
+  if (horde.kind[i] === GENERAL) return look(general, frame, calm);
+  return (horde.kind[i] === NUTCRACKER ? soldier(horde, i) : humbug(horde, i))[frame + (calm ? 2 : 0)];
+}
+
+function soldier(horde: Horde, i: number) {
+  return NUTS[(sideways(horde, i) ? 1 : 0) + (horde.full[i] >= GUARD ? 2 : 0)];
+}
+
+function humbug({ full }: Horde, i: number) {
+  const look = HUMBUGS[(i * 7) % LOOKS]; // a stride coprime to LOOKS, so neighbouring slots look different
+  return look[Math.min(STEPS - 1, Math.floor(full[i] / STEP))];
 }
 
 function sideways({ vx, vy }: Horde, i: number) {
@@ -93,7 +104,8 @@ function sideways({ vx, vy }: Horde, i: number) {
 }
 
 /** Whether slot i faces left: a grumpy soldier the way it marches, everyone else as `left` says. */
-function flipped(horde: Horde, i: number, left: boolean) {
+function flipped({ horde, general }: Night, i: number, left: boolean) {
+  if (i === general.slot && general.state === "charge") return general.aimX < 0; // he leans along his line, also past the Wichtel
   return horde.kind[i] === NUTCRACKER && horde.calm[i] === 0 ? horde.vx[i] < 0 : left;
 }
 
@@ -101,6 +113,7 @@ function flipped(horde: Horde, i: number, left: boolean) {
 function look(general: General, frame: number, calm: boolean) {
   if (calm) return GEN[frame + 2];
   if (general.state === "open") return "general-0-dizzy";
+  if (general.state === "charge") return LEANING[frame];
   return GEN[general.state === "telegraph" ? 0 : frame];
 }
 

@@ -32,17 +32,22 @@ export async function hut(page: Page) {
     .toBe(true);
 }
 
-/** Wins the running night: the last delivery wakes the General, and one hit calms him; waits for the won screen. */
-export async function win(page: Page) {
+/** Wakes the General, with bumps and level-ups out of the way. */
+export async function wake(page: Page) {
   await page.evaluate((delivered) => {
     const { night } = window.game.scene.getScene("night") as NightScene;
-    night.safe = 1e9; // bumps stay out of it
-    night.joy = -Infinity; // so do level-ups
+    night.safe = 1e9;
+    night.joy = -Infinity;
     night.chimney.delivered = delivered;
   }, DELIVERIES);
   await page.waitForFunction(
     () => (window.game.scene.getScene("night") as NightScene).night.general.state !== "asleep",
   );
+}
+
+/** Wins the running night: the last delivery wakes the General, and one hit calms him; waits for the won screen. */
+export async function win(page: Page) {
+  await wake(page);
   await page.evaluate(() => {
     const { horde, general } = (window.game.scene.getScene("night") as NightScene).night;
     horde.hit(general.slot, horde.grump[general.slot]); // a crowd would keep every cookie off him
