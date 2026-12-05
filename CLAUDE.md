@@ -149,3 +149,19 @@ sessions, and `agent-feedback` after a correction and before writing a skill or 
   `this.load.image("player", player)`), and add a row to the game's `CREDITS.md` with name, author,
   licence and source URL. Download a file only after the person agrees, and only
   under CC0 or a licence the person accepted.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are lines in `.brain/backlog.md`, specs and plans in `.brain/specs/` and `.brain/plans/`.
+See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels, as a `[label]` at the end of a backlog line. See
+`docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `.brain/glossary.md` and `.brain/decisions.md`. See `docs/agents/domain.md`.
