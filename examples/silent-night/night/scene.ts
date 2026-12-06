@@ -54,6 +54,7 @@ export class NightScene extends Phaser.Scene {
   private camX = 0; // the camera's eased position; the scroll itself is rounded so every layer agrees
   private camY = 0;
   private freed?: (typeof ELVES)[number]; // the elf this night's win freed, once it is saved
+  private tonight = 0; // the crumbs this night kept, once they are saved: the hut counts them up
 
   constructor() {
     super("night");
@@ -211,7 +212,9 @@ export class NightScene extends Phaser.Scene {
   private end(x: number, y: number) {
     const n = this.night;
     if (!n.asleep && !n.won) return;
-    const nights = keep(n.crumbs + (n.won ? n.dropped.lying : 0), n.won); // those still flying to him count too
+    const crumbs = n.crumbs + (n.won ? n.dropped.lying : 0); // those still flying to him count too
+    const nights = keep(crumbs, n.won);
+    this.tonight = nights === undefined ? 0 : crumbs;
     if (n.won && nights !== undefined) this.freed = ELVES[nights - 1]; // a win frees the next elf, if one is left
     if (n.asleep) this.doze(x, y);
     if (n.won) this.cheer();
@@ -229,6 +232,7 @@ export class NightScene extends Phaser.Scene {
       y: y - Math.round(this.camY),
       facing: this.night.wichtel.facing,
       general: general.slot < 0 ? 0 : Math.ceil((100 * horde.grump[general.slot]) / horde.full[general.slot]),
+      tonight: this.tonight,
     });
     this.time.delayedCall(DOZE, () => this.scene.pause());
   }
@@ -240,7 +244,7 @@ export class NightScene extends Phaser.Scene {
     this.juice.shake(0.2, 10);
     this.figure.squash(0.75, 1.3);
     this.time.delayedCall(finale(this, this.night, this.juice, this.freed?.sprite), () => {
-      this.scene.launch("won", { freed: this.freed?.name });
+      this.scene.launch("won", { freed: this.freed?.name, tonight: this.tonight });
       this.scene.pause();
     });
   }

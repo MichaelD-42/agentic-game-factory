@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-06: In Silent Night the end screens fade into the hut, which counts "+N tonight" up onto the crumb total, and its door glows candle yellow as the Wichtel steps through it into the night.
 - 2026-12-04: In Silent Night a win calms every grump, brings home the crumbs left in the snow and lets an elf out of a snow globe; the General is announced, and tougher grumps look it.
 - 2026-12-04: Silent Night opens on a menu with Continue and New game, and Escape on any screen pauses the game under it.
 - 2026-12-03: Silent Night shows each delivery, taken card and gift landing, its nutcracker rows march in profile, and its sound is 12 dB louder.

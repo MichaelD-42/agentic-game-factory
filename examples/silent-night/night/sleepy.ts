@@ -4,18 +4,20 @@ const SETTLE = 700; // ms the Wichtel lies in the snow before the screen dims an
 export const DEAF = 600; // ms an end screen ignores input, so a tap or key meant for the night can't skip it
 const DRIFT = 1500; // ms a z floats up before it fades out
 const ZS = 3; // z's in the air at once
+export const FADE = 300; // ms an end screen darkens before the hut, and the hut clears
+export const DARK = [11, 17, 24] as const; // the dim's 0x0b1118, as a fade's red, green and blue
 
 export const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
 
-type Sleeper = { x: number; y: number; facing: number; general: number };
+type Sleeper = { x: number; y: number; facing: number; general: number; tonight: number };
 
-/** A screen's dim and its three or four lines, [text, colour]; with `next`, after `deaf` ms a fresh key or a tap stops the night under it and starts `next`. */
+/** A screen's dim and its three or four lines, [text, colour]; with `home`, after `deaf` ms a fresh key or a tap fades the screen out, stops the night under it and starts the hut with `home` as its data. */
 export function endCard(
   scene: Phaser.Scene,
   alpha: number,
   lines: [string, string][],
   deaf: number,
-  next?: string,
+  home?: object, // an object even when empty: without data Phaser hands the hut the data of its last start
 ) {
   const rows = lines.length > 3 ? [-20, -4, 8, 24] : [-20, -4, 16];
   const dim = scene.add.rectangle(0, 0, 1, 1, 0x0b1118, alpha).setOrigin(0);
@@ -32,14 +34,17 @@ export function endCard(
   layout();
   scene.scale.on("resize", layout);
   scene.events.once("shutdown", () => scene.scale.off("resize", layout));
-  if (!next) return { dim, text };
+  if (!home) return { dim, text };
   scene.time.delayedCall(deaf, () => {
     let gone = false; // Phaser 4.2.1 can run a frame's key events twice, and a key and a tap can share a frame
     const again = () => {
       if (gone) return;
       gone = true;
-      scene.scene.stop("night");
-      scene.scene.start(next);
+      scene.cameras.main.fadeOut(FADE, ...DARK);
+      scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        scene.scene.stop("night");
+        scene.scene.start("home", home);
+      });
     };
     // A held key auto-repeats keydown: only a fresh press counts.
     scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => event.repeat || again());
@@ -54,8 +59,8 @@ export class SleepyScene extends Phaser.Scene {
     super("sleepy");
   }
 
-  /** `general`: how grumpy the General still was, in percent; 0 before he woke. */
-  create({ x, y, facing, general }: Sleeper) {
+  /** `general`: how grumpy the General still was, in percent; 0 before he woke. `tonight`: the crumbs the night kept, for the hut. */
+  create({ x, y, facing, general, tonight }: Sleeper) {
     const { dim, text } = endCard(
       this,
       0.85,
@@ -68,7 +73,7 @@ export class SleepyScene extends Phaser.Scene {
         ["A key or a tap: home", "#6d84a8"],
       ],
       SETTLE + DEAF,
-      "home",
+      { tonight },
     );
     dim.setAlpha(0);
     text.setAlpha(0);

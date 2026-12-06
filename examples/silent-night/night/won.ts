@@ -7,8 +7,8 @@ export class WonScene extends Phaser.Scene {
     super("won");
   }
 
-  /** `freed`: the elf this win frees, if one is left. */
-  create({ freed }: { freed?: string }) {
+  /** `freed`: the elf this win frees, if one is left; `tonight`: the crumbs the night kept, for the hut. */
+  create({ freed, tonight }: { freed?: string; tonight: number }) {
     endCard(
       this,
       0.4, // light enough to see who is free
@@ -18,7 +18,7 @@ export class WonScene extends Phaser.Scene {
         ["A key or a tap: home", "#a9bcd6"],
       ],
       DEAF,
-      "home",
+      { tonight },
     );
   }
 }

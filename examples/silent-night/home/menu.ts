@@ -99,7 +99,7 @@ export class MenuScene extends Phaser.Scene {
 
   private goOn() {
     if (this.over.length === 0) {
-      this.scene.start("home");
+      this.scene.start("home", {}); // not the data of the hut's last start, or it counts that night again
       return;
     }
     for (const key of this.over) this.scene.resume(key);

@@ -59,3 +59,4 @@
 - `night/figure.ts` draws the Wichtel; the scene only tells it to squash or hide.
 - Frame budget (`perf.spec.ts`: 200 grumps, every gift at its top tier; headless Chrome on a GPU, 2026-12-03): Phaser work p95 5.2 to 5.7 ms before quest 15's effects, 5.3 to 5.7 ms with them.
 - Credits (`home/credits.ts`): C or a tap in the hut; its link opens `licenses.md`, which only the build writes, so it is a 404 on the dev server. Anything the game ships from elsewhere gets a line there and a row in `CREDITS.md`.
+- Arriving home: an end screen's key fades it to the dim's colour and the hut fades in (`FADE` in `night/sleepy.ts`); `endCard` hands the hut `{ tonight }`, the crumbs the night kept, shown as "+N tonight" and counted onto the total within the hut's deaf moment, so a buy never races the count. A scene start always passes data, or Phaser hands the hut its last night's again. Leaving, the door lights 0.2 s before he walks into it, or he covers it before it shows.

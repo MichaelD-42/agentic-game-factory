@@ -35,7 +35,7 @@ export class CreditsScene extends Phaser.Scene {
         [MADE_WITH, "#eef4f8"],
       ],
       DEAF,
-      "home",
+      {}, // back to the hut, with no night to count
     );
     const list = text.list[2] as Phaser.GameObjects.Text;
     list.setAlign("center").setLineSpacing(4);
