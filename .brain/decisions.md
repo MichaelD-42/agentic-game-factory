@@ -34,3 +34,7 @@ The person asked for original music with CC0 Christmas tunes woven in, played wi
 ## 2026-12-06: The factory may build a quest whose done-when a test can read
 
 To try the `.brain/queue` loop on real game work, a quest refined into a queue item whose done-when is a test the factory builds and pushes to `main`; the person judges its look from the saved screenshots after the push. Quests built with `/quest` still follow "Detail, test, grade, then show each quest". Lost: seeing a factory-built quest before it is on `main`.
+
+## 2026-12-06: Every Silent Night night has its own boss
+
+Nights 2 to 4 each end on a boss of their own (the Choirmaster, the Frost Grump, the Clockwork Colonel), built on the General's move, telegraph, attack and open cycle, for variety from night to night. Lost: smaller items with the General closing every night, and the Humbug King as the only new boss.
