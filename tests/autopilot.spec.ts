@@ -185,6 +185,30 @@ for (const dash of [false, true])
     expect(await page.evaluate(state)).toEqual({ won: dash, hurt: !dash });
   });
 
+// Off the high route's end in mid-air, as after stomping the hop bug there, the dashing bot lands on the ground after
+// it. Its dash once looked for ground only 140 px ahead, found none, and dashed past that ground into the last pit,
+// its third life lost there on 3 to 6 of 62 runs started 200 to 440 ms late (2026-12-06).
+test("off the high route's end in mid-air, the dashing bot lands on the ground after it", async ({
+  page,
+}) => {
+  await startAutopilot(page);
+  await waitForLevel(page);
+  await page.evaluate(bugsOff);
+  await page.evaluate(
+    `(() => { const p = (${level.toString()})().player; p.moveTo(7400, 225); p.body.setVelocity(338, 720); })()`,
+  );
+  const state = `(() => { const l = (${level.toString()})(); return { grounded: l.player.grounded, hurt: l.lives < 3, bottom: l.player.body.bottom }; })()`;
+  await expect
+    .poll(async () => {
+      const { grounded, hurt } = (await page.evaluate(state)) as { grounded: boolean; hurt: boolean };
+      return grounded || hurt;
+    })
+    .toBe(true);
+  const { hurt, bottom } = (await page.evaluate(state)) as { hurt: boolean; bottom: number };
+  // The strip after the high route has its top at 624; the high route's is 240.
+  expect({ hurt, bottom }).toEqual({ hurt: false, bottom: 624 });
+});
+
 // The staff's dash: X bursts the wizard forward, squishes the bug it runs into, and the kill refills it. The
 // refill is read on the kill's frame, while he still dashes: once he stands again, the ground refills it anyway.
 // The bug is a walking one held at speed 0, so it waits where it is put; every wait is on game state, not time.

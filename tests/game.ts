@@ -155,10 +155,15 @@ export async function startAutopilot(page: Page, dash = true, delay = 0) {
         if (start === Infinity && !level.player.frozen) start = level.time.now + delay;
         if (level.time.now < start) return;
         const { body: b, grounded, pad } = level.player;
-        const solid = (x: number, y: number, w: number, h: number) =>
+        // Tiles in a box; `landing` counts only tops he can land on, not the stone under them.
+        const solid = (x: number, y: number, w: number, h: number, landing = false) =>
           level.physics
             .overlapRect(x, y, w, h, false, true)
-            .some((o) => (o.gameObject as Phaser.GameObjects.Image).texture.key === "tiles");
+            .some(
+              (o) =>
+                (o.gameObject as Phaser.GameObjects.Image).texture.key === "tiles" &&
+                (!landing || o.checkCollision.up),
+            );
         const pitAhead = !solid(b.right + 6, b.bottom + 6, 24, 180);
         const wallAhead = solid(b.right + 4, b.bottom - 42, 36, 30);
         const ledgeAbove = solid(b.right, b.bottom - 120, 96, 66);
@@ -167,9 +172,15 @@ export async function startAutopilot(page: Page, dash = true, delay = 0) {
         );
         // Falling with nothing to land on: dash for the far side (the pad press is read on its rising edge). It
         // looks down the whole level's height: from the high route, a shallower look sees no ground below
-        // and dashes past the landing into the pit after it.
+        // and dashes past the landing into the pit after it. Ground far below lies farther ahead, where a long fall
+        // carries him: bounced off the high route's end, he missed the strip 143 px ahead and dashed past it.
         pad.dash =
-          dash && !grounded && level.player.canDash && b.velocity.y > 0 && !solid(b.x, b.bottom, 140, 800);
+          dash &&
+          !grounded &&
+          level.player.canDash &&
+          b.velocity.y > 0 &&
+          !solid(b.x, b.bottom, 140, 800) &&
+          !solid(b.x, b.bottom + 200, 260, 600, true);
         stuck = Math.abs(b.x - lastX) < 1.5 ? stuck + 1 : 0;
         lastX = b.x;
         pad.right = true;
