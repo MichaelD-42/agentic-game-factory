@@ -8,7 +8,7 @@ The person stepped back to rediscuss the game idea and moved planning and execut
 
 ## 2026-11-29: Detail, test, grade, then show each quest
 
-So the person can give feedback on each quest: write its task details only just before starting it, test it when finished, and show it on the dev server once all grader and feedback agents agree. Lost: detailing all quests up front; `/loop /quest` running on without a feedback stop.
+So the person can give feedback on each quest built with `/quest`: write its task details only just before starting it, test it when finished, and show it on the dev server once all grader and feedback agents agree. Lost: detailing all quests up front; `/loop /quest` running on without a feedback stop.
 
 ## 2026-11-29: Work stays in the fork
 
@@ -30,3 +30,7 @@ delivering bot in the sim. Lost: until quest 7 ships, a player who keeps moving 
 ## 2026-12-03: Silent Night's music plays CC0 samples through smplr
 
 The person asked for original music with CC0 Christmas tunes woven in, played with `smplr`. Its built-in instruments load from another site at runtime, which the project forbids, so 18 CC0 samples (315 KB) ship with the game. Lost: music from code oscillators, as the effects are.
+
+## 2026-12-06: The factory may build a quest whose done-when a test can read
+
+To try the `.brain/queue` loop on real game work, a quest refined into a queue item whose done-when is a test the factory builds and pushes to `main`; the person judges its look from the saved screenshots after the push. Quests built with `/quest` still follow "Detail, test, grade, then show each quest". Lost: seeing a factory-built quest before it is on `main`.
