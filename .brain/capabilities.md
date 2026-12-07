@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-07: In Silent Night the hut's door opens a night map of five signs on the road to Santa: won nights and the next built one are open, the rest locked; it starts on the next unwon night, and a won night replays for crumbs without counting again or freeing an elf.
 - 2026-12-07: In Silent Night a buy in the hut pops its card with a candle-yellow flash and crumbs from the counter, a refusal shakes it, the night after a buy shows the perks owned and the magnet's pull ring, and Aino speaks in a bubble that says she moved in on the first visit and fits an upright phone.
 - 2026-12-06: In Silent Night the end screens fade into the hut, which counts "+N tonight" up onto the crumb total, and its door glows candle yellow as the Wichtel steps through it into the night.
 - 2026-12-04: In Silent Night a win calms every grump, brings home the crumbs left in the snow and lets an elf out of a snow globe; the General is announced, and tougher grumps look it.

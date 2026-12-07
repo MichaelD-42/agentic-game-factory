@@ -6,6 +6,7 @@ import { CardsScene } from "./night/cards";
 import { WonScene } from "./night/won";
 import { CreditsScene } from "./home/credits";
 import { HomeScene } from "./home/scene";
+import { MapScene } from "./home/map";
 import { MenuScene } from "./home/menu";
 import { IntroScene } from "./night/intro";
 import { openMenu } from "./night/pause";
@@ -39,6 +40,7 @@ const game = new Phaser.Game({
     CardsScene,
     WonScene,
     HomeScene,
+    MapScene,
     CreditsScene,
   ],
 });

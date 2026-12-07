@@ -14,6 +14,7 @@ import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
 import { Owned } from "./owned";
 import { ELVES } from "../home/elves";
+import { first } from "../home/nights";
 import { music } from "./music";
 import { openMenu } from "./pause";
 import { mood } from "./score";
@@ -56,6 +57,8 @@ export class NightScene extends Phaser.Scene {
   private camX = 0; // the camera's eased position; the scroll itself is rounded so every layer agrees
   private camY = 0;
   private freed?: (typeof ELVES)[number]; // the elf this night's win freed, once it is saved
+  played!: number; // which night this is, 0 for night 1, read by tests
+  private fresh!: boolean; // never won before: a win counts in the nights won and frees an elf
   private tonight = 0; // the crumbs this night kept, once they are saved: the hut counts them up
 
   constructor() {
@@ -71,10 +74,12 @@ export class NightScene extends Phaser.Scene {
     return Math.hypot(this.cameras.main.width, this.cameras.main.height) / 2 + 16;
   }
 
-  /** `bought`: the hut sold a perk before this night, so it shows the perks owned once. */
-  create({ bought = false }: { bought?: boolean }) {
+  /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
+  create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
     const { perks, nights } = kept();
+    this.played = played ?? first(nights);
+    this.fresh = this.played === nights; // a won night replays for crumbs only
     this.freed = undefined;
     this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights); // a restarted night starts fresh
     const w = this.night.wichtel;
@@ -218,9 +223,9 @@ export class NightScene extends Phaser.Scene {
     const n = this.night;
     if (!n.asleep && !n.won) return;
     const crumbs = n.crumbs + (n.won ? n.dropped.lying : 0); // those still flying to him count too
-    const nights = keep(crumbs, n.won);
+    const nights = keep(crumbs, n.won && this.fresh);
     this.tonight = nights === undefined ? 0 : crumbs;
-    if (n.won && nights !== undefined) this.freed = ELVES[nights - 1]; // a win frees the next elf, if one is left
+    if (n.won && this.fresh && nights !== undefined) this.freed = ELVES[nights - 1]; // a first win frees the next elf, if one is left
     if (n.asleep) this.doze(x, y);
     if (n.won) this.cheer();
   }

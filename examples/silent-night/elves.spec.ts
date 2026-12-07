@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { door, hut, open, win } from "./steps";
+import { go, hut, open, win } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 
@@ -18,6 +18,6 @@ test("the first won night frees Elf Aino: she stays in the hut across a reload, 
   expect(await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).elves)).toEqual([
     "Aino",
   ]);
-  await door(page);
+  await go(page);
   expect(await pool(page)).toContain("hug");
 });

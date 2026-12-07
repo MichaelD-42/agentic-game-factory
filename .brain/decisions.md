@@ -42,3 +42,7 @@ Nights 2 to 4 each end on a boss of their own (the Choirmaster, the Frost Grump,
 ## 2026-12-07: Silent Night's save remembers which elves the hut has welcomed
 
 "Aino moved in!" shows on the first hut visit only, and the queue item's tests reach the hut through Continue, so the won screen cannot carry the news: the save gains `met`, the elves welcomed, read as 0 when missing and reset by New game with the rest of the save. A separate localStorage switch would survive New game. Lost: the save staying `{ crumbs, perks, nights }`; an old save with a freed elf greets her once more.
+
+## 2026-12-07: Silent Night's night map is its own scene, and the night knows which night it plays
+
+The hut's door opens a `map` scene, which starts the night with `{ bought, played }`; a start without `played` (the story) plays the next unwon night. A win adds to `nights` and frees an elf only when `played` equals `nights` won, so `nights` stays a count and the save needs no migration. `BUILT` in `home/nights.ts` locks every night a quest has not built yet. Lost: Enter from the hut starting a night with one key; it now takes two.

@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { REACH } from "./chimneys";
 import { humbugs } from "./humbugs";
 import { huts } from "./huts";
+import { signs } from "../home/signs";
 import { general } from "./generals";
 import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
@@ -226,7 +227,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
     COOKIE.map((row) => `${row}.${row}`),
   ); // the more-cookies card: two side by side
   for (const [key, rows] of [...bars("bar", "r"), ...bars("warm", "y")]) draw(scene, key, rows);
-  for (const [key, rows] of huts()) draw(scene, key, rows);
+  for (const [key, rows] of [...huts(), ...signs()]) draw(scene, key, rows);
   spot(scene, REACH);
   draw(scene, "puff", PUFF);
   draw(scene, "flake", FLAKE);

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { door, hut, open, shot, shown, sleepWith } from "./steps";
+import { go, hut, open, shot, shown, sleepWith } from "./steps";
 import type { HomeScene } from "./home/scene";
 
 const tonight = (page: Page) =>
@@ -12,7 +12,7 @@ test("the hut shows +N tonight above the total, which counts up to it", async ({
   await page.reload();
   await hut(page);
   expect(await tonight(page)).toBe(""); // no night played yet
-  await door(page);
+  await go(page);
   const counted = page.evaluate(
     () =>
       new Promise<string[]>((resolve) => {
@@ -41,7 +41,7 @@ test("the hut shows +N tonight above the total, which counts up to it", async ({
   await shot(page, info, "tonight-counted");
 });
 
-test("the hut's door glows candle yellow and the Wichtel steps through it into the night", async ({
+test("the hut's door glows candle yellow and the Wichtel steps through it to the night map", async ({
   page,
 }, info) => {
   await page.goto("/examples/silent-night/");
@@ -79,7 +79,7 @@ test("the hut's door glows candle yellow and the Wichtel steps through it into t
   expect(Math.max(...seen.map(([glow]) => glow))).toBe(1);
   expect(Math.min(...seen.map(([, x]) => x))).toBe(0); // the door's middle
   expect(seen.at(-1)?.[2]).toBe(0); // through it
-  await page.waitForFunction(() => window.game.scene.isActive("night"));
+  await page.waitForFunction(() => window.game.scene.isActive("map"));
   expect(await page.evaluate(() => window.game.scene.isActive("credits"))).toBe(false);
 });
 

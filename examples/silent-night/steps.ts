@@ -56,13 +56,18 @@ export async function win(page: Page) {
   await page.waitForFunction(() => window.game.scene.isActive("won"));
 }
 
-/** From the hut, a key at its door starts a fresh night. */
+/** From the hut, a key at its door opens the night map. */
 export async function door(page: Page) {
   await page.waitForTimeout(800); // the hut ignores keys for a moment
   await page.keyboard.press("Space"); // the door is chosen first
-  await page.waitForFunction(
-    () => window.game.scene.isActive("night") && !window.game.scene.isActive("home"),
-  );
+  await page.waitForFunction(() => window.game.scene.isActive("map") && !window.game.scene.isActive("home"));
+}
+
+/** From the hut, through the door and the map, a fresh night of the night the map chooses first. */
+export async function go(page: Page) {
+  await door(page);
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => window.game.scene.isActive("night") && !window.game.scene.isActive("map"));
 }
 
 /** The crumbs the hut shows. */

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { door, hut, hutWith, open, shot, shown, sleepWith } from "./steps";
+import { go, hut, hutWith, open, shot, shown, sleepWith } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 
@@ -15,10 +15,10 @@ test("the hut keeps a night's crumbs across a reload, and its door starts a fres
   await page.reload(); // the crumbs are saved
   await hut(page);
   expect(await shown(page)).toBe(7);
-  await door(page);
+  await go(page);
   expect(await cocoa(page)).toBe(5);
   expect(await sleepWith(page, 3)).toBe(10);
-  await door(page);
+  await go(page);
   expect(await cocoa(page)).toBe(5);
 });
 
@@ -32,7 +32,7 @@ test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an
   await page.reload(); // the buy is saved
   await hut(page);
   expect(await shown(page)).toBe(40);
-  await door(page);
+  await go(page);
   expect(await cocoa(page)).toBe(6);
 });
 
@@ -47,6 +47,8 @@ test("a mouse resting on a card does not stop Enter from starting the night", as
   await page.mouse.move(x, y);
   await page.mouse.move(x + 4, y);
   await page.keyboard.press("Enter");
+  await page.waitForFunction(() => window.game.scene.isActive("map"), undefined, { timeout: 3000 });
+  await page.keyboard.press("Enter"); // and on the map, the night it chose
   await page.waitForFunction(() => window.game.scene.isActive("night"), undefined, { timeout: 3000 });
 });
 
@@ -138,7 +140,7 @@ test("the night after a buy shows the owned perks once, with a pull ring for the
   expect(await shown(page)).toBe(0);
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft"); // back round to the door
-  await door(page);
+  await go(page);
   await page.waitForTimeout(600);
   await shot(page, info, "owned-perks");
   const first = await owned(page);
@@ -151,7 +153,7 @@ test("the night after a buy shows the owned perks once, with a pull ring for the
     { timeout: 5000 },
   ); // once, then gone
   await sleepWith(page, 1);
-  await door(page); // nothing bought this time
+  await go(page); // nothing bought this time
   const next = await owned(page);
   expect(next.owned).toEqual([]);
   expect(next.shown).toBe(false);

@@ -147,7 +147,7 @@ export class HomeScene extends Phaser.Scene {
     });
   }
 
-  /** The door glows in candle yellow, the Wichtel walks into it, then the night starts. */
+  /** The door glows in candle yellow, the Wichtel walks into it, then the night map opens. */
   private leave() {
     this.tweens.add({ targets: this.glow, alpha: 1, duration: LIGHT });
     this.tweens.add({ targets: this.halo, alpha: 0.35, duration: LIGHT });
@@ -166,7 +166,7 @@ export class HomeScene extends Phaser.Scene {
           targets: this.wichtel,
           alpha: 0,
           duration: GONE,
-          onComplete: () => this.scene.start("night", { bought: this.bought }),
+          onComplete: () => this.scene.start("map", { bought: this.bought }),
         });
       },
     });
@@ -196,7 +196,7 @@ export class HomeScene extends Phaser.Scene {
     this.show();
   }
 
-  /** Buys perk i and saves it, or at the door starts a fresh night. */
+  /** Buys perk i and saves it, or at the door opens the night map. */
   private take(i: number) {
     if (this.gone) return; // he is on his way out: no buy behind his back
     if (i === DOOR) {
