@@ -11,7 +11,14 @@ export const PERKS = {
 } as const;
 export type Perk = keyof typeof PERKS;
 export type Perks = Record<Perk, number>;
-export type Stash = { crumbs: number; perks: Perks; nights: number }; // nights: won so far, each frees an elf
+// Each perk's icon, name and effect; the magnet shows crumbs, as the mitten is the level-up's quick hands
+export const SHOP: Record<Perk, [string, string, string]> = {
+  cocoa: ["mug", "Cocoa", "+1 mug"],
+  magnet: ["crumb", "Magnet", "Pull far"],
+  boots: ["boot", "Boots", "Faster"],
+  cards: ["card", "4th card", "+1 card"],
+};
+export type Stash = { crumbs: number; perks: Perks; nights: number; met: number }; // nights: won so far, each frees an elf; met: the elves the hut has welcomed
 
 export function perks(): Perks {
   return { cocoa: 0, magnet: 0, boots: 0, cards: 0 };

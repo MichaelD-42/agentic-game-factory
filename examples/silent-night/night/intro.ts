@@ -112,7 +112,7 @@ export class IntroScene extends Phaser.Scene {
       this.play();
     } else if (!this.gone) {
       this.gone = true;
-      this.scene.start("night");
+      this.scene.start("night", {}); // not the data of the night's last start, or it shows the perks again
     }
   }
 

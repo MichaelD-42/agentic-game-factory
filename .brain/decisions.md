@@ -38,3 +38,7 @@ To try the `.brain/queue` loop on real game work, a quest refined into a queue i
 ## 2026-12-06: Every Silent Night night has its own boss
 
 Nights 2 to 4 each end on a boss of their own (the Choirmaster, the Frost Grump, the Clockwork Colonel), built on the General's move, telegraph, attack and open cycle, for variety from night to night. Lost: smaller items with the General closing every night, and the Humbug King as the only new boss.
+
+## 2026-12-07: Silent Night's save remembers which elves the hut has welcomed
+
+"Aino moved in!" shows on the first hut visit only, and the queue item's tests reach the hut through Continue, so the won screen cannot carry the news: the save gains `met`, the elves welcomed, read as 0 when missing and reset by New game with the rest of the save. A separate localStorage switch would survive New game. Lost: the save staying `{ crumbs, perks, nights }`; an old save with a freed elf greets her once more.

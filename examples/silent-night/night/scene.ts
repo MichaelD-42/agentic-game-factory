@@ -12,6 +12,7 @@ import { joyFor } from "./gifts";
 import { night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
+import { Owned } from "./owned";
 import { ELVES } from "../home/elves";
 import { music } from "./music";
 import { openMenu } from "./pause";
@@ -36,6 +37,7 @@ export class NightScene extends Phaser.Scene {
   private shaker!: Toggle;
   pauser!: Toggle; // read by tests
   juice!: Juice; // read by tests
+  owned!: Owned; // read by tests
   private staggered = false; // this dizzy spell's first hit has landed
   private tension!: Tension;
   private controls!: Controls;
@@ -69,7 +71,8 @@ export class NightScene extends Phaser.Scene {
     return Math.hypot(this.cameras.main.width, this.cameras.main.height) / 2 + 16;
   }
 
-  create() {
+  /** `bought`: the hut sold a perk before this night, so it shows the perks owned once. */
+  create({ bought = false }: { bought?: boolean }) {
     bake(this, RADIUS);
     const { perks, nights } = kept();
     this.freed = undefined;
@@ -94,6 +97,7 @@ export class NightScene extends Phaser.Scene {
     const cam = this.cameras.main;
     this.camX = w.x - cam.width / 2;
     this.camY = w.y - AIM_Y - cam.height / 2;
+    this.owned = new Owned(this, perks, this.night.pull, bought);
   }
 
   update(time: number, delta: number) {
@@ -117,6 +121,7 @@ export class NightScene extends Phaser.Scene {
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.hut.draw(n, Math.round(x), Math.round(y), cam, time / 1000);
+    this.owned.draw(Math.round(x), Math.round(y));
     this.speaker.draw();
     this.shaker.draw();
     this.pauser.draw();

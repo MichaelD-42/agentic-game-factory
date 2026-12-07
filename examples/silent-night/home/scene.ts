@@ -4,7 +4,9 @@ import { pickKeys } from "../night/cards";
 import { DARK, DEAF, FADE, STYLE, endCard } from "../night/sleepy";
 import { RADIUS } from "../night/stick";
 import { MAX_VIEW } from "../view";
-import { PERKS, buy, price, type Perk, type Stash } from "./perks";
+import { buy, type Stash } from "./perks";
+import { KEYS, Shop } from "./shop";
+import { bubble } from "./bubble";
 import { kept, save } from "./stash";
 import { ELVES } from "./elves";
 import { music } from "../night/music";
@@ -18,22 +20,7 @@ export const YARD: [string, number, number][] = [
   ["hut-lit", 0, 100],
   ["wichtel-idle", 16, 101],
 ];
-// Each perk's icon, name and effect; the magnet shows crumbs, as the mitten is the level-up's quick hands
-const SHOP: Record<Perk, [string, string, string]> = {
-  cocoa: ["mug", "Cocoa", "+1 mug"],
-  magnet: ["crumb", "Magnet", "Pull far"],
-  boots: ["boot", "Boots", "Faster"],
-  cards: ["card", "4th card", "+1 card"],
-};
-const SAYS_X = -62; // px from the title's centre: the right edge of the newest elf's lines, left of the yard
-const SAYS_Y = 68; // and their middle, beside the yard and above the cards
-const SAYS_W = 168; // px: 21 characters
-const KEYS = Object.keys(PERKS) as Perk[];
 const DOOR = KEYS.length; // the choice after the perks: the hut's door
-const W = 72; // px: a perk card, 9 characters
-const H = 62;
-const GAP = 8;
-const TOP = 110; // px below the title's centre: the cards' top edge, under the yard
 const COUNT = 500; // ms tonight's crumbs count up onto the total, done before the hut takes input
 const DOOR_X = 0; // px from the title's centre: the middle of the hut's door, 4 by 9 px above its sill at 99
 const SILL = 99;
@@ -51,13 +38,16 @@ export class HomeScene extends Phaser.Scene {
   tonight!: Phaser.GameObjects.Text; // "+N tonight" over the count after a night, read by tests
   glow!: Phaser.GameObjects.Rectangle; // the door's candlelight as he leaves, read by tests
   wichtel!: Phaser.GameObjects.Image; // read by tests
+  shop!: Shop; // read by tests
+  bubble?: Phaser.GameObjects.Container; // the newest elf's speech bubble, read by tests
+  says?: Phaser.GameObjects.Text; // and her lines in it, read by tests
+  private bought!: boolean; // the night after a buy shows the perks owned
   private credits!: Phaser.GameObjects.Text;
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
   private halo!: Phaser.GameObjects.Rectangle; // the candlelight spilling round the door, behind him as he steps in
   private hint!: Phaser.GameObjects.Text; // what Enter does on the chosen frame
   private frames!: Phaser.GameObjects.Rectangle[]; // each perk's, then the door's
-  private lines!: [Phaser.GameObjects.Text, Phaser.GameObjects.Text][]; // each perk's tier and price
 
   constructor() {
     super("home");
@@ -70,8 +60,7 @@ export class HomeScene extends Phaser.Scene {
     this.stash = kept();
     this.chosen = DOOR;
     this.gone = false;
-    this.frames = [];
-    this.lines = [];
+    this.bought = false;
     const { text } = endCard(
       this,
       0.5,
@@ -86,10 +75,10 @@ export class HomeScene extends Phaser.Scene {
     [, this.tonight, this.count, this.hint] = text.list as Phaser.GameObjects.Text[];
     this.yard(text);
     this.welcome(text);
-    this.shop(text);
+    this.shop = new Shop(this, text, this.count);
     const door = this.add.rectangle(4, 82, 48, 40); // around the hut and the Wichtel beside it, unfilled
     text.add(door);
-    this.frames.push(door);
+    this.frames = [...this.shop.frames, door];
     this.frames.forEach((frame, i) => {
       // a resting mouse must not move the keys' choice off the door, or Enter never starts the night
       frame.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(i));
@@ -109,27 +98,6 @@ export class HomeScene extends Phaser.Scene {
         (by) => this.choose((this.chosen + by + this.frames.length) % this.frames.length),
         () => this.take(this.chosen),
       );
-    });
-  }
-
-  /** A card per perk, under the yard: its icon, name, effect, tier and price. */
-  private shop(cards: Phaser.GameObjects.Container) {
-    KEYS.forEach((k, i) => {
-      const x = (i - (KEYS.length - 1) / 2) * (W + GAP);
-      const [icon, name, effect] = SHOP[k];
-      const frame = this.add.rectangle(x, TOP, W, H, 0x232f45).setOrigin(0.5, 0);
-      const tier = this.add.text(x, TOP + 42, "", { ...STYLE, color: "#f472b6" }).setOrigin(0.5, 0);
-      const cost = this.add.text(x, TOP + 52, "", STYLE).setOrigin(0.5, 0);
-      cards.add([
-        frame,
-        this.add.image(x, TOP + 12, icon).setScale(2),
-        this.add.text(x, TOP + 22, name, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0),
-        this.add.text(x, TOP + 32, effect, { ...STYLE, color: "#a9bcd6" }).setOrigin(0.5, 0),
-        tier,
-        cost,
-      ]);
-      this.frames.push(frame);
-      this.lines.push([tier, cost]);
     });
   }
 
@@ -198,30 +166,28 @@ export class HomeScene extends Phaser.Scene {
           targets: this.wichtel,
           alpha: 0,
           duration: GONE,
-          onComplete: () => this.scene.start("night"),
+          onComplete: () => this.scene.start("night", { bought: this.bought }),
         });
       },
     });
   }
 
-  /** Each freed elf stands in the yard, and the newest says her lines beside it. */
+  /** Each freed elf stands in the yard, and the newest says her lines in a bubble beside it; on her first visit, that she moved in. */
   private welcome(yard: Phaser.GameObjects.Container) {
     const freed = ELVES.slice(0, this.stash.nights);
     this.elves = freed.map((elf) => elf.name);
+    this.bubble = this.says = undefined;
     for (const { sprite, home } of freed) yard.add(this.add.image(...home, sprite).setOrigin(0.5, 1));
     const newest = freed.at(-1);
     if (!newest) return;
-    yard.add(
-      this.add
-        .text(SAYS_X, SAYS_Y, [`${newest.name}: ${newest.lines[0]}`, "", newest.lines[1]], {
-          ...STYLE,
-          color: "#eef4f8",
-          align: "right",
-          lineSpacing: 3,
-          wordWrap: { width: SAYS_W },
-        })
-        .setOrigin(1, 0.5),
-    );
+    const first = this.stash.met < this.stash.nights;
+    if (first) {
+      this.stash.met = this.stash.nights;
+      save(this.stash);
+    }
+    const said = bubble(this, first ? `${newest.name} moved in!` : `${newest.name}:`, newest.lines);
+    [this.bubble, this.says] = [said.bubble, said.says];
+    yard.add(said.bubble);
   }
 
   private choose(i: number) {
@@ -240,7 +206,12 @@ export class HomeScene extends Phaser.Scene {
     } else if (buy(this.stash, KEYS[i])) {
       save(this.stash);
       play("take");
-    } else play("refuse");
+      this.bought = true;
+      this.shop.paid(i);
+    } else {
+      play("refuse");
+      this.shop.refused(i);
+    }
     this.show();
   }
 
@@ -248,14 +219,7 @@ export class HomeScene extends Phaser.Scene {
   private show() {
     const { crumbs, perks } = this.stash;
     this.count.setText(`${crumbs} crumbs kept`);
-    KEYS.forEach((k, i) => {
-      const [tier, cost] = this.lines[i];
-      const next = price(perks, k);
-      tier.setText(`Lv ${perks[k]}/${PERKS[k].length}`);
-      cost
-        .setText(next === undefined ? "Max" : String(next))
-        .setColor(next === undefined ? "#f472b6" : next <= crumbs ? "#fde68a" : "#6d84a8");
-    });
+    this.shop.show(crumbs, perks);
     this.hint.setText(this.chosen === DOOR ? "Enter or tap the hut: start the night" : "Arrows + Enter: buy");
     this.frames.forEach((frame, i) => {
       frame.setStrokeStyle(1, i === this.chosen ? 0xfde68a : 0x6d84a8); // the door's too, so a touch player sees the way out

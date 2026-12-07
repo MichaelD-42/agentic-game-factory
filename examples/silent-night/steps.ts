@@ -1,4 +1,5 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type TestInfo } from "@playwright/test";
+import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 import { DELIVERIES } from "./night/chimneys";
 
@@ -63,3 +64,36 @@ export async function door(page: Page) {
     () => window.game.scene.isActive("night") && !window.game.scene.isActive("home"),
   );
 }
+
+/** The crumbs the hut shows. */
+export const shown = (page: Page) =>
+  page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).stash.crumbs);
+
+/** Falls asleep with `crumbs` picked up, then a key opens the hut; returns the crumbs it shows. */
+export async function sleepWith(page: Page, crumbs: number) {
+  await page.waitForFunction(() => window.game?.scene.isActive("night"));
+  await page.evaluate((crumbs) => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.crumbs = crumbs;
+    night.cocoa = 1;
+    night.horde.spawnAt(night.wichtel.x, night.wichtel.y);
+  }, crumbs);
+  await page.waitForFunction(() => window.game.scene.isActive("sleepy"));
+  await page.waitForTimeout(1500); // the sleepy screen ignores keys for a moment
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => window.game.scene.isActive("home"));
+  return shown(page);
+}
+
+/** Opens the hut on a save, past its deaf moment. */
+export async function hutWith(page: Page, save: string) {
+  await page.goto("/examples/silent-night/");
+  await page.evaluate((save) => localStorage.setItem("silent-night", save), save);
+  await page.reload();
+  await hut(page);
+  await page.waitForTimeout(800); // the hut ignores keys for a moment
+}
+
+/** Saves a screenshot of an effect for the person to judge, in `test-results/`. */
+export const shot = (page: Page, info: TestInfo, name: string) =>
+  page.screenshot({ path: info.outputPath(`${name}.png`) });

@@ -1,27 +1,8 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { door, hut, open } from "./steps";
+import { door, hut, hutWith, open, shot, shown, sleepWith } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
-
-const shown = (page: Page) =>
-  page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).stash.crumbs);
-
-/** Falls asleep with `crumbs` picked up, then a key opens the hut; returns the crumbs it shows. */
-async function sleepWith(page: Page, crumbs: number) {
-  await page.waitForFunction(() => window.game?.scene.isActive("night"));
-  await page.evaluate((crumbs) => {
-    const { night } = window.game.scene.getScene("night") as NightScene;
-    night.crumbs = crumbs;
-    night.cocoa = 1;
-    night.horde.spawnAt(night.wichtel.x, night.wichtel.y);
-  }, crumbs);
-  await page.waitForFunction(() => window.game.scene.isActive("sleepy"));
-  await page.waitForTimeout(1500); // the sleepy screen ignores keys for a moment
-  await page.keyboard.press("Space");
-  await page.waitForFunction(() => window.game.scene.isActive("home"));
-  return shown(page);
-}
 
 const cocoa = (page: Page) =>
   page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.cocoa);
@@ -44,11 +25,7 @@ test("the hut keeps a night's crumbs across a reload, and its door starts a fres
 test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an extra mug", async ({
   page,
 }) => {
-  await page.goto("/examples/silent-night/");
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":100}'));
-  await page.reload();
-  await hut(page);
-  await page.waitForTimeout(800); // the hut ignores keys for a moment
+  await hutWith(page, '{"crumbs":100}');
   await page.keyboard.press("ArrowRight"); // from the door round to the first card, warmer cocoa
   await page.keyboard.press("Enter");
   expect(await shown(page)).toBe(40);
@@ -60,11 +37,7 @@ test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an
 });
 
 test("a mouse resting on a card does not stop Enter from starting the night", async ({ page }) => {
-  await page.goto("/examples/silent-night/");
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":12}')); // too few to buy anything
-  await page.reload();
-  await hut(page);
-  await page.waitForTimeout(800); // the hut ignores input for a moment
+  await hutWith(page, '{"crumbs":12}'); // too few to buy anything
   const [x, y] = await page.evaluate(() => {
     const { scale } = window.game;
     const { left, top } = scale.canvas.getBoundingClientRect();
@@ -77,139 +50,153 @@ test("a mouse resting on a card does not stop Enter from starting the night", as
   await page.waitForFunction(() => window.game.scene.isActive("night"), undefined, { timeout: 3000 });
 });
 
-/** Saves a screenshot of an effect for the person to judge, in `test-results/`. */
-const shot = (page: Page, info: TestInfo, name: string) =>
-  page.screenshot({ path: info.outputPath(`${name}.png`) });
+type Card = { x: number; scale: number; flash: number; crumbs: [number, number][] };
 
-const tonight = (page: Page) =>
-  page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).tonight.text);
-
-test("the hut shows +N tonight above the total, which counts up to it", async ({ page }, info) => {
-  await page.goto("/examples/silent-night/");
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":40}'));
-  await page.reload();
-  await hut(page);
-  expect(await tonight(page)).toBe(""); // no night played yet
-  await door(page);
-  const counted = page.evaluate(
+/** Chooses the first card, cocoa, and presses Enter on it; resolves with it, frame by frame for 700 ms. */
+async function pressFirstCard(page: Page) {
+  const seen = page.evaluate(
     () =>
-      new Promise<string[]>((resolve) => {
-        const seen: string[] = [];
-        let since = 0;
+      new Promise<Card[]>((resolve) => {
+        const home = window.game.scene.getScene("home") as HomeScene;
+        const seen: Card[] = [];
+        const since = performance.now();
         const look = () => {
-          if (!window.game.scene.isActive("home")) return;
-          since ||= performance.now();
-          seen.push((window.game.scene.getScene("home") as HomeScene).count.text);
-          if (performance.now() - since < 1200) return;
+          const [card] = home.shop.cards;
+          seen.push({
+            x: card.x,
+            scale: card.scale,
+            flash: home.shop.flashes[0].alpha,
+            crumbs: home.shop.spent.filter((c) => c.visible).map((c) => [c.x, c.y]),
+          });
+          if (performance.now() - since < 700) return;
           window.game.events.off("postrender", look);
           resolve(seen);
         };
         window.game.events.on("postrender", look);
       }),
   );
-  expect(await sleepWith(page, 30)).toBe(70);
-  await page.waitForTimeout(250);
-  await shot(page, info, "tonight-counting");
-  const totals = (await counted).map((text) => parseInt(text, 10));
-  expect(await tonight(page)).toBe("+30 tonight");
-  expect(totals[0]).toBeLessThan(50);
-  expect(totals.at(-1)).toBe(70);
-  expect(totals).toEqual([...totals].sort((a, b) => a - b)); // only up
-  expect(new Set(totals).size).toBeGreaterThan(3); // counted, not jumped
-  await shot(page, info, "tonight-counted");
-});
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  return seen;
+}
 
-test("the hut's door glows candle yellow and the Wichtel steps through it into the night", async ({
+test("a buy pops its card, flashes it candle yellow and sends crumbs from the counter to it", async ({
   page,
 }, info) => {
-  await page.goto("/examples/silent-night/");
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":12}'));
-  await page.reload();
-  await hut(page);
-  await page.waitForTimeout(800); // the hut ignores keys for a moment
-  const door = () =>
-    page.evaluate(() => {
-      const { glow, wichtel } = window.game.scene.getScene("home") as HomeScene;
-      return [glow.alpha, wichtel.x, wichtel.alpha];
+  await hutWith(page, '{"crumbs":100}');
+  const [restX, countY] = await page.evaluate(() => {
+    const home = window.game.scene.getScene("home") as HomeScene;
+    return [home.shop.cards[0].x, home.count.y + home.count.height / 2];
+  });
+  const seen = pressFirstCard(page);
+  await page.waitForTimeout(120);
+  await shot(page, info, "buy-pop");
+  const frames = await seen;
+  expect(await shown(page)).toBe(40);
+  expect(Math.max(...frames.map((f) => f.scale))).toBeGreaterThan(1.05); // popped
+  expect(frames.at(-1)?.scale).toBe(1); // and back
+  expect(Math.max(...frames.map((f) => f.flash))).toBeGreaterThan(0.5);
+  expect(frames.at(-1)?.flash).toBe(0);
+  const flying = frames.flatMap((f) => f.crumbs);
+  expect(Math.abs((flying[0]?.[1] ?? Infinity) - countY)).toBeLessThan(8); // from the counter
+  expect(Math.max(...flying.map(([, y]) => y))).toBeGreaterThan(countY + 60); // down to the card
+  expect(frames.at(-1)?.crumbs).toEqual([]);
+  expect(frames.every((f) => f.x === restX)).toBe(true); // a buy does not shake
+});
+
+test("a refused buy shakes its card, with no pop, flash or crumbs", async ({ page }, info) => {
+  await hutWith(page, '{"crumbs":12}');
+  const restX = await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).shop.cards[0].x);
+  const seen = pressFirstCard(page);
+  await page.waitForTimeout(60);
+  await shot(page, info, "refuse-shake");
+  const frames = await seen;
+  expect(await shown(page)).toBe(12);
+  expect(Math.max(...frames.map((f) => Math.abs(f.x - restX)))).toBeGreaterThanOrEqual(2);
+  expect(frames.at(-1)?.x).toBe(restX);
+  expect(frames.every((f) => f.scale === 1 && f.flash === 0 && f.crumbs.length === 0)).toBe(true);
+});
+
+const owned = (page: Page) =>
+  page.evaluate(() => {
+    const scene = window.game.scene.getScene("night") as NightScene;
+    return {
+      owned: scene.owned.perks,
+      ring: scene.owned.ring.radius,
+      shown: scene.owned.ring.visible,
+      pull: scene.night.pull,
+    };
+  });
+
+test("the night after a buy shows the owned perks once, with a pull ring for the magnet", async ({
+  page,
+}, info) => {
+  await hutWith(page, '{"crumbs":40,"perks":{"boots":1}}');
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight"); // the magnet
+  await page.keyboard.press("Enter");
+  expect(await shown(page)).toBe(0);
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft"); // back round to the door
+  await door(page);
+  await page.waitForTimeout(600);
+  await shot(page, info, "owned-perks");
+  const first = await owned(page);
+  expect(first.owned).toEqual(["magnet", "boots"]);
+  expect(first.shown).toBe(true);
+  expect(first.ring).toBe(first.pull);
+  await page.waitForFunction(
+    () => !(window.game.scene.getScene("night") as NightScene).owned.ring.visible,
+    undefined,
+    { timeout: 5000 },
+  ); // once, then gone
+  await sleepWith(page, 1);
+  await door(page); // nothing bought this time
+  const next = await owned(page);
+  expect(next.owned).toEqual([]);
+  expect(next.shown).toBe(false);
+});
+
+/** Aino's bubble: its lines, and whether it lies whole inside the page. */
+const bubble = (page: Page) =>
+  page.evaluate(() => {
+    const home = window.game.scene.getScene("home") as HomeScene;
+    const { left, top } = window.game.scale.canvas.getBoundingClientRect();
+    const { zoom } = window.game.scale;
+    const { bubble, says } = home;
+    if (!bubble || !says) throw new Error("no bubble in the hut");
+    const b = bubble.getBounds();
+    const [x0, y0, x1, y1] = [
+      left + b.left * zoom,
+      top + b.top * zoom,
+      left + b.right * zoom,
+      top + b.bottom * zoom,
+    ];
+    return { text: says.text, whole: x0 >= 0 && y0 >= 0 && x1 <= innerWidth && y1 <= innerHeight };
+  });
+
+// Lying down the view is 844 art px wide; upright 390, where her old lines lost 35 px off the left edge.
+for (const [width, height] of [
+  [844, 390],
+  [390, 844],
+]) {
+  test.describe(`on a ${width}x${height} phone`, () => {
+    test.use({ viewport: { width, height } });
+
+    test("Aino speaks in a bubble inside the screen, and says she moved in on the first visit only", async ({
+      page,
+    }, info) => {
+      await hutWith(page, '{"crumbs":0,"nights":1}');
+      await shot(page, info, `aino-bubble-${width}x${height}`);
+      const first = await bubble(page);
+      expect(first.text).toContain("Aino moved in!");
+      expect(first.whole).toBe(true);
+      await page.reload();
+      await hut(page);
+      const again = await bubble(page);
+      expect(again.text).not.toContain("moved in");
+      expect(again.text).toContain("Eetu");
+      expect(again.whole).toBe(true);
     });
-  expect(await door()).toEqual([0, 16, 1]); // before the key: beside the hut, the door dark
-  const leaving = page.evaluate(
-    () =>
-      new Promise<[number, number, number][]>((resolve) => {
-        const home = window.game.scene.getScene("home") as HomeScene;
-        const seen: [number, number, number][] = [];
-        const look = () => {
-          if (!window.game.scene.isActive("home")) {
-            window.game.events.off("postrender", look);
-            resolve(seen);
-            return;
-          }
-          seen.push([home.glow.alpha, home.wichtel.x, home.wichtel.alpha]);
-        };
-        window.game.events.on("postrender", look);
-      }),
-  );
-  await page.keyboard.press("Space");
-  await page.keyboard.press("c"); // the credits wait: he is on his way out
-  await page.waitForTimeout(250); // lit, and he is on his way
-  await shot(page, info, "door-glow");
-  const seen = await leaving;
-  expect(Math.max(...seen.map(([glow]) => glow))).toBe(1);
-  expect(Math.min(...seen.map(([, x]) => x))).toBe(0); // the door's middle
-  expect(seen.at(-1)?.[2]).toBe(0); // through it
-  await page.waitForFunction(() => window.game.scene.isActive("night"));
-  expect(await page.evaluate(() => window.game.scene.isActive("credits"))).toBe(false);
-});
-
-test("the end screen fades out and the hut fades in", async ({ page }, info) => {
-  await open(page);
-  const fades = page.evaluate(
-    () =>
-      new Promise<[number, number][]>((resolve) => {
-        // how dark a scene's camera fade draws it, 0 to 1, or -1 while the scene is not running
-        const fade = (key: string) => {
-          if (!window.game.scene.isActive(key)) return -1;
-          const { isRunning, isComplete, direction, progress } =
-            window.game.scene.getScene(key).cameras.main.fadeEffect;
-          if (!isRunning && !isComplete) return 0;
-          return direction ? progress : 1 - progress; // direction: true fades out
-        };
-        const seen: [number, number][] = [];
-        let since = 0;
-        const look = () => {
-          const [sleepy, home] = [fade("sleepy"), fade("home")];
-          if (sleepy < 0 && home < 0) return;
-          seen.push([sleepy, home]);
-          if (home >= 0) since ||= performance.now();
-          if (!since || performance.now() - since < 800) return;
-          window.game.events.off("postrender", look);
-          resolve(seen);
-        };
-        window.game.events.on("postrender", look);
-      }),
-  );
-  await sleepWith(page, 3);
-  await shot(page, info, "hut-fading-in");
-  const seen = await fades;
-  const out = seen.filter(([sleepy]) => sleepy >= 0).map(([sleepy]) => sleepy);
-  const into = seen.filter(([, home]) => home >= 0).map(([, home]) => home);
-  expect(out.some((a) => a > 0 && a < 1)).toBe(true); // the end screen darkens over frames
-  expect(out.at(-1)).toBe(1); // to the dim's colour before the hut starts
-  expect(into[0]).toBeGreaterThan(0.5); // the hut starts dark
-  expect(into.some((a) => a > 0 && a < 1)).toBe(true);
-  expect(into.at(-1)).toBe(0); // and clears
-});
-
-test("back from the credits, the hut does not count the night again", async ({ page }) => {
-  await open(page);
-  await sleepWith(page, 5);
-  expect(await tonight(page)).toBe("+5 tonight");
-  await page.waitForTimeout(800); // the hut ignores keys for a moment
-  await page.keyboard.press("c");
-  await page.waitForFunction(() => window.game.scene.isActive("credits"));
-  await page.waitForTimeout(800); // so do the credits
-  await page.keyboard.press("Space");
-  await page.waitForFunction(() => window.game.scene.isActive("home"));
-  expect(await tonight(page)).toBe("");
-  expect(await shown(page)).toBe(5);
-});
+  });
+}

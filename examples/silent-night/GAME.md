@@ -212,7 +212,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       grumpy he still was. Done when: screenshots show each effect and the probe passes. Habit: The agent checks its own work.
       Every test was green while the screenshots showed a Wichtel stuck half-transparent through the win and faces lost under a tint,
       and the roaster's played night caught what staged shots could not: the General telegraphing behind his own name.
-- [ ] 15d. Juice in the hut: from quest 10's roast, "+N tonight" above the total, which counts up, a door
+- [x] 15d. Juice in the hut: from quest 10's roast, "+N tonight" above the total, which counts up, a door
       that glows in candle yellow with the Wichtel stepping through it, and a fade between the end
       screens and the hut. From quest 11's: a buy pops its card, flashes candle yellow and sends crumbs
       from the counter, a refused buy shakes its card, and the night after a buy shows the owned perks

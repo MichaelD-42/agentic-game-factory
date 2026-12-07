@@ -1,20 +1,22 @@
 import { PERKS, perks, type Perk, type Stash } from "./perks";
 
-const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights }
+const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met }
 
 const whole = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 
 /** A saved stash; anything missing, corrupt or impossible reads as 0 crumbs or nights, or a perk not bought. */
 export function parse(raw: string | null): Stash {
-  const stash = { crumbs: 0, perks: perks(), nights: 0 };
+  const stash = { crumbs: 0, perks: perks(), nights: 0, met: 0 };
   try {
     const saved = JSON.parse(raw ?? "") as {
       crumbs?: unknown;
       perks?: Partial<Record<Perk, unknown>>;
       nights?: unknown;
+      met?: unknown;
     };
     if (whole(saved.crumbs)) stash.crumbs = saved.crumbs;
     if (whole(saved.nights)) stash.nights = saved.nights;
+    if (whole(saved.met)) stash.met = saved.met;
     for (const k of Object.keys(PERKS) as Perk[]) {
       const tier = saved.perks?.[k];
       if (whole(tier) && tier <= PERKS[k].length) stash.perks[k] = tier;
