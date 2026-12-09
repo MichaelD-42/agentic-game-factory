@@ -4,6 +4,7 @@ import { MAX } from "./horde";
 import { play, skilled, type Bot } from "./bot";
 import { GIFTS } from "./gifts";
 import { COCOA, night, type Night } from "./night";
+import { perks } from "../home/perks";
 
 const END = 300; // s: the night a dodging player must reach
 const LONG = 600; // s: long enough to win or fall asleep
@@ -86,5 +87,64 @@ describe("a skilled player who takes new gifts first", () => {
   test("falls asleep on at most one night in three", () => {
     expect(nights).toHaveLength(20);
     expect(nights.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
+  });
+});
+
+// Night 2, the village, with Aino freed by night 1 and no perks: it must pass night 1's bars.
+describe("night 2", () => {
+  const village = (seed: number, ring: number) => night(seed, ring, perks(), 1, 1);
+  describe.each(RINGS)("on ring %i", (ring) => {
+    test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
+      expect(play(village(seed, ring), still, END).clock).toBeLessThan(180);
+    });
+    test.each(SEEDS)("dodging, seed %i, is awake at 5:00", (seed) => {
+      expect(play(village(seed, ring), dodge, END).asleep).toBe(false);
+    });
+  });
+  const nights: Night[] = [];
+  const fights: number[] = []; // s from the Choirmaster waking to his smile
+  const gifted: Night[] = [];
+  const belled: Night[] = [];
+  test.each(RINGS.flatMap((ring) => Array.from({ length: 40 }, (_, i) => [ring, i + 1])))(
+    "a skilled player on ring %i, seed %i, plays the night",
+    (ring, seed) => {
+      const bot = skilled();
+      let woke = 0;
+      const n = play(
+        village(seed, ring),
+        (m) => {
+          if (m.general.slot >= 0) woke ||= m.clock;
+          return bot(m);
+        },
+        LONG,
+      );
+      nights.push(n);
+      if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
+      if (seed > 10) return;
+      gifted.push(play(village(seed, ring), skilled(), LONG, GIFTS));
+      belled.push(play(night(seed, ring, perks(), 2, 1), skilled(), LONG, ["bells"])); // a replay, Eetu freed
+    },
+  );
+  test("a skilled player loses cocoa on most nights and falls asleep on 20 % to 50 %", () => {
+    expect(nights).toHaveLength(80);
+    expect(nights.filter((n) => n.cocoa < COCOA).length).toBeGreaterThan(40);
+    const asleep = nights.filter((n) => n.asleep).length;
+    expect(asleep).toBeGreaterThanOrEqual(16);
+    expect(asleep).toBeLessThanOrEqual(40);
+  });
+  test("a skilled player calms the Choirmaster in 20 to 40 s", () => {
+    const median = fights.sort((a, b) => a - b)[Math.floor(fights.length / 2)];
+    expect(median).toBeGreaterThanOrEqual(20);
+    expect(median).toBeLessThanOrEqual(40);
+  });
+  test("a skilled player who takes new gifts first falls asleep on at most one night in three", () => {
+    expect(gifted).toHaveLength(20);
+    expect(gifted.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
+  });
+  // Eetu's gift must hold its own against the cookie cards, or its card is a trap.
+  test("with Eetu freed, a skilled player who takes the jingle bells whenever offered falls asleep on at most one night in three", () => {
+    expect(belled).toHaveLength(20);
+    expect(belled.filter((n) => n.tiers.bells > 0).length).toBeGreaterThanOrEqual(18); // all but a night that ends before they are offered
+    expect(belled.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
   });
 });

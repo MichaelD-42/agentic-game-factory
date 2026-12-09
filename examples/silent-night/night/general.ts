@@ -9,6 +9,23 @@ export const CHARGE = 0.6; // s he dashes along that aim: 96 px, so he ends with
 export const DASH = 160; // px/s: faster than the Wichtel walks, so the telegraph is the warning to step aside
 export const OPEN = 2; // s he stands dizzy after a charge, harmless to touch
 
+/** Notes in flight: a fixed pool in typed arrays, so a step allocates nothing. */
+export class Notes {
+  readonly x: Float32Array;
+  readonly y: Float32Array;
+  readonly vx: Float32Array;
+  readonly vy: Float32Array;
+  readonly life: Float32Array; // s left in the air; 0 is a free slot
+  constructor(size: number) {
+    this.x = new Float32Array(size);
+    this.y = new Float32Array(size);
+    this.vx = new Float32Array(size);
+    this.vy = new Float32Array(size);
+    this.life = new Float32Array(size);
+  }
+}
+
+/** A boss's stances; "charge" is his attack, the only one that costs cocoa. */
 export type Stance = "asleep" | "march" | "telegraph" | "charge" | "open";
 const NEXT: Record<"telegraph" | "charge" | "open", [Stance, number]> = {
   telegraph: ["charge", CHARGE],
@@ -16,17 +33,36 @@ const NEXT: Record<"telegraph" | "charge" | "open", [Stance, number]> = {
   open: ["march", 0],
 }; // each timed stance's successor and its length
 
-/** The Grumpy General: one slot of the horde, so every gift aims at him; this moves him through his fixed pattern. */
+/** The Grumpy General: one slot of the horde, so every gift aims at him; this moves him through his fixed pattern.
+ * Every night's boss is one, with its own pace, reach and attack. */
 export class General {
+  readonly name: string = "Grumpy General"; // on his bar and in the shout as he wakes
+  readonly called: string = "General"; // on the end screens: "the General smiles"
+  readonly art: string = "general"; // his textures' key prefix
+  protected readonly pace: number = MARCH; // px/s he marches in
+  protected readonly near: number = NEAR; // px from the Wichtel he telegraphs
   slot = -1; // his horde slot once awake
   state: Stance = "asleep";
   time = 0; // s left in this state
-  aimX = 0; // the charge's line: on the Wichtel until he starts to run
+  aimX = 0; // the attack's line: on the Wichtel until it starts
   aimY = 0;
+  hitX = 0; // where the last thing `strike` landed came from, so the bump shoves the Wichtel away from it
+  hitY = 0;
+  readonly notes = new Notes(0); // what he sends flying; the General sends nothing
 
   /** Only a charging General costs cocoa; every other grump always does. */
   bumps(i: number) {
     return i !== this.slot || this.state === "charge";
+  }
+
+  /** Whether his body will cost cocoa now or once his telegraph ends, so a player steps aside. */
+  threatens() {
+    return this.state === "telegraph" || this.state === "charge";
+  }
+
+  /** Whether something he sent off, apart from himself, reaches the Wichtel now; the General sends nothing. */
+  strike(_w: Wichtel, _body: number) {
+    return false;
   }
 
   /** Pacified: the night is won. */
@@ -46,23 +82,30 @@ export class General {
       this.aimY = dy / d;
     }
     if (this.state === "march") {
-      horde.x[i] += (dx / d) * MARCH * dt;
-      horde.y[i] += (dy / d) * MARCH * dt;
-      if (Math.hypot(dx, dy * FLAT) >= NEAR) return;
+      horde.x[i] += (dx / d) * this.pace * dt;
+      horde.y[i] += (dy / d) * this.pace * dt;
+      if (Math.hypot(dx, dy * FLAT) >= this.near) return;
       this.state = "telegraph";
       this.time = TELEGRAPH;
       return;
     }
-    if (this.state === "charge") {
-      horde.x[i] += this.aimX * DASH * dt;
-      horde.y[i] += this.aimY * DASH * dt;
-    }
+    if (this.state === "charge") this.charge(horde, dt);
     this.time -= dt;
     if (this.time > 1e-6) return; // summed 1/60 steps land a hair off zero
     const [next, time] = NEXT[this.state];
     this.state = next;
     this.time = time;
+    if (next === "charge") this.attack(horde);
   }
+
+  /** One step of his attack: the General dashes along his aim. */
+  protected charge(horde: Horde, dt: number) {
+    horde.x[this.slot] += this.aimX * DASH * dt;
+    horde.y[this.slot] += this.aimY * DASH * dt;
+  }
+
+  /** What his attack starts with; the General just runs. */
+  protected attack(_horde: Horde) {}
 
   /** He appears on the ring and starts marching in. */
   wake(w: Wichtel, horde: Horde, ring: number, rand: Random) {

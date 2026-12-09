@@ -91,6 +91,11 @@ export function huts(): [string, string[]][] {
     ["smoke", SMOKE],
     ["arrow", ARROW],
     ["arrow-diag", ARROW_DIAG],
+    // a village cottage: red walls, so it never reads as a brown hut to deliver to, its windows dark
+    [
+      "cottage",
+      HUT.map((row, y) => (y < 15 ? row : row.replace(/t/g, "r").replace(/T/g, "R").replace(/y/g, "p"))),
+    ],
     ["house", HOUSE],
     ["sleigh", SLEIGH],
     ["sleigh-empty", SLEIGH.map((row) => row.slice(0, 17) + ".......")], // the wreck once its gift is taken

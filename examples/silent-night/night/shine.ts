@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { auraReach } from "./glitter";
 import { FLIGHT } from "./snowball";
+import { CHIMES } from "./bells";
 import type { Night } from "./night";
 
 const OUTER = 18; // sparkles on the aura's edge, where it calms
@@ -15,13 +16,15 @@ const LOB = 28; // px a snowball rises at the top of its arc
 const TRAIL = 60; // dots a second the flying cane leaves behind
 const SNOW = 24; // flakes the snowball bursts into
 const BURST_FOR = 0.3; // s the hug's burst ring shows, fading
+const CHIME_FOR = 0.4; // s the bells' ring shows, growing out to its reach and fading
 
-/** Draws the glitter aura, the candy cane and the snowball hug: images made once, moved every frame. */
+/** Draws the glitter aura, the candy cane, the snowball hug and the jingle bells: images made once, moved every frame. */
 export class Shine {
   private readonly glints: Phaser.GameObjects.Image[] = [];
   private readonly cane: Phaser.GameObjects.Image;
   private readonly snowball: Phaser.GameObjects.Image;
   private readonly burst: Phaser.GameObjects.Image;
+  private readonly chime: Phaser.GameObjects.Image;
   private readonly landing: Phaser.GameObjects.Image; // the flying snowball's shadow on the snow
   private readonly trail: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly snow: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -33,6 +36,7 @@ export class Shine {
     this.cane = scene.add.image(0, 0, "cane").setVisible(false);
     this.snowball = scene.add.image(0, 0, "snowball").setVisible(false);
     this.burst = scene.add.image(0, 0, "burst").setVisible(false);
+    this.chime = scene.add.image(0, 0, CHIMES[0]).setVisible(false);
     this.landing = scene.add
       .image(0, 0, "shadow")
       .setAlpha(0.6)
@@ -77,6 +81,7 @@ export class Shine {
         .setDepth(gy + MIDDLE - top);
     }
     this.hug(n, top);
+    this.ring(n, x, y);
     const flying = n.cane.out >= 0 && !n.asleep && !n.won; // a stopped night leaves no cane hanging in the air
     this.cane.setVisible(flying);
     if (!flying) return;
@@ -89,6 +94,20 @@ export class Shine {
     const dot = Math.floor(time * TRAIL); // by time, so a fast display draws no thicker trail
     if (dot !== this.dot) this.trail.emitParticleAt(this.cane.x, this.cane.y);
     this.dot = dot;
+  }
+
+  /** The bells' ring grows out to its reach around him and fades. */
+  private ring(n: Night, x: number, y: number) {
+    const t = n.bells.since / CHIME_FOR;
+    const ringing = t < 1 && !n.asleep && !n.won;
+    this.chime.setVisible(ringing);
+    if (ringing)
+      this.chime
+        .setTexture(CHIMES[n.tiers.bells - 1])
+        .setPosition(x, y - MIDDLE)
+        .setScale(0.5 + t / 2)
+        .setAlpha(1 - t)
+        .setDepth(1e5 - 6);
   }
 
   /** A lobbed snowball arcs from where it was thrown to where it lands, then its burst ring fades there. */

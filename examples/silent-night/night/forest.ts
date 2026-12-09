@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import type { Chimney } from "./chimneys";
 import type { Night } from "./night";
 import { BUSH_KEYS, PROPS, TREES } from "./woods";
+import { LANE, LANES, TILE } from "./snow";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
@@ -19,6 +20,9 @@ const TALL = 52; // px in front of it: the tallest fir and a little snow
 const SMALL = TREES.filter((key) => !/^fir-[a-z]+$/.test(key)); // lone trees: mid firs and saplings
 const ROOM = 46; // px around the General every tree fades within, so none hides him or his "!"
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
+const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
+const COTTAGE = 28; // px a cottage stands tall
+const STREET = 96; // px between two cottages along a lane, give or take a third
 
 export class Forest {
   private readonly snow: Phaser.GameObjects.TileSprite;
@@ -26,13 +30,20 @@ export class Forest {
   private readonly tall: boolean[] = []; // firs and saplings, not the bushes, logs and stumps that hide no one
   private readonly baseX: number[] = [];
   private readonly baseY: number[] = [];
+  private readonly period: number;
 
-  constructor(scene: Phaser.Scene, startX: number, startY: number) {
-    this.snow = scene.add.tileSprite(0, 0, 1, 1, "snow").setOrigin(0).setScrollFactor(0).setDepth(-1e6);
+  /** Night 1's woods, or with `village` night 2's: cottages along snowy lanes, a few firs between. */
+  constructor(scene: Phaser.Scene, startX: number, startY: number, village = false) {
+    this.period = village ? VILLAGE : PERIOD_W;
+    this.snow = scene.add
+      .tileSprite(0, 0, 1, 1, village ? "lanes" : "snow")
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(-1e6);
     const random = new Phaser.Math.RandomDataGenerator(["forest"]);
     const plant = (x: number, y: number, key: string) => {
       if (Math.hypot(x - startX, y - startY) < CLEARING) return;
-      this.tall.push(TREES.includes(key));
+      this.tall.push(TREES.includes(key) || key === "cottage");
       this.baseX.push(x);
       this.baseY.push(y);
       this.trees.push(
@@ -42,6 +53,10 @@ export class Forest {
           .setFlipX(random.frac() < 0.5),
       );
     };
+    if (village) {
+      this.village(plant, random);
+      return;
+    }
     for (let t = 0; t < THICKETS; t++) {
       const cx = random.between(0, PERIOD_W - 1);
       const cy = random.between(0, PERIOD_H - 1);
@@ -58,6 +73,20 @@ export class Forest {
     }
   }
 
+  /** Cottages along both banks of every lane, firs and props in the yards between. */
+  private village(
+    plant: (x: number, y: number, key: string) => void,
+    random: Phaser.Math.RandomDataGenerator,
+  ) {
+    const tiles = VILLAGE / TILE;
+    for (let t = 0; t < tiles * tiles; t++)
+      street(plant, random, (t % tiles) * TILE, Math.floor(t / tiles) * TILE);
+    for (let i = 0; i < LONERS; i++)
+      plant(random.between(0, VILLAGE - 1), random.between(0, VILLAGE - 1), random.pick(TREES));
+    for (let i = 0; i < SCATTERED; i++)
+      plant(random.between(0, VILLAGE - 1), random.between(0, VILLAGE - 1), random.pick(PROPS));
+  }
+
   /**
    * Moves the snow and every tree to the camera's view, depth by screen y so the Wichtel walks behind
    * trees; a tree in front of him at (wx, wy) turns see-through.
@@ -69,8 +98,8 @@ export class Forest {
     const left = cam.scrollX - MARGIN;
     const top = cam.scrollY - MARGIN;
     for (let i = 0; i < this.trees.length; i++) {
-      const x = left + wrap(this.baseX[i] - left, PERIOD_W);
-      const y = top + wrap(this.baseY[i] - top, PERIOD_H);
+      const x = left + wrap(this.baseX[i] - left, this.period);
+      const y = top + wrap(this.baseY[i] - top, this.period);
       const tree = this.trees[i];
       const covers = y > wy && y - tree.height < wy - 4 && Math.abs(x - wx) < tree.width * 0.35 + 4;
       tree
@@ -79,6 +108,24 @@ export class Forest {
         .setVisible(!inTheWay(n.chimney, x, y))
         .setAlpha((covers ? SEE_THROUGH : 1) * (this.tall[i] ? room(n, x, y) : 1));
     }
+  }
+}
+
+/** One lanes tile's cottages, its corner at (left, top): along both banks of the lane across, and beside the lane down. */
+function street(
+  plant: (x: number, y: number, key: string) => void,
+  random: Phaser.Math.RandomDataGenerator,
+  left: number,
+  top: number,
+) {
+  const [across, down] = LANES;
+  for (let along = 16; along < TILE; along += STREET * (2 / 3 + (2 / 3) * random.frac())) {
+    if (Math.abs(along - down - LANE / 2) > 40) {
+      plant(left + along, top + across - 2, "cottage"); // its door on the lane
+      if (random.frac() < 0.7) plant(left + along + 8, top + across + LANE + COTTAGE + 2, "cottage"); // its back to it
+    }
+    if (Math.abs(along - across - LANE / 2) > 40 && random.frac() < 0.6)
+      plant(left + down + (random.frac() < 0.5 ? -20 : LANE + 20), top + along, "cottage");
   }
 }
 

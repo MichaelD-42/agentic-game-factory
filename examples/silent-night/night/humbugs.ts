@@ -46,6 +46,31 @@ const SMILE: Record<number, string> = { 3: "khhkhhhkhk", 4: "hhkhkhkhkh", 6: "hh
 
 export const LOOKS = FACES.length * WEAR.length;
 
+/** A caroler: a Humbug in a green bobble hat and a striped scarf, singing; its two frames open and round the mouth. */
+const CAROLER = { 0: "....kwwk....", 1: "..kffffffk..", 2: ".kwwwwwwwwk.", 9: "..krwrwrwk.." };
+const SINGING: Record<number, string>[] = [
+  { 6: "khhhhkkkhhHk", 7: "khhhkRRRkhHk", 8: ".khhhkkkhhk." },
+  { 6: "khhhhhkkhhHk", 7: "khhhhkRRkhHk", 8: ".khhhhkkhHk." },
+];
+
+/** Every caroler in both frames, grumpy and calmed, by its step of toughness: `caroler-<step>-<frame>`, and `-calm`. */
+export function carolers(): [string, string[]][] {
+  const sprites: [string, string[]][] = [];
+  TOUGH.forEach(([fur, shade, scowl], step) =>
+    SINGING.forEach((mouth, frame) => {
+      const grumpy = BODY.map((row, y) => CAROLER[y as keyof typeof CAROLER] ?? mouth[y] ?? scowl[y] ?? row);
+      const calm = BODY.map(
+        (row, y) => CAROLER[y as keyof typeof CAROLER] ?? (SMILE[y] ? row[0] + SMILE[y] + row[11] : row),
+      );
+      const tint = (rows: string[], a: string, b: string) =>
+        rows.map((row) => row.replace(/h/g, a).replace(/H/g, b));
+      sprites.push([`caroler-${step}-${frame}`, [...tint(grumpy, fur, shade), ...WADDLE[frame]]]);
+      sprites.push([`caroler-${step}-${frame}-calm`, [...tint(calm, "z", "Z"), ...WADDLE[frame]]]);
+    }),
+  );
+  return sprites;
+}
+
 /** Every Humbug look in both waddle frames, grumpy and calmed, as [texture key, rows]:
  * `humbug-<look>-<step of toughness>-<frame>` and, pink and smiling, the same with `-calm`. */
 export function humbugs(): [string, string[]][] {

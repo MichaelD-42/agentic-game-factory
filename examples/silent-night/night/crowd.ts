@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { GENERAL, MAX, NUTCRACKER, type Horde } from "./horde";
+import { CAROLER, GENERAL, MAX, NUTCRACKER, STOP, type Horde } from "./horde";
 import type { Juice } from "./juice";
 import type { General } from "./general";
 import type { Night } from "./night";
@@ -15,15 +15,18 @@ const STEP = 9; // grump points per step of a Humbug's toughness: a minute or tw
 const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
   Array.from({ length: STEPS }, (_, step) => looks(`humbug-${look}-${step}`)),
 );
-const MARCHING = ["grumpy", "blink", "chomp"].map((face) =>
-  [0, 1, 2].map((legs) => `general-${face}-${legs}`),
-);
+const CAROLERS = Array.from({ length: STEPS }, (_, step) => looks(`caroler-${step}`));
+const MARCHING = ["grumpy", "blink", "chomp"].map((face) => [0, 1, 2].map((legs) => `${face}-${legs}`));
 const LEGS = [1, 0, 2, 0]; // his march: left boot up, down, right up, down
 const MOODS = [0, 0, 0, 0, 1, 0, 0, 2, 0, 2, 0, 0, 0, 0, 1, 2]; // the face he makes every quarter second: grumpy, a blink, a snap of the jaw
-const STOMPS = ["general-chomp-1", "general-grumpy-0", "general-chomp-2", "general-grumpy-0"]; // he telegraphs
-const LEANING = ["general-lean-0", "general-lean-1"];
-const REELING = ["general-dizzy-0", "general-dizzy-1"];
-const WAVES = ["calm-0", "calm-0", "calm-1", "calm-2", "calm-1", "calm-2"].map((pose) => `general-${pose}`);
+// A boss's frames, after its art's key prefix (`general.art`): each night's boss bakes all of them.
+const WARNING = ["warn-0", "warn-1", "warn-2", "warn-3"]; // he telegraphs
+const LEANING = ["lean-0", "lean-1"];
+const REELING = ["dizzy-0", "dizzy-1"];
+const WAVES = ["calm-0", "calm-0", "calm-1", "calm-2", "calm-1", "calm-2"];
+const KEYS = new Map<string, Map<string, string>>(); // `${art}-${frame}`, made once per art, so drawing allocates no string
+const SING_Y = 22; // px above a singer's feet its note floats
+const BOB = 3; // px the note bobs
 const BLINK = 0.1; // s per red blink while the General telegraphs
 const GLITTER = 10; // sparks a calmed grump bursts into
 const BOSS_GLITTER = 60;
@@ -33,6 +36,8 @@ export class Crowd {
   private readonly images: Phaser.GameObjects.Image[] = [];
   private readonly shadows: Phaser.GameObjects.Image[] = [];
   private readonly bars: Phaser.GameObjects.Image[] = [];
+  private readonly songs: Phaser.GameObjects.Image[] = []; // a singing caroler's song ring on the snow
+  private readonly notes: Phaser.GameObjects.Image[] = []; // and the note over its head
   private readonly smiled = new Uint8Array(MAX); // slots whose calming has burst
   private readonly juice: Juice;
 
@@ -47,6 +52,14 @@ export class Crowd {
       );
       this.images.push(scene.add.image(0, 0, "humbug-0-0-0").setOrigin(0.5, 1));
       this.bars.push(scene.add.image(0, 0, "bar-1").setVisible(false));
+      this.songs.push(
+        scene.add
+          .image(0, 0, "song")
+          .setAlpha(0.5)
+          .setDepth(-1e5 + 2)
+          .setVisible(false),
+      );
+      this.notes.push(scene.add.image(0, 0, "note").setVisible(false));
     }
   }
 
@@ -61,6 +74,7 @@ export class Crowd {
       image.setVisible(horde.alive[i] === 1);
       this.shadows[i].setVisible(horde.alive[i] === 1);
       bar.setVisible(hurt);
+      this.sing(n, i, time, top);
       if (!horde.alive[i]) continue;
       const x = Math.round(horde.x[i]);
       const y = Math.round(horde.y[i]);
@@ -82,6 +96,20 @@ export class Crowd {
     }
   }
 
+  /** A singing caroler's song ring round its feet and a note bobbing over its head. */
+  private sing(n: Night, i: number, time: number, top: number) {
+    const on = singing(n, i);
+    this.songs[i].setVisible(on);
+    this.notes[i].setVisible(on);
+    if (!on) return;
+    const x = Math.round(n.horde.x[i]);
+    const y = Math.round(n.horde.y[i]);
+    this.songs[i].setPosition(x, y);
+    this.notes[i]
+      .setPosition(x + 4, y - SING_Y - Math.round(Math.abs(Math.sin(time * 4 + i)) * BOB))
+      .setDepth(y - top + 0.5);
+  }
+
   /** Glitter from slot i's middle, once as it calms. */
   private smile(i: number, calm: boolean, boss: boolean) {
     const image = this.images[i];
@@ -93,8 +121,26 @@ export class Crowd {
 
 /** Slot i's look this frame: its own waddle by how tough it is, a nutcracker's march, or the General's stance. */
 function texture({ horde, general }: Night, i: number, frame: number, calm: boolean, time: number) {
-  if (horde.kind[i] === GENERAL) return look(general, time, calm);
+  if (horde.kind[i] === GENERAL) return key(general.art, look(general, time, calm));
+  if (horde.kind[i] === CAROLER)
+    return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
   return (horde.kind[i] === NUTCRACKER ? soldier(horde, i) : humbug(horde, i))[frame + (calm ? 2 : 0)];
+}
+
+/** Whether slot i is a grumpy caroler standing to sing, its song ring slowing the Wichtel inside it. */
+function singing({ horde, wichtel: w }: Night, i: number) {
+  return (
+    horde.kind[i] === CAROLER && horde.grumpy(i) && Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) <= STOP + 1
+  );
+}
+
+/** The texture key of a boss's frame. */
+function key(art: string, frame: string) {
+  let frames = KEYS.get(art);
+  if (!frames) KEYS.set(art, (frames = new Map<string, string>()));
+  let k = frames.get(frame);
+  if (!k) frames.set(frame, (k = `${art}-${frame}`));
+  return k;
 }
 
 function soldier(horde: Horde, i: number) {
@@ -121,7 +167,7 @@ function look(general: General, time: number, calm: boolean) {
   if (calm) return cycle(WAVES, time, 0.25);
   if (general.state === "open") return cycle(REELING, time, 0.3);
   if (general.state === "charge") return cycle(LEANING, time, 0.08);
-  if (general.state === "telegraph") return cycle(STOMPS, time, 0.1);
+  if (general.state === "telegraph") return cycle(WARNING, time, 0.1);
   return MARCHING[cycle(MOODS, time, 0.25)][cycle(LEGS, time, 0.18)];
 }
 

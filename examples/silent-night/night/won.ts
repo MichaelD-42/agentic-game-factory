@@ -1,20 +1,20 @@
 import Phaser from "phaser";
 import { DEAF, endCard } from "./sleepy";
 
-/** Over the paused night: the General smiles, the night is won and an elf is freed; a new key or a tap opens the hut. */
+/** Over the paused night: the night's boss smiles, the night is won and an elf is freed; a new key or a tap opens the hut. */
 export class WonScene extends Phaser.Scene {
   constructor() {
     super("won");
   }
 
-  /** `freed`: the elf this win frees, if one is left; `tonight`: the crumbs the night kept, for the hut. */
-  create({ freed, tonight }: { freed?: string; tonight: number }) {
+  /** `freed`: the elf this win frees, if one is left; `boss`: what the end screens call the boss; `tonight`: the crumbs the night kept, for the hut. */
+  create({ freed, boss, tonight }: { freed?: string; boss: string; tonight: number }) {
     endCard(
       this,
       0.4, // light enough to see who is free
       [
         ["Silent night!", "#fde68a"],
-        [freed ? `Four gifts, and Elf ${freed} is free!` : "Four gifts, and the General smiles.", "#eef4f8"],
+        [freed ? `Four gifts, and Elf ${freed} is free!` : `Four gifts, and the ${boss} smiles.`, "#eef4f8"],
         ["A key or a tap: home", "#a9bcd6"],
       ],
       DEAF,

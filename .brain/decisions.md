@@ -46,3 +46,11 @@ Nights 2 to 4 each end on a boss of their own (the Choirmaster, the Frost Grump,
 ## 2026-12-07: Silent Night's night map is its own scene, and the night knows which night it plays
 
 The hut's door opens a `map` scene, which starts the night with `{ bought, played }`; a start without `played` (the story) plays the next unwon night. A win adds to `nights` and frees an elf only when `played` equals `nights` won, so `nights` stays a count and the save needs no migration. `BUILT` in `home/nights.ts` locks every night a quest has not built yet. Lost: Enter from the hut starting a night with one key; it now takes two.
+
+## 2026-12-08: Silent Night's village sends caroler groups where the woods march nutcracker rows
+
+The spec gives each night one new grump kind; groups of three carolers on night 1's row timer, rather than on top of the rows, keep night 2 to one new threat, and at most two groups sing at once, since more ringed the Wichtel in song (sim). Their boss, the Choirmaster, subclasses the General and changes only pace, reach and attack. Lost: nutcracker rows in the village.
+
+## 2026-12-08: Eetu's jingle bells ring 8 px wider a tier than the spec's flat 40 px
+
+At a flat 40 px the ring rarely reached grumps a dodging player keeps away, so the card was a trap: taking it whenever offered, the skilled bot slept on 27 of 40 replayed village nights against 17 picking at random. Growing 8 px a tier, as the aura does, brought that to 8 and kept 40 px at tier 1. Lost: the spec's fixed ring size.

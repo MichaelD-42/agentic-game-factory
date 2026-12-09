@@ -25,6 +25,33 @@ const AINO = [
   "...kkkk..kkkk...",
 ];
 
+// Eetu: a bell on his cap's tip, brown hair, a green tunic with a belt of bells and a bell in each hand.
+const EETU = [
+  "......kk........",
+  ".....kyyk.......",
+  "......kffk......",
+  "......kffk......",
+  ".....kfffk......",
+  ".....kffffk.....",
+  "....kffffffk....",
+  "...kffffffffk...",
+  "..kFFFFFFFFFFk..",
+  "..kqnnnnnnnnqk..",
+  "..kqnnknnknnqk..",
+  "..kqncnnnncnqk..",
+  "...knnnkknnnk...",
+  "...kknnnnnnkk...",
+  "..kffkkkkkkffk..",
+  ".kykfffffffkyk..",
+  "kyyykyykyykyyyk.",
+  ".kkkfffffffkkk..",
+  "...kbbk..kbbk...",
+  "...kkkk..kkkk...",
+];
+
+// The jingle bells' card and ring: a gold bell with a clapper.
+const BELL = ["...kk...", "..kyyk..", ".kyywyk.", ".kyywyk.", "kyyyyyyk", "kkkkkkkk", "...kk..."];
+
 const SNOWBALL = [
   "...kkkkk...",
   "..kwwwwwk..",
@@ -86,6 +113,8 @@ function trap() {
 export function elves(): [string, string[]][] {
   return [
     ["aino", AINO],
+    ["eetu", EETU],
+    ["bell", BELL],
     ["snowball", SNOWBALL],
     ["crown", CROWN],
     ["globe", globe()],

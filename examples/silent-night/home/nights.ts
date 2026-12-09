@@ -6,7 +6,7 @@ export const NIGHTS: [string, string][] = [
   ["Night 4", "The factory"],
   ["Night 5", "The castle"],
 ];
-const BUILT = 1; // the nights the game can play so far; each night's quest raises it
+const BUILT = 2; // the nights the game can play so far; each night's quest raises it
 
 /** Night k (0 for night 1) is open once the nights before it are won, and only if it is built. */
 export const open = (k: number, won: number) => k <= won && k < BUILT;

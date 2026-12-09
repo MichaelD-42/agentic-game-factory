@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { go, hut, open, win } from "./steps";
+import { go, hut, hutWith, open, shot, win } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 
@@ -20,4 +20,31 @@ test("the first won night frees Elf Aino: she stays in the hut across a reload, 
   ]);
   await go(page);
   expect(await pool(page)).toContain("hug");
+});
+
+test("winning night 2 frees Elf Eetu: he joins Aino in the hut, and his jingle bells join the pool", async ({
+  page,
+}, info) => {
+  await hutWith(page, '{"crumbs":5,"nights":1,"met":1}');
+  await go(page);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(1);
+  expect(await pool(page)).not.toContain("bells");
+  await win(page);
+  await page.reload(); // a won night is saved
+  await hut(page);
+  expect(await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).elves)).toEqual([
+    "Aino",
+    "Eetu",
+  ]);
+  await page.waitForTimeout(1500); // "Eetu moved in!" gives way to his lines
+  await shot(page, info, "hut-eetu");
+  await go(page);
+  expect(await pool(page)).toContain("bells");
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.offer.push("bells"); // a level-up offering his card: the scene opens the cards for any open offer
+  });
+  await page.waitForFunction(() => window.game.scene.isActive("cards"));
+  await page.waitForTimeout(400); // the cards fade in
+  await shot(page, info, "card-bells");
 });

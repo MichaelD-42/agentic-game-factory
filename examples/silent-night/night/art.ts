@@ -1,13 +1,16 @@
 import Phaser from "phaser";
 import { REACH } from "./chimneys";
-import { humbugs } from "./humbugs";
+import { carolers, humbugs } from "./humbugs";
 import { huts } from "./huts";
 import { signs } from "../home/signs";
 import { general } from "./generals";
+import { NOTE, choir } from "./choirs";
+import { SONG } from "./carolers";
 import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 import { elves } from "./elves";
 import { BURST } from "./snowball";
+import { CHIMES, bellsReach } from "./bells";
 import { flakes, glow, snow } from "./snow";
 import { toggles } from "./toggles";
 
@@ -197,8 +200,8 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "wichtel-bob", [...BOB_UP, ...LEGS.idle]);
   draw(scene, "wichtel-stride", [...BODY, ...LEGS.stride]);
   for (const [key, rows] of woods()) draw(scene, key, rows);
-  for (const [key, rows] of humbugs()) draw(scene, key, rows);
-  for (const [key, rows] of [...nutcrackers(), ...general(), ...elves(), ...toggles()])
+  for (const [key, rows] of [...humbugs(), ...carolers()]) draw(scene, key, rows);
+  for (const [key, rows] of [...nutcrackers(), ...general(), ...choir(), ...elves(), ...toggles()])
     draw(scene, key, rows);
   draw(scene, "mug", MUG);
   draw(
@@ -218,6 +221,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
     GLINT.map((row) => row.replace(/z/g, "w")),
   ); // white, so a burst tints it
   draw(scene, "star", STAR);
+  draw(scene, "note", NOTE);
   draw(scene, "mitten", MITTEN);
   draw(scene, "boot", BOOT);
   draw(scene, "card", CARD);
@@ -234,9 +238,12 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);
   ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
+  ring(scene, "song", SONG, false); // a singing caroler's song ring, where the Wichtel wades
+  CHIMES.forEach((key, tier) => ring(scene, key, bellsReach(tier + 1), false)); // the jingle bells' ring, as wide as it reaches at each tier
   draw(scene, "shadow", SHADOW);
   draw(scene, "shadow-big", BIG_SHADOW);
   snow(scene);
+  snow(scene, "lanes", true);
   flakes(scene);
   glow(scene);
 }

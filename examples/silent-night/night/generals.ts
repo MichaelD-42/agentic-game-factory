@@ -140,6 +140,10 @@ export function general(): [string, string[]][] {
   );
   return [
     ...march,
+    ["general-warn-0", pose("chomp", 1)], // he stomps before a charge
+    ["general-warn-1", pose("grumpy", 0)],
+    ["general-warn-2", pose("chomp", 2)],
+    ["general-warn-3", pose("grumpy", 0)],
     ["general-lean-0", lean(pose("chomp", 1), LEAN)],
     ["general-lean-1", lean(pose("chomp", 2), LEAN)],
     ["general-dizzy-0", lean(pose("dizzy", 0), -SWAY)],

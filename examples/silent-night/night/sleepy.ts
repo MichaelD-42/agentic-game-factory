@@ -9,7 +9,7 @@ export const DARK = [11, 17, 24] as const; // the dim's 0x0b1118, as a fade's re
 
 export const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
 
-type Sleeper = { x: number; y: number; facing: number; general: number; tonight: number };
+type Sleeper = { x: number; y: number; facing: number; general: number; boss: string; tonight: number };
 
 /** A screen's dim and its three or four lines, [text, colour]; with `home`, after `deaf` ms a fresh key or a tap fades the screen out, stops the night under it and starts the hut with `home` as its data. */
 export function endCard(
@@ -59,8 +59,8 @@ export class SleepyScene extends Phaser.Scene {
     super("sleepy");
   }
 
-  /** `general`: how grumpy the General still was, in percent; 0 before he woke. `tonight`: the crumbs the night kept, for the hut. */
-  create({ x, y, facing, general, tonight }: Sleeper) {
+  /** `general`: how grumpy the night's boss, called `boss`, still was, in percent; 0 before he woke. `tonight`: the crumbs the night kept, for the hut. */
+  create({ x, y, facing, general, boss, tonight }: Sleeper) {
     const { dim, text } = endCard(
       this,
       0.85,
@@ -68,7 +68,7 @@ export class SleepyScene extends Phaser.Scene {
         ["Too sleepy...", "#eef4f8"],
         ["An elf carries you home.", "#a9bcd6"],
         ...(general > 0
-          ? [[`The General was still ${general}% grumpy.`, "#a9bcd6"] as [string, string]]
+          ? [[`The ${boss} was still ${general}% grumpy.`, "#a9bcd6"] as [string, string]]
           : []),
         ["A key or a tap: home", "#6d84a8"],
       ],

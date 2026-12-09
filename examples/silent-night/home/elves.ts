@@ -15,4 +15,11 @@ export const ELVES: {
     lines: ["The King took Eetu to the village.", "Hug them with snowballs, I'll make more!"],
     gift: "hug",
   },
+  {
+    name: "Eetu",
+    sprite: "eetu",
+    home: [-47, 103], // beside Aino, in front of the fir: the door's frame stands right of her
+    lines: ["The King took Lumi to the frozen lake.", "Ring my bells, and grumps back off!"],
+    gift: "bells",
+  },
 ];

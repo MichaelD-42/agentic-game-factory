@@ -2,10 +2,13 @@ import { Horde, MARCH, NUTCRACKER, RADIUS, SPEED } from "./horde";
 import { ARC, Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES } from "./chimneys";
-import { General } from "./general";
-import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
+import type { General } from "./general";
+import { PLACES, type Place } from "./places";
+import { WAVES, humbug, wave, type Aim } from "./waves";
 import { UPGRADES, joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { Hug } from "./snowball";
+import { Bells } from "./bells";
+import { pace } from "./carolers";
 import { random, type Random } from "./random";
 import { SPEED as WALK, walk, wichtel, type Wichtel } from "./walk";
 import { PULL } from "./cookies";
@@ -54,6 +57,7 @@ export type Night = {
   aura: Aura;
   cane: Cane;
   hug: Hug;
+  bells: Bells;
   pool: readonly Upgrade[]; // upgrades this night may offer
   tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
   level: number;
@@ -63,10 +67,12 @@ export type Night = {
   cheer: number; // s left in which a delivery's shower holds back the cards
   general: General;
   won: boolean; // the General is pacified: the night is over
+  place: Place; // what sets this night apart: its boss and what its marches send
+  pace: number; // his speed's share this step: below 1 while he wades through a caroler's song
 };
 
-/** A fresh night with the hut's perks and the gifts of the elves `nights` won have freed; none for the tests and the balance sim. */
-export function night(seed: number, ring: number, perks: Perks = none(), nights = 0): Night {
+/** Night `played` (0 for night 1), fresh, with the hut's perks and the gifts of the elves `nights` won have freed; none for the tests and the balance sim. */
+export function night(seed: number, ring: number, perks: Perks = none(), nights = 0, played = 0): Night {
   const n: Night = {
     wichtel: wichtel(240, 135),
     horde: new Horde(),
@@ -95,6 +101,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     aura: new Aura(),
     cane: new Cane(),
     hug: new Hug(),
+    bells: new Bells(),
     pool: UPGRADES.filter((u) => !ELVES.slice(nights).some((elf) => elf.gift === u)),
     tiers: tiers(),
     level: 1,
@@ -102,8 +109,10 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     offer: [],
     chimney: new Chimney(),
     cheer: 0,
-    general: new General(),
+    general: PLACES[played].boss(),
     won: false,
+    place: PLACES[played],
+    pace: 1,
   };
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
@@ -120,7 +129,8 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   if (n.won) n.crumbs += n.dropped.sweep(w);
   if (n.asleep || n.won || n.offer.length > 0) return;
   n.clock += dt;
-  walk(w, mx, my, dt, n.speed);
+  n.pace = pace(w, horde);
+  walk(w, mx, my, dt, n.speed * n.pace);
   w.x += n.shoveX * dt;
   w.y += n.shoveY * dt;
   n.shoveX *= SETTLE;
@@ -132,6 +142,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.pacified += n.aura.step(w, horde, n.dropped, n.tiers.aura, dt);
   n.pacified += n.cane.step(w, horde, n.dropped, n.tiers.cane, dt);
   n.pacified += n.hug.step(w, horde, n.dropped, n.tiers.hug, dt);
+  n.pacified += n.bells.step(w, horde, n.dropped, n.tiers.bells, dt);
   const caught = n.dropped.step(w, dt, n.pull);
   n.crumbs += caught;
   n.joy += caught;
@@ -195,8 +206,7 @@ function spawn(n: Night, dt: number) {
   if (row.march === 0) return;
   n.marchIn -= dt;
   if (n.marchIn > 0) return;
-  aimRow(n.aim, w, n.rows++, n.wave, n.rand);
-  marchRow(horde, w, n.ring, n.aim, row.soldiers);
+  n.place.march(n, row.soldiers);
   n.marchIn += row.march;
 }
 
@@ -206,14 +216,17 @@ const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it 
 /** The first touch while not safe costs cocoa, shoves the Wichtel and clears the crowd; while safe, Humbugs just overlap him. */
 function bump(n: Night) {
   if (n.safe > 0) return;
-  const { horde, wichtel: w } = n;
+  const { horde, wichtel: w, general: g } = n;
   const i = hitter(n);
-  if (i < 0) return;
-  const d = dist(n, i);
-  n.shoveX = d > 0 ? ((w.x - horde.x[i]) / d) * SHOVE : -SHOVE; // away from the Humbug
-  n.shoveY = d > 0 ? ((w.y - horde.y[i]) / d) * SHOVE : 0;
+  const struck = i < 0 && g.strike(w, BODY);
+  if (i < 0 && !struck) return;
+  const x = struck ? g.hitX : horde.x[i];
+  const y = struck ? g.hitY : horde.y[i];
+  const d = Math.hypot(x - w.x, y - w.y);
+  n.shoveX = d > 0 ? ((w.x - x) / d) * SHOVE : -SHOVE; // away from the Humbug
+  n.shoveY = d > 0 ? ((w.y - y) / d) * SHOVE : 0;
   n.cocoa--;
-  n.bumper = i;
+  n.bumper = struck ? g.slot : i;
   n.safe = SAFE;
   if (n.cocoa === 0) n.asleep = true;
   clearCrowd(n);

@@ -1,0 +1,48 @@
+import { GENERAL, MAX, NUTCRACKER, type Horde } from "./horde";
+import { calmBy, type Crumbs } from "./cookies";
+import { TOP } from "./gifts";
+import type { Wichtel } from "./walk";
+
+const FIRST = 0.5; // s after the pick to the first ring, so a new gift shows at once
+const EVERY = 1.5; // s between rings
+export const REACH = 40; // px around the Wichtel a ring reaches at tier 1
+const REACH_TIER = 8; // px more per tier, as the aura's: at a flat 40 px, a player who took the bells whenever offered slept on 27 of 40 replayed village nights, with 8 px a tier on 8 (sim, 2026-12-08)
+const PUSH = 12; // px a ring pushes each grump in it back
+const POINTS = 4; // grump points a tier a ring takes from each grump in it
+
+export const CHIMES = Array.from({ length: TOP }, (_, k) => `chime-${k + 1}`); // the ring's texture by tier, made once
+
+/** The ring's reach at a tier. */
+export function bellsReach(tier: number) {
+  return REACH + (tier - 1) * REACH_TIER;
+}
+
+/** Eetu's jingle bells: every ring pushes the grumps near the Wichtel back and takes grump points off each. */
+export class Bells {
+  since = Infinity; // s since the last ring, for drawing it
+  private wait = FIRST;
+
+  step(w: Wichtel, horde: Horde, crumbs: Crumbs, tier: number, dt: number) {
+    if (tier === 0) return 0;
+    this.since += dt;
+    this.wait -= dt;
+    if (this.wait > 0) return 0;
+    this.wait += EVERY;
+    this.since = 0;
+    let calmed = 0;
+    for (let i = 0; i < MAX; i++) {
+      if (!horde.grumpy(i)) continue;
+      const dx = horde.x[i] - w.x;
+      const dy = horde.y[i] - w.y;
+      const d = Math.hypot(dx, dy);
+      if (d >= bellsReach(tier) + horde.radius(i)) continue;
+      if (horde.kind[i] !== GENERAL && horde.kind[i] !== NUTCRACKER) {
+        // a boss and a nutcracker row keep their line, as a bump never shoves them
+        horde.x[i] += d > 0 ? (dx / d) * PUSH : PUSH;
+        horde.y[i] += d > 0 ? (dy / d) * PUSH : 0;
+      }
+      calmed += calmBy(horde, crumbs, i, POINTS * tier);
+    }
+    return calmed;
+  }
+}

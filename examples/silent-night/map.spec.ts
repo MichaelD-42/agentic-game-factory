@@ -28,7 +28,10 @@ test("won night 1 replays for crumbs, and its win frees no elf and leaves the ni
 }) => {
   await hutWith(page, '{"crumbs":10,"nights":1,"met":1}');
   await door(page);
-  expect(await map(page)).toEqual({ chosen: 0, open: [true, false, false, false, false] });
+  expect(await map(page)).toEqual({ chosen: 1, open: [true, true, false, false, false] });
+  await page.waitForTimeout(400); // the map fades in
+  await page.keyboard.press("ArrowLeft");
+  expect((await map(page)).chosen).toBe(0);
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.game.scene.isActive("night") && !window.game.scene.isActive("map"));
   await page.evaluate(() => {
@@ -51,12 +54,24 @@ test("won night 1 replays for crumbs, and its win frees no elf and leaves the ni
   expect(said).not.toContain("free");
 });
 
+test("one won night opens night 2, the village, and chooses it, and night 3 stays locked", async ({
+  page,
+}, info) => {
+  await hutWith(page, '{"crumbs":5,"nights":1,"met":1}');
+  await door(page);
+  expect(await map(page)).toEqual({ chosen: 1, open: [true, true, false, false, false] });
+  await page.waitForTimeout(400); // the map fades in
+  await page.keyboard.press("ArrowRight"); // night 3 is locked: it cannot be chosen
+  expect((await map(page)).chosen).toBe(1);
+  await shot(page, info, "night-map-village");
+});
+
 test("every sign of a night not built yet stays locked, whatever the save says", async ({ page }, info) => {
   await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
   await door(page);
-  expect(await map(page)).toEqual({ chosen: 0, open: [true, false, false, false, false] });
+  expect(await map(page)).toEqual({ chosen: 1, open: [true, true, false, false, false] });
   await page.waitForTimeout(400); // the map fades in
   await page.keyboard.press("ArrowRight"); // a locked sign cannot be chosen
-  expect((await map(page)).chosen).toBe(0);
+  expect((await map(page)).chosen).toBe(1);
   await shot(page, info, "night-map-locked");
 });

@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-09: In Silent Night night 2 is playable: the village, with caroler groups that sing and slow the Wichtel (at most two groups at once), the Choirmaster boss who conducts fans of notes and calls three carolers to his side, and Elf Eetu, freed by winning it, whose jingle bells push grumps back.
 - 2026-12-07: In Silent Night the hut's door opens a night map of five signs on the road to Santa: won nights and the next built one are open, the rest locked; it starts on the next unwon night, and a won night replays for crumbs without counting again or freeing an elf.
 - 2026-12-07: In Silent Night a buy in the hut pops its card with a candle-yellow flash and crumbs from the counter, a refusal shakes it, the night after a buy shows the perks owned and the magnet's pull ring, and Aino speaks in a bubble that says she moved in on the first visit and fits an upright phone.
 - 2026-12-06: In Silent Night the end screens fade into the hut, which counts "+N tonight" up onto the crumb total, and its door glows candle yellow as the Wichtel steps through it into the night.

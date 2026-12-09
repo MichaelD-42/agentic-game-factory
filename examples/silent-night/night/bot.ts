@@ -1,5 +1,6 @@
 // The balance sim's skilled player, test code only: it sees grumps coming, delivers, collects crumbs and fights the General.
-import { CHARGE, DASH } from "./general";
+import { CHARGE, DASH, type General } from "./general";
+import { NOTE_SIZE } from "./choirmaster";
 import type { Upgrade } from "./gifts";
 import { MAX, NUTCRACKER, SPEED } from "./horde";
 import { BODY, pick, stepNight, type Night } from "./night";
@@ -83,20 +84,43 @@ function goal({ wichtel: w, horde, general: g, chimney: c, dropped }: Night): [n
   return at;
 }
 
-/** How close walking by (mx, my) brings him to the grumps he sees, nearer in time weighing more. */
+/** How close walking by (mx, my) brings him to the grumps he sees and the notes flying at him, nearer in time weighing more. */
 function danger(n: Night, mx: number, my: number) {
-  const { wichtel: w, horde } = n;
-  const charging = n.general.state === "telegraph" || n.general.state === "charge";
+  const { wichtel: w, horde, general: g } = n;
+  const charging = g.threatens();
   let sum = 0;
   for (let i = 0; i < MAX; i++) {
     if (!horde.grumpy(i) || Math.hypot(w.x - horde.x[i], w.y - horde.y[i]) > SIGHT) continue;
-    if (i === n.general.slot && !charging) continue; // harmless to touch
+    if (i === g.slot && !charging) continue; // harmless to touch
     for (const t of AHEAD) {
       const px = w.x + mx * n.speed * t;
       const py = w.y + my * n.speed * t;
-      const gap = gapTo(n, i, px, py, t) - BODY - horde.radius(i);
-      if (gap < 4) sum += 60 / (t + 0.2);
-      else if (gap < 30) sum += (30 - gap) / 6;
+      sum += weigh(gapTo(n, i, px, py, t) - BODY - horde.radius(i), t);
+    }
+  }
+  sum += notes(n, g, mx, my);
+  return sum;
+}
+
+/** The danger of a gap of `gap` px in `t` s. */
+function weigh(gap: number, t: number) {
+  if (gap < 4) return 60 / (t + 0.2);
+  return gap < 30 ? (30 - gap) / 6 : 0;
+}
+
+/** The danger of the boss's notes in flight, each on its straight line. */
+function notes({ wichtel: w, speed }: Night, g: General, mx: number, my: number) {
+  const { x, y, vx, vy, life } = g.notes;
+  let sum = 0;
+  for (let k = 0; k < life.length; k++) {
+    if (life[k] <= 0) continue;
+    for (const t of AHEAD) {
+      if (t > life[k]) break;
+      const gap = Math.hypot(
+        w.x + mx * speed * t - x[k] - vx[k] * t,
+        w.y + my * speed * t - y[k] - vy[k] * t,
+      );
+      sum += weigh(gap - BODY - NOTE_SIZE, t);
     }
   }
   return sum;

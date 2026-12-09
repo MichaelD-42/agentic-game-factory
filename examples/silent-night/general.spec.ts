@@ -46,6 +46,34 @@ test("after the last delivery the General telegraphs, charges and stands open, a
   );
 });
 
+test("on a 120 Hz display his charge kicks up as many snow puffs as at 60 Hz", async ({ page }) => {
+  await open(page);
+  await wake(page);
+  const puffs = await page.evaluate(() => {
+    const scene = window.game.scene.getScene("night") as NightScene;
+    scene.scene.pause(); // this test draws the frames itself
+    const { boss } = scene as unknown as {
+      boss: {
+        draw: (n: NightScene["night"], time: number, top: number) => void;
+        snow: { emitParticleAt: () => void };
+      };
+    };
+    const { night } = scene;
+    const { general, horde } = night;
+    general.state = "charge";
+    let count = 0;
+    boss.snow.emitParticleAt = () => {
+      count++;
+    };
+    for (let f = 0; f < 120; f++) {
+      if (f % 2 === 0) horde.x[general.slot] += 3; // the night steps at 60 Hz: he moves every other frame
+      boss.draw(night, 10 + f / 120, 0);
+    }
+    return count;
+  });
+  expect(puffs).toBeGreaterThanOrEqual(38); // PUFFS a second
+});
+
 test("the edge arrow points to the General while he is off screen", async ({ page }) => {
   await open(page);
   await wake(page);

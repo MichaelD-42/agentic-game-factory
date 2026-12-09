@@ -222,7 +222,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 
 ### Layer 5: the road to Santa
 
-- [ ] 16. Night 2, the village: a night map picked in the hut, Humbug carolers who slow you with
+- [x] 16. Night 2, the village: a night map picked in the hut, Humbug carolers who slow you with
       grumpy songs, Elf Eetu freed. Done when: a test wins night 2 and reads Eetu in the hut.
 - [ ] 17. Night 3, the frozen lake: slippery ice, snowball-throwing grumps. Done when: a test reads
       the slide on ice.

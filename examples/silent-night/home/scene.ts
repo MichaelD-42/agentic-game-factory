@@ -185,7 +185,12 @@ export class HomeScene extends Phaser.Scene {
       this.stash.met = this.stash.nights;
       save(this.stash);
     }
-    const said = bubble(this, first ? `${newest.name} moved in!` : `${newest.name}:`, newest.lines);
+    const said = bubble(
+      this,
+      first ? `${newest.name} moved in!` : `${newest.name}:`,
+      newest.lines,
+      newest.home,
+    );
     [this.bubble, this.says] = [said.bubble, said.says];
     yard.add(said.bubble);
   }

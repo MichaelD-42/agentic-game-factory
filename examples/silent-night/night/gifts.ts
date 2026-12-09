@@ -1,10 +1,10 @@
 import type { Random } from "./random";
 
 /** What a level-up card offers: three cookie levers, new gifts, and a mug of cocoa when little else is left. */
-export const UPGRADES = ["count", "power", "quick", "aura", "cane", "hug", "cocoa"] as const;
+export const UPGRADES = ["count", "power", "quick", "aura", "cane", "hug", "bells", "cocoa"] as const;
 export type Upgrade = (typeof UPGRADES)[number];
 export type Tiers = Record<Exclude<Upgrade, "cocoa">, number>;
-export const GIFTS = ["aura", "cane", "hug"] as const; // upgrades that add a gift; the rest deepen cookies
+export const GIFTS = ["aura", "cane", "hug", "bells"] as const; // upgrades that add a gift; the rest deepen cookies
 export const TOP = 5; // tiers per upgrade
 export const SLOTS = 4; // gifts the Wichtel carries at most, cookies included
 
@@ -19,7 +19,7 @@ type Leveling = {
 };
 
 export function tiers(): Tiers {
-  return { count: 0, power: 0, quick: 0, aura: 0, cane: 0, hug: 0 };
+  return { count: 0, power: 0, quick: 0, aura: 0, cane: 0, hug: 0, bells: 0 };
 }
 
 /** Crumbs that fill the joy bar at this level: the first card after 3 crumbs, each later one 3 crumbs further. */

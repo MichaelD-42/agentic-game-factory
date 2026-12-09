@@ -81,11 +81,11 @@ export class NightScene extends Phaser.Scene {
     this.played = played ?? first(nights);
     this.fresh = this.played === nights; // a won night replays for crumbs only
     this.freed = undefined;
-    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights); // a restarted night starts fresh
+    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights, this.played); // a restarted night starts fresh
     const w = this.night.wichtel;
     this.lag = this.frozen = 0;
     this.dozing = this.cheering = false;
-    this.forest = new Forest(this, w.x, w.y);
+    this.forest = new Forest(this, w.x, w.y, this.night.place.village);
     this.hut = new Hut(this, nights === 0);
     this.figure = new Figure(this);
     this.juice = new Juice(this);
@@ -242,6 +242,7 @@ export class NightScene extends Phaser.Scene {
       y: y - Math.round(this.camY),
       facing: this.night.wichtel.facing,
       general: general.slot < 0 ? 0 : Math.ceil((100 * horde.grump[general.slot]) / horde.full[general.slot]),
+      boss: general.called,
       tonight: this.tonight,
     });
     this.time.delayedCall(DOZE, () => this.scene.pause());
@@ -254,7 +255,11 @@ export class NightScene extends Phaser.Scene {
     this.juice.shake(0.2, 10);
     this.figure.squash(0.75, 1.3);
     this.time.delayedCall(finale(this, this.night, this.juice, this.freed?.sprite), () => {
-      this.scene.launch("won", { freed: this.freed?.name, tonight: this.tonight });
+      this.scene.launch("won", {
+        freed: this.freed?.name,
+        boss: this.night.general.called,
+        tonight: this.tonight,
+      });
       this.scene.pause();
     });
   }

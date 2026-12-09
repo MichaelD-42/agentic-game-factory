@@ -1,10 +1,13 @@
 import Phaser from "phaser";
 
+export const TILE = 512; // px: the snow's tile, big enough that its repeat hides among the trees
+
 // Moonlit snow, seamless: night-blue base, curved drifts lit on top and shaded below,
 // and sparkles, from a seeded generator so every load looks the same. Pixels wrap at the edges.
-export function snow(scene: Phaser.Scene) {
-  const size = 512; // big enough that its repeat hides among the trees
-  const texture = scene.textures.createCanvas("snow", size, size)!;
+// With `lanes`, the village's: two trodden lanes cross it, packed flat, a lit bank on one side and sled ruts.
+export function snow(scene: Phaser.Scene, key = "snow", lanes = false) {
+  const size = TILE;
+  const texture = scene.textures.createCanvas(key, size, size)!;
   const ctx = texture.getContext();
   ctx.fillStyle = "#4a5f80";
   ctx.fillRect(0, 0, size, size);
@@ -24,10 +27,27 @@ export function snow(scene: Phaser.Scene) {
       dot(x + d, y - lift + 1, "#3d5070");
     }
   }
+  if (lanes) lane(dot, size);
   for (let i = 0; i < 960; i++) {
     dot(random.between(0, size - 1), random.between(0, size - 1), i % 3 ? "#8ea3c4" : "#eef4f8");
   }
   texture.refresh();
+}
+
+export const LANE = 24; // px across a village lane
+export const LANES = [200, 320]; // px into the tile where the lane across and the lane down run
+
+/** A lane across the tile and one down it, the bank lit on one side and shaded on the other, with two sled ruts. */
+function lane(dot: (x: number, y: number, color: string) => void, size: number) {
+  const [across, down] = LANES;
+  for (let along = 0; along < size; along++) {
+    for (let d = 0; d < LANE; d++) {
+      const color =
+        d === 0 ? "#6d84a8" : d === LANE - 1 ? "#3d5070" : d === 8 || d === 15 ? "#4f6587" : "#566c8f";
+      dot(along, across + d, color);
+      dot(down + d, along, color);
+    }
+  }
 }
 
 // The warm light a lit hut throws on the snow: two flat ellipses with dithered rims, as the art has no soft gradients.
