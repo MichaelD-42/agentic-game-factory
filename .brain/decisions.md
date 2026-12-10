@@ -54,3 +54,19 @@ The spec gives each night one new grump kind; groups of three carolers on night 
 ## 2026-12-08: Eetu's jingle bells ring 8 px wider a tier than the spec's flat 40 px
 
 At a flat 40 px the ring rarely reached grumps a dodging player keeps away, so the card was a trap: taking it whenever offered, the skilled bot slept on 27 of 40 replayed village nights against 17 picking at random. Growing 8 px a tier, as the aura does, brought that to 8 and kept 40 px at tier 1. Lost: the spec's fixed ring size.
+
+## 2026-12-09: Lumi's icicle bends to the nearest grump ahead instead of flying straight
+
+Flying straight the way he walks, an icicle hit about one grump in ten flights, so its card was a trap: taking it whenever offered, the skilled bot slept on 18 of 20 lake nights. Bending to the nearest grump within 90 degrees of his walk brought that to 2 of 20 (11 at 45 degrees), and it still passes through every grump on its line. Lost: the spec's purely straight flight.
+
+## 2026-12-09: The Frost Grump circles the Wichtel instead of walking a lake edge
+
+The lake is an endless wrapped field with no edge to follow, so he approaches on a heading turned 45 degrees from the Wichtel, which spirals him in and reads as skirting round. Snowball grumps come in pairs, at most four about, and a lobbed snowball bumps from no grump (bumper -1). Lost: a boss tied to the lake's shape.
+
+## 2026-12-10: The Frost Grump's outer big snowballs land 24 px either side of the Wichtel
+
+The spec lobs all three at where he stands; night 3 lobs one at him and two 24 px either side across the boss's aim (`BESIDE` in `night/frostgrump.ts`). The build recorded no reason for the spread; the person kept it on 2026-12-10. Lost: the spec's three snowballs on one spot.
+
+## 2026-12-10: The person approved night 3's four departures from the spec
+
+The person kept the bending icicle, the Frost Grump's 45 degree spiral, snowball grumps in pairs with at most four about, and the outer big snowballs landing 24 px either side. Lumi's line "My icicles go straight through!" became "My icicles bend to the grumps!" to match the bend. Lost: the spec's straight icicle line.

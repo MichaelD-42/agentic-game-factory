@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { MARCH, NUTCRACKER, SPEED } from "./horde";
 import { HOLD } from "./chimneys";
-import { CHEER, COCOA, SAFE, SHOWER, night, pick, stepNight, type Night } from "./night";
+import { SAFE } from "./bump";
+import { CHEER, COCOA, SHOWER, night, pick, stepNight, type Night } from "./night";
 import { levelUp } from "./gifts";
 import { marchRow } from "./waves";
 

@@ -1,13 +1,14 @@
 import Phaser from "phaser";
 import type { Chimney } from "./chimneys";
 import type { Night } from "./night";
+import type { Place } from "./places";
 import { BUSH_KEYS, PROPS, TREES } from "./woods";
-import { LANE, LANES, TILE } from "./snow";
+import { LANE, LANES } from "./snow";
+import { TILE, onIce } from "./ice";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
-const PERIOD_W = 1280;
-const PERIOD_H = 1280; // square: a portrait phone's view is taller than wide
+const PERIOD = 1280; // square: a portrait phone's view is taller than wide
 const THICKETS = 46; // clumps of firs with open snow between them
 const PER_THICKET = 7;
 const SPREAD = 34; // px a thicket's trees stray from its centre
@@ -22,6 +23,8 @@ const ROOM = 46; // px around the General every tree fades within, so none hides
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
 const COTTAGE = 28; // px a cottage stands tall
+const GROUNDS = { woods: "snow", village: "lanes", lake: "lake" }; // each ground's snow tile
+const SHORE = 8; // px a tree keeps off the ice, so its branches never hang over it
 const STREET = 96; // px between two cottages along a lane, give or take a third
 
 export class Forest {
@@ -32,17 +35,19 @@ export class Forest {
   private readonly baseY: number[] = [];
   private readonly period: number;
 
-  /** Night 1's woods, or with `village` night 2's: cottages along snowy lanes, a few firs between. */
-  constructor(scene: Phaser.Scene, startX: number, startY: number, village = false) {
-    this.period = village ? VILLAGE : PERIOD_W;
+  /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; or night 3's lake, firs on the
+   * snow between its ice. */
+  constructor(scene: Phaser.Scene, startX: number, startY: number, ground: Place["ground"] = "woods") {
+    this.period = ground === "woods" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
     this.snow = scene.add
-      .tileSprite(0, 0, 1, 1, village ? "lanes" : "snow")
+      .tileSprite(0, 0, 1, 1, GROUNDS[ground])
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(-1e6);
     const random = new Phaser.Math.RandomDataGenerator(["forest"]);
     const plant = (x: number, y: number, key: string) => {
       if (Math.hypot(x - startX, y - startY) < CLEARING) return;
+      if (ground === "lake" && (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))) return; // nothing stands on the ice
       this.tall.push(TREES.includes(key) || key === "cottage");
       this.baseX.push(x);
       this.baseY.push(y);
@@ -53,23 +58,26 @@ export class Forest {
           .setFlipX(random.frac() < 0.5),
       );
     };
-    if (village) {
-      this.village(plant, random);
-      return;
-    }
+    if (ground === "village") this.village(plant, random);
+    else this.woods(plant, random);
+  }
+
+  /** Clumps of firs with open snow between, lone trees, and stumps, logs and bushes. */
+  private woods(plant: (x: number, y: number, key: string) => void, random: Phaser.Math.RandomDataGenerator) {
+    const period = this.period;
     for (let t = 0; t < THICKETS; t++) {
-      const cx = random.between(0, PERIOD_W - 1);
-      const cy = random.between(0, PERIOD_H - 1);
+      const cx = random.between(0, period - 1);
+      const cy = random.between(0, period - 1);
       for (let i = 0; i < PER_THICKET; i++) {
         const key = random.frac() < 0.2 ? random.pick(BUSH_KEYS) : random.pick(TREES);
         plant(cx + random.normal() * SPREAD, cy + random.normal() * SPREAD * 0.6, key);
       }
     }
     for (let i = 0; i < LONERS; i++) {
-      plant(random.between(0, PERIOD_W - 1), random.between(0, PERIOD_H - 1), random.pick(SMALL));
+      plant(random.between(0, period - 1), random.between(0, period - 1), random.pick(SMALL));
     }
     for (let i = 0; i < SCATTERED; i++) {
-      plant(random.between(0, PERIOD_W - 1), random.between(0, PERIOD_H - 1), random.pick(PROPS));
+      plant(random.between(0, period - 1), random.between(0, period - 1), random.pick(PROPS));
     }
   }
 

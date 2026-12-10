@@ -14,7 +14,7 @@ const HAT = [
   "....kkkkkkkkkk",
   "...kXXXXXXXXXX", // the brim
 ];
-const HEAD = [
+export const HEAD = [
   "...kkhkkhkhkhk",
   "..khhhhhhhhhhh",
   ".khhhhhhhhhhhh",
@@ -31,7 +31,7 @@ const HEAD = [
   "..kkHHHHHHHHHH",
 ];
 /** Rows that replace the head's, by the face he makes. */
-const FACES: Record<"grumpy" | "blink" | "sing" | "dizzy" | "calm", Record<number, string>> = {
+export const FACES: Record<"grumpy" | "blink" | "sing" | "dizzy" | "calm", Record<number, string>> = {
   grumpy: {},
   blink: { 5: ".khhhhhhhhhhhh", 6: "khhhhkkkkhhhhh" },
   sing: { 8: "khhhhhhhhhhkkk", 9: "khhhhhhhhhkRRR", 10: "khhhhhhhhhhkkk" }, // a wide open mouth
@@ -78,7 +78,7 @@ const LEG = [
   "......kkkkkk..",
 ];
 const LIFTED = [...LEG.slice(2), ".".repeat(14), ".".repeat(14)];
-const LEGS = [
+export const LEGS = [
   [LEG, LEG],
   [LIFTED, LEG],
   [LEG, LIFTED],
@@ -123,12 +123,12 @@ const UP_WAG = UP.map((row, y) => (y < 4 ? ["..kk..", ".kwk..", ".kWk..", "..kWk
 const OUT = ["kkkkkk..", "XXXXXhhk", "XXXXXhhkkkk.", "kkkkkkkkWWwk", "......kkkkk."];
 const OUT_DOWN = ["kkkkkk..", "XXXXXhhk", "XXXXXhhkk...", "kkkkkkkWWk..", "......kkWwk.", ".......kkk.."];
 
-const mirror = (row: string) => Array.from(row).reverse().join("");
-const whole = (rows: string[]) => rows.map((row) => row + mirror(row));
+export const mirror = (row: string) => Array.from(row).reverse().join("");
+export const whole = (rows: string[]) => rows.map((row) => row + mirror(row));
 const pad = (rows: string[]) => rows.map((row) => ".".repeat(ARM) + row + ".".repeat(ARM));
 
 /** `rows` with `paint` laid over from (x, y), its "." clear. */
-function over(rows: string[], paint: string[], x: number, y: number) {
+export function over(rows: string[], paint: string[], x: number, y: number) {
   return rows.map((row, r) => {
     const top = paint[r - y];
     if (!top) return row;
@@ -137,7 +137,7 @@ function over(rows: string[], paint: string[], x: number, y: number) {
 }
 
 /** The rows sheared `by` px at the top, so his feet stay where he stands. */
-function lean(rows: string[], by: number) {
+export function lean(rows: string[], by: number) {
   return rows.map((row, y) => {
     const at = Math.round((by * (rows.length - 1 - y)) / rows.length);
     return at > 0 ? ".".repeat(at) + row.slice(0, row.length - at) : row.slice(-at) + ".".repeat(-at);

@@ -1,9 +1,10 @@
 import Phaser from "phaser";
-import { CAROLER, GENERAL, MAX, NUTCRACKER, STOP, type Horde } from "./horde";
+import { CAROLER, GENERAL, MAX, NUTCRACKER, SNOWBALLER, STOP, type Horde } from "./horde";
 import type { Juice } from "./juice";
 import type { General } from "./general";
 import type { Night } from "./night";
 import { LOOKS, STEPS } from "./humbugs";
+import { Flights } from "./flights";
 
 const WADDLE = 0.2; // s per waddle frame
 const BAR_Y = 15; // px above the feet the grump bar floats, just over the head
@@ -16,6 +17,10 @@ const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
   Array.from({ length: STEPS }, (_, step) => looks(`humbug-${look}-${step}`)),
 );
 const CAROLERS = Array.from({ length: STEPS }, (_, step) => looks(`caroler-${step}`));
+const THROWERS = Array.from({ length: STEPS }, (_, step) => [
+  ...looks(`thrower-${step}`),
+  `thrower-${step}-2`,
+]); // and his wind-up
 const MARCHING = ["grumpy", "blink", "chomp"].map((face) => [0, 1, 2].map((legs) => `${face}-${legs}`));
 const LEGS = [1, 0, 2, 0]; // his march: left boot up, down, right up, down
 const MOODS = [0, 0, 0, 0, 1, 0, 0, 2, 0, 2, 0, 0, 0, 0, 1, 2]; // the face he makes every quarter second: grumpy, a blink, a snap of the jaw
@@ -40,9 +45,11 @@ export class Crowd {
   private readonly notes: Phaser.GameObjects.Image[] = []; // and the note over its head
   private readonly smiled = new Uint8Array(MAX); // slots whose calming has burst
   private readonly juice: Juice;
+  private readonly flights: Flights; // what the snowball grumps, and a boss, lob
 
   constructor(scene: Phaser.Scene, juice: Juice) {
     this.juice = juice;
+    this.flights = new Flights(scene);
     for (let i = 0; i < MAX; i++) {
       this.shadows.push(
         scene.add
@@ -66,6 +73,7 @@ export class Crowd {
   // shortcut: Humbugs draw at the last step's position, not interpolated; fine at 60 Hz, add prev arrays if they judder at 120 Hz.
   draw(n: Night, wx: number, time: number, top: number) {
     const { horde, general } = n;
+    this.flights.draw(n, top);
     for (let i = 0; i < MAX; i++) {
       const image = this.images[i];
       const bar = this.bars[i];
@@ -120,11 +128,20 @@ export class Crowd {
 }
 
 /** Slot i's look this frame: its own waddle by how tough it is, a nutcracker's march, or the General's stance. */
-function texture({ horde, general }: Night, i: number, frame: number, calm: boolean, time: number) {
+function texture(n: Night, i: number, frame: number, calm: boolean, time: number) {
+  const { horde, general } = n;
   if (horde.kind[i] === GENERAL) return key(general.art, look(general, time, calm));
   if (horde.kind[i] === CAROLER)
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
+  if (horde.kind[i] === SNOWBALLER) return thrower(n, i, frame, calm);
   return (horde.kind[i] === NUTCRACKER ? soldier(horde, i) : humbug(horde, i))[frame + (calm ? 2 : 0)];
+}
+
+/** A snowball grump's look: his waddle, his snowball held up as he winds up to throw, or calm. */
+function thrower({ horde, throwers, wichtel }: Night, i: number, frame: number, calm: boolean) {
+  const look = THROWERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))];
+  if (calm) return look[frame + 2];
+  return throwers.winding(wichtel, horde, i) ? look[4] : look[frame];
 }
 
 /** Whether slot i is a grumpy caroler standing to sing, its song ring slowing the Wichtel inside it. */

@@ -9,7 +9,7 @@ import { CHIMNEY_X, CHIMNEY_Y, Hut } from "./hut";
 import { Boss } from "./boss";
 import { Shine } from "./shine";
 import { joyFor } from "./gifts";
-import { night, stepNight, type Night } from "./night";
+import { byBoss, night, stepNight, type Night } from "./night";
 import { Controls, RADIUS } from "./stick";
 import { keep, kept } from "../home/stash";
 import { Owned } from "./owned";
@@ -85,7 +85,7 @@ export class NightScene extends Phaser.Scene {
     const w = this.night.wichtel;
     this.lag = this.frozen = 0;
     this.dozing = this.cheering = false;
-    this.forest = new Forest(this, w.x, w.y, this.night.place.village);
+    this.forest = new Forest(this, w.x, w.y, this.night.place.ground);
     this.hut = new Hut(this, nights === 0);
     this.figure = new Figure(this);
     this.juice = new Juice(this);
@@ -274,7 +274,7 @@ export class NightScene extends Phaser.Scene {
 
   private bumped() {
     play("bump");
-    const charged = this.night.bumper === this.night.general.slot;
+    const charged = byBoss(this.night);
     this.juice.shake(charged ? 0.35 : 0.2, charged ? 9 : 6);
     this.frozen = HIT_STOP;
     this.figure.squash(1.35, 0.7); // squashed by the shove

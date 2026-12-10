@@ -1,10 +1,11 @@
 import Phaser from "phaser";
 import { REACH } from "./chimneys";
-import { carolers, humbugs } from "./humbugs";
+import { carolers, humbugs, throwers } from "./humbugs";
 import { huts } from "./huts";
 import { signs } from "../home/signs";
 import { general } from "./generals";
 import { NOTE, choir } from "./choirs";
+import { frost } from "./frosts";
 import { SONG } from "./carolers";
 import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
@@ -143,6 +144,7 @@ const BIG_SHADOW = [4, 1, 0, 1, 4].map(
   (edge) => ".".repeat(edge) + "o".repeat(28 - 2 * edge) + ".".repeat(edge),
 ); // the General's
 const PUFF = ["w"];
+const SMALL_BALL = [".kkk.", "kwwwk", "kwwSk", "kwSSk", ".kkk."]; // a snowball grump's snowball
 const FLAKE = ["ww", "ww"]; // the cane's trail and the snowball's burst
 
 function draw(scene: Phaser.Scene, key: string, rows: string[]) {
@@ -193,16 +195,29 @@ function spot(scene: Phaser.Scene, rx: number) {
   texture.refresh();
 }
 
+/** Every sprite set made in its own file: the woods, the grumps, the bosses, the elves and the icons. */
+function sets(): [string, string[]][] {
+  return [
+    ...woods(),
+    ...humbugs(),
+    ...carolers(),
+    ...throwers(),
+    ...nutcrackers(),
+    ...general(),
+    ...choir(),
+    ...frost(),
+    ...elves(),
+    ...toggles(),
+  ];
+}
+
 /** Draws every code sprite into a texture, once per game: a restarted scene finds them made. */
 export function bake(scene: Phaser.Scene, stickRadius: number) {
   if (scene.textures.exists("snow")) return;
   draw(scene, "wichtel-idle", [...BODY, ...LEGS.idle]);
   draw(scene, "wichtel-bob", [...BOB_UP, ...LEGS.idle]);
   draw(scene, "wichtel-stride", [...BODY, ...LEGS.stride]);
-  for (const [key, rows] of woods()) draw(scene, key, rows);
-  for (const [key, rows] of [...humbugs(), ...carolers()]) draw(scene, key, rows);
-  for (const [key, rows] of [...nutcrackers(), ...general(), ...choir(), ...elves(), ...toggles()])
-    draw(scene, key, rows);
+  for (const [key, rows] of sets()) draw(scene, key, rows);
   draw(scene, "mug", MUG);
   draw(
     scene,
@@ -235,6 +250,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   spot(scene, REACH);
   draw(scene, "puff", PUFF);
   draw(scene, "flake", FLAKE);
+  draw(scene, "snowball-small", SMALL_BALL);
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);
   ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
@@ -243,7 +259,8 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "shadow", SHADOW);
   draw(scene, "shadow-big", BIG_SHADOW);
   snow(scene);
-  snow(scene, "lanes", true);
+  snow(scene, "lanes", "village");
+  snow(scene, "lake", "lake");
   flakes(scene);
   glow(scene);
 }

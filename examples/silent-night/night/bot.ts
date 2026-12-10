@@ -1,10 +1,12 @@
 // The balance sim's skilled player, test code only: it sees grumps coming, delivers, collects crumbs and fights the General.
-import { CHARGE, DASH, type General } from "./general";
+import { CHARGE, type General } from "./general";
+import type { Lobs } from "./lobs";
 import { NOTE_SIZE } from "./choirmaster";
 import type { Upgrade } from "./gifts";
 import { MAX, NUTCRACKER, SPEED } from "./horde";
-import { BODY, pick, stepNight, type Night } from "./night";
-import { SPEED as WALK } from "./walk";
+import { BODY } from "./bump";
+import { pick, stepNight, type Night } from "./night";
+import { SLIDE, SPEED as WALK } from "./walk";
 
 const STEP = 1 / 60;
 const REACT = 15; // steps between decisions: 0.25 s, a person's reaction
@@ -55,7 +57,8 @@ function decide(n: Night): [number, number] {
     const pace = Math.min(WALK / n.speed, towards > 0.9 ? far / (n.speed * EASE) : 1); // boots or not, he steps no faster than he can steer
     const mx = ux * pace;
     const my = uy * pace;
-    const left = Math.hypot(dx - mx * n.speed * EASE, dy - my * n.speed * EASE);
+    const [ex, ey] = ahead(n, mx, my, EASE);
+    const left = Math.hypot(dx - ex, dy - ey);
     const score = far - left - danger(n, mx, my);
     if (score <= best) continue;
     best = score;
@@ -93,12 +96,26 @@ function danger(n: Night, mx: number, my: number) {
     if (!horde.grumpy(i) || Math.hypot(w.x - horde.x[i], w.y - horde.y[i]) > SIGHT) continue;
     if (i === g.slot && !charging) continue; // harmless to touch
     for (const t of AHEAD) {
-      const px = w.x + mx * n.speed * t;
-      const py = w.y + my * n.speed * t;
-      sum += weigh(gapTo(n, i, px, py, t) - BODY - horde.radius(i), t);
+      const [ox, oy] = ahead(n, mx, my, t);
+      sum += weigh(gapTo(n, i, w.x + ox, w.y + oy, t) - BODY - horde.radius(i), t);
     }
   }
   sum += notes(n, g, mx, my);
+  sum += lobs(n, g.lobs, mx, my) + lobs(n, n.throwers.lobs, mx, my);
+  return sum;
+}
+
+/** The danger of the snowballs coming down, each where its shadow lies, as he gets there walking by (mx, my). */
+function lobs(n: Night, balls: Lobs, mx: number, my: number) {
+  const { wichtel: w } = n;
+  let sum = 0;
+  for (let k = 0; k < balls.land.length; k++) {
+    const t = balls.land[k];
+    if (t <= 0 || t > AHEAD[AHEAD.length - 1]) continue;
+    const [ox, oy] = ahead(n, mx, my, t);
+    const gap = Math.hypot(w.x + ox - balls.toX[k], w.y + oy - balls.toY[k]);
+    sum += weigh(gap - BODY - balls.size, t);
+  }
   return sum;
 }
 
@@ -109,17 +126,16 @@ function weigh(gap: number, t: number) {
 }
 
 /** The danger of the boss's notes in flight, each on its straight line. */
-function notes({ wichtel: w, speed }: Night, g: General, mx: number, my: number) {
+function notes(n: Night, g: General, mx: number, my: number) {
+  const { wichtel: w } = n;
   const { x, y, vx, vy, life } = g.notes;
   let sum = 0;
   for (let k = 0; k < life.length; k++) {
     if (life[k] <= 0) continue;
     for (const t of AHEAD) {
       if (t > life[k]) break;
-      const gap = Math.hypot(
-        w.x + mx * speed * t - x[k] - vx[k] * t,
-        w.y + my * speed * t - y[k] - vy[k] * t,
-      );
+      const [ox, oy] = ahead(n, mx, my, t);
+      const gap = Math.hypot(w.x + ox - x[k] - vx[k] * t, w.y + oy - y[k] - vy[k] * t);
       sum += weigh(gap - BODY - NOTE_SIZE, t);
     }
   }
@@ -133,7 +149,7 @@ function gapTo({ wichtel: w, horde, general: g }: Night, i: number, px: number, 
   if (i === g.slot) {
     const along = Math.max(
       0,
-      Math.min(DASH * (g.state === "charge" ? g.time : CHARGE), (px - x) * g.aimX + (py - y) * g.aimY),
+      Math.min(g.dash * (g.state === "charge" ? g.time : CHARGE), (px - x) * g.aimX + (py - y) * g.aimY),
     );
     return Math.hypot(px - x - g.aimX * along, py - y - g.aimY * along);
   }
@@ -142,4 +158,18 @@ function gapTo({ wichtel: w, horde, general: g }: Night, i: number, px: number, 
   const vx = marches ? horde.vx[i] : ((w.x - x) / d) * SPEED;
   const vy = marches ? horde.vy[i] : ((w.y - y) / d) * SPEED;
   return Math.hypot(px - x - vx * t, py - y - vy * t);
+}
+
+/** How far he will have gone in `t` s walking by (mx, my): there at once on snow; on the lake's ice his velocity eases to it over SLIDE. */
+function ahead({ wichtel: w, speed }: Night, mx: number, my: number, t: number): [number, number] {
+  const tx = mx * speed;
+  const ty = my * speed;
+  if (!w.ice) return [tx * t, ty * t];
+  const gap = Math.hypot(tx - w.vx, ty - w.vy);
+  const turn = Math.min(t, (gap * SLIDE) / speed); // s until his velocity is the keys' aim
+  const eased = gap > 0 ? (speed * turn * turn) / (2 * SLIDE * gap) : 0; // share of the change in velocity, times s, by then
+  return [
+    w.vx * turn + (tx - w.vx) * eased + tx * (t - turn),
+    w.vy * turn + (ty - w.vy) * eased + ty * (t - turn),
+  ];
 }

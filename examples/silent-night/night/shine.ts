@@ -18,13 +18,14 @@ const SNOW = 24; // flakes the snowball bursts into
 const BURST_FOR = 0.3; // s the hug's burst ring shows, fading
 const CHIME_FOR = 0.4; // s the bells' ring shows, growing out to its reach and fading
 
-/** Draws the glitter aura, the candy cane, the snowball hug and the jingle bells: images made once, moved every frame. */
+/** Draws the glitter aura, the candy cane, the snowball hug, the jingle bells and the icicle: images made once, moved every frame. */
 export class Shine {
   private readonly glints: Phaser.GameObjects.Image[] = [];
   private readonly cane: Phaser.GameObjects.Image;
   private readonly snowball: Phaser.GameObjects.Image;
   private readonly burst: Phaser.GameObjects.Image;
   private readonly chime: Phaser.GameObjects.Image;
+  private readonly icicle: Phaser.GameObjects.Image;
   private readonly landing: Phaser.GameObjects.Image; // the flying snowball's shadow on the snow
   private readonly trail: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly snow: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -37,6 +38,7 @@ export class Shine {
     this.snowball = scene.add.image(0, 0, "snowball").setVisible(false);
     this.burst = scene.add.image(0, 0, "burst").setVisible(false);
     this.chime = scene.add.image(0, 0, CHIMES[0]).setVisible(false);
+    this.icicle = scene.add.image(0, 0, "icicle").setVisible(false);
     this.landing = scene.add
       .image(0, 0, "shadow")
       .setAlpha(0.6)
@@ -82,6 +84,7 @@ export class Shine {
     }
     this.hug(n, top);
     this.ring(n, x, y);
+    this.shard(n, x, y, top);
     const flying = n.cane.out >= 0 && !n.asleep && !n.won; // a stopped night leaves no cane hanging in the air
     this.cane.setVisible(flying);
     if (!flying) return;
@@ -94,6 +97,19 @@ export class Shine {
     const dot = Math.floor(time * TRAIL); // by time, so a fast display draws no thicker trail
     if (dot !== this.dot) this.trail.emitParticleAt(this.cane.x, this.cane.y);
     this.dot = dot;
+  }
+
+  /** The icicle flying from him, turned the way it flies in eighths of a turn, so its pixels stay crisp. */
+  private shard(n: Night, x: number, y: number, top: number) {
+    const { icicle } = n;
+    const flying = icicle.out >= 0 && !n.asleep && !n.won; // as the cane
+    this.icicle.setVisible(flying);
+    if (!flying) return;
+    const iy = Math.round(y + icicle.y - n.wichtel.y);
+    this.icicle
+      .setPosition(Math.round(x + icicle.x - n.wichtel.x), iy - MIDDLE)
+      .setRotation(Math.round(Math.atan2(icicle.dy, icicle.dx) / (Math.PI / 4)) * (Math.PI / 4))
+      .setDepth(iy - top + 1);
   }
 
   /** The bells' ring grows out to its reach around him and fades. */

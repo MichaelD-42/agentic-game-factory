@@ -1,4 +1,5 @@
-import { Horde, MARCH, NUTCRACKER, RADIUS, SPEED } from "./horde";
+import { Horde } from "./horde";
+import { bump } from "./bump";
 import { ARC, Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES } from "./chimneys";
@@ -8,7 +9,9 @@ import { WAVES, humbug, wave, type Aim } from "./waves";
 import { UPGRADES, joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
 import { Hug } from "./snowball";
 import { Bells } from "./bells";
+import { Icicle } from "./icicle";
 import { pace } from "./carolers";
+import { Throwers } from "./throwers";
 import { random, type Random } from "./random";
 import { SPEED as WALK, walk, wichtel, type Wichtel } from "./walk";
 import { PULL } from "./cookies";
@@ -16,13 +19,10 @@ import { perks as none, type Perks } from "../home/perks";
 import { ELVES } from "../home/elves";
 
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
-export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
-export const BODY = 6; // px: the Wichtel's body for bumps
 const FIRST = 3; // Humbugs on the ring when the night starts
 export const SHOWER = 12; // crumbs a delivery scatters around the hut; set from the balance sim
 export const CHEER = 1; // s after a delivery before a full joy bar opens the cards, so the shower is seen
 export const SCATTER = 1.5; // the shower lands out to this times his pull (72 px before the magnet), half of it beyond, so it lies there to be seen
-const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const SETTLE = 0.86; // share of the shove left after each 60 Hz step
 const MITTENS = 12; // px of crumb pull each magnet-mitten tier adds
 const BOOTS = 10; // px/s each quick-boots tier adds: 5 went unfelt (roast, 2026-12-01)
@@ -58,6 +58,7 @@ export type Night = {
   cane: Cane;
   hug: Hug;
   bells: Bells;
+  icicle: Icicle;
   pool: readonly Upgrade[]; // upgrades this night may offer
   tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
   level: number;
@@ -69,6 +70,7 @@ export type Night = {
   won: boolean; // the General is pacified: the night is over
   place: Place; // what sets this night apart: its boss and what its marches send
   pace: number; // his speed's share this step: below 1 while he wades through a caroler's song
+  throwers: Throwers; // the snowball grumps' throws
 };
 
 /** Night `played` (0 for night 1), fresh, with the hut's perks and the gifts of the elves `nights` won have freed; none for the tests and the balance sim. */
@@ -102,6 +104,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     cane: new Cane(),
     hug: new Hug(),
     bells: new Bells(),
+    icicle: new Icicle(),
     pool: UPGRADES.filter((u) => !ELVES.slice(nights).some((elf) => elf.gift === u)),
     tiers: tiers(),
     level: 1,
@@ -113,6 +116,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     won: false,
     place: PLACES[played],
     pace: 1,
+    throwers: new Throwers(),
   };
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
@@ -130,6 +134,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   if (n.asleep || n.won || n.offer.length > 0) return;
   n.clock += dt;
   n.pace = pace(w, horde);
+  w.ice = n.place.ice(w.x, w.y);
   walk(w, mx, my, dt, n.speed * n.pace);
   w.x += n.shoveX * dt;
   w.y += n.shoveY * dt;
@@ -137,12 +142,14 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.shoveY *= SETTLE;
   spawn(n, dt);
   horde.step(w.x, w.y, dt, n.ring, n.rand);
+  n.throwers.step(w, horde, dt);
   general(n, dt);
   n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.aura.step(w, horde, n.dropped, n.tiers.aura, dt);
   n.pacified += n.cane.step(w, horde, n.dropped, n.tiers.cane, dt);
   n.pacified += n.hug.step(w, horde, n.dropped, n.tiers.hug, dt);
   n.pacified += n.bells.step(w, horde, n.dropped, n.tiers.bells, dt);
+  n.pacified += n.icicle.step(w, horde, n.dropped, n.tiers.icicle, dt);
   const caught = n.dropped.step(w, dt, n.pull);
   n.crumbs += caught;
   n.joy += caught;
@@ -159,6 +166,11 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   if (n.asleep || n.cheer > 0 || n.joy < joyFor(n.level)) return;
   n.joy -= joyFor(n.level);
   levelUp(n);
+}
+
+/** Whether the boss, by his charge or what he sent, cost the last mug. */
+export function byBoss(n: Night) {
+  return n.general.slot >= 0 && n.bumper === n.general.slot; // both are -1 for a snowball grump's hit before he wakes
 }
 
 /** The General wakes after the last delivery, then runs his pattern. */
@@ -208,64 +220,4 @@ function spawn(n: Night, dt: number) {
   if (n.marchIn > 0) return;
   n.place.march(n, row.soldiers);
   n.marchIn += row.march;
-}
-
-const CROWD = 24; // px around the Wichtel a costly bump clears, so a surrounding crowd can't drain every mug at once
-const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it walks the whole safe second back
-
-/** The first touch while not safe costs cocoa, shoves the Wichtel and clears the crowd; while safe, Humbugs just overlap him. */
-function bump(n: Night) {
-  if (n.safe > 0) return;
-  const { horde, wichtel: w, general: g } = n;
-  const i = hitter(n);
-  const struck = i < 0 && g.strike(w, BODY);
-  if (i < 0 && !struck) return;
-  const x = struck ? g.hitX : horde.x[i];
-  const y = struck ? g.hitY : horde.y[i];
-  const d = Math.hypot(x - w.x, y - w.y);
-  n.shoveX = d > 0 ? ((w.x - x) / d) * SHOVE : -SHOVE; // away from the Humbug
-  n.shoveY = d > 0 ? ((w.y - y) / d) * SHOVE : 0;
-  n.cocoa--;
-  n.bumper = struck ? g.slot : i;
-  n.safe = SAFE;
-  if (n.cocoa === 0) n.asleep = true;
-  clearCrowd(n);
-}
-
-/** The slot that bumps the Wichtel, the charging General before any Humbug beside him; -1 for none. */
-function hitter(n: Night) {
-  if (touches(n, n.general.slot)) return n.general.slot;
-  for (let i = 0; i < n.horde.x.length; i++) if (touches(n, i)) return i;
-  return -1;
-}
-
-function touches(n: Night, i: number) {
-  return n.horde.grumpy(i) && dist(n, i) < BODY + n.horde.radius(i) && n.general.bumps(i);
-}
-
-/** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring. The General keeps his pattern and a
- * nutcracker row its line: it marches on and he is shoved through it, so one row costs one mug. */
-function clearCrowd(n: Night) {
-  const { horde } = n;
-  for (let j = 0; j < horde.x.length; j++) {
-    if (!horde.grumpy(j) || j === n.general.slot || dist(n, j) >= CROWD) continue;
-    if (horde.kind[j] === NUTCRACKER) {
-      n.shoveX = (-horde.vx[j] / MARCH) * SHOVE;
-      n.shoveY = (-horde.vy[j] / MARCH) * SHOVE;
-    } else knock(n, j);
-  }
-}
-
-function dist(n: Night, i: number) {
-  return Math.hypot(n.horde.x[i] - n.wichtel.x, n.horde.y[i] - n.wichtel.y);
-}
-
-/** Pushes Humbug i out from the Wichtel to beyond the cleared ring. */
-function knock(n: Night, i: number) {
-  const { wichtel: w, horde } = n;
-  const d = dist(n, i);
-  const nx = d > 0 ? (horde.x[i] - w.x) / d : 1;
-  const ny = d > 0 ? (horde.y[i] - w.y) / d : 0;
-  horde.x[i] = w.x + nx * CLEAR;
-  horde.y[i] = w.y + ny * CLEAR;
 }

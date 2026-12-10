@@ -1,4 +1,5 @@
 import { GENERAL, MARCH, type Horde } from "./horde";
+import { Lobs } from "./lobs";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
@@ -41,6 +42,7 @@ export class General {
   readonly art: string = "general"; // his textures' key prefix
   protected readonly pace: number = MARCH; // px/s he marches in
   protected readonly near: number = NEAR; // px from the Wichtel he telegraphs
+  readonly dash: number = DASH; // px/s his charge moves him
   slot = -1; // his horde slot once awake
   state: Stance = "asleep";
   time = 0; // s left in this state
@@ -49,6 +51,7 @@ export class General {
   hitX = 0; // where the last thing `strike` landed came from, so the bump shoves the Wichtel away from it
   hitY = 0;
   readonly notes = new Notes(0); // what he sends flying; the General sends nothing
+  readonly lobs = new Lobs(0, 0, 0); // what he lobs at a spot; the General lobs nothing
 
   /** Only a charging General costs cocoa; every other grump always does. */
   bumps(i: number) {
@@ -82,11 +85,11 @@ export class General {
       this.aimY = dy / d;
     }
     if (this.state === "march") {
-      horde.x[i] += (dx / d) * this.pace * dt;
-      horde.y[i] += (dy / d) * this.pace * dt;
+      this.approach(horde, dx / d, dy / d, dt);
       if (Math.hypot(dx, dy * FLAT) >= this.near) return;
       this.state = "telegraph";
       this.time = TELEGRAPH;
+      this.warn(w, horde);
       return;
     }
     if (this.state === "charge") this.charge(horde, dt);
@@ -98,10 +101,19 @@ export class General {
     if (next === "charge") this.attack(horde);
   }
 
+  /** One step of his march along (ux, uy), the way to the Wichtel: the General marches straight at him. */
+  protected approach(horde: Horde, ux: number, uy: number, dt: number) {
+    horde.x[this.slot] += ux * this.pace * dt;
+    horde.y[this.slot] += uy * this.pace * dt;
+  }
+
+  /** What his telegraph starts with; the General only stomps. */
+  protected warn(_w: Wichtel, _horde: Horde) {}
+
   /** One step of his attack: the General dashes along his aim. */
   protected charge(horde: Horde, dt: number) {
-    horde.x[this.slot] += this.aimX * DASH * dt;
-    horde.y[this.slot] += this.aimY * DASH * dt;
+    horde.x[this.slot] += this.aimX * this.dash * dt;
+    horde.y[this.slot] += this.aimY * this.dash * dt;
   }
 
   /** What his attack starts with; the General just runs. */

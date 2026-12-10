@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { Prints } from "./prints";
-import { SAFE, type Night } from "./night";
+import { SAFE } from "./bump";
+import type { Night } from "./night";
 
 const STRIDE = 0.14; // s per walk frame
 const BOB = 1; // px he lifts on a stride

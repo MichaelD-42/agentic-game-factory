@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { go, hutWith, shot, wake, win } from "./steps";
+import { door, go, hutWith, shot, wake, win } from "./steps";
 import type { NightScene } from "./night/scene";
 import { CAROLER, STOP } from "./night/horde";
 
@@ -55,7 +55,11 @@ test("inside a singing caroler's song ring the Wichtel walks slower, outside at 
 
 test("a won replay of the village frees no elf and says the Choirmaster smiles", async ({ page }) => {
   await hutWith(page, '{"crumbs":5,"nights":2,"met":2}');
-  await go(page);
+  await door(page);
+  await page.waitForTimeout(400); // the map fades in
+  await page.keyboard.press("ArrowLeft"); // back from the lake, chosen first, to the village
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => window.game.scene.isActive("night") && !window.game.scene.isActive("map"));
   expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(1);
   await win(page);
   const said = await page.evaluate(() =>

@@ -49,6 +49,33 @@ const EETU = [
   "...kkkk..kkkk...",
 ];
 
+// Lumi: an icy cap tip, white hair, a blue scarf and a pale blue tunic, frost on her boots.
+const LUMI = [
+  "................",
+  ".......kk.......",
+  "......kSSk......",
+  "......kffk......",
+  ".....kfffk......",
+  ".....kffffk.....",
+  "....kffffffk....",
+  "...kffffffffk...",
+  "..kFFFFFFFFFFk..",
+  "..kwnnnnnnnnwk..",
+  "..kwnnknnknnwk..",
+  "..kwncnnnncnwk..",
+  "..kwwknnnnkwwk..",
+  "...kllllllllk...",
+  "..kSklllllllSk..",
+  ".knkSSSSSSSSknk.",
+  ".kkSSSSSSSSSSkk.",
+  "..kSSSSSSSSSSk..",
+  "...kwbk..kbwk...",
+  "...kkkk..kkkk...",
+];
+
+// Her icicle, pointing the way it flies: the card's icon too.
+const ICICLE = ["kkkkk......", "kwwwSkkkk..", "kSwwwwSSlkk", "kSSSSllkk..", "kkkkk......"];
+
 // The jingle bells' card and ring: a gold bell with a clapper.
 const BELL = ["...kk...", "..kyyk..", ".kyywyk.", ".kyywyk.", "kyyyyyyk", "kkkkkkkk", "...kk..."];
 
@@ -114,6 +141,8 @@ export function elves(): [string, string[]][] {
   return [
     ["aino", AINO],
     ["eetu", EETU],
+    ["lumi", LUMI],
+    ["icicle", ICICLE],
     ["bell", BELL],
     ["snowball", SNOWBALL],
     ["crown", CROWN],

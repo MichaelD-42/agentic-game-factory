@@ -71,6 +71,37 @@ export function carolers(): [string, string[]][] {
   return sprites;
 }
 
+/** A snowball grump: a Humbug in a blue bobble toque, a snowball in his hand; his third frame holds it up to throw. */
+const TOQUE = { 0: "....kwwk....", 1: "..kllllllk..", 2: ".kwlwlwlwlk." };
+const HAND = { 6: "khhhhkkkkkwk", 7: "khhhkhhhhkwk" };
+const RAISED = ["........kkk.", ".......kwwwk", ".......kwwSk", "........kkk."];
+
+/** Every snowball grump, grumpy and calmed, by its step of toughness: `thrower-<step>-<frame>`, frame 2 winding up, and `-calm`. */
+export function throwers(): [string, string[]][] {
+  const sprites: [string, string[]][] = [];
+  TOUGH.forEach(([fur, shade, scowl], step) => {
+    const tint = (rows: string[], a: string, b: string) =>
+      rows.map((row) => row.replace(/h/g, a).replace(/H/g, b));
+    const body = (hand: boolean) =>
+      BODY.map(
+        (row, y) =>
+          TOQUE[y as keyof typeof TOQUE] ??
+          (hand ? HAND[y as keyof typeof HAND] : undefined) ??
+          scowl[y] ??
+          row,
+      );
+    const calm = BODY.map(
+      (row, y) => TOQUE[y as keyof typeof TOQUE] ?? (SMILE[y] ? row[0] + SMILE[y] + row[11] : row),
+    );
+    WADDLE.forEach((feet, frame) => {
+      sprites.push([`thrower-${step}-${frame}`, [...tint(body(true), fur, shade), ...feet]]);
+      sprites.push([`thrower-${step}-${frame}-calm`, [...tint(calm, "z", "Z"), ...feet]]);
+    });
+    sprites.push([`thrower-${step}-2`, [...RAISED, ...tint(body(false), fur, shade), ...WADDLE[0]]]);
+  });
+  return sprites;
+}
+
 /** Every Humbug look in both waddle frames, grumpy and calmed, as [texture key, rows]:
  * `humbug-<look>-<step of toughness>-<frame>` and, pink and smiling, the same with `-calm`. */
 export function humbugs(): [string, string[]][] {

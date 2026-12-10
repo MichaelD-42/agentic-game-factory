@@ -210,5 +210,15 @@ for (const [width, height] of [
       expect(said.text).toContain("Lumi");
       expect(said.whole).toBe(true);
     });
+
+    test("Lumi, the newest elf after night 3, speaks in a bubble inside the screen", async ({
+      page,
+    }, info) => {
+      await hutWith(page, '{"crumbs":0,"nights":3,"met":3}');
+      await shot(page, info, `lumi-bubble-${width}x${height}`);
+      const said = await bubble(page);
+      expect(said.text).toContain("Tähti");
+      expect(said.whole).toBe(true);
+    });
   });
 }

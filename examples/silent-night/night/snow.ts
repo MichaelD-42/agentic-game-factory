@@ -1,11 +1,10 @@
 import Phaser from "phaser";
-
-export const TILE = 512; // px: the snow's tile, big enough that its repeat hides among the trees
+import { TILE, onIce } from "./ice";
 
 // Moonlit snow, seamless: night-blue base, curved drifts lit on top and shaded below,
 // and sparkles, from a seeded generator so every load looks the same. Pixels wrap at the edges.
-// With `lanes`, the village's: two trodden lanes cross it, packed flat, a lit bank on one side and sled ruts.
-export function snow(scene: Phaser.Scene, key = "snow", lanes = false) {
+// The village's has two trodden lanes across it, packed flat, a lit bank on one side and sled ruts; the lake's its ice.
+export function snow(scene: Phaser.Scene, key = "snow", ground: "woods" | "village" | "lake" = "woods") {
   const size = TILE;
   const texture = scene.textures.createCanvas(key, size, size)!;
   const ctx = texture.getContext();
@@ -27,7 +26,8 @@ export function snow(scene: Phaser.Scene, key = "snow", lanes = false) {
       dot(x + d, y - lift + 1, "#3d5070");
     }
   }
-  if (lanes) lane(dot, size);
+  if (ground === "village") lane(dot, size);
+  if (ground === "lake") frozen(dot, size);
   for (let i = 0; i < 960; i++) {
     dot(random.between(0, size - 1), random.between(0, size - 1), i % 3 ? "#8ea3c4" : "#eef4f8");
   }
@@ -48,6 +48,26 @@ function lane(dot: (x: number, y: number, color: string) => void, size: number) 
       dot(down + d, along, color);
     }
   }
+}
+
+/** The lake's ice where `onIce` says, pale and streaked so a shadow reads on it, inside a bank of snow lit along its top. */
+function frozen(dot: (x: number, y: number, color: string) => void, size: number) {
+  const mask = new Uint8Array(size * size); // onIce once a pixel: the bank looks at each one's neighbours
+  for (let i = 0; i < size * size; i++) mask[i] = onIce(i % size, Math.floor(i / size)) ? 1 : 0;
+  const at = (x: number, y: number) => mask[((y + size) % size) * size + ((x + size) % size)];
+  for (let i = 0; i < size * size; i++) {
+    const x = i % size;
+    const y = Math.floor(i / size);
+    if (at(x, y)) dot(x, y, sheen(x, y));
+    else if (at(x, y + 1) || at(x, y + 2)) dot(x, y, "#eef4f8");
+    else if (at(x, y - 1) || at(x - 1, y) || at(x + 1, y) || at(x, y + 3)) dot(x, y, "#3d5070");
+  }
+}
+
+/** The ice's colour at (x, y): pale, with lighter diagonal streaks and a glint here and there. */
+function sheen(x: number, y: number) {
+  if ((x + 2 * y) % 31 < 2) return "#a9bcd6";
+  return (x * 7 + y * 13) % 89 === 0 ? "#eef4f8" : "#8ea3c4";
 }
 
 // The warm light a lit hut throws on the snow: two flat ellipses with dithered rims, as the art has no soft gradients.

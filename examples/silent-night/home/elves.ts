@@ -22,4 +22,11 @@ export const ELVES: {
     lines: ["The King took Lumi to the frozen lake.", "Ring my bells, and grumps back off!"],
     gift: "bells",
   },
+  {
+    name: "Lumi",
+    sprite: "lumi",
+    home: [-64, 102], // left of Eetu
+    lines: ["Tähti is locked in the toy factory.", "My icicles bend to the grumps!"],
+    gift: "icicle",
+  },
 ];

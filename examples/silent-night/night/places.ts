@@ -2,6 +2,9 @@ import { General } from "./general";
 import { Choirmaster } from "./choirmaster";
 import { aimRow, marchRow, type Aim } from "./waves";
 import { choir } from "./carolers";
+import { FrostGrump } from "./frostgrump";
+import { onIce } from "./ice";
+import { pair } from "./throwers";
 import type { Horde } from "./horde";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
@@ -21,7 +24,8 @@ type Marching = {
 export type Place = {
   boss: () => General;
   march: (n: Marching, soldiers: number) => void;
-  village: boolean; // cottages along snowy lanes, not the woods
+  ground: "woods" | "village" | "lake"; // the woods, cottages along snowy lanes, or a frozen lake
+  ice: (x: number, y: number) => boolean; // whether he slides at (x, y)
 };
 
 /** Each night's place, 0 for night 1: a new night adds a row. */
@@ -32,11 +36,19 @@ export const PLACES: readonly Place[] = [
       aimRow(n.aim, n.wichtel, n.rows++, n.wave, n.rand);
       marchRow(n.horde, n.wichtel, n.ring, n.aim, soldiers);
     },
-    village: false,
+    ground: "woods",
+    ice: () => false,
   },
   {
     boss: () => new Choirmaster(),
     march: (n) => choir(n.horde, n.wichtel, n.ring, n.rand),
-    village: true,
+    ground: "village",
+    ice: () => false,
+  },
+  {
+    boss: () => new FrostGrump(),
+    march: (n) => pair(n.horde, n.wichtel, n.ring, n.rand),
+    ground: "lake",
+    ice: onIce,
   },
 ];

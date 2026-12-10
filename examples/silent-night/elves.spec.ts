@@ -48,3 +48,31 @@ test("winning night 2 frees Elf Eetu: he joins Aino in the hut, and his jingle b
   await page.waitForTimeout(400); // the cards fade in
   await shot(page, info, "card-bells");
 });
+
+test("winning night 3 frees Elf Lumi: she joins Aino and Eetu in the hut, and her icicle joins the pool", async ({
+  page,
+}, info) => {
+  await hutWith(page, '{"crumbs":5,"nights":2,"met":2}');
+  await go(page);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(2);
+  expect(await pool(page)).not.toContain("icicle");
+  await win(page);
+  await page.reload(); // a won night is saved
+  await hut(page);
+  expect(await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).elves)).toEqual([
+    "Aino",
+    "Eetu",
+    "Lumi",
+  ]);
+  await page.waitForTimeout(1500); // "Lumi moved in!" gives way to her lines
+  await shot(page, info, "hut-lumi");
+  await go(page);
+  expect(await pool(page)).toContain("icicle");
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.offer.push("icicle"); // a level-up offering her card: the scene opens the cards for any open offer
+  });
+  await page.waitForFunction(() => window.game.scene.isActive("cards"));
+  await page.waitForTimeout(400); // the cards fade in
+  await shot(page, info, "card-icicle");
+});

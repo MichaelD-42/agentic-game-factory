@@ -11,22 +11,26 @@ const LONG = 600; // s: long enough to win or fall asleep
 const SEEDS = [1, 2, 3, 4, 5];
 const RINGS = [291, 567]; // the 480x270 view and the widest, 960x540
 const REACH = 90; // px within which the dodging bot heeds a grump
+const SHADOW = 30; // px within which it heeds a snowball's landing shadow
 
 const still: Bot = () => [0, 0];
 
-/** Walks away from every grumpy slot within REACH, each weighted by inverse squared distance; stands when none is near. */
-const dodge: Bot = ({ wichtel: w, horde }) => {
+/** Walks away from every grumpy slot within REACH and every snowball shadow within SHADOW, each weighted by inverse squared
+ * distance; stands when none is near. */
+const dodge: Bot = ({ wichtel: w, horde, throwers, general }) => {
   let mx = 0;
   let my = 0;
-  for (let i = 0; i < MAX; i++) {
-    if (!horde.grumpy(i)) continue;
-    const dx = w.x - horde.x[i];
-    const dy = w.y - horde.y[i];
-    const d2 = dx * dx + dy * dy;
-    if (d2 > REACH * REACH) continue;
+  const away = (x: number, y: number, reach: number) => {
+    const dx = w.x - x;
+    const dy = w.y - y;
+    const d2 = dx * dx + dy * dy || 1;
+    if (d2 > reach * reach) return;
     mx += dx / d2;
     my += dy / d2;
-  }
+  };
+  for (let i = 0; i < MAX; i++) if (horde.grumpy(i)) away(horde.x[i], horde.y[i], REACH);
+  for (const { land, toX, toY } of [throwers.lobs, general.lobs])
+    for (let k = 0; k < land.length; k++) if (land[k] > 0) away(toX[k], toY[k], SHADOW);
   const len = Math.hypot(mx, my) || 1; // full speed: walk() clamps input down, never up
   return [mx / len, my / len];
 };
@@ -146,5 +150,64 @@ describe("night 2", () => {
     expect(belled).toHaveLength(20);
     expect(belled.filter((n) => n.tiers.bells > 0).length).toBeGreaterThanOrEqual(18); // all but a night that ends before they are offered
     expect(belled.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
+  });
+});
+
+// Night 3, the frozen lake, with Aino and Eetu freed by nights 1 and 2 and no perks: it must pass night 1's bars.
+describe("night 3", () => {
+  const lake = (seed: number, ring: number) => night(seed, ring, perks(), 2, 2);
+  describe.each(RINGS)("on ring %i", (ring) => {
+    test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
+      expect(play(lake(seed, ring), still, END).clock).toBeLessThan(180);
+    });
+    test.each(SEEDS)("dodging, seed %i, is awake at 5:00", (seed) => {
+      expect(play(lake(seed, ring), dodge, END).asleep).toBe(false);
+    });
+  });
+  const nights: Night[] = [];
+  const fights: number[] = []; // s from the Frost Grump waking to his smile
+  const gifted: Night[] = [];
+  const iced: Night[] = [];
+  test.each(RINGS.flatMap((ring) => Array.from({ length: 40 }, (_, i) => [ring, i + 1])))(
+    "a skilled player on ring %i, seed %i, plays the night",
+    (ring, seed) => {
+      const bot = skilled();
+      let woke = 0;
+      const n = play(
+        lake(seed, ring),
+        (m) => {
+          if (m.general.slot >= 0) woke ||= m.clock;
+          return bot(m);
+        },
+        LONG,
+      );
+      nights.push(n);
+      if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
+      if (seed > 10) return;
+      gifted.push(play(lake(seed, ring), skilled(), LONG, GIFTS));
+      iced.push(play(night(seed, ring, perks(), 3, 2), skilled(), LONG, ["icicle"])); // a replay, Lumi freed
+    },
+  );
+  test("a skilled player loses cocoa on most nights and falls asleep on 20 % to 50 %", () => {
+    expect(nights).toHaveLength(80);
+    expect(nights.filter((n) => n.cocoa < COCOA).length).toBeGreaterThan(40);
+    const asleep = nights.filter((n) => n.asleep).length;
+    expect(asleep).toBeGreaterThanOrEqual(16);
+    expect(asleep).toBeLessThanOrEqual(40);
+  });
+  test("a skilled player calms the Frost Grump in 20 to 40 s", () => {
+    const median = fights.sort((a, b) => a - b)[Math.floor(fights.length / 2)];
+    expect(median).toBeGreaterThanOrEqual(20);
+    expect(median).toBeLessThanOrEqual(40);
+  });
+  test("a skilled player who takes new gifts first falls asleep on at most one night in three", () => {
+    expect(gifted).toHaveLength(20);
+    expect(gifted.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
+  });
+  // Lumi's gift must hold its own against the cookie cards, or its card is a trap.
+  test("with Lumi freed, a skilled player who takes the icicle whenever offered falls asleep on at most one night in three", () => {
+    expect(iced).toHaveLength(20);
+    expect(iced.filter((n) => n.tiers.icicle > 0).length).toBeGreaterThanOrEqual(18);
+    expect(iced.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
   });
 });

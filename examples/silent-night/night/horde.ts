@@ -12,12 +12,15 @@ export const GENERAL = 2; // the night's boss, the General or the Choirmaster; `
 export const GENERAL_GRUMP = 157; // grump points: a median 18 to 33 s, by the cards taken (sim)
 export const CAROLER = 3; // a Humbug in a scarf who stops short of the Wichtel and sings: night 2's grump
 export const STOP = 60; // px from the Wichtel a caroler stands to sing
+export const SNOWBALLER = 4; // a Humbug in a bobble toque who stops short of the Wichtel and lobs snowballs: night 3's grump
+export const THROW = 100; // px from the Wichtel a snowball grump stands to throw
 const GENERAL_RADIUS = 14; // px: his body, half his 28 px width
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit
-const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP]; // by kind
-const RADII = [RADIUS, RADIUS, GENERAL_RADIUS, RADIUS]; // by kind
+const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP, GRUMP]; // by kind
+const RADII = [RADIUS, RADIUS, GENERAL_RADIUS, RADIUS, RADIUS]; // by kind
+const STOPS = [0, 0, 0, STOP, THROW]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
 
 /** The Humbugs, pure TypeScript: a fixed pool in typed arrays, so a step allocates nothing. */
 export class Horde {
@@ -28,7 +31,7 @@ export class Horde {
   readonly calm = new Float32Array(MAX); // s left waddling off; 0 while grumpy
   readonly full = new Uint8Array(MAX); // grump points it started with
   readonly flash = new Float32Array(MAX); // s left of its hit flash
-  readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER, GENERAL or CAROLER
+  readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER, GENERAL, CAROLER or SNOWBALLER
   readonly vx = new Float32Array(MAX); // px/s a nutcracker marches; 0 for a Humbug
   readonly vy = new Float32Array(MAX);
   count = 0;
@@ -104,7 +107,7 @@ export class Horde {
         y[i] = ty + Math.sin(angle) * ring;
         continue;
       }
-      if (this.kind[i] === CAROLER && d <= STOP) continue; // he sings where he stands
+      if (d <= STOPS[this.kind[i]]) continue; // he sings or throws where he stands
       x[i] += (dx / d) * SPEED * dt;
       y[i] += (dy / d) * SPEED * dt;
     }
