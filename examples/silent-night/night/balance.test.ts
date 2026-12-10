@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { MAX } from "./horde";
 import { play, skilled, type Bot } from "./bot";
-import { GIFTS } from "./gifts";
+import { GIFTS, type Upgrade } from "./gifts";
 import { COCOA, night, type Night } from "./night";
 import { perks } from "../home/perks";
 
@@ -94,87 +94,35 @@ describe("a skilled player who takes new gifts first", () => {
   });
 });
 
-// Night 2, the village, with Aino freed by night 1 and no perks: it must pass night 1's bars.
-describe("night 2", () => {
-  const village = (seed: number, ring: number) => night(seed, ring, perks(), 1, 1);
-  describe.each(RINGS)("on ring %i", (ring) => {
-    test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
-      expect(play(village(seed, ring), still, END).clock).toBeLessThan(180);
-    });
-    test.each(SEEDS)("dodging, seed %i, is awake at 5:00", (seed) => {
-      expect(play(village(seed, ring), dodge, END).asleep).toBe(false);
-    });
-  });
-  const nights: Night[] = [];
-  const fights: number[] = []; // s from the Choirmaster waking to his smile
-  const gifted: Night[] = [];
-  const belled: Night[] = [];
-  test.each(RINGS.flatMap((ring) => Array.from({ length: 40 }, (_, i) => [ring, i + 1])))(
-    "a skilled player on ring %i, seed %i, plays the night",
-    (ring, seed) => {
-      const bot = skilled();
-      let woke = 0;
-      const n = play(
-        village(seed, ring),
-        (m) => {
-          if (m.general.slot >= 0) woke ||= m.clock;
-          return bot(m);
-        },
-        LONG,
-      );
-      nights.push(n);
-      if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
-      if (seed > 10) return;
-      gifted.push(play(village(seed, ring), skilled(), LONG, GIFTS));
-      belled.push(play(night(seed, ring, perks(), 2, 1), skilled(), LONG, ["bells"])); // a replay, Eetu freed
-    },
-  );
-  test("a skilled player loses cocoa on most nights and falls asleep on 20 % to 50 %", () => {
-    expect(nights).toHaveLength(80);
-    expect(nights.filter((n) => n.cocoa < COCOA).length).toBeGreaterThan(40);
-    const asleep = nights.filter((n) => n.asleep).length;
-    expect(asleep).toBeGreaterThanOrEqual(16);
-    expect(asleep).toBeLessThanOrEqual(40);
-  });
-  test("a skilled player calms the Choirmaster in 20 to 40 s", () => {
-    const median = fights.sort((a, b) => a - b)[Math.floor(fights.length / 2)];
-    expect(median).toBeGreaterThanOrEqual(20);
-    expect(median).toBeLessThanOrEqual(40);
-  });
-  test("a skilled player who takes new gifts first falls asleep on at most one night in three", () => {
-    expect(gifted).toHaveLength(20);
-    expect(gifted.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
-  });
-  // Eetu's gift must hold its own against the cookie cards, or its card is a trap.
-  test("with Eetu freed, a skilled player who takes the jingle bells whenever offered falls asleep on at most one night in three", () => {
-    expect(belled).toHaveLength(20);
-    expect(belled.filter((n) => n.tiers.bells > 0).length).toBeGreaterThanOrEqual(18); // all but a night that ends before they are offered
-    expect(belled.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
-  });
-});
+// Each later night, with the elves the nights before it freed and no perks: it must pass night 1's bars. Its newest elf's
+// gift must hold its own against the cookie cards, or its card is a trap: a replay with her freed takes it whenever offered.
+const LATER: [number, string, Exclude<Upgrade, "cocoa">][] = [
+  [1, "Choirmaster", "bells"], // the village, Aino freed; Eetu's bells
+  [2, "Frost Grump", "icicle"], // the frozen lake, Aino and Eetu freed; Lumi's icicle
+  [3, "Clockwork Colonel", "toy"], // the toy factory, Aino, Eetu and Lumi freed; Tähti's wind-up toy
+];
 
-// Night 3, the frozen lake, with Aino and Eetu freed by nights 1 and 2 and no perks: it must pass night 1's bars.
-describe("night 3", () => {
-  const lake = (seed: number, ring: number) => night(seed, ring, perks(), 2, 2);
+describe.each(LATER)("the night after %i won ones, against the %s", (played, boss, gift) => {
+  const later = (seed: number, ring: number) => night(seed, ring, perks(), played, played);
   describe.each(RINGS)("on ring %i", (ring) => {
     test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
-      expect(play(lake(seed, ring), still, END).clock).toBeLessThan(180);
+      expect(play(later(seed, ring), still, END).clock).toBeLessThan(180);
     });
     test.each(SEEDS)("dodging, seed %i, is awake at 5:00", (seed) => {
-      expect(play(lake(seed, ring), dodge, END).asleep).toBe(false);
+      expect(play(later(seed, ring), dodge, END).asleep).toBe(false);
     });
   });
   const nights: Night[] = [];
-  const fights: number[] = []; // s from the Frost Grump waking to his smile
+  const fights: number[] = []; // s from the boss waking to his smile
   const gifted: Night[] = [];
-  const iced: Night[] = [];
+  const taken: Night[] = [];
   test.each(RINGS.flatMap((ring) => Array.from({ length: 40 }, (_, i) => [ring, i + 1])))(
     "a skilled player on ring %i, seed %i, plays the night",
     (ring, seed) => {
       const bot = skilled();
       let woke = 0;
       const n = play(
-        lake(seed, ring),
+        later(seed, ring),
         (m) => {
           if (m.general.slot >= 0) woke ||= m.clock;
           return bot(m);
@@ -184,8 +132,8 @@ describe("night 3", () => {
       nights.push(n);
       if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
       if (seed > 10) return;
-      gifted.push(play(lake(seed, ring), skilled(), LONG, GIFTS));
-      iced.push(play(night(seed, ring, perks(), 3, 2), skilled(), LONG, ["icicle"])); // a replay, Lumi freed
+      gifted.push(play(later(seed, ring), skilled(), LONG, GIFTS));
+      taken.push(play(night(seed, ring, perks(), played + 1, played), skilled(), LONG, [gift])); // a replay, her freed
     },
   );
   test("a skilled player loses cocoa on most nights and falls asleep on 20 % to 50 %", () => {
@@ -195,7 +143,7 @@ describe("night 3", () => {
     expect(asleep).toBeGreaterThanOrEqual(16);
     expect(asleep).toBeLessThanOrEqual(40);
   });
-  test("a skilled player calms the Frost Grump in 20 to 40 s", () => {
+  test(`a skilled player calms the ${boss} in 20 to 40 s`, () => {
     const median = fights.sort((a, b) => a - b)[Math.floor(fights.length / 2)];
     expect(median).toBeGreaterThanOrEqual(20);
     expect(median).toBeLessThanOrEqual(40);
@@ -204,10 +152,9 @@ describe("night 3", () => {
     expect(gifted).toHaveLength(20);
     expect(gifted.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
   });
-  // Lumi's gift must hold its own against the cookie cards, or its card is a trap.
-  test("with Lumi freed, a skilled player who takes the icicle whenever offered falls asleep on at most one night in three", () => {
-    expect(iced).toHaveLength(20);
-    expect(iced.filter((n) => n.tiers.icicle > 0).length).toBeGreaterThanOrEqual(18);
-    expect(iced.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
+  test(`with her freed, a skilled player who takes the ${gift} whenever offered falls asleep on at most one night in three`, () => {
+    expect(taken).toHaveLength(20);
+    expect(taken.filter((n) => n.tiers[gift] > 0).length).toBeGreaterThanOrEqual(18); // all but a night that ends before it is offered
+    expect(taken.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
   });
 });

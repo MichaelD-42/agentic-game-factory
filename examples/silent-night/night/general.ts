@@ -51,6 +51,7 @@ export class General {
   hitX = 0; // where the last thing `strike` landed came from, so the bump shoves the Wichtel away from it
   hitY = 0;
   readonly notes = new Notes(0); // what he sends flying; the General sends nothing
+  readonly sent: string = "note"; // the texture of what `notes` holds
   readonly lobs = new Lobs(0, 0, 0); // what he lobs at a spot; the General lobs nothing
 
   /** Only a charging General costs cocoa; every other grump always does. */

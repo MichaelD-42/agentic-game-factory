@@ -6,6 +6,8 @@ import { signs } from "../home/signs";
 import { general } from "./generals";
 import { NOTE, choir } from "./choirs";
 import { frost } from "./frosts";
+import { colonel } from "./colonels";
+import { floor } from "./floor";
 import { SONG } from "./carolers";
 import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
@@ -206,6 +208,7 @@ function sets(): [string, string[]][] {
     ...general(),
     ...choir(),
     ...frost(),
+    ...colonel(),
     ...elves(),
     ...toggles(),
   ];
@@ -261,6 +264,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   snow(scene);
   snow(scene, "lanes", "village");
   snow(scene, "lake", "lake");
+  floor(scene);
   flakes(scene);
   glow(scene);
 }

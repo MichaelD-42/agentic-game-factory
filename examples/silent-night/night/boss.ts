@@ -17,7 +17,7 @@ const SPIN = 4; // radians a second they circle
 const NOTE_Y = 14; // px above the snow his notes fly, at his chest
 
 /** What only the night's boss has: his named grump bar in the HUD, a "!" before every attack, stars while he stands open,
- * snow kicked up as he charges, and the Choirmaster's notes. */
+ * snow kicked up as he charges, and the Choirmaster's notes or the Colonel's corks. */
 export class Boss {
   private readonly bar: Phaser.GameObjects.Container;
   private readonly fill: Phaser.GameObjects.Rectangle;
@@ -112,7 +112,7 @@ export class Boss {
     this.lastY = y;
   }
 
-  /** The Choirmaster's notes in flight; none for the General, and none once the night stopped. */
+  /** The Choirmaster's notes or the Colonel's corks in flight; none for the General, and none once the night stopped. */
   private sing(n: Night, top: number) {
     const { notes } = n.general;
     for (let k = 0; k < NOTES; k++) {
@@ -120,7 +120,10 @@ export class Boss {
       this.notes[k].setVisible(on);
       if (!on) continue;
       const y = Math.round(notes.y[k]);
-      this.notes[k].setPosition(Math.round(notes.x[k]), y - NOTE_Y).setDepth(y - top + 1);
+      this.notes[k]
+        .setTexture(n.general.sent)
+        .setPosition(Math.round(notes.x[k]), y - NOTE_Y)
+        .setDepth(y - top + 1);
     }
   }
 

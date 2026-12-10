@@ -5,6 +5,8 @@ import type { Place } from "./places";
 import { BUSH_KEYS, PROPS, TREES } from "./woods";
 import { LANE, LANES } from "./snow";
 import { TILE, onIce } from "./ice";
+import { BELT } from "./belts";
+import { FLOORS } from "./floor";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
@@ -23,7 +25,7 @@ const ROOM = 46; // px around the General every tree fades within, so none hides
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
 const COTTAGE = 28; // px a cottage stands tall
-const GROUNDS = { woods: "snow", village: "lanes", lake: "lake" }; // each ground's snow tile
+const GROUNDS = { woods: "snow", village: "lanes", lake: "lake", factory: FLOORS[0] }; // each ground's tile
 const SHORE = 8; // px a tree keeps off the ice, so its branches never hang over it
 const STREET = 96; // px between two cottages along a lane, give or take a third
 
@@ -34,10 +36,12 @@ export class Forest {
   private readonly baseX: number[] = [];
   private readonly baseY: number[] = [];
   private readonly period: number;
+  private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
-  /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; or night 3's lake, firs on the
-   * snow between its ice. */
+  /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; night 3's lake, firs on the
+   * snow between its ice; or night 4's factory floor, bare but for its belts. */
   constructor(scene: Phaser.Scene, startX: number, startY: number, ground: Place["ground"] = "woods") {
+    this.factory = ground === "factory";
     this.period = ground === "woods" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
     this.snow = scene.add
       .tileSprite(0, 0, 1, 1, GROUNDS[ground])
@@ -59,7 +63,7 @@ export class Forest {
       );
     };
     if (ground === "village") this.village(plant, random);
-    else this.woods(plant, random);
+    else if (!this.factory) this.woods(plant, random);
   }
 
   /** Clumps of firs with open snow between, lone trees, and stumps, logs and bushes. */
@@ -103,6 +107,7 @@ export class Forest {
     if (this.snow.width !== cam.width || this.snow.height !== cam.height)
       this.snow.setSize(cam.width, cam.height);
     this.snow.setTilePosition(Math.round(cam.scrollX), Math.round(cam.scrollY));
+    if (this.factory) this.snow.setTexture(FLOORS[Math.floor(n.clock * BELT) % FLOORS.length]); // a tread a px each 1/40 s: 40 px/s
     const left = cam.scrollX - MARGIN;
     const top = cam.scrollY - MARGIN;
     for (let i = 0; i < this.trees.length; i++) {

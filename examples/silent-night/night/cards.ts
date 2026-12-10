@@ -23,6 +23,7 @@ const CARDS: Record<Upgrade, [string, number, string, string]> = {
   hug: ["snowball", 3, "Snowball hug", "Lobbed, hugs all near"],
   bells: ["bell", 3, "Jingle bells", "Rings grumps back"],
   icicle: ["icicle", 3, "Icicle", "Flies through grumps"],
+  toy: ["toy", 3, "Wind-up toy", "Walks to a grump, pops"],
   cocoa: ["mug", 3, "Hot cocoa", "+1 mug"],
 };
 

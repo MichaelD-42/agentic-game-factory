@@ -67,3 +67,30 @@ test("three plain cookie hits calm a nutcracker", () => {
   expect(horde.hit(0, 2)).toBe(false);
   expect(horde.hit(0, 2)).toBe(true);
 });
+
+/** Steps a horde whose Wichtel and ring are far away for `s` seconds; returns soldier i's x. */
+function march(horde: Horde, i: number, s: number) {
+  for (let t = 0; t < s - 1e-9; t += STEP) horde.step(1e6, 1e6, STEP, 1e9, random(1));
+  return horde.x[i];
+}
+
+test("a wind-up soldier marches 2 s, stands 1.5 s while its key turns, and marches again", () => {
+  const horde = new Horde();
+  horde.wound = true;
+  const i = horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
+  expect(march(horde, i, 1.9)).toBeCloseTo(1.9 * MARCH, 0);
+  expect(horde.turning(i)).toBe(false);
+  const stopped = march(horde, i, 0.2);
+  expect(horde.turning(i)).toBe(true);
+  expect(march(horde, i, 1.3)).toBe(stopped);
+  expect(horde.turning(i)).toBe(true);
+  expect(march(horde, i, 0.2)).toBeGreaterThan(stopped);
+  expect(horde.turning(i)).toBe(false);
+});
+
+test("a night 1 nutcracker never stops", () => {
+  const horde = new Horde();
+  const i = horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
+  expect(march(horde, i, 3)).toBeCloseTo(3 * MARCH, 0);
+  expect(horde.turning(i)).toBe(false);
+});

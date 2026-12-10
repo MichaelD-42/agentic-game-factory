@@ -74,12 +74,37 @@ const STRIDING = [
   ["...kwwk...", "...kkkk..."],
 ];
 
+// The factory's wind-up soldiers carry a gold key in their backs: its bow seen flat, and edge-on as it turns.
+const KEY = {
+  flat: ["kkk.", "kyk.", "kyyy", "kyk.", "kkk."],
+  edge: [".k..", ".y..", ".yyy", ".y..", ".k.."],
+};
+const KEY_AT = 10; // the body row the key's top is at: its shaft enters the coat
+const BACK = KEY.flat[0].length; // px the key sticks out behind: the grid is padded this much on both sides
+
+/** A soldier's rows with the key in its back, the left side, padded so its feet stay in the middle. */
+function keyed(rows: string[], bow: string[]) {
+  return rows.map((row, y) => (bow[y - KEY_AT] ?? ".".repeat(BACK)) + row + ".".repeat(BACK));
+}
+
+/** A wind-up soldier's frames: `wind-<key>-<frame>` as the soldier's own with the key in, and `wind-<key>-turn-<0|1>`, standing
+ * while the key turns. */
+function windUp(key: string, frames: [string, string[]][]): [string, string[]][] {
+  const standing = frames[0][1]; // the first march frame's feet, both down
+  return [
+    ...frames.map(([name, rows]): [string, string[]] => [`wind-${name}`, keyed(rows, KEY.flat)]),
+    [`wind-${key}-turn-0`, keyed(standing, KEY.flat)],
+    [`wind-${key}-turn-1`, keyed(standing, KEY.edge)],
+  ];
+}
+
 export function nutcrackers() {
   const guard = (rows: string[]) => rows.map((row) => row.replace(/r/g, "X").replace(/R/g, "k")); // the late night's tougher soldiers wear black
-  return [
-    ...soldier("nut", GRUMPY, CALM, MARCHING),
-    ...soldier("nut-side", SIDE, SIDE_CALM, STRIDING),
-    ...soldier("guard", guard(GRUMPY), CALM, MARCHING),
-    ...soldier("guard-side", guard(SIDE), SIDE_CALM, STRIDING),
+  const sets: [string, [string, string[]][]][] = [
+    ["nut", soldier("nut", GRUMPY, CALM, MARCHING)],
+    ["nut-side", soldier("nut-side", SIDE, SIDE_CALM, STRIDING)],
+    ["guard", soldier("guard", guard(GRUMPY), CALM, MARCHING)],
+    ["guard-side", soldier("guard-side", guard(SIDE), SIDE_CALM, STRIDING)],
   ];
+  return sets.flatMap(([key, frames]) => [...frames, ...windUp(key, frames)]);
 }

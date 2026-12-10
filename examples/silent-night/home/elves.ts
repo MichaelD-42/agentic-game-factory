@@ -25,8 +25,15 @@ export const ELVES: {
   {
     name: "Lumi",
     sprite: "lumi",
-    home: [-64, 102], // left of Eetu
+    home: [34, 101], // right of the door's frame: left of Eetu the bubble hid her
     lines: ["Tähti is locked in the toy factory.", "My icicles bend to the grumps!"],
     gift: "icicle",
+  },
+  {
+    name: "Tähti",
+    sprite: "tahti",
+    home: [48, 104], // a step in front of Lumi, so her tail tip stays left of the bubble at 58
+    lines: ["The King waits in his ice castle, with Santa.", "Wind-up soldiers, on our side now!"],
+    gift: "toy",
   },
 ];

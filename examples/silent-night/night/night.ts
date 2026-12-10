@@ -1,8 +1,8 @@
-import { Horde } from "./horde";
+import { Horde, MAX } from "./horde";
 import { bump } from "./bump";
 import { ARC, Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
-import { Chimney, DELIVERIES } from "./chimneys";
+import { Chimney, DELIVERIES, REACH } from "./chimneys";
 import type { General } from "./general";
 import { PLACES, type Place } from "./places";
 import { WAVES, humbug, wave, type Aim } from "./waves";
@@ -10,6 +10,7 @@ import { UPGRADES, joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gi
 import { Hug } from "./snowball";
 import { Bells } from "./bells";
 import { Icicle } from "./icicle";
+import { Toy } from "./toy";
 import { pace } from "./carolers";
 import { Throwers } from "./throwers";
 import { random, type Random } from "./random";
@@ -59,6 +60,7 @@ export type Night = {
   hug: Hug;
   bells: Bells;
   icicle: Icicle;
+  toy: Toy;
   pool: readonly Upgrade[]; // upgrades this night may offer
   tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
   level: number;
@@ -105,6 +107,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     hug: new Hug(),
     bells: new Bells(),
     icicle: new Icicle(),
+    toy: new Toy(),
     pool: UPGRADES.filter((u) => !ELVES.slice(nights).some((elf) => elf.gift === u)),
     tiers: tiers(),
     level: 1,
@@ -118,6 +121,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     pace: 1,
     throwers: new Throwers(),
   };
+  n.horde.wound = n.place.wound;
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
 }
@@ -142,6 +146,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.shoveY *= SETTLE;
   spawn(n, dt);
   horde.step(w.x, w.y, dt, n.ring, n.rand);
+  carry(n, dt);
   n.throwers.step(w, horde, dt);
   general(n, dt);
   n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
@@ -150,6 +155,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.pacified += n.hug.step(w, horde, n.dropped, n.tiers.hug, dt);
   n.pacified += n.bells.step(w, horde, n.dropped, n.tiers.bells, dt);
   n.pacified += n.icicle.step(w, horde, n.dropped, n.tiers.icicle, dt);
+  n.pacified += n.toy.step(w, horde, n.dropped, n.tiers.toy, dt);
   const caught = n.dropped.step(w, dt, n.pull);
   n.crumbs += caught;
   n.joy += caught;
@@ -168,6 +174,12 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   levelUp(n);
 }
 
+/** The factory's belts carry him and every grump standing on one. */
+function carry({ wichtel: w, horde, place }: Night, dt: number) {
+  w.x += place.belt(w.x, w.y) * dt;
+  for (let i = 0; i < MAX; i++) if (horde.alive[i]) horde.x[i] += place.belt(horde.x[i], horde.y[i]) * dt;
+}
+
 /** Whether the boss, by his charge or what he sent, cost the last mug. */
 export function byBoss(n: Night) {
   return n.general.slot >= 0 && n.bumper === n.general.slot; // both are -1 for a snowball grump's hit before he wakes
@@ -184,8 +196,9 @@ function general(n: Night, dt: number) {
 function deliver(n: Night, dt: number) {
   if (n.cheer > 0) return; // the next hut waits until this one's flash and shower are seen
   const c = n.chimney;
-  const delivered = c.delivered;
+  const { delivered, lit } = c;
   c.step(n.wichtel, n.clock, n.ring, n.rand, dt);
+  if (c.lit && !lit) offBelts(c, n.place);
   if (c.delivered === delivered) return;
   n.cheer = CHEER;
   n.dropped.fromX = c.x;
@@ -195,6 +208,18 @@ function deliver(n: Night, dt: number) {
     const d = SCATTER * n.pull * (1 / 3 + (2 / 3) * n.rand());
     n.dropped.drop(c.x + Math.cos(angle) * d, c.y + Math.sin(angle) * d, ARC);
   }
+}
+
+/** A hut just lit steps down off any belt under its delivery ring: a belt carried him out of it, and 72 % of such nights were
+ * lost against 30 % (sim, 2026-12-10). */
+function offBelts(c: Chimney, { belt }: Place) {
+  while (
+    belt(c.x, c.y - REACH / 2) !== 0 ||
+    belt(c.x, c.y + REACH / 2) !== 0 ||
+    belt(c.x - REACH, c.y) !== 0 ||
+    belt(c.x + REACH, c.y) !== 0
+  )
+    c.y += REACH / 2;
 }
 
 /** Takes card k of the open offer and lets the night go on. */

@@ -8,7 +8,9 @@ export const HUMBUG = 0;
 export const NUTCRACKER = 1; // a wooden toy soldier that marches a straight line in a row
 export const NUT_GRUMP = 6; // grump points before `tough`: three plain cookies
 export const MARCH = 30; // px/s a nutcracker marches: a third of the Wichtel's walk, so a row can be dodged
-export const GENERAL = 2; // the night's boss, the General or the Choirmaster; `General` in general.ts moves him
+export const WOUND = 2; // s a wind-up soldier marches before it stops
+export const KEY = 1.5; // s it then stands while its key turns
+export const GENERAL = 2; // the night's boss, whichever `General` subclass his night has; general.ts moves him
 export const GENERAL_GRUMP = 157; // grump points: a median 18 to 33 s, by the cards taken (sim)
 export const CAROLER = 3; // a Humbug in a scarf who stops short of the Wichtel and sings: night 2's grump
 export const STOP = 60; // px from the Wichtel a caroler stands to sing
@@ -34,8 +36,10 @@ export class Horde {
   readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER, GENERAL, CAROLER or SNOWBALLER
   readonly vx = new Float32Array(MAX); // px/s a nutcracker marches; 0 for a Humbug
   readonly vy = new Float32Array(MAX);
+  readonly wind = new Float32Array(MAX); // s into a wind-up soldier's march and stop; -1 for one that never stops
   count = 0;
   dizzy = -1; // the General's slot while he stands dizzy: a throw aims at him first
+  wound = false; // new soldiers are wind-up ones: they march WOUND s, stand KEY s while their keys turn, and march again
   tough = 0; // grump points new grumps have beyond their kind's, by the spawn table; the General none
 
   /** A new grump at a random point on the ring around (cx, cy); its slot, or -1 when the pool is full. */
@@ -53,12 +57,18 @@ export class Horde {
     this.kind[i] = kind;
     this.vx[i] = vx;
     this.vy[i] = vy;
+    this.wind[i] = kind === NUTCRACKER && this.wound ? 0 : -1;
     this.full[i] = GRUMPS[kind] + (kind === GENERAL ? 0 : this.tough);
     this.grump[i] = this.full[i];
     this.calm[i] = 0;
     this.flash[i] = 0;
     this.count++;
     return i;
+  }
+
+  /** Whether wind-up soldier i stands still while its key turns. */
+  turning(i: number) {
+    return this.wind[i] >= WOUND;
   }
 
   /** Slot i's body for hits and bumps. */
@@ -96,8 +106,11 @@ export class Horde {
       }
       if (this.kind[i] === GENERAL) continue;
       if (this.kind[i] === NUTCRACKER) {
-        x[i] += this.vx[i] * dt;
-        y[i] += this.vy[i] * dt;
+        if (this.wind[i] >= 0) this.wind[i] = (this.wind[i] + dt) % (WOUND + KEY);
+        if (!this.turning(i)) {
+          x[i] += this.vx[i] * dt;
+          y[i] += this.vy[i] * dt;
+        }
         if (d > 2 * ring) this.free(i);
         continue;
       }

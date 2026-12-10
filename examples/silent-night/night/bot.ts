@@ -143,7 +143,13 @@ function notes(n: Night, g: General, mx: number, my: number) {
 }
 
 /** px from (px, py) to where grump i will be in t s; for the General, to the line he charges along. */
-function gapTo({ wichtel: w, horde, general: g }: Night, i: number, px: number, py: number, t: number) {
+function gapTo(
+  { wichtel: w, horde, general: g, place }: Night,
+  i: number,
+  px: number,
+  py: number,
+  t: number,
+) {
   const x = horde.x[i];
   const y = horde.y[i];
   if (i === g.slot) {
@@ -153,16 +159,18 @@ function gapTo({ wichtel: w, horde, general: g }: Night, i: number, px: number, 
     );
     return Math.hypot(px - x - g.aimX * along, py - y - g.aimY * along);
   }
-  const marches = horde.kind[i] === NUTCRACKER;
+  const soldier = horde.kind[i] === NUTCRACKER;
+  const still = soldier && horde.turning(i) ? 0 : 1; // a wind-up soldier stands while its key turns
   const d = Math.hypot(w.x - x, w.y - y) || 1;
-  const vx = marches ? horde.vx[i] : ((w.x - x) / d) * SPEED;
-  const vy = marches ? horde.vy[i] : ((w.y - y) / d) * SPEED;
+  const vx = (soldier ? horde.vx[i] * still : ((w.x - x) / d) * SPEED) + place.belt(x, y); // a belt carries it on
+  const vy = soldier ? horde.vy[i] * still : ((w.y - y) / d) * SPEED;
   return Math.hypot(px - x - vx * t, py - y - vy * t);
 }
 
-/** How far he will have gone in `t` s walking by (mx, my): there at once on snow; on the lake's ice his velocity eases to it over SLIDE. */
-function ahead({ wichtel: w, speed }: Night, mx: number, my: number, t: number): [number, number] {
-  const tx = mx * speed;
+/** How far he will have gone in `t` s walking by (mx, my): there at once on snow; on the lake's ice his velocity eases to it over SLIDE;
+ * a factory belt under him carries him on. */
+function ahead({ wichtel: w, speed, place }: Night, mx: number, my: number, t: number): [number, number] {
+  const tx = mx * speed + place.belt(w.x, w.y);
   const ty = my * speed;
   if (!w.ice) return [tx * t, ty * t];
   const gap = Math.hypot(tx - w.vx, ty - w.vy);

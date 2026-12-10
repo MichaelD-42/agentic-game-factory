@@ -114,7 +114,7 @@ function lean(rows: string[], by: number) {
   });
 }
 
-function pose(face: keyof typeof FACES, legs: number, waves = false) {
+export function pose(face: keyof typeof FACES, legs: number, waves = false) {
   const head = [...FACE, ...JAW].map((row, y) => FACES[face][y] ?? row);
   const [left, right] = LEGS[legs];
   const beside = head.length - ARM.length; // the first row of his head the raised arm reaches
@@ -127,7 +127,7 @@ function pose(face: keyof typeof FACES, legs: number, waves = false) {
 }
 
 /** A smiling General turns pink, hat and coat. */
-const pink = (rows: string[]) =>
+export const pink = (rows: string[]) =>
   rows.map((row, y) =>
     y < HAT.length || y >= HAT.length + FACE.length + JAW.length
       ? row.replace(/r/g, "z").replace(/[RX]/g, "Z")
