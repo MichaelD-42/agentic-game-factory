@@ -2,6 +2,7 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
+- [ ] Stryker mutates `examples/silent-night` too: `stryker.config.mjs` covers only `examples/present/domain`, so mutation testing never sees the code the factory builds
 - [ ] Silent Night night 3: a fir planted just south of an ice patch hangs its crown over the ice and can hide a snowball's landing shadow, so the Wichtel is hit with no visible warning; forest.ts:50's shore check tests only the tree's foot and 8 px either side, and a tree fades only when it covers the Wichtel (found by review 2026-12-10, not seen on screen). Also widen lake.spec.ts stand()'s 60 px ground check: the slide test moves him about 80 px.
 - [ ] CI: the boot test loses the WebGL context on GitHub's runner, 2 of 30 runs; last 2026-12-09, run 48236636771 (stuck: the cause, Chrome forced onto Vulkan without a Vulkan driver, is shown only in a local emulation, never on the runner, and the second review found the new test cannot fail against the probe it guards; evidence from the runner needs a CI run, which the factory may not push; branch factory/000-ci-48236636771)
 - [ ] Silent Night quest 19: night 5, the Humbug King, Santa freed, the ending.
