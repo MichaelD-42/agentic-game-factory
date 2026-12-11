@@ -73,6 +73,48 @@ const LUMI = [
   "...kkkk..kkkk...",
 ];
 
+// Tähti, the star: a gold star on her cap's tip, brown hair, a red tunic with white buttons, the toymaker's.
+const TAHTI = [
+  "......kyk.......",
+  ".....kyyyk......",
+  "......kfk.......",
+  "......kffk......",
+  ".....kfffk......",
+  ".....kffffk.....",
+  "....kffffffk....",
+  "...kffffffffk...",
+  "..kFFFFFFFFFFk..",
+  "..kqnnnnnnnnqk..",
+  "..kqnnknnknnqk..",
+  "..kqncnnnncnqk..",
+  "...knnnkknnnk...",
+  "...kknnnnnnkk...",
+  "..krrkkkkkkrrk..",
+  ".knkrrrwrrrrknk.",
+  ".kkrrrrwrrrrrkk.",
+  "..krrrrrrrrrrk..",
+  "...kbbk..kbbk...",
+  "...kkkk..kkkk...",
+];
+
+// Her wind-up toy soldier, a key in its back: it walks to a grump and pops. The card's icon too.
+const TOY = [
+  "...kkkk.",
+  "...kXXk.",
+  "..kkkkkk",
+  "..knkknk",
+  "..knnnnk",
+  "..kWWWWk",
+  "kkkrrrrk",
+  "kyyryyrk",
+  "kkkrrrrk",
+  "...kwwk.",
+  "...kkkk.",
+];
+
+// The Clockwork Colonel's cork, flying from his cannon.
+const CORK = [".kkk.", "kWWWk", "kWTWk", "kWWWk", ".kkk."];
+
 // Her icicle, pointing the way it flies: the card's icon too.
 const ICICLE = ["kkkkk......", "kwwwSkkkk..", "kSwwwwSSlkk", "kSSSSllkk..", "kkkkk......"];
 
@@ -143,6 +185,9 @@ export function elves(): [string, string[]][] {
     ["eetu", EETU],
     ["lumi", LUMI],
     ["icicle", ICICLE],
+    ["tahti", TAHTI],
+    ["toy", TOY],
+    ["cork", CORK],
     ["bell", BELL],
     ["snowball", SNOWBALL],
     ["crown", CROWN],

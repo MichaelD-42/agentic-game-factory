@@ -10,7 +10,10 @@ const WADDLE = 0.2; // s per waddle frame
 const BAR_Y = 15; // px above the feet the grump bar floats, just over the head
 const BARS = Array.from({ length: 8 }, (_, fill) => `bar-${fill}`); // texture keys by eighths filled, made once
 const looks = (key: string) => [`${key}-0`, `${key}-1`, `${key}-0-calm`, `${key}-1-calm`]; // two grumpy frames, then two calm
-const NUTS = ["nut", "nut-side", "guard", "guard-side"].map(looks);
+const SOLDIERS = ["nut", "nut-side", "guard", "guard-side"];
+const NUTS = SOLDIERS.map(looks);
+const WINDS = SOLDIERS.map((key) => [...looks(`wind-${key}`), `wind-${key}-turn-0`, `wind-${key}-turn-1`]); // and the key turning
+const TURN = 0.12; // s per quarter turn of a standing wind-up soldier's key
 const GUARD = 24; // grump points from which a nutcracker is of the black guard: minute three on
 const STEP = 9; // grump points per step of a Humbug's toughness: a minute or two each
 const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
@@ -23,6 +26,7 @@ const THROWERS = Array.from({ length: STEPS }, (_, step) => [
 ]); // and his wind-up
 const MARCHING = ["grumpy", "blink", "chomp"].map((face) => [0, 1, 2].map((legs) => `${face}-${legs}`));
 const LEGS = [1, 0, 2, 0]; // his march: left boot up, down, right up, down
+const KEY = [0, 1]; // a turning key's bow: flat, then edge-on
 const MOODS = [0, 0, 0, 0, 1, 0, 0, 2, 0, 2, 0, 0, 0, 0, 1, 2]; // the face he makes every quarter second: grumpy, a blink, a snap of the jaw
 // A boss's frames, after its art's key prefix (`general.art`): each night's boss bakes all of them.
 const WARNING = ["warn-0", "warn-1", "warn-2", "warn-3"]; // he telegraphs
@@ -134,6 +138,8 @@ function texture(n: Night, i: number, frame: number, calm: boolean, time: number
   if (horde.kind[i] === CAROLER)
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
   if (horde.kind[i] === SNOWBALLER) return thrower(n, i, frame, calm);
+  if (horde.kind[i] === NUTCRACKER && !calm && horde.turning(i))
+    return soldier(horde, i)[4 + cycle(KEY, time, TURN)];
   return (horde.kind[i] === NUTCRACKER ? soldier(horde, i) : humbug(horde, i))[frame + (calm ? 2 : 0)];
 }
 
@@ -161,7 +167,7 @@ function key(art: string, frame: string) {
 }
 
 function soldier(horde: Horde, i: number) {
-  return NUTS[(sideways(horde, i) ? 1 : 0) + (horde.full[i] >= GUARD ? 2 : 0)];
+  return (horde.wind[i] >= 0 ? WINDS : NUTS)[(sideways(horde, i) ? 1 : 0) + (horde.full[i] >= GUARD ? 2 : 0)];
 }
 
 function humbug({ full }: Horde, i: number) {

@@ -226,7 +226,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       grumpy songs, Elf Eetu freed. Done when: a test wins night 2 and reads Eetu in the hut.
 - [x] 17. Night 3, the frozen lake: slippery ice, snowball-throwing grumps. Done when: a test reads
       the slide on ice.
-- [ ] 18. Night 4, the toy factory: conveyor belts, wind-up nutcracker squads. Done when: a test
+- [x] 18. Night 4, the toy factory: conveyor belts, wind-up nutcracker squads. Done when: a test
       reads a belt carry the Wichtel.
 - [ ] 19. Night 5, the ice castle: the Humbug King, a three-phase pacify fight, Santa freed and the
       ending. Done when: a test wins night 5 and reads the ending.

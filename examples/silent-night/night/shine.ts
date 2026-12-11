@@ -16,9 +16,11 @@ const LOB = 28; // px a snowball rises at the top of its arc
 const TRAIL = 60; // dots a second the flying cane leaves behind
 const SNOW = 24; // flakes the snowball bursts into
 const BURST_FOR = 0.3; // s the hug's burst ring shows, fading
+const POPS = 16; // flakes a toy soldier pops into
+const TOTTER = 0.1; // s per step of a walking toy soldier
 const CHIME_FOR = 0.4; // s the bells' ring shows, growing out to its reach and fading
 
-/** Draws the glitter aura, the candy cane, the snowball hug, the jingle bells and the icicle: images made once, moved every frame. */
+/** Draws the glitter aura, the candy cane, the snowball hug, the jingle bells, the icicle and the wind-up toy: images made once, moved every frame. */
 export class Shine {
   private readonly glints: Phaser.GameObjects.Image[] = [];
   private readonly cane: Phaser.GameObjects.Image;
@@ -26,10 +28,12 @@ export class Shine {
   private readonly burst: Phaser.GameObjects.Image;
   private readonly chime: Phaser.GameObjects.Image;
   private readonly icicle: Phaser.GameObjects.Image;
+  private readonly toy: Phaser.GameObjects.Image;
   private readonly landing: Phaser.GameObjects.Image; // the flying snowball's shadow on the snow
   private readonly trail: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly snow: Phaser.GameObjects.Particles.ParticleEmitter;
   private dot = 0; // the trail's last dot, counted from the scene's start
+  private popAt = Infinity; // s since the toy last popped, last frame
   private burstAt = Infinity; // s since the last burst, last frame: it falls as a new one lands
 
   constructor(scene: Phaser.Scene) {
@@ -39,6 +43,7 @@ export class Shine {
     this.burst = scene.add.image(0, 0, "burst").setVisible(false);
     this.chime = scene.add.image(0, 0, CHIMES[0]).setVisible(false);
     this.icicle = scene.add.image(0, 0, "icicle").setVisible(false);
+    this.toy = scene.add.image(0, 0, "toy").setOrigin(0.5, 1).setVisible(false);
     this.landing = scene.add
       .image(0, 0, "shadow")
       .setAlpha(0.6)
@@ -85,6 +90,7 @@ export class Shine {
     this.hug(n, top);
     this.ring(n, x, y);
     this.shard(n, x, y, top);
+    this.wind(n, time, top);
     const flying = n.cane.out >= 0 && !n.asleep && !n.won; // a stopped night leaves no cane hanging in the air
     this.cane.setVisible(flying);
     if (!flying) return;
@@ -110,6 +116,23 @@ export class Shine {
       .setPosition(Math.round(x + icicle.x - n.wichtel.x), iy - MIDDLE)
       .setRotation(Math.round(Math.atan2(icicle.dy, icicle.dx) / (Math.PI / 4)) * (Math.PI / 4))
       .setDepth(iy - top + 1);
+  }
+
+  /** The toy soldier tottering to its grump, flipped the way it walks, and its pop of flakes. */
+  private wind(n: Night, time: number, top: number) {
+    const { toy } = n;
+    const walking = toy.out >= 0 && !n.asleep && !n.won;
+    this.toy.setVisible(walking);
+    if (walking) {
+      const y = Math.round(toy.y);
+      const x = Math.round(toy.x);
+      if (x !== this.toy.x) this.toy.setFlipX(x < this.toy.x); // facing the way it walks
+      this.toy
+        .setPosition(x, y - (Math.floor(time / TOTTER) % 2)) // a hop every other step
+        .setDepth(y - top + 0.5);
+    }
+    if (toy.since < this.popAt) this.snow.explode(POPS, toy.x, toy.y - MIDDLE / 2);
+    this.popAt = toy.since;
   }
 
   /** The bells' ring grows out to its reach around him and fades. */

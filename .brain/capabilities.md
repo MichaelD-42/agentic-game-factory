@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-10: In Silent Night night 4 is playable: the toy factory, whose conveyor belts carry the Wichtel and grumps along, wind-up squads, the Clockwork Colonel boss, and Elf Tähti, freed by winning it, whose wind-up toy soldier walks to the nearest grump within cookie range and pops it. A lit hut steps off any belt, and Lumi and Tähti stand right of the hut.
 - 2026-12-10: In Silent Night night 3 is playable: the frozen lake, whose ice patches make the Wichtel slide on, snowball grumps that stop 100 px off and lob snowballs at where he stands, the Frost Grump boss who skirts in, marks three landing shadows, lobs three big snowballs and slides across the ice, and Elf Lumi, freed by winning it, whose icicle bends to the nearest grump ahead and passes through every grump on its line.
 - 2026-12-09: In Silent Night night 2 is playable: the village, with caroler groups that sing and slow the Wichtel (at most two groups at once), the Choirmaster boss who conducts fans of notes and calls three carolers to his side, and Elf Eetu, freed by winning it, whose jingle bells push grumps back.
 - 2026-12-07: In Silent Night the hut's door opens a night map of five signs on the road to Santa: won nights and the next built one are open, the rest locked; it starts on the next unwon night, and a won night replays for crumbs without counting again or freeing an elf.

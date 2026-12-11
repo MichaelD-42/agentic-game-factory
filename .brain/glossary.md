@@ -2,9 +2,17 @@
 
 <!-- One `## Term` heading per entry, definition below it. Alphabetical. -->
 
+## Belt
+
+A conveyor belt on night 4's factory floor (`night/belts.ts`): a strip on the 512 px tile that carries the Wichtel and every grump on it at 40 px/s along its way. A belt is not the delivery ring's ground: a hut never lights with its ring on one.
+
 ## Caroler
 
 Silent Night's night-2 grump (`night/carolers.ts`): a Humbug in a green bobble hat and scarf that stops 60 px from the Wichtel and sings. Inside its 40 px song ring he walks at 60 % speed.
+
+## Clockwork Colonel
+
+Night 4's boss (`night/colonel.ts`), a `General` subclass: a big wind-up nutcracker who fires a cork from a toy cannon and sends a wind-up squad out after it. "Colonel" on the end screens.
 
 ## Frost Grump
 
@@ -12,7 +20,7 @@ Silent Night's night-3 boss (`night/frostgrump.ts`), a `General` subclass: he lo
 
 ## General (in code)
 
-`night.general`, the `General` class and the horde kind `GENERAL` hold whichever boss the night ends on: the Grumpy General on night 1, the Choirmaster (a `General` subclass) on night 2, the Frost Grump on night 3.
+`night.general`, the `General` class and the horde kind `GENERAL` hold whichever boss the night ends on: the Grumpy General on night 1, the Choirmaster (a `General` subclass) on night 2, the Frost Grump on night 3, the Clockwork Colonel on night 4.
 
 ## Ice
 
@@ -25,6 +33,10 @@ Silent Night's screen after the hut's door (`home/map.ts`): a row of five night 
 ## Snowball grump
 
 Silent Night's night-3 grump (`night/throwers.ts`, kind `SNOWBALLER`): a Humbug in a blue bobble toque that stops 100 px from the Wichtel and lobs a snowball at his spot every 3 s after a 0.5 s wind-up. Its landing shadow shows where it lands; a hit costs a mug.
+
+## Wind-up squad
+
+Night 4's nutcracker row (`horde.wound`): it marches 2 s, then stands still 1.5 s while the keys in its backs turn, and marches again. Night 1's rows never stop.
 
 ## Wichtel
 

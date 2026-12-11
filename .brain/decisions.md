@@ -70,3 +70,15 @@ The spec lobs all three at where he stands; night 3 lobs one at him and two 24 p
 ## 2026-12-10: The person approved night 3's four departures from the spec
 
 The person kept the bending icicle, the Frost Grump's 45 degree spiral, snowball grumps in pairs with at most four about, and the outer big snowballs landing 24 px either side. Lumi's line "My icicles go straight through!" became "My icicles bend to the grumps!" to match the bend. Lost: the spec's straight icicle line.
+
+## 2026-12-10: Tähti's toy leaves only with a grump within cookie range, and winds down after 2.5 s (awaiting the person's approval)
+
+The spec says neither, nor a walking speed: it walks 80 px/s. With no grump within cookie range (a dizzy boss first, as a cookie aims) no toy leaves, and the next tries 3 s later; a toy whose grump is calmed walks to the next one near it; after 2.5 s of walking it stops where it stands. Lost: toys walking off at nothing, or forever.
+
+## 2026-12-10: A hut never lights with its delivery ring on a conveyor belt
+
+A belt carried the Wichtel out of the ring during the 2 s delivery: nights whose hut landed on a belt were lost 72 % of the time against 30 % (sim). A lit hut steps south, half a ring at a time, until no belt lies under its ring (`offBelts` in `night/night.ts`). The person approved it on 2026-12-10. Lost: huts anywhere on the factory floor.
+
+## 2026-12-10: Lumi and Tähti stand right of the hut, the bubble opens on the newest elf's side, its lines set solid
+
+At her night 3 spot (-64 px) the bubble's plate, whose edge a 390 px phone holds at -58 px, covered 14 of Lumi's 16 px columns. Tähti's spec lines wrap to 8 rows: 85 px at 2 px line spacing, where 78 px lie between the hint and the cards; set solid, 72 px. The person approved it, for every elf, on 2026-12-10. Lost: Lumi's night 3 spot and the bubble's airier lines.

@@ -5,6 +5,7 @@ import { SAFE } from "./bump";
 import { CHEER, COCOA, SHOWER, night, pick, stepNight, type Night } from "./night";
 import { levelUp } from "./gifts";
 import { marchRow } from "./waves";
+import { perks } from "../home/perks";
 
 const STEP = 1 / 60;
 const RING = 300;
@@ -184,4 +185,23 @@ test("the next hut lights only once the delivery's shower has been seen", () => 
   expect(n.chimney.lit).toBe(false);
   for (let t = 0; t < 0.2; t += STEP) stepNight(n, 0, 0, STEP);
   expect(n.chimney.lit).toBe(true);
+});
+
+test("the factory's marches send wind-up squads; the woods' rows never stop", () => {
+  /** The wind timers of the soldiers night `played`'s first row sends. */
+  const winds = (played: number) => {
+    const n = night(1, RING, perks(), 3, played);
+    n.clock = 120; // minute two: rows march
+    n.marchIn = 0;
+    stepNight(n, 0, 0, STEP);
+    return [...n.horde.kind.keys()]
+      .filter((i) => n.horde.alive[i] && n.horde.kind[i] === NUTCRACKER)
+      .map((i) => n.horde.wind[i]);
+  };
+  const factory = winds(3);
+  const woods = winds(0);
+  expect(factory.length).toBeGreaterThan(0);
+  expect(factory.every((s) => s >= 0)).toBe(true);
+  expect(woods.length).toBeGreaterThan(0);
+  expect(woods.every((s) => s === -1)).toBe(true);
 });
