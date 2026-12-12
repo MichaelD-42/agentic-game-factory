@@ -23,7 +23,7 @@ names every one that failed; the build and the browser tests start only when all
 | `bun run check:dependencies`      | Checks the licences and install scripts of the installed dependencies, the game's and the studio's, whose packages it installs from the lockfile first. The gate also requires exact versions in the package lists.                                                                                                                                                                                                                                        |
 | `bun run check:advisories`        | Asks the public package registry about known vulnerabilities. Run it when you want a fresh advisory check.                                                                                                                                                                                                                                                                                                                                                 |
 | `bun run check:staged`            | Checks the Git index, the snapshot going into a commit. Run it after staging to see what the commit hook will see.                                                                                                                                                                                                                                                                                                                                         |
-| `bun run mutation`                | Uses Stryker to measure which changes the fast tests catch in the game rules, path selection, dependency checks and the check lock. Two workers, up to 15 minutes. It writes a JSON report to `node_modules/.cache/mutation.json`.                                                                                                                                                                                                                         |
+| `bun run mutation`                | Uses Stryker to measure which changes the fast tests catch in the example's rules, path selection, dependency checks and the check lock; another game's files are mutated by naming them with `--mutate`. Two workers, up to 15 minutes. It writes a JSON report to `node_modules/.cache/mutation.json`.                                                                                                                                                   |
 
 Write generated rules as `test.prop([...])(name, fn)` from `@fast-check/vitest` in
 `unit/**/*.prop.test.{ts,mjs}`, a game's in its folder. Keep concrete values and regressions in ordinary test files.
@@ -58,7 +58,8 @@ startup hook also runs a frozen install. A busy checkout reports the lock and it
 for that command to finish before retrying. A lock left by a run that was killed is taken over by the next one.
 
 Mutation tests are a separate local command. Pass `--mutate` a file or a comma-separated list of
-files to select what Stryker mutates.
+files to select what Stryker mutates. A game's files are mutated by naming them:
+`bun run mutation --mutate examples/silent-night/night/score.ts`.
 
 The optional studio has its own install and check.
 In `studio/`, `bun run check` builds the trailer inputs and checks the sample greeting and video
