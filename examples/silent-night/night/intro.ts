@@ -1,13 +1,7 @@
 import Phaser from "phaser";
-import { bake } from "./art";
-import { STYLE } from "./sleepy";
-import { RADIUS } from "./stick";
-import { MAX_VIEW } from "../view";
+import { Story } from "./story";
 import { music } from "./music";
 
-const DEAF = 300; // ms the story ignores input, so a tap that opened the page can't skip it unseen
-const BEAT = 3200; // ms each beat plays before the next starts on its own
-const STRIDE = 140; // ms per walk or waddle frame
 const GROUND = 34; // px below the stage's centre: where everyone stands
 const KING_X = 90;
 const GLOBE_X = 50; // the globe floats over the King's raised arm
@@ -31,12 +25,7 @@ const CAPTIONS = [
 type Actor = Phaser.GameObjects.Image;
 
 /** Before a new player's first night: the story in five short animated beats. A key or a tap skips to the next; after the last it walks out into the night. */
-export class IntroScene extends Phaser.Scene {
-  private beat = 0;
-  private gone = false;
-  private stage!: Phaser.GameObjects.Container;
-  private caption!: Phaser.GameObjects.Text;
-  private hint!: Phaser.GameObjects.Text;
+export class IntroScene extends Story {
   private wichtel!: Actor;
   private king!: Actor;
   private crown!: Actor;
@@ -47,49 +36,14 @@ export class IntroScene extends Phaser.Scene {
   private cookies!: Actor[];
 
   constructor() {
-    super("intro");
-  }
-
-  create() {
-    bake(this, RADIUS); // the game opens here, before any night baked the art
-    this.beat = 0;
-    this.gone = false;
-    this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
-    const title = this.add.text(0, 0, "Silent Night", { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
-    this.caption = this.add.text(0, 0, "", { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0);
-    this.hint = this.add
-      .text(0, 0, "A key or a tap: into the night", { ...STYLE, color: "#6d84a8" })
-      .setOrigin(0.5, 0);
-    this.cast();
-    const layout = () => {
-      const cx = Math.round(this.scale.width / 2);
-      const cy = Math.round(this.scale.height / 2);
-      this.stage.setPosition(cx, cy);
-      title.setPosition(cx, cy - 104);
-      this.caption.setPosition(cx, cy + 64);
-      this.hint.setPosition(cx, cy + 84);
-    };
-    layout();
-    this.scale.on("resize", layout);
-    this.events.once("shutdown", () => this.scale.off("resize", layout));
-    this.play();
-    this.time.delayedCall(DEAF, () => {
-      const seen = new WeakSet<KeyboardEvent>(); // Phaser 4.2.1 can run a frame's key events twice
-      this.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
-        if (seen.has(event) || event.repeat) return;
-        seen.add(event);
-        this.next();
-      });
-      this.input.on("pointerdown", () => this.next());
-    });
+    super("intro", CAPTIONS, "A key or a tap: into the night");
   }
 
   /** Every actor, made once on the stage, drawn in the order made; each beat places the ones it shows. */
-  private cast() {
-    this.stage = this.add.container(0, 0);
+  protected cast(stage: Phaser.GameObjects.Container) {
     const at = (key: string) => {
       const actor = this.add.image(0, 0, key).setOrigin(0.5, 1);
-      this.stage.add(actor);
+      stage.add(actor);
       return actor;
     };
     at("fir-snowy").setPosition(-118, GROUND - 6);
@@ -105,20 +59,11 @@ export class IntroScene extends Phaser.Scene {
     this.cookies = GRUMPS.map(() => at("cookie").setOrigin(0.5));
   }
 
-  /** On to the next beat, its first state set outright, so a skip lands the same as a watched beat; after the last, the night. */
-  private next() {
-    if (this.beat < CAPTIONS.length - 1) {
-      this.beat++;
-      this.play();
-    } else if (!this.gone) {
-      this.gone = true;
-      this.scene.start("night", {}); // not the data of the night's last start, or it shows the perks again
-    }
+  protected end() {
+    this.scene.start("night", {}); // not the data of the night's last start, or it shows the perks again
   }
 
-  private play() {
-    this.tweens.killAll();
-    this.time.removeAllEvents();
+  protected show(beat: number) {
     for (const actor of [
       this.joy,
       this.aino,
@@ -132,25 +77,9 @@ export class IntroScene extends Phaser.Scene {
         .setVisible(false)
         .setAlpha(1)
         .setScale(actor === this.king || actor === this.crown ? 3 : 1);
-    this.caption.setText(CAPTIONS[this.beat]);
-    this.hint.setAlpha(0);
-    const beat = BEATS[this.beat];
-    music(beat === "home" || beat === "calm" ? "calm" : "boss"); // the King marches in
-    this[beat]();
-    if (this.beat < CAPTIONS.length - 1) this.time.delayedCall(BEAT, () => this.next());
-    else
-      this.tweens.add({
-        targets: this.hint,
-        alpha: { from: 0, to: 1 },
-        duration: 500,
-        yoyo: true,
-        repeat: -1,
-      });
-  }
-
-  /** Steps between frames while a tween moves the actor: a walk or a waddle. */
-  private stepping(actor: Actor, still: string, step: string) {
-    return () => actor.setTexture(Math.floor(this.time.now / STRIDE) % 2 ? step : still);
+    const name = BEATS[beat];
+    music(name === "home" || name === "calm" ? "calm" : "boss"); // the King marches in
+    this[name]();
   }
 
   /** Beat 1: the Wichtel walks home to his lit hut. */

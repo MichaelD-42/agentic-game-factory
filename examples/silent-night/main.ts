@@ -9,6 +9,7 @@ import { HomeScene } from "./home/scene";
 import { MapScene } from "./home/map";
 import { MenuScene } from "./home/menu";
 import { IntroScene } from "./night/intro";
+import { EndingScene } from "./night/ending";
 import { openMenu } from "./night/pause";
 import { hotkey } from "./night/settings";
 import { sound } from "./night/sound";
@@ -42,6 +43,7 @@ const game = new Phaser.Game({
     HomeScene,
     MapScene,
     CreditsScene,
+    EndingScene,
   ],
 });
 

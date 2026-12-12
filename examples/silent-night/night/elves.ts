@@ -169,11 +169,22 @@ const TRAPPED = [
 const IN_X = 6; // px into the globe she stands
 const IN_Y = 7;
 
-/** The globe with an elf inside. */
-function trap() {
+const SANTA = [
+  "..krrk..",
+  ".krrrrk.",
+  ".wwwwww.",
+  ".nknnkn.",
+  ".wwNNww.",
+  "rwwwwwwr",
+  "rrwwwwrr",
+  ".rrkkrr.",
+]; // Santa, trapped in the Humbug King's globe
+
+/** The globe with an elf, or Santa, inside. */
+function trap(trapped = TRAPPED) {
   return globe().map((row, y) =>
     Array.from(row, (char, x) => {
-      const elf = TRAPPED[y - IN_Y]?.[x - IN_X] ?? ".";
+      const elf = trapped[y - IN_Y]?.[x - IN_X] ?? ".";
       return elf === "." ? char : elf;
     }).join(""),
   );
@@ -193,5 +204,6 @@ export function elves(): [string, string[]][] {
     ["crown", CROWN],
     ["globe", globe()],
     ["globe-elf", trap()],
+    ["globe-santa", trap(SANTA)],
   ];
 }

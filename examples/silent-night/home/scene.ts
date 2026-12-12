@@ -28,6 +28,7 @@ const STRIDE = 140; // ms per walk frame, as in the night
 const LIGHT = 200; // ms the door lights up before he walks, or he covers it before it shows
 const STEP = 300; // ms the Wichtel walks from beside the hut to its door
 const GONE = 150; // ms he fades into the doorway, then the night starts
+const ENDING = 5; // nights won before the hut replays the ending
 
 /** Between nights: the Wichtel's hut shows the crumbs kept and sells perks; left and right choose, Enter, Space or a tap buys or takes the door. */
 export class HomeScene extends Phaser.Scene {
@@ -43,6 +44,7 @@ export class HomeScene extends Phaser.Scene {
   says?: Phaser.GameObjects.Text; // and her lines in it, read by tests
   private bought!: boolean; // the night after a buy shows the perks owned
   private credits!: Phaser.GameObjects.Text;
+  private ending?: Phaser.GameObjects.Text; // once night 5 is won
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
   private halo!: Phaser.GameObjects.Rectangle; // the candlelight spilling round the door, behind him as he steps in
@@ -84,7 +86,8 @@ export class HomeScene extends Phaser.Scene {
       frame.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(i));
     });
     this.speaker = new Toggle(this, SPEAKER);
-    this.credits = this.creditsLink();
+    this.credits = this.link("C: credits", "credits");
+    this.ending = this.stash.nights >= ENDING ? this.link("E: ending", "ending") : undefined;
     music("calm");
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);
@@ -92,7 +95,8 @@ export class HomeScene extends Phaser.Scene {
     this.input.enabled = false;
     this.time.delayedCall(DEAF, () => {
       this.input.enabled = true;
-      this.input.keyboard?.on("keydown-C", () => this.toCredits());
+      this.input.keyboard?.on("keydown-C", () => this.away("credits"));
+      if (this.ending) this.input.keyboard?.on("keydown-E", () => this.away("ending"));
       pickKeys(
         this,
         (by) => this.choose((this.chosen + by + this.frames.length) % this.frames.length),
@@ -104,19 +108,20 @@ export class HomeScene extends Phaser.Scene {
   update() {
     this.speaker.draw();
     this.credits.setPosition(this.scale.width, this.scale.height); // the view can resize
+    this.ending?.setPosition(this.scale.width - this.credits.width, this.scale.height);
   }
 
-  /** Bottom right, as C does; placed by update(). */
-  private creditsLink() {
+  /** Bottom right, a tap doing what its key does; placed by update(). */
+  private link(label: string, scene: string) {
     return this.add
-      .text(0, 0, "C: credits", { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: 12 } }) // room for a thumb
+      .text(0, 0, label, { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: 12 } }) // room for a thumb
       .setOrigin(1)
       .setInteractive()
-      .on("pointerdown", () => this.toCredits());
+      .on("pointerdown", () => this.away(scene));
   }
 
-  private toCredits() {
-    if (!this.gone) this.scene.start("credits"); // once he walks to the door, only the night comes next
+  private away(scene: string) {
+    if (!this.gone) this.scene.start(scene); // once he walks to the door, only the night comes next
   }
 
   /** The hut, its trees and the Wichtel, with the door's light, dark until he leaves, between the hut and him. */

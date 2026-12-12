@@ -12,6 +12,7 @@ import { SONG } from "./carolers";
 import { nutcrackers } from "./nutcrackers";
 import { woods } from "./woods";
 import { elves } from "./elves";
+import { kings } from "./kings";
 import { BURST } from "./snowball";
 import { CHIMES, bellsReach } from "./bells";
 import { flakes, glow, snow } from "./snow";
@@ -210,6 +211,7 @@ function sets(): [string, string[]][] {
     ...frost(),
     ...colonel(),
     ...elves(),
+    ...kings(),
     ...toggles(),
   ];
 }
