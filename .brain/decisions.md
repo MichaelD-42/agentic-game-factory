@@ -82,3 +82,11 @@ A belt carried the Wichtel out of the ring during the 2 s delivery: nights whose
 ## 2026-12-10: Lumi and Tähti stand right of the hut, the bubble opens on the newest elf's side, its lines set solid
 
 At her night 3 spot (-64 px) the bubble's plate, whose edge a 390 px phone holds at -58 px, covered 14 of Lumi's 16 px columns. Tähti's spec lines wrap to 8 rows: 85 px at 2 px line spacing, where 78 px lie between the hint and the cards; set solid, 72 px. The person approved it, for every elf, on 2026-12-10. Lost: Lumi's night 3 spot and the bubble's airier lines.
+
+## 2026-12-12: Stryker's sandbox copies each game's assets
+
+A game module that loads an asset could not be mutated: its unit test failed Stryker's initial run with the asset missing. Copying each game's asset files keeps docs/checks.md's claim that any game's files can be mutated true. The person chose it on 2026-12-12. Lost: a smaller sandbox copy.
+
+## 2026-12-12: The lake slide test's stand() checks ice only along the direction of travel
+
+Ice patches are at most 75 px high, so no spot has ice all round at the 100 to 160 px the slide's 88.5 to 91.5 px travel needs. Checking only the stretch the Wichtel walks and slides keeps the 1 s walk. The person chose it on 2026-12-12. Lost: a check that the Wichtel is safe from ice edges in every direction.
