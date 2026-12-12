@@ -27,7 +27,7 @@ Bun 1.4.5 or newer is a prerequisite (README): install and add packages with `bu
   Playwright. Run mutation testing on demand through `bun run mutation`.
 - `bun run format`: fixes formatting.
 - `bun run build`: the shareable game in `dist/`.
-- The `chrome-devtools` MCP server (`.mcp.json`, `.codex/config.toml`): a headless Chrome you play,
+- The `chrome-devtools` MCP server (`.mcp.json`, `.codex/config.toml`, `.pi/mcp.json`): a headless Chrome you play,
   screenshot and measure the game in. Without it, `bun .claude/skills/playtest/playtest.mjs <page>
 <steps>` plays and saves screenshots. See the `playtest` skill.
 

@@ -16,9 +16,9 @@
     "check": "bun test scripts && bun run assets && bun scripts/score.mjs beispiel-gmbh && HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1 hyperframes lint trailer && HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1 hyperframes lint greeting"
   },
   "devDependencies": {
-    "@fontsource/press-start-2p": "5.3.0",
+    "@fontsource/press-start-2p": "5.3.1",
     "gsap": "3.15.1",
-    "hyperframes": "0.9.106",
+    "hyperframes": "0.10.23",
     "qrcode-generator": "2.0.4"
   }
 }
