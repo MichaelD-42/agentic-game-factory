@@ -1,4 +1,5 @@
 import type { Random } from "./random";
+import { SLIDE } from "./walk";
 
 export const MAX = 200; // Humbugs alive at once: the pool, made once
 export const SPEED = 40; // px/s: under half the Wichtel's 90, so he can always walk away
@@ -16,12 +17,11 @@ export const CAROLER = 3; // a Humbug in a scarf who stops short of the Wichtel 
 export const STOP = 60; // px from the Wichtel a caroler stands to sing
 export const SNOWBALLER = 4; // a Humbug in a bobble toque who stops short of the Wichtel and lobs snowballs: night 3's grump
 export const THROW = 100; // px from the Wichtel a snowball grump stands to throw
-const GENERAL_RADIUS = 14; // px: his body, half his 28 px width
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit
 const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP, GRUMP]; // by kind
-const RADII = [RADIUS, RADIUS, GENERAL_RADIUS, RADIUS, RADIUS]; // by kind
+const RADII = [RADIUS, RADIUS, 0, RADIUS, RADIUS]; // by kind; the boss's is `big`
 const STOPS = [0, 0, 0, STOP, THROW]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
 
 /** The Humbugs, pure TypeScript: a fixed pool in typed arrays, so a step allocates nothing. */
@@ -29,17 +29,21 @@ export class Horde {
   readonly x = new Float32Array(MAX);
   readonly y = new Float32Array(MAX);
   readonly alive = new Uint8Array(MAX);
-  readonly grump = new Uint8Array(MAX); // grump points left before it smiles
+  readonly grump = new Uint16Array(MAX); // grump points left before it smiles
   readonly calm = new Float32Array(MAX); // s left waddling off; 0 while grumpy
-  readonly full = new Uint8Array(MAX); // grump points it started with
+  readonly full = new Uint16Array(MAX); // grump points it started with
   readonly flash = new Float32Array(MAX); // s left of its hit flash
   readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER, GENERAL, CAROLER or SNOWBALLER
   readonly vx = new Float32Array(MAX); // px/s a nutcracker marches; 0 for a Humbug
   readonly vy = new Float32Array(MAX);
   readonly wind = new Float32Array(MAX); // s into a wind-up soldier's march and stop; -1 for one that never stops
+  readonly royal = new Uint8Array(MAX); // in the King's colours: an Ice Humbug that slides on ice, a Guard who turns to the Wichtel
   count = 0;
+  big = 14; // px: the boss's body, half his width, set as he wakes
   dizzy = -1; // the General's slot while he stands dizzy: a throw aims at him first
   wound = false; // new soldiers are wind-up ones: they march WOUND s, stand KEY s while their keys turn, and march again
+  crowned = false; // new grumps are in the King's colours
+  ice: (x: number, y: number) => boolean = () => false; // where an Ice Humbug slides: the night's ice
   tough = 0; // grump points new grumps have beyond their kind's, by the spawn table; the General none
 
   /** A new grump at a random point on the ring around (cx, cy); its slot, or -1 when the pool is full. */
@@ -58,6 +62,7 @@ export class Horde {
     this.vx[i] = vx;
     this.vy[i] = vy;
     this.wind[i] = kind === NUTCRACKER && this.wound ? 0 : -1;
+    this.royal[i] = this.crowned ? 1 : 0;
     this.full[i] = GRUMPS[kind] + (kind === GENERAL ? 0 : this.tough);
     this.grump[i] = this.full[i];
     this.calm[i] = 0;
@@ -73,7 +78,7 @@ export class Horde {
 
   /** Slot i's body for hits and bumps. */
   radius(i: number) {
-    return RADII[this.kind[i]];
+    return this.kind[i] === GENERAL ? this.big : RADII[this.kind[i]];
   }
 
   /** A grumpy Humbug alive at i: the one cookies aim at and bumps come from. */
@@ -90,8 +95,9 @@ export class Horde {
     return true;
   }
 
-  /** Every grumpy Humbug waddles at (tx, ty), every grumpy nutcracker marches its line, every calm one walks away;
-   * crowds push apart; a Humbug left far behind returns to the ring, a nutcracker far past leaves the pool. */
+  /** Every grumpy Humbug waddles at (tx, ty), an Ice Humbug sliding on `ice`, every grumpy nutcracker marches its line,
+   * every calm one walks away; crowds push apart; a Humbug left far behind returns to the ring, a nutcracker far past
+   * leaves the pool. */
   step(tx: number, ty: number, dt: number, ring: number, rand: Random) {
     const { x, y, alive, calm } = this;
     this.fade(dt);
@@ -100,31 +106,57 @@ export class Horde {
       const dx = tx - x[i];
       const dy = ty - y[i];
       const d = Math.hypot(dx, dy) || 1;
-      if (calm[i] > 0) {
-        this.waddleOff(i, dx / d, dy / d, dt);
-        continue;
+      if (calm[i] > 0) this.waddleOff(i, dx / d, dy / d, dt);
+      else if (this.kind[i] === NUTCRACKER) this.march(i, dx / d, dy / d, dt);
+      else if (this.kind[i] === GENERAL || d <= STOPS[this.kind[i]])
+        continue; // he sings or throws where he stands
+      else if (this.royal[i]) this.slide(i, (dx / d) * SPEED, (dy / d) * SPEED, dt);
+      else {
+        x[i] += (dx / d) * SPEED * dt;
+        y[i] += (dy / d) * SPEED * dt;
       }
-      if (this.kind[i] === GENERAL) continue;
-      if (this.kind[i] === NUTCRACKER) {
-        if (this.wind[i] >= 0) this.wind[i] = (this.wind[i] + dt) % (WOUND + KEY);
-        if (!this.turning(i)) {
-          x[i] += this.vx[i] * dt;
-          y[i] += this.vy[i] * dt;
-        }
-        if (d > 2 * ring) this.free(i);
-        continue;
-      }
-      if (d > 2 * ring) {
-        const angle = rand() * Math.PI * 2;
-        x[i] = tx + Math.cos(angle) * ring;
-        y[i] = ty + Math.sin(angle) * ring;
-        continue;
-      }
-      if (d <= STOPS[this.kind[i]]) continue; // he sings or throws where he stands
-      x[i] += (dx / d) * SPEED * dt;
-      y[i] += (dy / d) * SPEED * dt;
+      if (d > 2 * ring) this.away(i, tx, ty, ring, rand);
     }
     this.spread();
+  }
+
+  /** Nutcracker i marches its line, or stands while its key turns; a Guard whose key stops turns to march at the Wichtel,
+   * the way (ux, uy) from it. */
+  private march(i: number, ux: number, uy: number, dt: number) {
+    const turned = this.turning(i);
+    if (this.wind[i] >= 0) this.wind[i] = (this.wind[i] + dt) % (WOUND + KEY);
+    if (turned && !this.turning(i) && this.royal[i]) {
+      this.vx[i] = ux * MARCH;
+      this.vy[i] = uy * MARCH;
+    }
+    if (this.turning(i)) return;
+    this.x[i] += this.vx[i] * dt;
+    this.y[i] += this.vy[i] * dt;
+  }
+
+  /** Slot i, past twice the ring from the Wichtel at (tx, ty): a grumpy nutcracker leaves the pool, a grumpy Humbug comes
+   * back on the ring. */
+  private away(i: number, tx: number, ty: number, ring: number, rand: Random) {
+    if (!this.grumpy(i) || this.kind[i] === GENERAL) return;
+    if (this.kind[i] === NUTCRACKER) return this.free(i);
+    const angle = rand() * Math.PI * 2;
+    this.x[i] = tx + Math.cos(angle) * ring;
+    this.y[i] = ty + Math.sin(angle) * ring;
+    this.vx[i] = this.vy[i] = 0; // an Ice Humbug starts afresh
+  }
+
+  /** An Ice Humbug's step at (wx, wy) px/s: on ice its velocity eases there over SLIDE s, as the Wichtel's does, so it
+   * overshoots when he steps aside; off it, at once. */
+  private slide(i: number, wx: number, wy: number, dt: number) {
+    const ex = wx - this.vx[i];
+    const ey = wy - this.vy[i];
+    const share = this.ice(this.x[i], this.y[i])
+      ? Math.min(1, (SPEED * dt) / SLIDE / (Math.hypot(ex, ey) || 1))
+      : 1;
+    this.vx[i] += ex * share;
+    this.vy[i] += ey * share;
+    this.x[i] += this.vx[i] * dt;
+    this.y[i] += this.vy[i] * dt;
   }
 
   /** A won night calms every grump still about; none drops a crumb for it. */

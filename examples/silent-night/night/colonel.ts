@@ -36,26 +36,12 @@ export class Colonel extends General {
 
   override step(w: Wichtel, horde: Horde, dt: number) {
     super.step(w, horde, dt);
-    const { x, y, vx, vy, life } = this.notes;
-    for (let k = 0; k < CORKS; k++) {
-      if (life[k] <= 0) continue;
-      life[k] = Math.max(0, life[k] - dt);
-      x[k] += vx[k] * dt;
-      y[k] += vy[k] * dt;
-    }
+    this.notes.fly(dt);
   }
 
   /** A cork within reach of the Wichtel is spent on him: true once it lands. */
   override strike(w: Wichtel, body: number) {
-    const { x, y, life } = this.notes;
-    for (let k = 0; k < CORKS; k++) {
-      if (life[k] <= 0 || Math.hypot(x[k] - w.x, y[k] - w.y) >= body + CORK_SIZE) continue;
-      life[k] = 0;
-      this.hitX = x[k];
-      this.hitY = y[k];
-      return true;
-    }
-    return false;
+    return this.reached(w, body + CORK_SIZE);
   }
 
   /** He stands and fires. */

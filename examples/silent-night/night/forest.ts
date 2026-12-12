@@ -25,7 +25,8 @@ const ROOM = 46; // px around the General every tree fades within, so none hides
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
 const COTTAGE = 28; // px a cottage stands tall
-const GROUNDS = { woods: "snow", village: "lanes", lake: "lake", factory: FLOORS[0] }; // each ground's tile
+const GROUNDS = { woods: "snow", village: "lanes", lake: "lake", factory: FLOORS[0], castle: "castle" }; // each ground's tile
+const PILLARS = ["pillar", "pillar-short"]; // the castle's ice pillars, standing where the woods' trees do
 const SHORE = 8; // px a tree keeps off the ice, so its branches never hang over it
 const STREET = 96; // px between two cottages along a lane, give or take a third
 
@@ -39,7 +40,8 @@ export class Forest {
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
   /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; night 3's lake, firs on the
-   * snow between its ice; or night 4's factory floor, bare but for its belts. */
+   * snow between its ice; night 4's factory floor, bare but for its belts; or night 5's castle floor, ice pillars where the
+   * woods' trees stand, off its ice. */
   constructor(scene: Phaser.Scene, startX: number, startY: number, ground: Place["ground"] = "woods") {
     this.factory = ground === "factory";
     this.period = ground === "woods" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
@@ -51,8 +53,16 @@ export class Forest {
     const random = new Phaser.Math.RandomDataGenerator(["forest"]);
     const plant = (x: number, y: number, key: string) => {
       if (Math.hypot(x - startX, y - startY) < CLEARING) return;
-      if (ground === "lake" && (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))) return; // nothing stands on the ice
-      this.tall.push(TREES.includes(key) || key === "cottage");
+      if (ground === "castle") {
+        if (!TREES.includes(key)) return; // a bare floor between the pillars
+        key = PILLARS[Number(SMALL.includes(key))];
+      }
+      if (
+        (ground === "lake" || ground === "castle") &&
+        (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))
+      )
+        return; // nothing stands on the ice
+      this.tall.push(TREES.includes(key) || PILLARS.includes(key) || key === "cottage");
       this.baseX.push(x);
       this.baseY.push(y);
       this.trees.push(

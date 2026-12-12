@@ -13,6 +13,12 @@ const looks = (key: string) => [`${key}-0`, `${key}-1`, `${key}-0-calm`, `${key}
 const SOLDIERS = ["nut", "nut-side", "guard", "guard-side"];
 const NUTS = SOLDIERS.map(looks);
 const WINDS = SOLDIERS.map((key) => [...looks(`wind-${key}`), `wind-${key}-turn-0`, `wind-${key}-turn-1`]); // and the key turning
+const ROYALS = ["royal", "royal-side"].map((key) => [
+  ...looks(`wind-${key}`),
+  `wind-${key}-turn-0`,
+  `wind-${key}-turn-1`,
+]); // the castle's Guards, always wind-up ones
+const ICE = Array.from({ length: STEPS }, (_, step) => looks(`ice-humbug-${step}`));
 const TURN = 0.12; // s per quarter turn of a standing wind-up soldier's key
 const GUARD = 24; // grump points from which a nutcracker is of the black guard: minute three on
 const STEP = 9; // grump points per step of a Humbug's toughness: a minute or two each
@@ -167,10 +173,12 @@ function key(art: string, frame: string) {
 }
 
 function soldier(horde: Horde, i: number) {
+  if (horde.royal[i]) return ROYALS[sideways(horde, i) ? 1 : 0];
   return (horde.wind[i] >= 0 ? WINDS : NUTS)[(sideways(horde, i) ? 1 : 0) + (horde.full[i] >= GUARD ? 2 : 0)];
 }
 
-function humbug({ full }: Horde, i: number) {
+function humbug({ full, royal }: Horde, i: number) {
+  if (royal[i]) return ICE[Math.min(STEPS - 1, Math.floor(full[i] / STEP))];
   const look = HUMBUGS[(i * 7) % LOOKS]; // a stride coprime to LOOKS, so neighbouring slots look different
   return look[Math.min(STEPS - 1, Math.floor(full[i] / STEP))];
 }
@@ -191,6 +199,7 @@ function look(general: General, time: number, calm: boolean) {
   if (general.state === "open") return cycle(REELING, time, 0.3);
   if (general.state === "charge") return cycle(LEANING, time, 0.08);
   if (general.state === "telegraph") return cycle(WARNING, time, 0.1);
+  if (general.state === "shout") return cycle(WARNING, time, 0.15); // he stomps and roars, unblinking: no attack comes
   return MARCHING[cycle(MOODS, time, 0.25)][cycle(LEGS, time, 0.18)];
 }
 

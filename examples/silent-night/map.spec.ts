@@ -66,12 +66,12 @@ test("one won night opens night 2, the village, and chooses it, and night 3 stay
   await shot(page, info, "night-map-village");
 });
 
-test("every sign of a night not built yet stays locked, whatever the save says", async ({ page }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
+test("after night 5 every sign is open, and the map chooses the castle", async ({ page }, info) => {
+  await hutWith(page, '{"crumbs":5,"nights":5,"met":4}');
   await door(page);
-  expect(await map(page)).toEqual({ chosen: 3, open: [true, true, true, true, false] });
+  expect(await map(page)).toEqual({ chosen: 4, open: [true, true, true, true, true] });
   await page.waitForTimeout(400); // the map fades in
-  await page.keyboard.press("ArrowRight"); // a locked sign cannot be chosen
+  await page.keyboard.press("ArrowLeft"); // every sign can be chosen
   expect((await map(page)).chosen).toBe(3);
-  await shot(page, info, "night-map-locked");
+  await shot(page, info, "night-map-open");
 });

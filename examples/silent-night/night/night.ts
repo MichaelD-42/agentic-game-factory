@@ -122,6 +122,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     throwers: new Throwers(),
   };
   n.horde.wound = n.place.wound;
+  n.horde.ice = n.place.ice;
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
 }
@@ -237,7 +238,8 @@ function spawn(n: Night, dt: number) {
   horde.tough = row.tough;
   n.spawnIn -= dt;
   if (n.spawnIn <= 0) {
-    humbug(horde, w, n.ring, n.rand, n.wave);
+    const i = humbug(horde, w, n.ring, n.rand, n.wave);
+    if (i >= 0 && n.place.icy > 0) horde.royal[i] = n.rand() < n.place.icy ? 1 : 0; // only the castle's draw, so other nights replay
     n.spawnIn += row.gap;
   }
   if (row.march === 0) return;

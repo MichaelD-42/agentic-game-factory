@@ -3,8 +3,13 @@ import { TILE, onIce } from "./ice";
 
 // Moonlit snow, seamless: night-blue base, curved drifts lit on top and shaded below,
 // and sparkles, from a seeded generator so every load looks the same. Pixels wrap at the edges.
-// The village's has two trodden lanes across it, packed flat, a lit bank on one side and sled ruts; the lake's its ice.
-export function snow(scene: Phaser.Scene, key = "snow", ground: "woods" | "village" | "lake" = "woods") {
+// The village's has two trodden lanes across it, packed flat, a lit bank on one side and sled ruts; the lake's its ice;
+// the castle's is a floor of frosted flagstones with the lake's ice on it.
+export function snow(
+  scene: Phaser.Scene,
+  key = "snow",
+  ground: "woods" | "village" | "lake" | "castle" = "woods",
+) {
   const size = TILE;
   const texture = scene.textures.createCanvas(key, size, size)!;
   const ctx = texture.getContext();
@@ -15,7 +20,8 @@ export function snow(scene: Phaser.Scene, key = "snow", ground: "woods" | "villa
     ctx.fillStyle = color;
     ctx.fillRect((x + size) % size, (y + size) % size, 1, 1);
   };
-  for (let i = 0; i < 190; i++) {
+  if (ground === "castle") flags(dot, size);
+  for (let i = 0; i < (ground === "castle" ? 0 : 190); i++) {
     const x = random.between(0, size - 1);
     const y = random.between(0, size - 1);
     const length = random.between(10, 30);
@@ -27,7 +33,7 @@ export function snow(scene: Phaser.Scene, key = "snow", ground: "woods" | "villa
     }
   }
   if (ground === "village") lane(dot, size);
-  if (ground === "lake") frozen(dot, size);
+  if (ground === "lake" || ground === "castle") frozen(dot, size);
   for (let i = 0; i < 960; i++) {
     dot(random.between(0, size - 1), random.between(0, size - 1), i % 3 ? "#8ea3c4" : "#eef4f8");
   }
@@ -48,6 +54,19 @@ function lane(dot: (x: number, y: number, color: string) => void, size: number) 
       dot(down + d, along, color);
     }
   }
+}
+
+const FLAG = 64; // px: a flagstone's width; the tile holds a whole number of them, so its repeat shows no seam
+const ROW = 32; // px: a row of them
+/** The castle's floor: rows of flagstones, each row half a stone along from the last, a lit edge below each joint. */
+function flags(dot: (x: number, y: number, color: string) => void, size: number) {
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const along = (x + (Math.floor(y / ROW) % 2) * (FLAG / 2)) % FLAG;
+      if (y % ROW === 0 || along === 0) dot(x, y, "#26324a");
+      else if (y % ROW === 1 || along === 1) dot(x, y, "#6d84a8");
+      else if ((x * 5 + y * 3) % 17 === 0) dot(x, y, "#566c8f"); // frost on the stone
+    }
 }
 
 /** The lake's ice where `onIce` says, pale and streaked so a shadow reads on it, inside a bank of snow lit along its top. */

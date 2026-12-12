@@ -264,8 +264,8 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "shadow", SHADOW);
   draw(scene, "shadow-big", BIG_SHADOW);
   snow(scene);
-  snow(scene, "lanes", "village");
-  snow(scene, "lake", "lake");
+  for (const ground of ["village", "lake", "castle"] as const)
+    snow(scene, ground === "village" ? "lanes" : ground, ground);
   floor(scene);
   flakes(scene);
   glow(scene);

@@ -102,8 +102,30 @@ export function throwers(): [string, string[]][] {
   return sprites;
 }
 
+/** An Ice Humbug wears the King's colours: ice-blue fur and his crown as a badge on its head. */
+const BADGE = ["....k.k.k...", "....kSwSk..."];
+
+/** Every Ice Humbug in both waddle frames, grumpy and calmed, its scowl by its step of toughness: `ice-humbug-<step>-<frame>`,
+ * and `-calm`. */
+function iceHumbugs(): [string, string[]][] {
+  const sprites: [string, string[]][] = [];
+  TOUGH.forEach(([, , scowl], step) => {
+    const grumpy = [...BADGE, ...BODY.map((row, y) => scowl[y] ?? row)];
+    const calm = grumpy.map((row, y) =>
+      SMILE[y - BADGE.length] ? row[0] + SMILE[y - BADGE.length] + row[11] : row,
+    );
+    const tint = (rows: string[], a: string, b: string) =>
+      rows.map((row, y) => (y < BADGE.length ? row : row.replace(/h/g, a).replace(/H/g, b)));
+    WADDLE.forEach((feet, frame) => {
+      sprites.push([`ice-humbug-${step}-${frame}`, [...tint(grumpy, "S", "l"), ...feet]]);
+      sprites.push([`ice-humbug-${step}-${frame}-calm`, [...tint(calm, "z", "Z"), ...feet]]);
+    });
+  });
+  return sprites;
+}
+
 /** Every Humbug look in both waddle frames, grumpy and calmed, as [texture key, rows]:
- * `humbug-<look>-<step of toughness>-<frame>` and, pink and smiling, the same with `-calm`. */
+ * `humbug-<look>-<step of toughness>-<frame>` and, pink and smiling, the same with `-calm`; and every Ice Humbug. */
 export function humbugs(): [string, string[]][] {
   const sprites: [string, string[]][] = [];
   for (let v = 0; v < LOOKS * STEPS; v++) {
@@ -120,5 +142,5 @@ export function humbugs(): [string, string[]][] {
       sprites.push([`humbug-${look}-${v % STEPS}-${frame}-calm`, [...tint(calm, "z", "Z"), ...feet]]);
     });
   }
-  return sprites;
+  return [...sprites, ...iceHumbugs()];
 }

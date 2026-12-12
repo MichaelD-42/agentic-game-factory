@@ -228,7 +228,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       the slide on ice.
 - [x] 18. Night 4, the toy factory: conveyor belts, wind-up nutcracker squads. Done when: a test
       reads a belt carry the Wichtel.
-- [ ] 19. Night 5, the ice castle: the Humbug King, a three-phase pacify fight, Santa freed and the
+- [x] 19. Night 5, the ice castle: the Humbug King, a three-phase pacify fight, Santa freed and the
       ending. Done when: a test wins night 5 and reads the ending.
 - [ ] 21. Harder nights (the person's play after quest 8: way too easy overall). Make the balance sim
       the judge first: a skilled bot that dodges, delivers and fights the General must lose cocoa on

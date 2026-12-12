@@ -16,8 +16,6 @@ const SLEIGH_UP = 7; // px from the sleigh's foot up to its middle, where the ar
 const SLEIGH_HALF = 12; // px: half the sleigh's width
 const STEP = 4; // px from the spot up to the door: he stands in front of the hut, not on it
 const BELOW = 10; // px under his feet the warm bar shows, just below the ring: above his cap it sat on the roof
-const BOSS_UP = 22; // px: half the General's height
-const BOSS_HALF = 14; // px: half his width
 const INSET = 4; // px the first night's line keeps from the view's edges
 const BESIDE = 10; // px between it and the arrow
 const TELL_Y = 46; // px above the spot the first hut's line sits, over its smoke
@@ -165,7 +163,7 @@ export class Hut {
     if (c.lit)
       this.arrow.point(c.goalX, c.goalY, carrying ? HALF : SLEIGH_HALF, carrying ? CHIMNEY_Y / 2 : SLEIGH_UP);
     else if (g.slot >= 0 && horde.grumpy(g.slot) && !asleep)
-      this.arrow.point(horde.x[g.slot], horde.y[g.slot], BOSS_HALF, BOSS_UP, true);
+      this.arrow.point(horde.x[g.slot], horde.y[g.slot], g.width / 2, g.height / 2, true); // half his size
     else this.arrow.hide();
   }
 }

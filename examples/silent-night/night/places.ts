@@ -4,6 +4,7 @@ import { aimRow, marchRow, type Aim } from "./waves";
 import { choir } from "./carolers";
 import { FrostGrump } from "./frostgrump";
 import { Colonel } from "./colonel";
+import { King } from "./king";
 import { onIce } from "./ice";
 import { onBelt } from "./belts";
 import { pair } from "./throwers";
@@ -26,16 +27,31 @@ type Marching = {
 export type Place = {
   boss: () => General;
   march: (n: Marching, soldiers: number) => void;
-  ground: "woods" | "village" | "lake" | "factory"; // the woods, cottages along snowy lanes, a frozen lake, or a toy factory's floor
+  ground: "woods" | "village" | "lake" | "factory" | "castle"; // the woods, cottages along snowy lanes, a frozen lake, a toy factory's floor, or the ice castle's
   ice: (x: number, y: number) => boolean; // whether he slides at (x, y)
   belt: (x: number, y: number) => number; // px/s along x a conveyor belt carries what stands at (x, y)
   wound: boolean; // its soldiers are wind-up ones, who stop while their keys turn
+  icy: number; // the share of its Humbugs that are Ice Humbugs
 };
 
 /** Night 1's nutcracker rows, which the factory sends as wind-up squads. */
 const rows: Place["march"] = (n, soldiers) => {
   aimRow(n.aim, n.wichtel, n.rows++, n.wave, n.rand);
   marchRow(n.horde, n.wichtel, n.ring, n.aim, soldiers);
+};
+
+/** The castle's marches mix every earlier night's (rows, caroler groups, snowball pairs, wind-up squads) with Guard squads:
+ * MARCHES[k] is march k's share. */
+const MARCHES = [0.15, 0.15, 0.15, 0.15, 0.4];
+const court: Place["march"] = (n, soldiers) => {
+  let k = 0;
+  for (let r = n.rand(); k < MARCHES.length - 1 && r >= MARCHES[k]; k++) r -= MARCHES[k];
+  if (k === 1) return choir(n.horde, n.wichtel, n.ring, n.rand);
+  if (k === 2) return pair(n.horde, n.wichtel, n.ring, n.rand);
+  n.horde.wound = k >= 3;
+  n.horde.crowned = k === 4;
+  rows(n, soldiers);
+  n.horde.wound = n.horde.crowned = false;
 };
 
 /** Each night's place, 0 for night 1: a new night adds a row. */
@@ -47,6 +63,7 @@ export const PLACES: readonly Place[] = [
     ice: () => false,
     belt: () => 0,
     wound: false,
+    icy: 0,
   },
   {
     boss: () => new Choirmaster(),
@@ -55,6 +72,7 @@ export const PLACES: readonly Place[] = [
     ice: () => false,
     belt: () => 0,
     wound: false,
+    icy: 0,
   },
   {
     boss: () => new FrostGrump(),
@@ -63,6 +81,7 @@ export const PLACES: readonly Place[] = [
     ice: onIce,
     belt: () => 0,
     wound: false,
+    icy: 0,
   },
   {
     boss: () => new Colonel(),
@@ -71,5 +90,15 @@ export const PLACES: readonly Place[] = [
     ice: () => false,
     belt: onBelt,
     wound: true,
+    icy: 0,
+  },
+  {
+    boss: () => new King(),
+    march: court,
+    ground: "castle",
+    ice: onIce,
+    belt: () => 0,
+    wound: false,
+    icy: 0.3,
   },
 ];

@@ -46,7 +46,25 @@ export function woods(): [string, string[]][] {
   }
   for (const [name, snow] of BUSHES) sprites.push([`bush-${name}`, bush(16, 11, snow)]);
   sprites.push(["log", log(32, 11)], ["log-short", log(20, 9)]);
+  sprites.push(["pillar", pillar(44)], ["pillar-short", pillar(28)]);
   return sprites;
+}
+
+/** The ice castle's pillar, `tall` px: a crowned capital, a shaft of ice lit on the left with frost glints, and a plinth. */
+function pillar(tall: number) {
+  const top = [
+    "..k..kk..k..",
+    ".kSk.kSk.kSk",
+    ".kSkkwSkkwSk",
+    "kkkkkkkkkkkk",
+    "kwwSSSSSSllk",
+    "kkkkkkkkkkkk",
+  ];
+  const foot = ["kkkkkkkkkkkk", "kwwSSSSSSllk", "kkkkkkkkkkkk"];
+  const shaft = Array.from({ length: tall - top.length - foot.length }, (_, y) =>
+    y % 7 === 3 ? ".kwSwSSSlSk." : y % 7 === 5 ? ".kwSSSwSlSk." : ".kwSSSSSlSk.",
+  );
+  return [...top, ...shaft, ...foot];
 }
 
 /**

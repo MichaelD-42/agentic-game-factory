@@ -24,14 +24,37 @@ export class Notes {
     this.vy = new Float32Array(size);
     this.life = new Float32Array(size);
   }
+
+  /** Every note in the air flies on `dt` s. */
+  fly(dt: number) {
+    const { x, y, vx, vy, life } = this;
+    for (let k = 0; k < life.length; k++) {
+      if (life[k] <= 0) continue;
+      life[k] = Math.max(0, life[k] - dt);
+      x[k] += vx[k] * dt;
+      y[k] += vy[k] * dt;
+    }
+  }
+
+  /** The first note in the air within `reach` px of (px, py), spent on what it hit; -1 for none. */
+  hit(px: number, py: number, reach: number) {
+    const { x, y, life } = this;
+    for (let k = 0; k < life.length; k++) {
+      if (life[k] <= 0 || Math.hypot(x[k] - px, y[k] - py) >= reach) continue;
+      life[k] = 0;
+      return k;
+    }
+    return -1;
+  }
 }
 
-/** A boss's stances; "charge" is his attack, the only one that costs cocoa. */
-export type Stance = "asleep" | "march" | "telegraph" | "charge" | "open";
-const NEXT: Record<"telegraph" | "charge" | "open", [Stance, number]> = {
+/** A boss's stances; "charge" is his attack, the only one that costs cocoa; the King "shout"s between his phases. */
+export type Stance = "asleep" | "march" | "telegraph" | "charge" | "open" | "shout";
+const NEXT: Record<Exclude<Stance, "asleep" | "march">, [Stance, number]> = {
   telegraph: ["charge", CHARGE],
   charge: ["open", OPEN],
   open: ["march", 0],
+  shout: ["march", 0],
 }; // each timed stance's successor and its length
 
 /** The Grumpy General: one slot of the horde, so every gift aims at him; this moves him through his fixed pattern.
@@ -40,6 +63,8 @@ export class General {
   readonly name: string = "Grumpy General"; // on his bar and in the shout as he wakes
   readonly called: string = "General"; // on the end screens: "the General smiles"
   readonly art: string = "general"; // his textures' key prefix
+  readonly width: number = 28; // px his body stands wide, and tall: hits, bumps and the edge arrow read them
+  readonly height: number = 44;
   protected readonly pace: number = MARCH; // px/s he marches in
   protected readonly near: number = NEAR; // px from the Wichtel he telegraphs
   readonly dash: number = DASH; // px/s his charge moves him
@@ -67,6 +92,23 @@ export class General {
   /** Whether something he sent off, apart from himself, reaches the Wichtel now; the General sends nothing. */
   strike(_w: Wichtel, _body: number) {
     return false;
+  }
+
+  /** Whether a big snowball he lobbed landed on the Wichtel this step: spent on him, and the bump shoves him away from it. */
+  protected lobbed(w: Wichtel, body: number) {
+    if (!this.lobs.strike(w, body)) return false;
+    this.hitX = this.lobs.hitX;
+    this.hitY = this.lobs.hitY;
+    return true;
+  }
+
+  /** Whether one of his notes reached the Wichtel, within `reach` px: spent on him, and the bump shoves him away from it. */
+  protected reached(w: Wichtel, reach: number) {
+    const k = this.notes.hit(w.x, w.y, reach);
+    if (k < 0) return false;
+    this.hitX = this.notes.x[k];
+    this.hitY = this.notes.y[k];
+    return true;
   }
 
   /** Pacified: the night is won. */
@@ -124,6 +166,7 @@ export class General {
   wake(w: Wichtel, horde: Horde, ring: number, rand: Random) {
     this.slot = horde.spawn(w.x, w.y, ring, rand, GENERAL);
     if (this.slot < 0) return; // a full pool: he wakes on a later step
+    horde.big = this.width / 2;
     this.state = "march";
     this.time = 0;
   }

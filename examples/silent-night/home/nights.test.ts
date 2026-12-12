@@ -10,9 +10,14 @@ test("a new save opens night 1 alone and chooses it", () => {
   expect(first(0)).toBe(0);
 });
 
-test("a night not built yet stays locked whatever the save says", () => {
-  expect([0, 1, 2, 3, 4].map((k) => open(k, 4))).toEqual([true, true, true, true, false]);
-  expect(first(4)).toBe(3); // the last open night, as the next unwon one is not built
+test("four won nights open the castle and choose it", () => {
+  expect([0, 1, 2, 3, 4].map((k) => open(k, 4))).toEqual([true, true, true, true, true]);
+  expect(first(4)).toBe(4);
+});
+
+test("after night 5 every sign is open, and the map chooses the castle", () => {
+  expect([0, 1, 2, 3, 4].map((k) => open(k, 5))).toEqual([true, true, true, true, true]);
+  expect(first(5)).toBe(4); // the last night, as there is none after it
 });
 
 test("one won night opens the village and chooses it; night 3 stays locked", () => {

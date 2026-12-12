@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Horde, MARCH, MAX, NUTCRACKER, NUT_GRUMP, RADIUS, SPEED } from "./horde";
+import { Horde, KEY, MARCH, MAX, NUTCRACKER, NUT_GRUMP, RADIUS, SPEED, WOUND } from "./horde";
 import { random } from "./random";
 
 const RING = 300;
@@ -93,4 +93,29 @@ test("a night 1 nutcracker never stops", () => {
   const i = horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
   expect(march(horde, i, 3)).toBeCloseTo(3 * MARCH, 0);
   expect(horde.turning(i)).toBe(false);
+});
+
+test("a Guard marches its line, and each time its key stops turning it turns to march at the Wichtel", () => {
+  const horde = new Horde();
+  horde.wound = horde.crowned = true;
+  const i = horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
+  const step = (s: number, tx: number, ty: number) => {
+    for (let t = 0; t < s - 1e-9; t += STEP) horde.step(tx, ty, STEP, 1e9, random(1));
+  };
+  step(WOUND + KEY - 0.1, 0, 300); // along its line, the Wichtel below it
+  expect([horde.vx[i], horde.vy[i]]).toEqual([MARCH, 0]);
+  step(0.2, 0, 300);
+  expect(horde.vx[i]).toBeCloseTo((-WOUND * MARCH * MARCH) / Math.hypot(WOUND * MARCH, 300), 0); // towards (0, 300)
+  expect(horde.vy[i]).toBeGreaterThan(0.9 * MARCH);
+  step(WOUND + KEY, 1e5, horde.y[i]); // the Wichtel steps far right of it, level with it
+  expect(horde.vx[i]).toBeCloseTo(MARCH, 0);
+  expect(horde.vy[i]).toBeCloseTo(0, 0);
+});
+
+test("a plain wind-up soldier keeps its line after its key stops", () => {
+  const horde = new Horde();
+  horde.wound = true;
+  const i = horde.spawnAt(0, 0, NUTCRACKER, MARCH, 0);
+  for (let t = 0; t < 2 * (WOUND + KEY); t += STEP) horde.step(0, 300, STEP, 1e9, random(1));
+  expect([horde.vx[i], horde.vy[i]]).toEqual([MARCH, 0]);
 });

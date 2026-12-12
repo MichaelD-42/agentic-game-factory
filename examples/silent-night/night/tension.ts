@@ -7,7 +7,14 @@ const NEAR = 90; // px: grumps this close press on him
 const CROWD = 6; // of them are a full crowd: good play rarely lets more come near (roast, 2026-12-03)
 const BUILD = 0.15; // tension gained a second, so a full build takes about 7 s
 const EASE = 0.1; // tension lost a second once he gets away
-const STANCES: Record<General["state"], number> = { asleep: 0, march: 0.6, telegraph: 1, charge: 1, open: 0 };
+const STANCES: Record<General["state"], number> = {
+  asleep: 0,
+  march: 0.6,
+  telegraph: 1,
+  charge: 1,
+  open: 0,
+  shout: 0.6,
+};
 
 /** How hard the night presses on the Wichtel: it builds slowly, and a delivery or a dizzy General releases it at once. */
 export class Tension {

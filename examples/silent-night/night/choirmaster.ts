@@ -16,6 +16,21 @@ const CHOIR_GRUMP = 140; // grump points: a median 28 s picking cards at random,
 const JOIN = 3; // carolers who step out beside him as he attacks
 const BESIDE = 22; // px from him they appear
 
+/** A fan of FAN notes from (hx, hy), spread round the angle `aim`, into the free slots of `notes`. */
+export function fan(notes: Notes, hx: number, hy: number, aim: number) {
+  const { x, y, vx, vy, life } = notes;
+  for (let f = 0; f < FAN; f++) {
+    const k = life.indexOf(0);
+    if (k < 0) break;
+    const a = aim + (f - (FAN - 1) / 2) * SPREAD;
+    x[k] = hx;
+    y[k] = hy;
+    vx[k] = Math.cos(a) * NOTE_SPEED;
+    vy[k] = Math.sin(a) * NOTE_SPEED;
+    life[k] = NOTE_LIFE;
+  }
+}
+
 /** Night 2's boss, a big caroler with a baton: he walks in, conducts a fan of notes at the Wichtel, and three carolers join him. */
 export class Choirmaster extends General {
   override readonly name = "Choirmaster";
@@ -37,26 +52,12 @@ export class Choirmaster extends General {
 
   override step(w: Wichtel, horde: Horde, dt: number) {
     super.step(w, horde, dt);
-    const { x, y, vx, vy, life } = this.notes;
-    for (let k = 0; k < NOTES; k++) {
-      if (life[k] <= 0) continue;
-      life[k] = Math.max(0, life[k] - dt);
-      x[k] += vx[k] * dt;
-      y[k] += vy[k] * dt;
-    }
+    this.notes.fly(dt);
   }
 
   /** A note within reach of the Wichtel is spent on him: true once it lands. */
   override strike(w: Wichtel, body: number) {
-    const { x, y, life } = this.notes;
-    for (let k = 0; k < NOTES; k++) {
-      if (life[k] <= 0 || Math.hypot(x[k] - w.x, y[k] - w.y) >= body + NOTE_SIZE) continue;
-      life[k] = 0;
-      this.hitX = x[k];
-      this.hitY = y[k];
-      return true;
-    }
-    return false;
+    return this.reached(w, body + NOTE_SIZE);
   }
 
   /** He stands and conducts. */
@@ -64,20 +65,10 @@ export class Choirmaster extends General {
 
   /** The fan leaves his baton along his aim, and three carolers step out beside him unless his last three still sing or two groups already do. */
   protected override attack(horde: Horde) {
-    const { x, y, vx, vy, life } = this.notes;
     const hx = horde.x[this.slot];
     const hy = horde.y[this.slot];
     const aim = Math.atan2(this.aimY, this.aimX);
-    for (let f = 0; f < FAN; f++) {
-      const k = life.indexOf(0);
-      if (k < 0) break;
-      const a = aim + (f - (FAN - 1) / 2) * SPREAD;
-      x[k] = hx;
-      y[k] = hy;
-      vx[k] = Math.cos(a) * NOTE_SPEED;
-      vy[k] = Math.sin(a) * NOTE_SPEED;
-      life[k] = NOTE_LIFE;
-    }
+    fan(this.notes, hx, hy, aim);
     if (this.choirSings(horde) || singers(horde) > (CHOIRS - 1) * GROUP) return; // his own group counts as one of the two that may sing
     for (let j = 0; j < JOIN; j++) {
       const a = aim + Math.PI / 2 + (j * Math.PI) / (JOIN - 1); // from one side round behind him to the other

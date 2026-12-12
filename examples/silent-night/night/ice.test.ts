@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import { Horde } from "./horde";
+import { random } from "./random";
 import { onIce } from "./ice";
 import { night, stepNight } from "./night";
 import { perks } from "../home/perks";
@@ -47,4 +49,22 @@ test("on the lake's ice the Wichtel slides on after the keys are released; on it
   expect(glide(2, ice)).toBeGreaterThan(0);
   expect(glide(2, snow)).toBe(0);
   expect(glide(0, ice)).toBe(0); // the woods have no ice
+});
+
+/** A Humbug walks 1 s at a Wichtel 200 px right of it, then he steps round behind it; returns its x 0.3 s later less its x then. */
+function overshoot(royal: boolean, ice: boolean) {
+  const horde = new Horde();
+  const i = horde.spawnAt(0, 0);
+  horde.royal[i] = royal ? 1 : 0;
+  horde.ice = () => ice;
+  for (let t = 0; t < 1 - 1e-9; t += 1 / 60) horde.step(200, 0, 1 / 60, 1e9, random(1));
+  const x = horde.x[i];
+  for (let t = 0; t < 0.3 - 1e-9; t += 1 / 60) horde.step(x - 100, 0, 1 / 60, 1e9, random(1));
+  return horde.x[i] - x;
+}
+
+test("an Ice Humbug slides on ice as the Wichtel does: 0.3 s after he steps aside it still moves on past where he was", () => {
+  expect(overshoot(true, true)).toBeGreaterThan(0);
+  expect(overshoot(true, false)).toBeLessThan(0); // off the ice it turns at once
+  expect(overshoot(false, true)).toBeLessThan(0); // a plain Humbug never slides
 });

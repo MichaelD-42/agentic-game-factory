@@ -1,6 +1,6 @@
 // The ending's pixel art (palette in art.ts): the Humbug King, 48x64 px, grumpy and smiling, Santa and his flying sleigh.
-// Item 004's night 5 reuses the King. Big shapes are made from a mask whose edge `outlined` turns into the outline.
-import { over, whole } from "./choirs";
+// Night 5 reuses the King, with the snow globe in his hand. Big shapes are made from a mask whose edge `outlined` turns into the outline.
+import { lean, over, whole } from "./choirs";
 
 /** Every filled pixel next to an empty one, or the grid's edge, becomes outline. */
 function outlined(rows: string[]) {
@@ -30,10 +30,15 @@ const LIMBS: Part[] = [
   [3, 11, 58, 63, "H"],
 ];
 
-/** His round body, shaded low and on his right, his stubby arms with white gloves, and his feet. */
-function kingAt(x: number, y: number) {
+const LIFT = 2; // px a foot rises as he marches
+
+/** His round body, shaded low and on his right, his stubby arms with white gloves, and his feet; `legs` 1 lifts his left
+ * foot, 2 his right. */
+function kingAt(x: number, y: number, legs = 0) {
   const side = Math.abs(x - MID);
-  if (Math.hypot(side / 18, (y + 0.5 - 38) / 23) > 1) return part(LIMBS, side, y);
+  const lifted = (legs === 1 && x < MID) || (legs === 2 && x > MID);
+  if (Math.hypot(side / 18, (y + 0.5 - 38) / 23) > 1)
+    return part(LIMBS, side, y > 52 && lifted ? y + LIFT : y);
   return y > 55 || x > 36 ? "H" : "h";
 }
 
@@ -61,27 +66,103 @@ const CHEEK = ["ccc"];
 
 const mirrored = (rows: string[]) => rows.map((row) => Array.from(row).reverse().join(""));
 
-/** The King's face on his body: brows, eyes, nose and frown, or once calm, shut eyes, rosy cheeks and a smile. */
-function king(calm: boolean) {
-  let rows = outlined(grid(KING_W, KING_H, kingAt));
-  const face: [string[], number, number][] = calm
-    ? [
-        [SHUT, 14, 28],
-        [SHUT, 28, 28],
-        [CHEEK, 13, 33],
-        [CHEEK, 32, 33],
-        [SMILE, 16, 38],
-      ]
-    : [
-        [BROW, 12, 24],
-        [mirrored(BROW), 26, 24],
-        [EYE, 14, 28],
-        [EYE, 28, 28],
-        [FROWN, 16, 38],
-      ];
-  face.push([NOSE, 21, 31], [CROWN, 13, 6]);
-  for (const [paint, x, y] of face) rows = over(rows, paint, x, y);
-  return calm ? rows.map((row) => row.replace(/h/g, "z").replace(/H/g, "Z")) : rows;
+const BLINK = ["......", "......", "kkkkkk", "......"];
+const CHOMP = ["....kkkkkkkk....", "..kkRRRRRRRRkk..", ".kRRRwRRRRwRRRk.", "..kkkkkkkkkkkk.."]; // a roar, teeth showing
+const DIZZY = ["kkkkkk", "k....k", "k.kk.k", "kkk..k"]; // eyes spun round
+const WOBBLE = ["..kk....kk..kk..", ".k..kkkk..kk..k."];
+const FACES = {
+  grumpy: [
+    [BROW, 12, 24],
+    [mirrored(BROW), 26, 24],
+    [EYE, 14, 28],
+    [EYE, 28, 28],
+    [FROWN, 16, 38],
+  ],
+  blink: [
+    [BROW, 12, 24],
+    [mirrored(BROW), 26, 24],
+    [BLINK, 14, 28],
+    [BLINK, 28, 28],
+    [FROWN, 16, 38],
+  ],
+  chomp: [
+    [BROW, 12, 23],
+    [mirrored(BROW), 26, 23],
+    [EYE, 14, 28],
+    [EYE, 28, 28],
+    [CHOMP, 16, 37],
+  ],
+  dizzy: [
+    [DIZZY, 14, 28],
+    [mirrored(DIZZY), 28, 28],
+    [WOBBLE, 16, 38],
+  ],
+  calm: [
+    [SHUT, 14, 28],
+    [SHUT, 28, 28],
+    [CHEEK, 13, 33],
+    [CHEEK, 32, 33],
+    [SMILE, 16, 38],
+  ],
+} satisfies Record<string, [string[], number, number][]>;
+
+// The snow globe in his right hand, small, a tiny Santa inside: his red cap, his face and his white beard.
+const GLOBE = [
+  "...kkkkk...",
+  "..kwSSSSk..",
+  ".kwSSrSSSk.",
+  "kSSSrrrSSSk",
+  "kSSSnnnSSSk",
+  "kSSSwwwSSSk",
+  ".kSSSwSSSk.",
+  "..kwwwwwk..",
+  "kkkkkkkkkkk",
+  "kTTTTTTTTTk",
+  "kkkkkkkkkkk",
+];
+const GLOBE_X = 0; // px: on his right glove
+const GLOBE_Y = 33;
+
+/** The King's face on his body, brows, eyes, nose and frown, or once calm, shut eyes, rosy cheeks and a smile; `legs` and
+ * `globe` as his night 5 frames want them. */
+function king(face: keyof typeof FACES, legs = 0, globe = false) {
+  let rows = outlined(grid(KING_W, KING_H, (x, y) => kingAt(x, y, legs)));
+  for (const [paint, x, y] of [...FACES[face], [NOSE, 21, 31], [CROWN, 13, 6]] as [
+    string[],
+    number,
+    number,
+  ][])
+    rows = over(rows, paint, x, y);
+  if (globe) rows = over(rows, GLOBE, GLOBE_X, GLOBE_Y);
+  return face === "calm" ? rows.map((row) => row.replace(/h/g, "z").replace(/H/g, "Z")) : rows;
+}
+
+const PAD = 4; // px each side of his night 5 frames, room to lean and reel
+
+/** A night 5 frame, the globe in his hand, padded PAD px and shifted `by` px. */
+function frame(face: keyof typeof FACES, legs = 0, by = 0) {
+  return king(face, legs, true).map((row) => ".".repeat(PAD + by) + row + ".".repeat(PAD - by));
+}
+
+/** Every night 5 frame, under the keys `look` in crowd.ts asks a boss for: `king-<frame>`. */
+function court(): [string, string[]][] {
+  const march = (["grumpy", "blink", "chomp"] as const).flatMap((face) =>
+    [0, 1, 2].map((legs): [string, string[]] => [`king-${face}-${legs}`, frame(face, legs)]),
+  );
+  return [
+    ...march,
+    ["king-warn-0", frame("chomp", 1)], // he stomps and roars
+    ["king-warn-1", frame("grumpy")],
+    ["king-warn-2", frame("chomp", 2)],
+    ["king-warn-3", frame("grumpy")],
+    ["king-lean-0", lean(frame("chomp", 1), PAD)], // he charges, leaning in
+    ["king-lean-1", lean(frame("chomp", 2), PAD)],
+    ["king-dizzy-0", frame("dizzy", 0, -1)], // he reels
+    ["king-dizzy-1", frame("dizzy", 0, 1)],
+    ["king-calm-0", frame("calm")],
+    ["king-calm-1", frame("calm", 1)], // a happy hop
+    ["king-calm-2", frame("calm", 2)],
+  ];
 }
 
 // Santa facing out, each row his left half: a red cap with a white pompom, a rosy face, a white beard, red sleeves
@@ -141,8 +222,9 @@ function sleighAt(x: number, y: number) {
 
 export function kings(): [string, string[]][] {
   return [
-    ["king", king(false)],
-    ["king-calm", king(true)],
+    ["king", king("grumpy")],
+    ["king-calm", king("calm")],
+    ...court(),
     ["santa", whole(SANTA)],
     ["santa-laugh", whole(SANTA.map((row, y) => LAUGH[y as keyof typeof LAUGH] ?? row))],
     ["sleigh-flying", outlined(grid(64, 20, sleighAt))],

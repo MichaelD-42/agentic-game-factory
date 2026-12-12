@@ -14,6 +14,15 @@ export const AIR = 0.5; // s a big snowball flies: thrown as the telegraph ends,
 const FROST_GRUMP = 175; // grump points
 export const BOSS_BALLS = 6; // big snowballs in the air at once: an attack's three, and the next telegraph's
 
+/** A boss's three big snowballs from his slot, at the Wichtel and BESIDE px either side across his aim, landing as his
+ * telegraph ends: the Frost Grump's, and the Humbug King's from his second phase. */
+export function three(boss: General, w: Wichtel, horde: Horde) {
+  const x = horde.x[boss.slot];
+  const y = horde.y[boss.slot];
+  for (let k = -1; k <= 1; k++)
+    boss.lobs.lob(x, y, w.x - boss.aimY * BESIDE * k, w.y + boss.aimX * BESIDE * k, TELEGRAPH);
+}
+
 /** Night 3's boss, a big snowball grump: he skirts round the Wichtel along the ice, marks three landing shadows at him,
  * lobs three big snowballs there and slides across the ice at him. */
 export class FrostGrump extends General {
@@ -32,10 +41,7 @@ export class FrostGrump extends General {
 
   /** A big snowball that landed on the Wichtel this step is spent on him. */
   override strike(w: Wichtel, body: number) {
-    if (!this.lobs.strike(w, body)) return false;
-    this.hitX = this.lobs.hitX;
-    this.hitY = this.lobs.hitY;
-    return true;
+    return this.lobbed(w, body);
   }
 
   /** He comes in along a curve round the Wichtel, as along a lake's shore. */
@@ -46,10 +52,7 @@ export class FrostGrump extends General {
 
   /** Three landing shadows at the Wichtel, across the aim, thrown as the telegraph ends. */
   protected override warn(w: Wichtel, horde: Horde) {
-    const x = horde.x[this.slot];
-    const y = horde.y[this.slot];
-    for (let k = -1; k <= 1; k++)
-      this.lobs.lob(x, y, w.x - this.aimY * BESIDE * k, w.y + this.aimX * BESIDE * k, TELEGRAPH);
+    three(this, w, horde);
   }
 
   override wake(w: Wichtel, horde: Horde, ring: number, rand: Random) {

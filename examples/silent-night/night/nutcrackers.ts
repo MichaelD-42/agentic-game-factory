@@ -36,11 +36,12 @@ function soldier(
   body: string[],
   face: Record<number, string>,
   legs: string[][],
+  colours = (rows: string[]) => rows,
 ): [string, string[]][] {
-  // Hat and coat both turn pink, so a calmed soldier reads at 16 px, not only by its face.
+  // Hat and coat both turn pink, so a calmed soldier reads at 16 px, not only by its face; `colours` repaints only the grumpy one.
   const calm = body.map((row, y) => face[y] ?? row.replace(/r/g, "z").replace(/[RX]/g, "Z"));
   return legs.flatMap((feet, frame): [string, string[]][] => [
-    [`${key}-${frame}`, [...body, ...feet]],
+    [`${key}-${frame}`, [...colours(body), ...feet]],
     [`${key}-${frame}-calm`, [...calm, ...feet]],
   ]);
 }
@@ -100,7 +101,13 @@ function windUp(key: string, frames: [string, string[]][]): [string, string[]][]
 
 export function nutcrackers() {
   const guard = (rows: string[]) => rows.map((row) => row.replace(/r/g, "X").replace(/R/g, "k")); // the late night's tougher soldiers wear black
+  // The castle's Guards wear a crown for a hat's top and, grumpy, the King's colours: ice-blue coat and hat, the badge white.
+  const crowned = (rows: string[]) => ["..k.kk.k..", ...rows.slice(1)];
+  const royal = (rows: string[]) =>
+    rows.map((row) => row.replace(/r/g, "S").replace(/R/g, "l").replace(/X/g, "l").replace(/y/g, "w"));
   const sets: [string, [string, string[]][]][] = [
+    ["royal", soldier("royal", crowned(GRUMPY), CALM, MARCHING, royal)],
+    ["royal-side", soldier("royal-side", crowned(SIDE), SIDE_CALM, STRIDING, royal)],
     ["nut", soldier("nut", GRUMPY, CALM, MARCHING)],
     ["nut-side", soldier("nut-side", SIDE, SIDE_CALM, STRIDING)],
     ["guard", soldier("guard", guard(GRUMPY), CALM, MARCHING)],

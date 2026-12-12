@@ -6,14 +6,15 @@ import { STYLE } from "./sleepy";
 const BAR = 80; // px: the General's grump bar at full, bottom centre
 const UP = 19; // px from the bottom of the screen to his bar: at the top it hid him as he telegraphed from above (roast, 2026-12-04)
 export const PLATE_TOP = UP + 4; // px from the bottom of the screen to its plate's top edge
-const STARS_Y = 50; // px above his feet his dizzy stars circle, over his hat
+const STARS_Y = 6; // px over his head his dizzy stars circle, over his hat
 const PUFFS = 40; // snow puffs a second his charge kicks up
-const BESIDE = 22; // px beside him and above his feet his "!" shows, next to his hat: over it, it slid under the clock
-const HAT = 30;
+const BESIDE = 8; // px beside his body and below his top his "!" shows, next to his hat: over it, it slid under the clock
+const HAT = 14;
 const STARS = 2; // glints circling his hat while he stands dizzy
 const ORBIT = 13; // px out from the middle of his hat they circle
 const SPIN = 4; // radians a second they circle
 
+const RAGE = "Grr... still grumpy!"; // the King's shout between two phases
 const NOTE_Y = 14; // px above the snow his notes fly, at his chest
 
 /** What only the night's boss has: his named grump bar in the HUD, a "!" before every attack, stars while he stands open,
@@ -32,6 +33,7 @@ export class Boss {
   private puff = 0; // the last puff, counted from the scene's start
   private readonly scene: Phaser.Scene;
   private filled = -1; // px of the fill last drawn: a Rectangle resize allocates
+  private was: Night["general"]["state"] = "asleep"; // his stance last frame: a new shout shows once
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -81,7 +83,11 @@ export class Boss {
 
   draw(n: Night, time: number, top: number) {
     const { general: g, horde } = n;
-    this.shout.setVisible(g.state === "march" && !n.asleep && !n.won && n.offer.length === 0); // never over his "!", the cards or the sleepy screen
+    this.shout.setVisible(
+      (g.state === "march" || g.state === "shout") && !n.asleep && !n.won && n.offer.length === 0,
+    ); // never over his "!", the cards or the sleepy screen
+    if (g.state === "shout" && g.state !== this.was) this.call(RAGE);
+    this.was = g.state;
     this.sing(n, top);
     if (g.slot < 0 || !horde.grumpy(g.slot)) return this.hide();
     if (!this.bar.visible) this.wake(g.name);
@@ -91,13 +97,16 @@ export class Boss {
     this.bar.setVisible(true).setPosition(Math.round(across / 2), height - UP);
     const width = Math.max(1, Math.round((BAR * horde.grump[g.slot]) / horde.full[g.slot]));
     if (width !== this.filled) this.fill.setSize((this.filled = width), 3);
-    this.mark.setVisible(g.state === "telegraph").setPosition(x + BESIDE, y - HAT);
+    this.mark.setVisible(g.state === "telegraph").setPosition(x + g.width / 2 + BESIDE, y - g.height + HAT);
     this.kick(n, x, y, time);
     for (let i = 0; i < STARS; i++) {
       const a = time * SPIN + (i * Math.PI * 2) / STARS;
       this.stars[i]
         .setVisible(g.state === "open")
-        .setPosition(Math.round(x + Math.cos(a) * ORBIT), Math.round(y - STARS_Y + 2 + Math.sin(a) * 2))
+        .setPosition(
+          Math.round(x + Math.cos(a) * ORBIT),
+          Math.round(y - g.height - STARS_Y + 2 + Math.sin(a) * 2),
+        )
         .setDepth(y - top + 0.5);
     }
   }
@@ -129,13 +138,27 @@ export class Boss {
 
   /** His name pops into the HUD and a shout across the screen says he is coming. */
   private wake(name: string) {
-    const { width, height } = this.scene.scale;
     this.name.setText(name.toUpperCase());
-    this.shout.setText(`The ${name} wakes!`);
-    const pop = { duration: 400, ease: "Back.easeOut" };
-    this.scene.tweens.add({ targets: this.name, scale: { from: 2, to: 1 }, ...pop });
+    this.scene.tweens.add({
+      targets: this.name,
+      scale: { from: 2, to: 1 },
+      duration: 400,
+      ease: "Back.easeOut",
+    });
+    this.call(`The ${name} wakes!`);
+  }
+
+  /** `line` pops up across the screen and fades. */
+  private call(line: string) {
+    const { width, height } = this.scene.scale;
+    this.shout.setText(line);
     this.shout.setPosition(Math.round(width / 2), Math.round(height / 3)).setAlpha(1);
-    this.scene.tweens.add({ targets: this.shout, scale: { from: 0, to: 1 }, ...pop });
+    this.scene.tweens.add({
+      targets: this.shout,
+      scale: { from: 0, to: 1 },
+      duration: 400,
+      ease: "Back.easeOut",
+    });
     this.scene.tweens.add({ targets: this.shout, alpha: 0, delay: 2000, duration: 400 });
   }
 

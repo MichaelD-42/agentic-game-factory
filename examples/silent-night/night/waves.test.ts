@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
-import { GRUMP, Horde, MARCH, MAX, NUTCRACKER } from "./horde";
+import { describe, expect, test } from "vitest";
+import { CAROLER, GRUMP, HUMBUG, Horde, MARCH, MAX, NUTCRACKER, SNOWBALLER } from "./horde";
 import { night, stepNight } from "./night";
 import { random } from "./random";
 import { wichtel } from "./walk";
@@ -143,4 +143,47 @@ test("a grump that comes later in the night takes more grump points, the first m
   expect(newest(60)).toBe(GRUMP + WAVES[1].tough);
   expect(newest(240)).toBe(GRUMP + WAVES[4].tough);
   expect(WAVES[4].tough).toBeGreaterThan(WAVES[1].tough);
+});
+
+/** Every grump night `played`'s first 5 minutes spawn, by kind, with the Wichtel standing out of reach of every bump. */
+function spawned(played: number, seed: number) {
+  const n = night(seed, RING, undefined, played, played);
+  n.safe = 1e9;
+  n.joy = -Infinity;
+  const fresh: number[] = [];
+  const spawnAt = n.horde.spawnAt.bind(n.horde);
+  n.horde.spawnAt = (...args) => {
+    const i = spawnAt(...args);
+    if (i >= 0) fresh.push(i);
+    return i;
+  };
+  const kinds: string[] = [];
+  while (n.clock < 300) {
+    stepNight(n, 0, 0, STEP);
+    for (const i of fresh) kinds.push(`${n.horde.kind[i]}${n.horde.royal[i] ? "-royal" : ""}`);
+    fresh.length = 0;
+  }
+  return kinds;
+}
+
+describe("night 5's waves", () => {
+  const kinds: string[] = [];
+  test.each([1, 2, 3, 4, 5])("seed %i spawns its first 5 minutes", (seed) => {
+    kinds.push(...spawned(4, seed)); // one night a test: five took more than a test's time on a busy machine
+  });
+  test("mix every earlier kind with Ice Humbugs and Guards, 10 % to 40 % of the spawns each", () => {
+    const share = (kind: string) => kinds.filter((k) => k === kind).length / kinds.length;
+    for (const kind of [`${HUMBUG}`, `${NUTCRACKER}`, `${CAROLER}`, `${SNOWBALLER}`])
+      expect(share(kind)).toBeGreaterThan(0);
+    expect(share(`${HUMBUG}-royal`)).toBeGreaterThanOrEqual(0.1);
+    expect(share(`${HUMBUG}-royal`)).toBeLessThanOrEqual(0.4);
+    expect(share(`${NUTCRACKER}-royal`)).toBeGreaterThanOrEqual(0.1);
+    expect(share(`${NUTCRACKER}-royal`)).toBeLessThanOrEqual(0.4);
+  });
+});
+
+test("before night 5 no grump is in the King's colours", () => {
+  const kinds = spawned(3, 1);
+  expect(kinds.filter((k) => k.endsWith("royal"))).toEqual([]);
+  expect(kinds.length).toBeGreaterThan(100); // a control: the count sees the factory's spawns
 });

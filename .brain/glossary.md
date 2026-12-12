@@ -20,11 +20,23 @@ Silent Night's night-3 boss (`night/frostgrump.ts`), a `General` subclass: he lo
 
 ## General (in code)
 
-`night.general`, the `General` class and the horde kind `GENERAL` hold whichever boss the night ends on: the Grumpy General on night 1, the Choirmaster (a `General` subclass) on night 2, the Frost Grump on night 3, the Clockwork Colonel on night 4.
+`night.general`, the `General` class and the horde kind `GENERAL` hold whichever boss the night ends on: the Grumpy General on night 1, the Choirmaster (a `General` subclass) on night 2, the Frost Grump on night 3, the Clockwork Colonel on night 4, the Humbug King on night 5.
+
+## Guard squad
+
+Night 5's wind-up squad in the King's colours (`horde.royal` on a nutcracker): each time its keys stop turning it turns to march at the Wichtel, where a plain wind-up squad marches on along its line.
+
+## Humbug King
+
+Night 5's boss (`night/king.ts`), a `General` subclass of 48x64 px with the snow globe that holds Santa: three phases of a third of his grump bar each, the General's charge, then the Frost Grump's snowballs on top, then the Choirmaster's notes, with a 2 s shout between phases. "King" on the end screens.
 
 ## Ice
 
 The lake's slippery patches (`night/ice.ts`, about a third of night 3's ground): on them the Wichtel's velocity eases to the keys over 0.8 s, so he slides on after they are released.
+
+## Ice Humbug
+
+Night 5's Humbug in the King's colours (`horde.royal` on a Humbug): on ice its velocity eases over 0.8 s as the Wichtel's does, so it overshoots when he steps aside.
 
 ## Night map
 
@@ -34,10 +46,10 @@ Silent Night's screen after the hut's door (`home/map.ts`): a row of five night 
 
 Silent Night's night-3 grump (`night/throwers.ts`, kind `SNOWBALLER`): a Humbug in a blue bobble toque that stops 100 px from the Wichtel and lobs a snowball at his spot every 3 s after a 0.5 s wind-up. Its landing shadow shows where it lands; a hit costs a mug.
 
-## Wind-up squad
-
-Night 4's nutcracker row (`horde.wound`): it marches 2 s, then stands still 1.5 s while the keys in its backs turn, and marches again. Night 1's rows never stop.
-
 ## Wichtel
 
 The player character: a small Christmas house gnome with a pointed red hat, after the folk-tale tonttu. Call it Wichtel, not elf.
+
+## Wind-up squad
+
+Night 4's nutcracker row (`horde.wound`): it marches 2 s, then stands still 1.5 s while the keys in its backs turn, and marches again. Night 1's rows never stop.
