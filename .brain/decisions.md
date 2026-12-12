@@ -71,9 +71,9 @@ The spec lobs all three at where he stands; night 3 lobs one at him and two 24 p
 
 The person kept the bending icicle, the Frost Grump's 45 degree spiral, snowball grumps in pairs with at most four about, and the outer big snowballs landing 24 px either side. Lumi's line "My icicles go straight through!" became "My icicles bend to the grumps!" to match the bend. Lost: the spec's straight icicle line.
 
-## 2026-12-10: Tähti's toy leaves only with a grump within cookie range, and winds down after 2.5 s (awaiting the person's approval)
+## 2026-12-10: Tähti's toy leaves only with a grump within cookie range, and winds down after 2.5 s
 
-The spec says neither, nor a walking speed: it walks 80 px/s. With no grump within cookie range (a dizzy boss first, as a cookie aims) no toy leaves, and the next tries 3 s later; a toy whose grump is calmed walks to the next one near it; after 2.5 s of walking it stops where it stands. Lost: toys walking off at nothing, or forever.
+The spec says neither, nor a walking speed: it walks 80 px/s. With no grump within cookie range (a dizzy boss first, as a cookie aims) no toy leaves, and the next tries 3 s later; a toy whose grump is calmed walks to the next one near it; after 2.5 s of walking it stops where it stands. The person approved it on 2026-12-12. Lost: toys walking off at nothing, or forever.
 
 ## 2026-12-10: A hut never lights with its delivery ring on a conveyor belt
 
