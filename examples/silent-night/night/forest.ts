@@ -2,32 +2,25 @@ import Phaser from "phaser";
 import type { Chimney } from "./chimneys";
 import type { Night } from "./night";
 import type { Place } from "./places";
-import { BUSH_KEYS, PROPS, TREES } from "./woods";
+import { LONERS, PROPS, SCATTERED, SMALL, TREES, grove } from "./woods";
 import { LANE, LANES } from "./snow";
-import { TILE, onIce } from "./ice";
+import { SHORE, TILE, offIce, onIce } from "./ice";
 import { BELT } from "./belts";
 import { FLOORS } from "./floor";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
 const PERIOD = 1280; // square: a portrait phone's view is taller than wide
-const THICKETS = 46; // clumps of firs with open snow between them
-const PER_THICKET = 7;
-const SPREAD = 34; // px a thicket's trees stray from its centre
-const LONERS = 34;
-const SCATTERED = 70; // stumps, logs and bushes in the open snow
 const MARGIN = 48; // px beyond the view's edge where a tree wraps, more than the biggest fir
 const SEE_THROUGH = 0.45; // alpha of a tree standing in front of the Wichtel, so he never vanishes
 const CLEAR = 36; // px beside and behind a hut no tree stands
 const TALL = 52; // px in front of it: the tallest fir and a little snow
-const SMALL = TREES.filter((key) => !/^fir-[a-z]+$/.test(key)); // lone trees: mid firs and saplings
 const ROOM = 46; // px around the General every tree fades within, so none hides him or his "!"
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
 const COTTAGE = 28; // px a cottage stands tall
 const GROUNDS = { woods: "snow", village: "lanes", lake: "lake", factory: FLOORS[0], castle: "castle" }; // each ground's tile
 const PILLARS = ["pillar", "pillar-short"]; // the castle's ice pillars, standing where the woods' trees do
-const SHORE = 8; // px a tree keeps off the ice, so its branches never hang over it
 const STREET = 96; // px between two cottages along a lane, give or take a third
 
 export class Forest {
@@ -57,11 +50,9 @@ export class Forest {
         if (!TREES.includes(key)) return; // a bare floor between the pillars
         key = PILLARS[Number(SMALL.includes(key))];
       }
-      if (
-        (ground === "lake" || ground === "castle") &&
-        (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))
-      )
-        return; // nothing stands on the ice
+      const { width, height } = scene.textures.getFrame(key);
+      if (ground === "lake" && !offIce(x, y, width, height)) return; // nothing stands on the ice
+      if (ground === "castle" && (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))) return;
       this.tall.push(TREES.includes(key) || PILLARS.includes(key) || key === "cottage");
       this.baseX.push(x);
       this.baseY.push(y);
@@ -73,26 +64,7 @@ export class Forest {
       );
     };
     if (ground === "village") this.village(plant, random);
-    else if (!this.factory) this.woods(plant, random);
-  }
-
-  /** Clumps of firs with open snow between, lone trees, and stumps, logs and bushes. */
-  private woods(plant: (x: number, y: number, key: string) => void, random: Phaser.Math.RandomDataGenerator) {
-    const period = this.period;
-    for (let t = 0; t < THICKETS; t++) {
-      const cx = random.between(0, period - 1);
-      const cy = random.between(0, period - 1);
-      for (let i = 0; i < PER_THICKET; i++) {
-        const key = random.frac() < 0.2 ? random.pick(BUSH_KEYS) : random.pick(TREES);
-        plant(cx + random.normal() * SPREAD, cy + random.normal() * SPREAD * 0.6, key);
-      }
-    }
-    for (let i = 0; i < LONERS; i++) {
-      plant(random.between(0, period - 1), random.between(0, period - 1), random.pick(SMALL));
-    }
-    for (let i = 0; i < SCATTERED; i++) {
-      plant(random.between(0, period - 1), random.between(0, period - 1), random.pick(PROPS));
-    }
+    else if (!this.factory) grove(this.period, random, plant);
   }
 
   /** Cottages along both banks of every lane, firs and props in the yards between. */

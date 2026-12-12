@@ -10,6 +10,7 @@ const PATCHES = [
   [250, 190, 62, 40],
 ];
 const WOBBLE = 0.12; // how far a patch's shore wanders in and out, so no patch reads as a drawn ellipse
+export const SHORE = 8; // px a tree keeps off the ice, so its branches never hang over it
 
 /** Whether the world point (x, y) is on the lake's ice. */
 export function onIce(x: number, y: number) {
@@ -20,6 +21,16 @@ export function onIce(x: number, y: number) {
     if (dx * dx + dy * dy < 1 + WOBBLE * Math.sin(5 * a + cx) * Math.cos(3 * a + cy)) return true;
   }
   return false;
+}
+
+/** Whether a tree whose image, `width` by `height`, stands on its foot at (x, y) keeps SHORE off the ice all round. */
+export function offIce(x: number, y: number, width: number, height: number) {
+  const left = x - width / 2 - SHORE;
+  const top = y - height - SHORE;
+  // 2 px steps: at 4 px the ice came within 6.75 px of a tree, the shore curving between two samples
+  for (let dy = 0; dy <= height + 2 * SHORE; dy += 2)
+    for (let dx = 0; dx <= width + 2 * SHORE; dx += 2) if (onIce(left + dx, top + dy)) return false;
+  return true;
 }
 
 /** The offset from a patch's middle, folded into the tile's nearest repeat. */

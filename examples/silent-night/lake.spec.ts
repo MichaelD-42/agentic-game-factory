@@ -18,23 +18,27 @@ async function lake(page: Page) {
   });
 }
 
-/** Puts the Wichtel on a spot of ice, or of snow, with the same 60 px all round, so a slide stays on it. */
+const REACH = 140; // px of ice, or of snow, checked to his right: his walk and slide, about 90 px, with room to spare
+
+/** Puts the Wichtel on a spot of ice, or of snow, with the same REACH px to its right, the way the test walks him. */
 const stand = (page: Page, ice: boolean) =>
-  page.evaluate((ice) => {
-    const { night } = window.game.scene.getScene("night") as NightScene;
-    const { wichtel: w, place } = night;
-    for (let y = w.y; y < w.y + 512; y += 8)
-      for (let x = w.x; x < w.x + 512; x += 8) {
-        let all = place.ice(x, y) === ice;
-        for (let a = 0; a < 8 && all; a++)
-          all = place.ice(x + 60 * Math.cos(a), y + 60 * Math.sin(a)) === ice;
-        if (!all) continue;
-        w.x = w.prevX = x;
-        w.y = w.prevY = y;
-        return;
-      }
-    throw new Error("no such spot");
-  }, ice);
+  page.evaluate(
+    ([ice, reach]) => {
+      const { night } = window.game.scene.getScene("night") as NightScene;
+      const { wichtel: w, place } = night;
+      for (let y = w.y; y < w.y + 512; y += 8)
+        for (let x = w.x; x < w.x + 512; x += 8) {
+          let all = true;
+          for (let d = 0; d <= reach && all; d += 4) all = place.ice(x + d, y) === ice;
+          if (!all) continue;
+          w.x = w.prevX = x;
+          w.y = w.prevY = y;
+          return x;
+        }
+      throw new Error("no such spot");
+    },
+    [ice, REACH] as const,
+  );
 
 /** His speed in px/s over a few frames. */
 const speed = (page: Page) =>
@@ -52,14 +56,36 @@ test("on the lake's ice the Wichtel slides on 0.3 s after the keys are released;
   await page.evaluate(() => ((window.game.scene.getScene("night") as NightScene).night.safe = 1e9));
   await shot(page, info, "lake");
   for (const ice of [true, false]) {
-    await stand(page, ice);
+    const from = await stand(page, ice);
     await page.keyboard.down("ArrowRight");
     await page.waitForTimeout(1000);
     await page.keyboard.up("ArrowRight");
     await page.waitForTimeout(300);
     if (ice) expect(await speed(page)).toBeGreaterThan(0);
     else expect(await speed(page)).toBe(0);
+    const to = await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.wichtel.x);
+    expect(to - from).toBeLessThan(REACH - 10); // he walked and slid on the checked stretch, 10 px to spare
   }
+});
+
+test("no tree on night 3's lake hangs any of its image over the ice", async ({ page }) => {
+  await lake(page);
+  const [standing, wet] = await page.evaluate(() => {
+    const scene = window.game.scene.getScene("night") as NightScene;
+    type Trees = { trees: Phaser.GameObjects.Image[]; baseX: number[]; baseY: number[] }; // the forest's private arrays
+    const { trees, baseX, baseY } = (scene as unknown as { forest: Trees }).forest;
+    const wet: string[] = [];
+    trees.forEach(({ width, height, texture }, i) => {
+      const [x, y] = [baseX[i], baseY[i]];
+      for (let dy = 0; dy < height; dy++)
+        for (let dx = 0; dx < width; dx++)
+          if (scene.night.place.ice(x - width / 2 + dx, y - height + dy))
+            return void wet.push(`${texture.key} at ${x}, ${y}`);
+    });
+    return [trees.length, wet] as const;
+  });
+  expect(standing).toBeGreaterThan(100); // the lake's snow still holds a wood
+  expect(wet).toEqual([]);
 });
 
 test("a snowball grump's snowball that lands on the Wichtel costs one mug", async ({ page }, info) => {

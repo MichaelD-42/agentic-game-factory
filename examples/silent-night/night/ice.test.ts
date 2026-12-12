@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { Horde } from "./horde";
 import { random } from "./random";
-import { onIce } from "./ice";
+import { SHORE, TILE, offIce, onIce } from "./ice";
+import { grove, woods } from "./woods";
 import { night, stepNight } from "./night";
 import { perks } from "../home/perks";
 
@@ -67,4 +68,29 @@ test("an Ice Humbug slides on ice as the Wichtel does: 0.3 s after he steps asid
   expect(overshoot(true, true)).toBeGreaterThan(0);
   expect(overshoot(true, false)).toBeLessThan(0); // off the ice it turns at once
   expect(overshoot(false, true)).toBeLessThan(0); // a plain Humbug never slides
+});
+
+test("offIce keeps SHORE px of snow round every tree a grove plants on the lake's ice tile", () => {
+  const sizes = new Map(woods().map(([key, rows]) => [key, [rows[0].length, rows.length]]));
+  for (const seed of [1, 2, 3]) {
+    const frac = random(seed);
+    const dice = {
+      frac,
+      between: (min: number, max: number) => min + Math.floor(frac() * (max - min + 1)),
+      normal: () => 1 - 2 * frac(),
+      pick: <T>(items: T[]) => items[Math.floor(frac() * items.length)],
+    };
+    const wet: string[] = [];
+    let standing = 0;
+    grove(3 * TILE, dice, (x, y, key) => {
+      const [width, height] = sizes.get(key)!;
+      if (!offIce(x, y, width, height)) return;
+      standing++;
+      for (let dy = -SHORE; dy <= height + SHORE; dy++)
+        for (let dx = -SHORE; dx <= width + SHORE; dx++)
+          if (onIce(x - width / 2 + dx, y - height + dy)) return void wet.push(`${key} at ${x}, ${y}`);
+    });
+    expect(wet).toEqual([]);
+    expect(standing).toBeGreaterThan(100); // the lake's snow between the patches still holds trees
+  }
 });

@@ -1,5 +1,8 @@
+import type Phaser from "phaser";
+
 // The forest's pixel art as character grids (palette in art.ts): firs, bushes, stumps and logs,
 // generated so each comes in several looks. Every grid keeps a 1 px margin for its outline.
+// And where the woods' and the lake's trees stand.
 
 type Snow = { tops: number; edge: boolean };
 
@@ -23,6 +26,34 @@ export const TREES = SNOW.flatMap(([name, , weight]) =>
 );
 export const BUSH_KEYS = BUSHES.map(([name]) => `bush-${name}`);
 export const PROPS = ["stump", "stump", "log", "log", "log-short", ...BUSH_KEYS];
+export const SMALL = TREES.filter((key) => !/^fir-[a-z]+$/.test(key)); // lone trees: mid firs and saplings
+const THICKETS = 46; // clumps of firs with open snow between them
+const PER_THICKET = 7;
+const SPREAD = 34; // px a thicket's trees stray from its centre
+export const LONERS = 34;
+export const SCATTERED = 70; // stumps, logs and bushes in the open snow
+
+/** Clumps of firs with open snow between, lone trees, and stumps, logs and bushes, over a square `period`. */
+export function grove(
+  period: number,
+  random: Pick<Phaser.Math.RandomDataGenerator, "between" | "normal" | "pick" | "frac">,
+  plant: (x: number, y: number, key: string) => void,
+) {
+  for (let t = 0; t < THICKETS; t++) {
+    const cx = random.between(0, period - 1);
+    const cy = random.between(0, period - 1);
+    for (let i = 0; i < PER_THICKET; i++) {
+      const key = random.frac() < 0.2 ? random.pick(BUSH_KEYS) : random.pick(TREES);
+      plant(cx + random.normal() * SPREAD, cy + random.normal() * SPREAD * 0.6, key);
+    }
+  }
+  for (let i = 0; i < LONERS; i++) {
+    plant(random.between(0, period - 1), random.between(0, period - 1), random.pick(SMALL));
+  }
+  for (let i = 0; i < SCATTERED; i++) {
+    plant(random.between(0, period - 1), random.between(0, period - 1), random.pick(PROPS));
+  }
+}
 
 const STUMP = [
   "............",
