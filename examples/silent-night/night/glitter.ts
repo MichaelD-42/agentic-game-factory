@@ -1,8 +1,11 @@
 import { MAX, type Horde } from "./horde";
 import { calmBy, calmWithin, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
+import type { Tiers } from "./gifts";
 
 const PULSE = 0.5; // s between the aura's sparkles landing
+export const LIGHTS = 1.5; // the Northern lights' reach, times the aura's
+const LIGHTS_PULSE = 0.4; // s between the Northern lights' pulses: calming faster
 const AURA = 28; // px the aura reaches at tier 1
 const AURA_TIER = 8; // px more per tier
 const CANE_FIRST = 0.5; // s after the pick to the first throw, so a new gift shows at once
@@ -18,31 +21,39 @@ export function auraReach(tier: number) {
   return AURA + (tier - 1) * AURA_TIER;
 }
 
-/** Glitter around the Wichtel: every pulse, grump points off each grump within reach: 3 at tier 1, 2 more a tier. */
+/** Glitter around the Wichtel: every pulse, grump points off each grump within reach: 3 at tier 1, 2 more a tier; the
+ * Northern lights reach farther and pulse faster. */
 export class Aura {
   wait = PULSE;
 
-  step(w: Wichtel, horde: Horde, crumbs: Crumbs, tier: number, dt: number) {
-    if (tier === 0) return 0;
+  step(w: Wichtel, horde: Horde, crumbs: Crumbs, t: Tiers, dt: number) {
+    if (t.aura === 0) return 0;
     this.wait -= dt;
     if (this.wait > 0) return 0;
-    this.wait += PULSE;
-    return calmWithin(horde, crumbs, w, auraReach(tier) * w.far, 1 + 2 * tier);
+    const lights = t.lights > 0;
+    this.wait += lights ? LIGHTS_PULSE : PULSE;
+    return calmWithin(horde, crumbs, w, auraReach(t.aura) * w.far * (lights ? LIGHTS : 1), 1 + 2 * t.aura);
   }
 }
 
-/** One candy cane: flies out at the nearest grump (or the way he faces) and back to him, taking points off each it passes. */
+export const CANES = 2; // canes the Candy whirl circles him with
+const ORBIT = 1.5; // rad/s the Candy whirl's canes turn round him
+const WHIRL = 3.6; // s a whirling cane takes out to the cane's reach and back
+
+/** One candy cane: flies out at the nearest grump (or the way he faces) and back to him, taking points off each it passes;
+ * the Candy whirl's two fly out and back without a pause while they turn round him. */
 export class Cane {
-  out = -1; // s into its flight; -1 while it is home
-  x = 0;
-  y = 0;
+  out = -1; // s into its flight, or into the whirl; -1 while it is home
+  readonly x = new Float32Array(CANES); // each cane's spot; the first is the plain cane's
+  readonly y = new Float32Array(CANES);
   private dx = 1;
   private dy = 0;
   private wait = CANE_FIRST;
-  private readonly hit = new Uint8Array(MAX); // Humbugs this flight already passed
+  private readonly hit = new Uint8Array(MAX * CANES); // Humbugs each cane's flight already passed
 
-  step(w: Wichtel, horde: Horde, crumbs: Crumbs, tier: number, dt: number) {
-    if (tier === 0) return 0;
+  step(w: Wichtel, horde: Horde, crumbs: Crumbs, t: Tiers, dt: number) {
+    if (t.cane === 0) return 0;
+    if (t.whirl > 0) return this.whirl(w, horde, crumbs, CANE_POINTS * t.cane, dt);
     if (this.out < 0) {
       this.wait -= dt;
       if (this.wait <= 0) this.launch(w, horde);
@@ -51,22 +62,44 @@ export class Cane {
     this.out += dt;
     if (this.out >= FLIGHT) {
       this.out = -1;
-      this.wait = CANE_EVERY - (tier - 1) * CANE_TIER;
+      this.wait = CANE_EVERY - (t.cane - 1) * CANE_TIER;
       return 0;
     }
     const along = Math.sin((Math.PI * this.out) / FLIGHT) * REACH * w.far; // out and back, slowing at the turn
-    this.x = w.x + this.dx * along;
-    this.y = w.y + this.dy * along;
+    this.x[0] = w.x + this.dx * along;
+    this.y[0] = w.y + this.dy * along;
+    return this.pass(0, horde, crumbs, CANE_POINTS * t.cane);
+  }
+
+  /** The Candy whirl: each cane out and back every WHIRL s, turning round him, opposite each other. */
+  private whirl(w: Wichtel, horde: Horde, crumbs: Crumbs, points: number, dt: number) {
+    const flight = Math.floor(Math.max(this.out, 0) / WHIRL);
+    this.out = Math.max(this.out, 0) + dt;
+    if (Math.floor(this.out / WHIRL) !== flight) this.hit.fill(0);
+    const along = Math.sin((Math.PI * (this.out % WHIRL)) / WHIRL) * REACH * w.far;
+    let calmed = 0;
+    for (let k = 0; k < CANES; k++) {
+      const angle = ORBIT * this.out + (k * Math.PI * 2) / CANES;
+      this.x[k] = w.x + Math.cos(angle) * along;
+      this.y[k] = w.y + Math.sin(angle) * along;
+      calmed += this.pass(k, horde, crumbs, points);
+    }
+    return calmed;
+  }
+
+  /** Cane k calms each grump it reaches, once a flight. */
+  private pass(k: number, horde: Horde, crumbs: Crumbs, points: number) {
     let calmed = 0;
     for (let i = 0; i < MAX; i++) {
+      const h = k * MAX + i;
       if (!horde.grumpy(i)) {
-        this.hit[i] = 0; // a slot freed and refilled mid-flight holds a new grump
+        this.hit[h] = 0; // a slot freed and refilled mid-flight holds a new grump
         continue;
       }
-      if (this.hit[i]) continue;
-      if (Math.hypot(horde.x[i] - this.x, horde.y[i] - this.y) >= CANE_SIZE + horde.radius(i)) continue;
-      this.hit[i] = 1;
-      calmed += calmBy(horde, crumbs, i, CANE_POINTS * tier);
+      if (this.hit[h]) continue;
+      if (Math.hypot(horde.x[i] - this.x[k], horde.y[i] - this.y[k]) >= CANE_SIZE + horde.radius(i)) continue;
+      this.hit[h] = 1;
+      calmed += calmBy(horde, crumbs, i, points);
     }
     return calmed;
   }
@@ -77,8 +110,8 @@ export class Cane {
     this.dx = d > 0 ? (horde.x[i] - w.x) / d : w.facing;
     this.dy = d > 0 ? (horde.y[i] - w.y) / d : 0;
     this.out = 0;
-    this.x = w.x;
-    this.y = w.y;
+    this.x[0] = w.x;
+    this.y[0] = w.y;
     this.hit.fill(0);
   }
 }

@@ -56,3 +56,25 @@ test("the icicle calms a Humbug walking in at him", () => {
   for (let t = 0; t < 4 && n.horde.grumpy(i); t += STEP) stepNight(n, 0.01, 0, STEP);
   expect(n.horde.grumpy(i)).toBe(false);
 });
+
+test("Blizzard: each throw is a fan of three icicles, each through every grump on its own line", () => {
+  const n = icy(5);
+  n.tiers.quick = 5;
+  n.tiers.blizzard = 1;
+  const { x, y } = n.wichtel;
+  const ahead = n.horde.spawnAt(x + 60, y); // the middle icicle's line, the way he faces
+  n.horde.grump[ahead] = 999;
+  const flying = () => Array.from(n.icicle.out as ArrayLike<number>).filter((out) => out >= 0).length;
+  let most = 0;
+  for (let t = 0; t < 1; t += STEP) {
+    [n.horde.x[ahead], n.horde.y[ahead]] = [x + 60, y];
+    stepNight(n, 0, 0, STEP);
+    most = Math.max(most, flying());
+  }
+  expect(most).toBe(3);
+  const ways = [0, 1, 2].map((k) => Math.atan2(n.icicle.dy[k], n.icicle.dx[k])).sort((a, b) => a - b);
+  expect(ways[1]).toBeCloseTo(0, 5); // at the grump ahead
+  expect(ways[2] - ways[1]).toBeGreaterThan(0.1); // the others fan out either side
+  expect(ways[1] - ways[0]).toBeCloseTo(ways[2] - ways[1], 5);
+  expect(999 - n.horde.grump[ahead]).toBeGreaterThanOrEqual(5 * 8); // a fan sends no weaker icicle
+});

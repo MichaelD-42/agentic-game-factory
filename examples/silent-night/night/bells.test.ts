@@ -82,3 +82,29 @@ test("the jingle bells ring every 1.5 s: each grump within 40 px is pushed back 
   expect(n.horde.grump[far]).toBe(20);
   expect(pushed).toBeGreaterThan(12 - 1); // pushed out, less the step's waddle in
 });
+
+test("Sleigh bells: the ring reaches 1.5x as far and pushes each grump 24 px", () => {
+  const n = night(1, FAR, perks(), 2);
+  n.tiers.bells = TOP;
+  n.tiers.power = TOP;
+  n.tiers.sleigh = 1;
+  n.safe = 999;
+  n.spawnIn = 999;
+  n.cookies.wait = 999;
+  n.joy = -Infinity;
+  const { x, y } = n.wichtel;
+  const out = n.horde.spawnAt(x + 100, y); // beyond the top tier's 72 px, inside 108
+  const past = n.horde.spawnAt(x - 120, y); // beyond 108 px, its 6 px body too
+  n.horde.grump[out] = n.horde.grump[past] = 99;
+  let pushed = 0;
+  for (let t = 0; t < 0.6; t += STEP) {
+    n.horde.x[past] = x - 120;
+    const before = n.horde.x[out];
+    const grump = n.horde.grump[out];
+    stepNight(n, 0, 0, STEP);
+    if (n.horde.grump[out] < grump) pushed = n.horde.x[out] - before;
+  }
+  expect(n.horde.grump[out]).toBeLessThan(99);
+  expect(n.horde.grump[past]).toBe(99);
+  expect(pushed).toBeGreaterThan(24 - 1); // less the step's waddle in
+});

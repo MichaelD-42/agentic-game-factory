@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { TOP, isGift, type Tiers, type Upgrade } from "./gifts";
+import { EVOLUTIONS, TOP, isEvolution, isGift, type Evolution, type Tiers, type Upgrade } from "./gifts";
 import { pick } from "./night";
 import type { NightScene } from "./scene";
 import { music } from "./music";
@@ -13,8 +13,10 @@ const FADE = 150; // ms the cards fade in over the night
 const DEAF = 300; // ms the cards ignore input, so a key or tap meant for the night can't pick blind
 const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px", align: "center", lineSpacing: 2 };
 
-/** Each upgrade's card: icon, icon scale, name and effect. */
-const CARDS: Record<Upgrade, [string, number, string, string]> = {
+type Card = [string, number, string, string]; // icon, icon scale, name and effect
+
+/** Each upgrade's card but the evolutions'. */
+const PLAIN: Record<Exclude<Upgrade, Evolution>, Card> = {
   count: ["cookies", 3, "More cookies", "+1 cookie a throw"],
   power: ["cookie", 3, "Big cookies", "Calms faster"],
   quick: ["mitten", 3, "Quick hands", "Faster throws"],
@@ -33,9 +35,30 @@ const CARDS: Record<Upgrade, [string, number, string, string]> = {
   cocoa: ["mug", 3, "Hot cocoa", "+1 mug"],
 };
 
-/** The line under a card's name: its next tier, "New gift" for a gift not yet taken, nothing for cocoa. */
+/** An evolution's card: its gift's icon, and the pair at the top tier as its effect ("Icicle 5 + Quick hands 5"). */
+function evolved(e: Evolution, name: string): Card {
+  const [gift, half] = EVOLUTIONS[e];
+  const [icon, scale, giftName] = PLAIN[gift];
+  return [icon, scale, name, `${giftName} ${TOP} + ${PLAIN[half][2]} ${TOP}`];
+}
+
+const CARDS: Record<Upgrade, Card> = {
+  ...PLAIN,
+  fight: evolved("fight", "Snowball fight"),
+  parade: evolved("parade", "Toy parade"),
+  blizzard: evolved("blizzard", "Blizzard"),
+  whirl: evolved("whirl", "Candy whirl"),
+  lights: evolved("lights", "Northern lights"),
+  sleigh: evolved("sleigh", "Sleigh bells"),
+  herd: evolved("herd", "Reindeer herd"),
+  northstar: evolved("northstar", "Northern star"),
+  garland: evolved("garland", "Bauble garland"),
+};
+
+/** The line under a card's name: its next tier, "New gift" for a gift not yet taken, "Evolution", nothing for cocoa. */
 function label(u: Upgrade, tiers: Tiers) {
   if (u === "cocoa") return "";
+  if (isEvolution(u)) return "Evolution";
   if (isGift(u) && tiers[u] === 0) return "New gift";
   return `Lv ${tiers[u] + 1}/${TOP}`;
 }

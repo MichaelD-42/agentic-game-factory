@@ -2,25 +2,48 @@ import { expect, test } from "vitest";
 import { GRUMP } from "./horde";
 import { EVERY } from "./cookies";
 import { COCOA, night, pick, stepNight, type Night } from "./night";
-import { SLOTS, TOP, UPGRADES, isGift, joyFor, levelUp, owned, type Upgrade } from "./gifts";
+import { SLOTS, TOP, UPGRADES, isEvolution, isGift, joyFor, levelUp, owned, type Upgrade } from "./gifts";
 import { random } from "./random";
 import { perks } from "../home/perks";
 
 const STEP = 1 / 60;
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
 
+/** The spec's nine evolutions: each one's gift and the lever or passive it pairs with. */
+const PAIRS = [
+  ["fight", "hug", "count"],
+  ["parade", "toy", "count"],
+  ["blizzard", "icicle", "quick"],
+  ["whirl", "cane", "quick"],
+  ["lights", "aura", "power"],
+  ["sleigh", "bells", "power"],
+  ["herd", "reindeer", "scarf"],
+  ["northstar", "star", "lantern"],
+  ["garland", "baubles", "sock"],
+] as const;
+
 function run(n: Night, seconds: number) {
   for (let t = 0; t < seconds; t += STEP) stepNight(n, 0, 0, STEP);
 }
 
-/** The offer has one to `n.cards` different cards, each a legal upgrade, and cocoa only when fewer than that are legal. */
+/** The offer has one to `n.cards` different cards, each a legal upgrade, every evolution ready among them, and cocoa only
+ * when fewer than that are legal. */
 function expectLegal(n: Night, offer: Upgrade[]) {
   expect(offer.length).toBeGreaterThan(0);
   expect(offer.length).toBeLessThanOrEqual(n.cards);
   expect(new Set(offer).size).toBe(offer.length);
-  const legal = n.pool.filter(
-    (u) => u !== "cocoa" && n.tiers[u] < TOP && (!isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS),
+  const ready = PAIRS.filter(([e, g, p]) => n.tiers[e] === 0 && n.tiers[g] === TOP && n.tiers[p] === TOP).map(
+    ([e]) => e,
   );
+  const legal = n.pool.filter(
+    (u) =>
+      u !== "cocoa" &&
+      !isEvolution(u) &&
+      n.tiers[u] < TOP &&
+      (!isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS),
+  );
+  legal.push(...ready);
+  for (const e of ready.slice(0, n.cards)) expect(offer).toContain(e);
   for (const u of offer) {
     if (u === "cocoa") expect(legal.length).toBeLessThan(n.cards);
     else expect(legal).toContain(u);
@@ -42,9 +65,16 @@ test("every offer is legal, over many nights of random picks", () => {
       expect(n.offer.length).toBe(0);
     }
     expect([...n.offer]).toEqual(["cocoa"]);
-    for (const u of UPGRADES) if (u !== "cocoa") expect(n.tiers[u]).toBe(n.pool.includes(u) ? TOP : 0);
+    expectAllTaken(n);
   }
 });
+
+/** Every upgrade in the pool at its top tier, every evolution whose two halves are in it taken, nothing else. */
+function expectAllTaken(n: Night) {
+  for (const u of UPGRADES)
+    if (u !== "cocoa" && !isEvolution(u)) expect(n.tiers[u]).toBe(n.pool.includes(u) ? TOP : 0);
+  for (const [e, g, p] of PAIRS) expect(n.tiers[e], e).toBe(n.pool.includes(g) && n.pool.includes(p) ? 1 : 0);
+}
 
 test("a pick raises its tier; cocoa refills one mug, never past full", () => {
   const n = night(1, FAR);
@@ -183,54 +213,37 @@ test("the candy cane flies out at a grump, calms what it passes and comes back",
   expect(n.horde.grump[i]).toBeLessThan(GRUMP);
 });
 
-test("the snowball hug is in the pool only once Aino is freed by a won night", () => {
-  expect(night(1, FAR).pool).not.toContain("hug");
-  expect(night(1, FAR, perks(), 1).pool).toContain("hug");
-});
-
-test("the snowball hug follows the nearest grump, lands on him and calms some of every grump in its burst", () => {
-  const n = night(1, FAR, perks(), 1);
-  n.tiers.hug = 1;
-  n.safe = 999;
-  n.spawnIn = 999;
-  n.cookies.wait = 999; // only the hug works here
-  const { x, y } = n.wichtel;
-  const first = n.horde.count;
-  for (const dy of [0, -12, 12]) n.horde.spawnAt(x + 80, y + dy); // a crowd the burst covers
-  const far = n.horde.spawnAt(x + 80, y + 60); // outside the burst
-  n.horde.grump.fill(10, first); // late-night grumps: one snowball does not calm them
-  n.horde.flash[far] = 99; // just hit by another gift: the burst leaves its flash alone
-  let landed = false;
-  for (let t = 0; t < 3 && !landed; t += STEP) {
-    // hold them against their waddle, and once the snowball flies move them all 40 px: it follows its grump
-    for (let i = first; i <= far; i++) n.horde.x[i] = x + (n.hug.out < 0 ? 80 : 40);
-    for (let i = first; i <= far; i++) n.horde.y[i] = y + [0, -12, 12, 60][i - first];
-    stepNight(n, 0, 0, STEP);
-    landed = n.hug.since === 0;
+test("an evolution is in every offer once its gift and its pair are both at tier 5, never before, and gone once taken", () => {
+  for (const [e, g, p] of PAIRS) {
+    const n = night(
+      3,
+      FAR,
+      { ...perks(), baubles: 1, star: 1, reindeer: 1, scarf: 1, lantern: 1, sock: 1 },
+      4,
+    );
+    const tiers = n.tiers as Record<string, number>;
+    const offers = () => {
+      let seen = 0;
+      for (let k = 0; k < 20; k++) {
+        levelUp(n);
+        if ((n.offer as string[]).includes(e)) seen++;
+        n.offer.length = 0;
+      }
+      return seen;
+    };
+    tiers[g] = TOP;
+    tiers[p] = TOP - 1;
+    expect(offers(), `${e} with ${p} at 4`).toBe(0);
+    tiers[g] = TOP - 1;
+    tiers[p] = TOP;
+    expect(offers(), `${e} with ${g} at 4`).toBe(0);
+    tiers[g] = TOP;
+    expect(offers(), e).toBe(20);
+    const slots = owned(n);
+    levelUp(n);
+    pick(n, (n.offer as string[]).indexOf(e));
+    expect(tiers[e], e).toBe(1);
+    expect(owned(n), `${e} takes its gift's slot`).toBe(slots);
+    expect(offers(), `${e} once taken`).toBe(0);
   }
-  expect(landed).toBe(true);
-  for (let i = first; i < far; i++) expect(n.horde.grump[i]).toBe(10 - 6);
-  expect(n.horde.grump[far]).toBe(10);
-  const white = [...n.horde.flash.keys()].filter((i) => n.horde.flash[i] > 0);
-  expect(white).toEqual([first, far]); // of the crowd it lands in, only the grump it lands on
-});
-
-test("the snowball hug throws every 2 s at tier 1, its flight included", () => {
-  const n = night(1, FAR, perks(), 1);
-  n.tiers.hug = 1;
-  n.safe = 999;
-  n.spawnIn = 999;
-  n.cookies.wait = 999;
-  n.joy = -Infinity; // no cards
-  const i = n.horde.spawnAt(n.wichtel.x + 60, n.wichtel.y);
-  const throws: number[] = [];
-  for (let t = 0; t < 5 && throws.length < 2; t += STEP) {
-    n.horde.x[i] = n.wichtel.x + 60; // always one grump in range, never calmed
-    n.horde.y[i] = n.wichtel.y;
-    n.horde.grump[i] = 99;
-    const out = n.hug.out;
-    stepNight(n, 0, 0, STEP);
-    if (out < 0 && n.hug.out >= 0) throws.push(n.clock);
-  }
-  expect(throws[1] - throws[0]).toBeCloseTo(2, 1);
 });

@@ -95,9 +95,9 @@ export class Shine {
     this.cane.setVisible(flying);
     if (!flying) return;
     // Drawn from where he is drawn, as the aura is, so the cane keeps step with him between simulation steps.
-    const cy = Math.round(y + n.cane.y - n.wichtel.y);
+    const cy = Math.round(y + n.cane.y[0] - n.wichtel.y);
     this.cane
-      .setPosition(Math.round(x + n.cane.x - n.wichtel.x), cy - MIDDLE)
+      .setPosition(Math.round(x + n.cane.x[0] - n.wichtel.x), cy - MIDDLE)
       .setAngle(Math.round((time * SPIN) / 90) * 90) // quarter turns, so the pixels stay square
       .setDepth(cy - top + 1);
     const dot = Math.floor(time * TRAIL); // by time, so a fast display draws no thicker trail

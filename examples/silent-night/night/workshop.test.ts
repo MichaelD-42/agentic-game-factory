@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { night, pick, stepNight, type Night } from "./night";
-import { GIFTS, levelUp } from "./gifts";
+import { EVOLUTIONS, GIFTS, TOP, levelUp, type Evolution, type Tiers } from "./gifts";
 import { random } from "./random";
 import { WORKSHOP, perks } from "../home/perks";
 import { auraReach } from "./glitter";
@@ -170,12 +170,13 @@ test("a Workshop skill is never offered until it is bought in the hut, and is in
   }
 });
 
-/** Grump points a second gift `g` at tier 1 takes, alone, off a still crowd that never calms: 8 grumps on each of rings 20, 50,
- * 80 and 110 px round a Wichtel who stands, on the 480x270 view's ring: every gift reaches some of it. */
-function pointsPerSecond(g: (typeof GIFTS)[number]) {
-  const n = night(1, 291, { ...perks(), baubles: 1, star: 1, reindeer: 1 }, 4);
+/** Grump points a second gift `g` at `tier`, with any `more` tiers, takes alone off a still crowd that never calms: 8 grumps
+ * on each of rings 20, 50, 80 and 110 px round a Wichtel who stands, on the 480x270 view's ring: every gift reaches some of it. */
+function pointsPerSecond(g: (typeof GIFTS)[number], tier = 1, more: Partial<Tiers> = {}) {
+  const n = night(1, 291, { ...perks(), baubles: 1, star: 1, reindeer: 1, scarf: 1, lantern: 1, sock: 1 }, 4);
   n.horde.alive.fill(0); // the night's first Humbugs: out of the crowd
-  n.tiers[g] = 1;
+  n.tiers[g] = tier;
+  Object.assign(n.tiers, more);
   n.safe = Infinity;
   n.spawnIn = Infinity;
   n.joy = -Infinity;
@@ -201,12 +202,25 @@ function pointsPerSecond(g: (typeof GIFTS)[number]) {
 
 test("each new gift's tier 1 calms within 25 % of the other gifts' median grump points a second on a still crowd", () => {
   const old = (["aura", "cane", "hug", "bells", "icicle", "toy"] as const)
-    .map(pointsPerSecond)
+    .map((g) => pointsPerSecond(g))
     .sort((a, b) => a - b);
   const median = (old[2] + old[3]) / 2;
   for (const g of ["baubles", "star", "reindeer"] as const) {
     const pps = pointsPerSecond(g);
     expect(pps, g).toBeGreaterThanOrEqual(median * 0.75);
     expect(pps, g).toBeLessThanOrEqual(median * 1.25);
+  }
+});
+
+test("each evolution calms 1.5x to 2.5x its tier-5 gift's grump points a second on a still crowd, its pair at 5 both times", () => {
+  const ratios = (Object.keys(EVOLUTIONS) as Evolution[]).map((e) => {
+    const [g, half] = EVOLUTIONS[e];
+    const plain = pointsPerSecond(g, TOP, { [half]: TOP });
+    return [e, pointsPerSecond(g, TOP, { [half]: TOP, [e]: 1 }) / plain] as const;
+  });
+  console.log(ratios.map(([e, r]) => `${e} ${r.toFixed(2)}`).join(", "));
+  for (const [e, r] of ratios) {
+    expect(r, e).toBeGreaterThanOrEqual(1.5);
+    expect(r, e).toBeLessThanOrEqual(2.5);
   }
 });
