@@ -14,6 +14,10 @@ Silent Night's night-2 grump (`night/carolers.ts`): a Humbug in a green bobble h
 
 Night 4's boss (`night/colonel.ts`), a `General` subclass: a big wind-up nutcracker who fires a cork from a toy cannon and sends a wind-up squad out after it. "Colonel" on the end screens.
 
+## Evolution
+
+A one-tier level-up card that changes a tier-5 gift once its paired lever or passive is at tier 5 too, for example Blizzard from Icicle 5 and Quick hands 5. Every offer holds it until it is taken, and it keeps the gift's slot.
+
 ## Frost Grump
 
 Silent Night's night-3 boss (`night/frostgrump.ts`), a `General` subclass: he lobs three big snowballs whose landing shadows show during his telegraph, then slides 120 px in a straight line.
