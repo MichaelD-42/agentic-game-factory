@@ -5,6 +5,7 @@ export default defineConfig({
   forbidOnly: true,
   testDir: ".",
   testMatch: "{tests,examples}/**/*.spec.ts",
+  testIgnore: ["**/node_modules/**", "**/.claude/**"], // agent worktrees live in .claude/worktrees, each with its own Playwright
   reporter: "list",
   use: { headless: true, launchOptions },
   webServer: {
