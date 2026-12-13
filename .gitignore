@@ -24,3 +24,4 @@ studio/cx/
 studio/game-art/.build/
 /coverage/
 /.stryker-tmp/
+/.test-fixtures/
