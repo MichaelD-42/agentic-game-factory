@@ -27,7 +27,7 @@ export class Aura {
     this.wait -= dt;
     if (this.wait > 0) return 0;
     this.wait += PULSE;
-    return calmWithin(horde, crumbs, w, auraReach(tier), 1 + 2 * tier);
+    return calmWithin(horde, crumbs, w, auraReach(tier) * w.far, 1 + 2 * tier);
   }
 }
 
@@ -54,7 +54,7 @@ export class Cane {
       this.wait = CANE_EVERY - (tier - 1) * CANE_TIER;
       return 0;
     }
-    const along = Math.sin((Math.PI * this.out) / FLIGHT) * REACH; // out and back, slowing at the turn
+    const along = Math.sin((Math.PI * this.out) / FLIGHT) * REACH * w.far; // out and back, slowing at the turn
     this.x = w.x + this.dx * along;
     this.y = w.y + this.dy * along;
     let calmed = 0;

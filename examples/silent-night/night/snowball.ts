@@ -36,7 +36,7 @@ export class Hug {
     this.out = -1;
     this.since = 0;
     this.flashes.set(horde.flash);
-    const calmed = calmWithin(horde, crumbs, this, BURST, POINTS * tier);
+    const calmed = calmWithin(horde, crumbs, this, BURST * w.far, POINTS * tier);
     for (let i = 0; i < MAX; i++)
       if (i !== this.target && horde.kind[i] !== GENERAL) horde.flash[i] = this.flashes[i]; // a crowd all in white hid its grumps (roast, 2026-12-04)
     return calmed;

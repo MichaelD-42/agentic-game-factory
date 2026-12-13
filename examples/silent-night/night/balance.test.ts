@@ -95,6 +95,25 @@ describe("a skilled player who takes new gifts first", () => {
   });
 });
 
+// The Workshop's gifts must not be trap cards either: with every Workshop skill bought, gifts first keeps the bar above.
+describe("a skilled player with the whole Workshop bought who takes new gifts first", () => {
+  const nights: Night[] = [];
+  const workshop = { ...perks(), baubles: 1, star: 1, reindeer: 1, scarf: 1, lantern: 1, sock: 1 };
+  test.each(RINGS.flatMap((ring) => Array.from({ length: 10 }, (_, i) => [ring, i + 1])))(
+    "on ring %i, seed %i, plays the night",
+    (ring, seed) => {
+      nights.push(play(night(seed, ring, workshop), skilled(), LONG, GIFTS));
+    },
+  );
+  test("falls asleep on at most one night in three, having taken a Workshop gift on most", () => {
+    expect(nights).toHaveLength(20);
+    expect(
+      nights.filter((n) => n.tiers.baubles + n.tiers.star + n.tiers.reindeer > 0).length,
+    ).toBeGreaterThan(15);
+    expect(nights.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
+  });
+});
+
 // Each later night, with the elves the nights before it freed and no perks: it must pass night 1's bars. Its newest elf's
 // gift must hold its own against the cookie cards, or its card is a trap: a replay with her freed takes it whenever offered.
 const LATER: [number, string, Exclude<Upgrade, "cocoa">][] = [

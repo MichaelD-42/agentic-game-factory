@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { SHOP, type Perk, type Perks } from "../home/perks";
+import { SHOP, WORKSHOP, type Perk, type Perks } from "../home/perks";
 
 const OVER = 30; // px above his feet the perks owned show, over his hat
 const GAP = 12; // px from one perk's icon to the next
@@ -14,7 +14,9 @@ export class Owned {
 
   /** `pull`: px a crumb flies to him from. */
   constructor(scene: Phaser.Scene, perks: Perks, pull: number, bought: boolean) {
-    const owned = bought ? (Object.keys(perks) as Perk[]).filter((k) => perks[k] > 0) : [];
+    // not the Workshop's unlocks: they work only once a level-up card is taken
+    const unlock = (k: Perk) => (WORKSHOP as readonly Perk[]).includes(k);
+    const owned = bought ? (Object.keys(perks) as Perk[]).filter((k) => perks[k] > 0 && !unlock(k)) : [];
     this.perks = owned;
     this.badges = scene.add
       .container(

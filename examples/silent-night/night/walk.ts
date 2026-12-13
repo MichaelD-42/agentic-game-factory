@@ -13,10 +13,11 @@ export type Wichtel = {
   vx: number; // px/s he moves: the keys' aim at once on snow, eased towards it on ice
   vy: number;
   ice: boolean; // on ice this step: his velocity eases, so he slides
+  far: number; // share of its reach each of his gifts has: more with the lantern
 };
 
 export function wichtel(x: number, y: number): Wichtel {
-  return { x, y, prevX: x, prevY: y, facing: 1, vx: 0, vy: 0, ice: false };
+  return { x, y, prevX: x, prevY: y, facing: 1, vx: 0, vy: 0, ice: false, far: 1 };
 }
 
 /** One fixed step; (mx, my) is the input, clamped to length 1 so diagonals are no faster; on ice he slides. */

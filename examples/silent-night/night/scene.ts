@@ -8,6 +8,7 @@ import { Hud } from "./hud";
 import { CHIMNEY_X, CHIMNEY_Y, Hut } from "./hut";
 import { Boss } from "./boss";
 import { Shine } from "./shine";
+import { Gleam } from "./gleam";
 import { joyFor } from "./gifts";
 import { byBoss, night, stepNight, type Night } from "./night";
 import { PLACES } from "./places";
@@ -46,6 +47,7 @@ export class NightScene extends Phaser.Scene {
   private treats!: Treats;
   private hud!: Hud;
   private shine!: Shine;
+  private gleam!: Gleam;
   private hut!: Hut;
   private boss!: Boss;
   private dozing = false;
@@ -89,6 +91,7 @@ export class NightScene extends Phaser.Scene {
     this.crowd = new Crowd(this, this.juice);
     this.treats = new Treats(this);
     this.shine = new Shine(this);
+    this.gleam = new Gleam(this);
     this.boss = new Boss(this);
     this.hud = new Hud(this, this.night.mugs);
     this.speaker = new Toggle(this, SPEAKER);
@@ -121,6 +124,7 @@ export class NightScene extends Phaser.Scene {
     this.boss.draw(n, time / 1000, cam.scrollY);
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
+    this.gleam.draw(n, x, y, time / 1000, cam.scrollY);
     this.hut.draw(n, Math.round(x), Math.round(y), cam, time / 1000);
     this.owned.draw(Math.round(x), Math.round(y));
     this.speaker.draw();

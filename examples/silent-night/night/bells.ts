@@ -35,7 +35,7 @@ export class Bells {
       const dx = horde.x[i] - w.x;
       const dy = horde.y[i] - w.y;
       const d = Math.hypot(dx, dy);
-      if (d >= bellsReach(tier) + horde.radius(i)) continue;
+      if (d >= bellsReach(tier) * w.far + horde.radius(i)) continue;
       if (horde.kind[i] !== GENERAL && horde.kind[i] !== NUTCRACKER) {
         // a boss and a nutcracker row keep their line, as a bump never shoves them
         horde.x[i] += d > 0 ? (dx / d) * PUSH : PUSH;

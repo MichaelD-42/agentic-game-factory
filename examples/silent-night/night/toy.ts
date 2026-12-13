@@ -26,7 +26,7 @@ export class Toy {
     if (this.out < 0) return 0;
     this.out += dt;
     if (!horde.grumpy(this.target)) this.target = nearest(this, horde); // calmed on the way: the next one within cookie range of it
-    if (this.out >= LIFE || this.target < 0) {
+    if (this.out >= LIFE * w.far || this.target < 0) {
       this.out = -1;
       return 0;
     }

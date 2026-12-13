@@ -1,0 +1,212 @@
+import { expect, test } from "vitest";
+import { night, pick, stepNight, type Night } from "./night";
+import { GIFTS, levelUp } from "./gifts";
+import { random } from "./random";
+import { WORKSHOP, perks } from "../home/perks";
+import { auraReach } from "./glitter";
+import { calmBy } from "./cookies";
+
+const STEP = 1 / 60;
+const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
+
+/** A night with every Workshop skill bought, nothing at work but what a test turns on. */
+function bought() {
+  const n = night(1, FAR, { ...perks(), baubles: 1, star: 1, reindeer: 1, scarf: 1, lantern: 1, sock: 1 });
+  n.safe = 999;
+  n.spawnIn = 999;
+  n.joy = -Infinity;
+  return n;
+}
+
+function run(n: Night, seconds: number, mx = 0, my = 0, each = () => {}) {
+  for (let t = 0; t < seconds; t += STEP) {
+    n.cookies.wait = 999; // only the gift under test works
+    each();
+    stepNight(n, mx, my, STEP);
+  }
+}
+
+test("baubles: every 2 s he drops one behind him, and it lies there until a grump comes near", () => {
+  const n = bought();
+  n.tiers.baubles = 1;
+  run(n, 4.4, 1, 0); // walking right
+  const lying = [...n.baubles.alive.keys()].filter((b) => n.baubles.alive[b]);
+  expect(lying).toHaveLength(2); // at 0.5 s and 2.5 s
+  for (const b of lying) expect(n.baubles.x[b]).toBeLessThan(n.wichtel.x - 100); // left behind as he walks on
+});
+
+test("baubles: a grump that comes near pops a bauble, which calms the grumps around it and is gone", () => {
+  const n = bought();
+  n.tiers.baubles = 1;
+  run(n, 0.6);
+  const b = n.baubles.alive.indexOf(1);
+  expect(b).toBeGreaterThanOrEqual(0);
+  const [bx, by] = [n.baubles.x[b], n.baubles.y[b]];
+  n.wichtel.x += 200; // he walks off; the bauble stays
+  const near = n.horde.spawnAt(bx + 30, by);
+  const beside = n.horde.spawnAt(bx + 20, by + 14);
+  const far = n.horde.spawnAt(bx + 30, by + 80);
+  n.horde.grump.fill(40, near, far + 1);
+  run(n, 0.1);
+  expect(n.baubles.alive[b]).toBe(1); // 30 px off: not yet
+  n.horde.x[near] = bx + 6; // it waddles up
+  run(n, STEP);
+  expect(n.baubles.alive[b]).toBe(0);
+  expect(n.baubles.since).toBeLessThan(0.1);
+  expect(n.horde.grump[near]).toBeLessThan(40);
+  expect(n.horde.grump[beside]).toBeLessThan(40);
+  expect(n.horde.grump[far]).toBe(40);
+});
+
+test("Christmas star: its beam sweeps round him and calms what it crosses, ahead of it first", () => {
+  const n = bought();
+  n.tiers.star = 1;
+  const { x, y } = n.wichtel;
+  const spots: [number, number][] = [
+    [60, 0],
+    [0, 60],
+    [-60, 0],
+    [0, -60],
+  ];
+  const slots = spots.map(([dx, dy]) => n.horde.spawnAt(x + dx, y + dy));
+  n.horde.grump.fill(999, slots[0], slots[3] + 1);
+  const firstHit: number[] = [Infinity, Infinity, Infinity, Infinity];
+  run(n, 12, 0, 0, () =>
+    slots.forEach((i, k) => {
+      [n.horde.x[i], n.horde.y[i]] = [x + spots[k][0], y + spots[k][1]];
+      if (n.horde.grump[i] < 999) firstHit[k] = Math.min(firstHit[k], n.clock);
+    }),
+  );
+  for (const t of firstHit) expect(t).toBeLessThan(12); // a whole turn reaches every side
+  const order = [...firstHit.keys()].sort((a, b) => firstHit[a] - firstHit[b]);
+  expect([0, 1, 2, 3].map((k) => order[(order.indexOf(0) + k) % 4])).toEqual([0, 1, 2, 3]); // in turn, never at once
+});
+
+test("reindeer: every 6 s one gallops across the whole view in a line, calming every grump in its path", () => {
+  const n = night(1, 291, { ...perks(), reindeer: 1 });
+  n.horde.alive.fill(0);
+  n.safe = 999;
+  n.spawnIn = 999;
+  n.joy = -Infinity;
+  n.tiers.reindeer = 1;
+  const { x, y } = n.wichtel;
+  const row = [-220, -100, 40, 220].map((dx) => n.horde.spawnAt(x + dx, y + 30));
+  const off = n.horde.spawnAt(x, y + 90); // well off its line
+  n.horde.grump.fill(999);
+  const runs: number[] = [];
+  run(n, 13, 0, 0, () => {
+    row.forEach((i, k) => ([n.horde.x[i], n.horde.y[i]] = [x + [-220, -100, 40, 220][k], y + 30]));
+    [n.horde.x[off], n.horde.y[off]] = [x, y + 90];
+    if (n.reindeer.runs > runs.length) runs.push(n.clock);
+  });
+  expect(runs.length).toBe(3); // at 0.5, 6.5 and 12.5 s
+  expect(runs[1] - runs[0]).toBeCloseTo(6, 1);
+  for (const i of row) expect(n.horde.grump[i]).toBeLessThan(999);
+  expect(n.horde.grump[off]).toBe(999);
+});
+
+test("Warm scarf: each tier walks him 8 % faster", () => {
+  const walked = (tier: number) => {
+    const n = bought();
+    n.tiers.scarf = tier;
+    const x = n.wichtel.x;
+    run(n, 1, 1, 0);
+    return n.wichtel.x - x;
+  };
+  expect(walked(1) / walked(0)).toBeCloseTo(1.08, 2);
+  expect(walked(3) / walked(0)).toBeCloseTo(1.24, 2);
+});
+
+test("Lantern: each tier makes every gift reach 10 % farther", () => {
+  const n = bought();
+  n.tiers.aura = 1;
+  const { x, y } = n.wichtel;
+  const edge = auraReach(1) + 6 + 1; // just beyond the aura's reach, edge to edge
+  const i = n.horde.spawnAt(x + edge, y);
+  n.horde.grump[i] = 999;
+  const hold = () => ([n.horde.x[i], n.horde.y[i]] = [x + edge, y]);
+  run(n, 2, 0, 0, hold);
+  expect(n.horde.grump[i]).toBe(999);
+  n.offer.push("lantern");
+  pick(n, 0);
+  run(n, 2, 0, 0, hold);
+  expect(n.horde.grump[i]).toBeLessThan(999);
+  expect(n.wichtel.far).toBeCloseTo(1.1, 5);
+});
+
+test("Lucky sock: each tier gives a calmed grump a 10 % chance of a second crumb", () => {
+  const crumbs = (tier: number) => {
+    const n = bought();
+    n.tiers.sock = tier;
+    run(n, STEP);
+    let dropped = 0;
+    for (let k = 0; k < 400; k++) {
+      const i = n.horde.spawnAt(n.wichtel.x + 500, n.wichtel.y);
+      const before = n.dropped.lying;
+      n.horde.grump[i] = 1;
+      calmBy(n.horde, n.dropped, i, 1);
+      dropped += n.dropped.lying - before;
+      n.horde.alive[i] = 0;
+      n.dropped.alive.fill(0);
+    }
+    return dropped / 400;
+  };
+  expect(crumbs(0)).toBe(1);
+  expect(crumbs(3)).toBeGreaterThan(1.22);
+  expect(crumbs(3)).toBeLessThan(1.38);
+});
+
+test("a Workshop skill is never offered until it is bought in the hut, and is in the pool once bought", () => {
+  for (const u of WORKSHOP) {
+    expect(night(1, FAR, perks(), 4).pool).not.toContain(u);
+    expect(night(1, FAR, { ...perks(), [u]: 1 }).pool).toContain(u);
+  }
+  const n = night(7, FAR, { ...perks(), cards: 1 }, 4); // every elf freed and a fourth card: the widest offer
+  const choose = random(11);
+  for (let level = 0; level < 60; level++) {
+    levelUp(n);
+    for (const u of WORKSHOP) expect(n.offer).not.toContain(u);
+    pick(n, Math.floor(choose() * n.offer.length));
+  }
+});
+
+/** Grump points a second gift `g` at tier 1 takes, alone, off a still crowd that never calms: 8 grumps on each of rings 20, 50,
+ * 80 and 110 px round a Wichtel who stands, on the 480x270 view's ring: every gift reaches some of it. */
+function pointsPerSecond(g: (typeof GIFTS)[number]) {
+  const n = night(1, 291, { ...perks(), baubles: 1, star: 1, reindeer: 1 }, 4);
+  n.horde.alive.fill(0); // the night's first Humbugs: out of the crowd
+  n.tiers[g] = 1;
+  n.safe = Infinity;
+  n.spawnIn = Infinity;
+  n.joy = -Infinity;
+  const { x, y } = n.wichtel;
+  const at: [number, number][] = [];
+  for (const r of [20, 50, 80, 110])
+    for (let k = 0; k < 8; k++)
+      at.push([x + r * Math.cos((k * Math.PI) / 4), y + r * Math.sin((k * Math.PI) / 4)]);
+  const crowd = at.map(([cx, cy]) => n.horde.spawnAt(cx, cy));
+  const FULL = 60_000;
+  let points = 0;
+  for (let t = 0; t < 32; t += STEP) {
+    crowd.forEach((i, k) => {
+      if (t >= 2) points += FULL - n.horde.grump[i]; // after a warm-up, so the first throw's wait counts once
+      [n.horde.x[i], n.horde.y[i]] = at[k];
+      n.horde.grump[i] = FULL;
+    });
+    n.cookies.wait = Infinity;
+    stepNight(n, 0, 0, STEP);
+  }
+  return points / 30;
+}
+
+test("each new gift's tier 1 calms within 25 % of the other gifts' median grump points a second on a still crowd", () => {
+  const old = (["aura", "cane", "hug", "bells", "icicle", "toy"] as const)
+    .map(pointsPerSecond)
+    .sort((a, b) => a - b);
+  const median = (old[2] + old[3]) / 2;
+  for (const g of ["baubles", "star", "reindeer"] as const) {
+    const pps = pointsPerSecond(g);
+    expect(pps, g).toBeGreaterThanOrEqual(median * 0.75);
+    expect(pps, g).toBeLessThanOrEqual(median * 1.25);
+  }
+});
