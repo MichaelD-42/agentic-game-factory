@@ -90,3 +90,15 @@ A game module that loads an asset could not be mutated: its unit test failed Str
 ## 2026-12-12: The lake slide test's stand() checks ice only along the direction of travel
 
 Ice patches are at most 75 px high, so no spot has ice all round at the 100 to 160 px the slide's 88.5 to 91.5 px travel needs. Checking only the stretch the Wichtel walks and slides keeps the 1 s walk. The person chose it on 2026-12-12. Lost: a check that the Wichtel is safe from ice edges in every direction.
+
+## 2026-11-29: A Humbug touching the Wichtel in his safe second overlaps him
+
+The person chose the Vampire Survivors rule over a shove: during the invincible second, Humbugs walk onto the Wichtel and nothing happens to them. The costly bump keeps its shove. Lost: the 52 px push-out that gave the Wichtel an escape window, and a possible crowd clearing on hit.
+
+## 2026-11-30: Nutcrackers march in straight rows and ignore the Wichtel
+
+The person chose marching rows over a chasing column: a row of 5 to 8 sweeps straight across from one screen edge, so the only way to dodge is to step aside or calm a gap. It is the one thing that punishes standing still. Lost: a simpler homing column that adds no new reason to move.
+
+## 2026-12-13: The intro's Humbug King is the kings.ts sprite, striding in, the globe floating above his glove
+
+The intro drew him as a Humbug scaled 3x with a gold crown, while night 5 and the ending draw the 48x64 `king`; he now looks the same throughout. He strides on two globe-less frames, since night 5's march frames carry the globe before beat 3 shows it. The globe stays at 2x, floating, because Aino and the star only fit in that glass. The person chose it on 2026-12-13. Lost: the gold crown.
