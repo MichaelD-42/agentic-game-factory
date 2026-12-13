@@ -18,6 +18,15 @@ export const UPGRADES = [
   "scarf",
   "lantern",
   "sock",
+  "fight",
+  "parade",
+  "blizzard",
+  "whirl",
+  "lights",
+  "sleigh",
+  "herd",
+  "northstar",
+  "garland",
   "cocoa",
 ] as const;
 export type Upgrade = (typeof UPGRADES)[number];
@@ -33,7 +42,21 @@ export const GIFTS = [
   "star",
   "reindeer",
 ] as const; // upgrades that add a gift; the rest deepen cookies or are passives
-export const TOP = 5; // tiers per upgrade
+/** Each evolution's gift and the lever or passive it pairs with: both at the top tier, every offer holds it; taken, it
+ * takes the gift's slot. */
+export const EVOLUTIONS = {
+  fight: ["hug", "count"],
+  parade: ["toy", "count"],
+  blizzard: ["icicle", "quick"],
+  whirl: ["cane", "quick"],
+  lights: ["aura", "power"],
+  sleigh: ["bells", "power"],
+  herd: ["reindeer", "scarf"],
+  northstar: ["star", "lantern"],
+  garland: ["baubles", "sock"],
+} as const;
+export type Evolution = keyof typeof EVOLUTIONS;
+export const TOP = 5; // tiers per upgrade; an evolution has one
 export const SLOTS = 4; // gifts the Wichtel carries at most, cookies included
 
 /** The part of a night that levels up. */
@@ -63,6 +86,15 @@ export function tiers(): Tiers {
     scarf: 0,
     lantern: 0,
     sock: 0,
+    fight: 0,
+    parade: 0,
+    blizzard: 0,
+    whirl: 0,
+    lights: 0,
+    sleigh: 0,
+    herd: 0,
+    northstar: 0,
+    garland: 0,
   };
 }
 
@@ -91,17 +123,25 @@ export function isGift(u: Upgrade): u is (typeof GIFTS)[number] {
   return (GIFTS as readonly Upgrade[]).includes(u);
 }
 
+export function isEvolution(u: Upgrade): u is Evolution {
+  return u in EVOLUTIONS;
+}
+
 function legal(n: Leveling, u: Upgrade) {
   if (u === "cocoa") return false;
+  if (isEvolution(u)) return n.tiers[u] === 0 && EVOLUTIONS[u].every((half) => n.tiers[half] >= TOP);
   if (n.tiers[u] >= TOP) return false;
   return !isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS;
 }
 
-/** Opens a level-up: up to `cards` different legal upgrades in a random order, topped up with cocoa when fewer are left. */
+/** Opens a level-up: every evolution ready first, then up to `cards` different legal upgrades in a random order, topped up
+ * with cocoa when fewer are left. */
 export function levelUp(n: Leveling) {
   n.level++;
   n.offer.length = 0;
   const pool = n.pool.filter((u) => legal(n, u)); // once a level-up, never per frame
+  for (const u of pool) if (isEvolution(u) && n.offer.length < n.cards) n.offer.push(u);
+  for (const u of n.offer) pool.splice(pool.indexOf(u), 1);
   while (n.offer.length < n.cards && pool.length > 0)
     n.offer.push(pool.splice(Math.floor(n.rand() * pool.length), 1)[0]);
   if (n.offer.length < n.cards) n.offer.push("cocoa");
