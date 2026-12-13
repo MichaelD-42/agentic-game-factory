@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { LYING } from "./baubles";
-import { LENGTH } from "./star";
+import { LENGTH, LONGER } from "./star";
+import { ABREAST } from "./reindeer";
 import type { Night } from "./night";
 
 const MIDDLE = 8; // px above the feet: the Wichtel's middle, where the beam leaves him
@@ -8,22 +9,25 @@ const GLOWS = 10; // glows along the star's beam
 const HOVER = 30; // px above his feet the star hangs
 const SHARDS = 14; // glass shards a popped bauble bursts into
 const GALLOP = 0.12; // s per leg frame of a galloping reindeer
+const HERD = 3; // reindeer a herd gallops
 
-/** Draws the Workshop's gifts: baubles in the snow and their pops, the Christmas star and its beam, a galloping reindeer. */
+/** Draws the Workshop's gifts: baubles in the snow and their pops, the Christmas star and its beam (two for the Northern star),
+ * a galloping reindeer (three for the herd). */
 export class Gleam {
   private readonly baubles: Phaser.GameObjects.Image[] = [];
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly star: Phaser.GameObjects.Image;
-  private readonly reindeer: Phaser.GameObjects.Image;
+  private readonly herd: Phaser.GameObjects.Image[] = [];
   private readonly glass: Phaser.GameObjects.Particles.ParticleEmitter;
   private popped = 0; // pops drawn so far
 
   constructor(scene: Phaser.Scene) {
     for (let b = 0; b < LYING; b++)
       this.baubles.push(scene.add.image(0, 0, "bauble").setOrigin(0.5, 1).setVisible(false));
-    for (let g = 0; g < GLOWS; g++) this.glows.push(scene.add.image(0, 0, "beam").setVisible(false));
+    for (let g = 0; g < 2 * GLOWS; g++) this.glows.push(scene.add.image(0, 0, "beam").setVisible(false)); // the Northern star's second beam too
     this.star = scene.add.image(0, 0, "xmas-star").setVisible(false);
-    this.reindeer = scene.add.image(0, 0, "reindeer").setOrigin(0.5, 1).setVisible(false);
+    for (let k = 0; k < HERD; k++)
+      this.herd.push(scene.add.image(0, 0, "reindeer").setOrigin(0.5, 1).setVisible(false));
     this.glass = scene.add
       .particles(0, 0, "flake", {
         emitting: false,
@@ -42,14 +46,16 @@ export class Gleam {
     this.drop(n, top);
     this.beam(n, x, y, top, shown && n.tiers.star > 0);
     const { reindeer: r } = n;
-    const running = shown && r.out >= 0;
-    this.reindeer.setVisible(running);
-    if (running)
-      this.reindeer
-        .setTexture(Math.floor(time / GALLOP) % 2 ? "reindeer-1" : "reindeer")
-        .setFlipX(r.way < 0)
-        .setPosition(Math.round(r.x), Math.round(r.y) + 6) // its feet a little below the line it calms, its body on it
-        .setDepth(r.y - top + 6);
+    for (let k = 0; k < HERD; k++) {
+      const ly = r.y + (k === 0 ? 0 : k === 1 ? -ABREAST : ABREAST); // the herd's others on either side
+      const image = this.herd[k].setVisible(shown && r.out >= 0 && (k === 0 || r.side > 0));
+      if (image.visible)
+        image
+          .setTexture(Math.floor(time / GALLOP + k) % 2 ? "reindeer-1" : "reindeer") // out of step with each other
+          .setFlipX(r.way < 0)
+          .setPosition(Math.round(r.x), Math.round(ly) + 6) // its feet a little below the line it calms, its body on it
+          .setDepth(ly - top + 6);
+    }
   }
 
   /** Each bauble lying in the snow, and a burst of glass where one popped. */
@@ -68,18 +74,19 @@ export class Gleam {
   private beam(n: Night, x: number, y: number, top: number, on: boolean) {
     this.star.setVisible(on);
     if (on) this.star.setPosition(x, y - HOVER).setDepth(1e5 - 6);
-    const reach = LENGTH * n.wichtel.far;
-    const { angle } = n.star;
-    for (let g = 0; g < GLOWS; g++) {
-      const glow = this.glows[g].setVisible(on);
-      if (!on) continue;
-      const along = ((g + 1) / GLOWS) * reach;
+    const north = n.tiers.northstar > 0;
+    const reach = LENGTH * n.wichtel.far * (north ? LONGER : 1);
+    for (let g = 0; g < 2 * GLOWS; g++) {
+      const glow = this.glows[g].setVisible(on && (g < GLOWS || north));
+      if (!glow.visible) continue;
+      const angle = n.star.angle + (g < GLOWS ? 0 : Math.PI);
+      const along = (((g % GLOWS) + 1) / GLOWS) * reach;
       glow
         .setPosition(
           Math.round(x + Math.cos(angle) * along),
           Math.round(y - MIDDLE + Math.sin(angle) * along),
         )
-        .setAlpha(1 - g / (GLOWS + 4))
+        .setAlpha(1 - (g % GLOWS) / (GLOWS + 4))
         .setDepth(1e5 - 7);
     }
   }

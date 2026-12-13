@@ -111,7 +111,7 @@ test("winning night 4 frees Elf Tähti: she joins Aino, Eetu and Lumi in the hut
     night.cookies.wait = 1e9; // the toy alone goes for the grump
     night.horde.spawnAt(night.wichtel.x + 90, night.wichtel.y);
   });
-  await page.waitForFunction(() => (window.game.scene.getScene("night") as NightScene).night.toy.out >= 0);
+  await page.waitForFunction(() => (window.game.scene.getScene("night") as NightScene).night.toy.out[0] >= 0);
   await page.waitForTimeout(200); // on its way
   await shot(page, info, "toy");
 });

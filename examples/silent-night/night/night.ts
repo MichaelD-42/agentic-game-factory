@@ -174,8 +174,8 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.pacified += n.hug.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.bells.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.icicle.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.toy.step(w, horde, n.dropped, n.tiers.toy, dt);
-  n.pacified += n.baubles.step(w, horde, n.dropped, n.tiers.baubles, dt);
+  n.pacified += n.toy.step(w, horde, n.dropped, n.tiers, dt);
+  n.pacified += n.baubles.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.star.step(w, horde, n.dropped, n.tiers, dt);
   n.pacified += n.reindeer.step(w, horde, n.dropped, n.tiers, dt);
   const caught = n.dropped.step(w, dt, n.pull);

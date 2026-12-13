@@ -1,6 +1,7 @@
 import { MAX, type Horde } from "./horde";
 import { calmWithin, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
+import type { Tiers } from "./gifts";
 
 const FIRST = 0.5; // s after the pick to the first bauble, so a new gift shows at once
 const EVERY = 2; // s between baubles
@@ -10,7 +11,8 @@ const NEAR = 6; // px between a grump's edge and a bauble that pops it
 export const BURST = 28; // px round a pop every grump is calmed some, as the snowball hug's burst
 const POINTS = 5; // grump points a tier a pop takes from each grump in its burst: on a crowd, within 25 % of the other gifts
 
-/** Baubles: every 2 s the Wichtel drops a glass bauble behind him; a grump that comes near pops it, calming the grumps round it. */
+/** Baubles: every 2 s the Wichtel drops a glass bauble behind him; a grump that comes near pops it, calming the grumps round it;
+ * with the Bauble garland each pop drops a crumb. */
 export class Baubles {
   readonly x = new Float32Array(LYING);
   readonly y = new Float32Array(LYING);
@@ -21,8 +23,8 @@ export class Baubles {
   private wait = FIRST;
   private next = 0;
 
-  step(w: Wichtel, horde: Horde, crumbs: Crumbs, tier: number, dt: number) {
-    if (tier === 0) return 0;
+  step(w: Wichtel, horde: Horde, crumbs: Crumbs, t: Tiers, dt: number) {
+    if (t.baubles === 0) return 0;
     this.since += dt;
     this.wait -= dt;
     if (this.wait <= 0) {
@@ -37,7 +39,8 @@ export class Baubles {
       this.pop.x = this.x[b];
       this.pop.y = this.y[b];
       this.popped++;
-      calmed += calmWithin(horde, crumbs, this.pop, BURST * w.far, POINTS * tier);
+      if (t.garland > 0) crumbs.drop(this.pop.x, this.pop.y);
+      calmed += calmWithin(horde, crumbs, this.pop, BURST * w.far, POINTS * t.baubles);
     }
     return calmed;
   }

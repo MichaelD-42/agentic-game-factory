@@ -65,3 +65,26 @@ test("the wind-up toy calms a Humbug walking in at him", () => {
   for (let t = 0; t < 4 && n.horde.grumpy(i); t += STEP) stepNight(n, 0, 0, STEP);
   expect(n.horde.grumpy(i)).toBe(false);
 });
+
+test("Toy parade: three toys leave at once, each for its own grump, nearest first", () => {
+  const n = wound(5);
+  n.tiers.count = 5;
+  n.tiers.parade = 1;
+  const { x, y } = n.wichtel;
+  const spots: [number, number][] = [
+    [40, 0],
+    [0, -60],
+    [-80, 0],
+    [0, 120], // the fourth nearest: no toy for it
+  ];
+  const slots = spots.map(([dx, dy]) => n.horde.spawnAt(x + dx, y + dy));
+  n.horde.grump.fill(999, slots[0], slots[3] + 1);
+  let most = 0;
+  for (let t = 0; t < 2; t += STEP) {
+    slots.forEach((i, k) => ([n.horde.x[i], n.horde.y[i]] = [x + spots[k][0], y + spots[k][1]]));
+    stepNight(n, 0, 0, STEP);
+    most = Math.max(most, Array.from(n.toy.out as ArrayLike<number>).filter((out) => out >= 0).length);
+  }
+  expect(most).toBe(3);
+  expect(slots.map((i) => n.horde.grump[i])).toEqual([999 - 100, 999 - 100, 999 - 100, 999]);
+});

@@ -11,7 +11,7 @@ const SIZE = 3; // px: its body for hits
 const CONE = 0; // it bends to the nearest grump ahead, up to 90° either side of the way he walks
 const POINTS = 8; // grump points a tier it takes from each grump it passes, once a flight
 
-const VOLLEY = 3; // icicles a Blizzard throw sends
+export const VOLLEY = 3; // icicles a Blizzard throw sends
 const FAN = 0.17; // rad between a Blizzard's icicles
 
 /** Lumi's icicle: leaves the Wichtel the way he walks, bent at the nearest grump ahead, through every grump on its line; the
