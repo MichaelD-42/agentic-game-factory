@@ -49,6 +49,10 @@ person settled every point below on 2026-12-12.
   - Baubles + Lucky sock: Bauble garland, each pop drops a crumb.
 - Tunable: each evolution calms 1.5x to 2.5x its tier-5 gift's grump points per second on a still
   crowd, with the skilled bot's sleep rate inside night 1's 20 % to 50 % bar.
+  Settled 2026-12-13 after the first build measured four outside it: each snowball of Snowball
+  fight and each toy of Toy parade calms 50 % to 80 % of its gift's points; each reindeer of the
+  herd calms 30 % to 60 % of the Reindeer's; the garland's pops calm harder as well as dropping a
+  crumb, their strength tuned to the same bar.
 - Done when: a test raises the icicle and Quick hands to tier 5, reads the Blizzard card in the
   next offer, takes it and reads three icicles a throw; Vitest reads the pairing rule for all
   nine.

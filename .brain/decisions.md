@@ -102,3 +102,7 @@ The person chose marching rows over a chasing column: a row of 5 to 8 sweeps str
 ## 2026-12-13: The intro's Humbug King is the kings.ts sprite, striding in, the globe floating above his glove
 
 The intro drew him as a Humbug scaled 3x with a gold crown, while night 5 and the ending draw the 48x64 `king`; he now looks the same throughout. He strides on two globe-less frames, since night 5's march frames carry the globe before beat 3 shows it. The globe stays at 2x, floating, because Aino and the star only fit in that glass. The person chose it on 2026-12-13. Lost: the gold crown.
+
+## 2026-12-13: Evolutions that make more of a thing calm less per thing, so every evolution meets one bar
+
+Snowball fight, Toy parade and Reindeer herd at full points per snowball, toy or reindeer measured 3.00x to 5.33x their gift, and the garland's crumb calmed nothing. The person kept the one 1.5x to 2.5x bar for all nine and tuned per-item points and the garland's pop strength to it instead of widening the bar. Lost: three snowballs that each hit as hard as the hug's one.

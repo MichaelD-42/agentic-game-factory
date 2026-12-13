@@ -2,7 +2,6 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
-- [ ] Silent Night: gift evolutions (stuck: four evolutions miss the Tunable 1.5x-2.5x bar as the spec writes them, measured on workshop.test.ts's still crowd at pair 5: Snowball fight 3.00x and Toy parade 3.00x (three at the gift's own points; only per-item points would lower it, which the Tunable does not name), Reindeer herd 5.33x at 20 px apart (six spacings 6-40 px gave 3.00x-6.33x), Bauble garland 1.00x ("each pop drops a crumb" adds no calming); the other five measure 1.88x-2.00x; the person picks the fix; branch factory/006-silent-night-gift-evolutions)
 - [ ] Flaky: tests/autopilot.spec.ts "an autopilot finishes the example level at 1920x1080, starting after 700 ms" failed `gap > 60` in 1 of 1 full browser run and passed alone 3 of 3; met by factory item 005 on 2026-12-13
 - [ ] Silent Night's Reindeer (`night/reindeer.ts`): tier 1's 36 grump points already calm the toughest Humbug, so tiers 2 to 5 add almost nothing outside nutcrackers and bosses (found by the mattpocock-skills:code-review and ponytail:ponytail-review reviews of factory item 005)
 - [ ] Silent Night's Christmas star, Reindeer, Lantern and Lucky sock rules are tested only in Vitest; no Playwright spec reads them through `window.game` as `workshop.spec.ts` does for Baubles and Warm scarf (found by the mattpocock-skills:code-review review of factory item 005)
