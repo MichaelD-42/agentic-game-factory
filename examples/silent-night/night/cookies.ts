@@ -1,6 +1,7 @@
 import { GENERAL, MAX, type Horde } from "./horde";
 import type { Wichtel } from "./walk";
 import type { Tiers } from "./gifts";
+import type { Random } from "./random";
 
 export const EVERY = 0.7; // s between throws
 const QUICK = 0.85; // share of the wait left per quick-hands tier
@@ -15,6 +16,7 @@ const ZIP = 200; // px/s a pulled crumb flies, faster than he walks
 const SWEEP = 0.92; // share of its way to him each crumb has left after a step of a won night's sweep: any distance takes under 1.5 s
 const CAUGHT = 4; // px from him a crumb counts
 export const CRUMBS = 200; // crumbs lying in the snow at once
+const LUCKY = 4; // px beside the first a lucky second crumb lies, so both show
 export const ARC = 0.5; // s a delivery's crumb flies out of the chimney before it can be caught
 
 /** Cookies in flight: a fixed pool in typed arrays, so a step allocates nothing. */
@@ -84,10 +86,11 @@ export class Cookies {
   }
 }
 
-/** Takes `points` off grumpy Humbug i; a calmed one drops a crumb. Returns 1 when it calmed, else 0. */
+/** Takes `points` off grumpy Humbug i; a calmed one drops a crumb, and with the lucky sock's luck a second. Returns 1 when it calmed, else 0. */
 export function calmBy(horde: Horde, crumbs: Crumbs, i: number, points: number) {
   if (!horde.hit(i, points)) return 0;
   crumbs.drop(horde.x[i], horde.y[i]);
+  if (crumbs.luck > 0 && crumbs.rand() < crumbs.luck) crumbs.drop(horde.x[i] + LUCKY, horde.y[i]);
   return 1;
 }
 
@@ -140,6 +143,8 @@ export class Crumbs {
   readonly air = new Float32Array(CRUMBS); // s left of its arc out of the chimney
   fromX = 0; // the hut the arcing crumbs fly from
   fromY = 0;
+  luck = 0; // chance a calmed grump drops a second crumb: the lucky sock's
+  rand: Random = () => 1; // the night's, so a lucky crumb replays with its seed
   private next = 0;
 
   /** `air`: s it first flies from (fromX, fromY), out of reach. */

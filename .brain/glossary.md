@@ -42,6 +42,10 @@ Night 5's Humbug in the King's colours (`horde.royal` on a Humbug): on ice its v
 
 Silent Night's screen after the hut's door (`home/map.ts`): a row of five night signs, one per night on the road to Santa. A night's sign is open once the nights before it are won and the night is built, else locked.
 
+## Passive
+
+A level-up upgrade with tiers and no slot, beside the cookie levers: the Workshop's Warm scarf, Lantern and Lucky sock.
+
 ## Snowball grump
 
 Silent Night's night-3 grump (`night/throwers.ts`, kind `SNOWBALLER`): a Humbug in a blue bobble toque that stops 100 px from the Wichtel and lobs a snowball at his spot every 3 s after a 0.5 s wind-up. Its landing shadow shows where it lands; a hit costs a mug.
@@ -53,3 +57,7 @@ The player character: a small Christmas house gnome with a pointed red hat, afte
 ## Wind-up squad
 
 Night 4's nutcracker row (`horde.wound`): it marches 2 s, then stands still 1.5 s while the keys in its backs turn, and marches again. Night 1's rows never stop.
+
+## Workshop
+
+The hut's second shelf (`WORKSHOP` in `home/perks.ts`): six skills bought once with kept crumbs, three gifts and three passives, each only in a night's level-up pool once bought ("In the pool"). The first shelf is "Perks".

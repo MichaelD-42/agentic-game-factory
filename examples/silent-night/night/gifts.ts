@@ -1,4 +1,5 @@
 import type { Random } from "./random";
+import type { Wichtel } from "./walk";
 
 /** What a level-up card offers: three cookie levers, new gifts, and a mug of cocoa when little else is left. */
 export const UPGRADES = [
@@ -11,11 +12,27 @@ export const UPGRADES = [
   "bells",
   "icicle",
   "toy",
+  "baubles",
+  "star",
+  "reindeer",
+  "scarf",
+  "lantern",
+  "sock",
   "cocoa",
 ] as const;
 export type Upgrade = (typeof UPGRADES)[number];
 export type Tiers = Record<Exclude<Upgrade, "cocoa">, number>;
-export const GIFTS = ["aura", "cane", "hug", "bells", "icicle", "toy"] as const; // upgrades that add a gift; the rest deepen cookies
+export const GIFTS = [
+  "aura",
+  "cane",
+  "hug",
+  "bells",
+  "icicle",
+  "toy",
+  "baubles",
+  "star",
+  "reindeer",
+] as const; // upgrades that add a gift; the rest deepen cookies or are passives
 export const TOP = 5; // tiers per upgrade
 export const SLOTS = 4; // gifts the Wichtel carries at most, cookies included
 
@@ -30,7 +47,34 @@ type Leveling = {
 };
 
 export function tiers(): Tiers {
-  return { count: 0, power: 0, quick: 0, aura: 0, cane: 0, hug: 0, bells: 0, icicle: 0, toy: 0 };
+  return {
+    count: 0,
+    power: 0,
+    quick: 0,
+    aura: 0,
+    cane: 0,
+    hug: 0,
+    bells: 0,
+    icicle: 0,
+    toy: 0,
+    baubles: 0,
+    star: 0,
+    reindeer: 0,
+    scarf: 0,
+    lantern: 0,
+    sock: 0,
+  };
+}
+
+const SCARF = 0.08; // share faster he walks each warm-scarf tier
+const LANTERN = 0.1; // share farther every gift reaches each lantern tier
+const LUCK = 0.1; // chance each lucky-sock tier that a calmed grump drops a second crumb
+
+/** The passives at their tiers: the lantern's reach on his gifts, the sock's luck on the crumbs; returns the scarf's share of his walk. */
+export function passives(w: Wichtel, crumbs: { luck: number }, t: Tiers) {
+  w.far = 1 + LANTERN * t.lantern;
+  crumbs.luck = LUCK * t.sock;
+  return 1 + SCARF * t.scarf;
 }
 
 /** Crumbs that fill the joy bar at this level: the first card after 3 crumbs, each later one 3 crumbs further. */

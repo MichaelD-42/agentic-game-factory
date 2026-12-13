@@ -74,7 +74,7 @@ export class Shine {
   /** (x, y) is where the Wichtel is drawn this frame, so the aura stays on him. */
   draw(n: Night, x: number, y: number, time: number, top: number) {
     const tier = n.tiers.aura;
-    const reach = auraReach(tier);
+    const reach = auraReach(tier) * n.wichtel.far; // the lantern's too
     for (let i = 0; i < GLINTS; i++) {
       const glint = this.glints[i].setVisible(tier > 0);
       if (tier === 0) continue;
@@ -144,7 +144,7 @@ export class Shine {
       this.chime
         .setTexture(CHIMES[n.tiers.bells - 1])
         .setPosition(x, y - MIDDLE)
-        .setScale(0.5 + t / 2)
+        .setScale((0.5 + t / 2) * n.wichtel.far)
         .setAlpha(1 - t)
         .setDepth(1e5 - 6);
   }
@@ -173,6 +173,7 @@ export class Shine {
     if (bursting)
       this.burst
         .setPosition(Math.round(hug.x), Math.round(hug.y))
+        .setScale(n.wichtel.far)
         .setAlpha(1 - hug.since / BURST_FOR)
         .setDepth(-1e5 + 3); // on the snow, under the grumps it hugs
   }

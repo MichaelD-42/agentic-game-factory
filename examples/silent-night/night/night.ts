@@ -6,17 +6,20 @@ import { Chimney, DELIVERIES, REACH } from "./chimneys";
 import type { General } from "./general";
 import { PLACES, type Place } from "./places";
 import { WAVES, humbug, wave, type Aim } from "./waves";
-import { UPGRADES, joyFor, levelUp, tiers, type Tiers, type Upgrade } from "./gifts";
+import { UPGRADES, joyFor, levelUp, passives, tiers, type Tiers, type Upgrade } from "./gifts";
 import { Hug } from "./snowball";
 import { Bells } from "./bells";
 import { Icicle } from "./icicle";
 import { Toy } from "./toy";
+import { Baubles } from "./baubles";
+import { Star } from "./star";
+import { Reindeer } from "./reindeer";
 import { pace } from "./carolers";
 import { Throwers } from "./throwers";
 import { random, type Random } from "./random";
 import { SPEED as WALK, walk, wichtel, type Wichtel } from "./walk";
 import { PULL } from "./cookies";
-import { perks as none, type Perks } from "../home/perks";
+import { WORKSHOP, perks as none, type Perks } from "../home/perks";
 import { ELVES } from "../home/elves";
 
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
@@ -61,6 +64,9 @@ export type Night = {
   bells: Bells;
   icicle: Icicle;
   toy: Toy;
+  baubles: Baubles;
+  star: Star;
+  reindeer: Reindeer;
   pool: readonly Upgrade[]; // upgrades this night may offer
   tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
   level: number;
@@ -108,7 +114,10 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     bells: new Bells(),
     icicle: new Icicle(),
     toy: new Toy(),
-    pool: UPGRADES.filter((u) => !ELVES.slice(nights).some((elf) => elf.gift === u)),
+    baubles: new Baubles(),
+    star: new Star(),
+    reindeer: new Reindeer(ring),
+    pool: offered(perks, nights),
     tiers: tiers(),
     level: 1,
     joy: 0,
@@ -121,10 +130,19 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     pace: 1,
     throwers: new Throwers(),
   };
+  n.dropped.rand = n.rand;
   n.horde.wound = n.place.wound;
   n.horde.ice = n.place.ice;
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
+}
+
+/** What a night's level-ups may offer: an elf's gift once `nights` won have freed her, a Workshop skill once bought in the hut. */
+function offered(perks: Perks, nights: number) {
+  return UPGRADES.filter(
+    (u) =>
+      !ELVES.slice(nights).some((elf) => elf.gift === u) && !WORKSHOP.some((k) => k === u && perks[k] === 0),
+  );
 }
 
 /** One fixed step: the Wichtel walks by (mx, my), the horde follows, a touch costs cocoa. */
@@ -140,7 +158,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.clock += dt;
   n.pace = pace(w, horde);
   w.ice = n.place.ice(w.x, w.y);
-  walk(w, mx, my, dt, n.speed * n.pace);
+  walk(w, mx, my, dt, n.speed * n.pace * passives(w, n.dropped, n.tiers));
   w.x += n.shoveX * dt;
   w.y += n.shoveY * dt;
   n.shoveX *= SETTLE;
@@ -157,6 +175,9 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   n.pacified += n.bells.step(w, horde, n.dropped, n.tiers.bells, dt);
   n.pacified += n.icicle.step(w, horde, n.dropped, n.tiers.icicle, dt);
   n.pacified += n.toy.step(w, horde, n.dropped, n.tiers.toy, dt);
+  n.pacified += n.baubles.step(w, horde, n.dropped, n.tiers.baubles, dt);
+  n.pacified += n.star.step(w, horde, n.dropped, n.tiers.star, dt);
+  n.pacified += n.reindeer.step(w, horde, n.dropped, n.tiers.reindeer, dt);
   const caught = n.dropped.step(w, dt, n.pull);
   n.crumbs += caught;
   n.joy += caught;

@@ -8,8 +8,16 @@ export const PERKS = {
   magnet: [40, 80, 160], // magnet mittens: a wider crumb pull
   boots: [40, 80, 160], // quick boots: a faster walk
   cards: [250], // a fourth card at each level-up
+  // the Workshop's unlocks, one price each, gifts dearer than passives: all six take about 7 delivering nights
+  baubles: [120],
+  star: [120],
+  reindeer: [120],
+  scarf: [90],
+  lantern: [90],
+  sock: [90],
 } as const;
 export type Perk = keyof typeof PERKS;
+export const WORKSHOP = ["baubles", "star", "reindeer", "scarf", "lantern", "sock"] as const; // skills a level-up offers only once bought here
 export type Perks = Record<Perk, number>;
 // Each perk's icon, name and effect; the magnet shows crumbs, as the mitten is the level-up's quick hands
 export const SHOP: Record<Perk, [string, string, string]> = {
@@ -17,11 +25,28 @@ export const SHOP: Record<Perk, [string, string, string]> = {
   magnet: ["crumb", "Magnet", "Pull far"],
   boots: ["boot", "Boots", "Faster"],
   cards: ["card", "4th card", "+1 card"],
+  baubles: ["bauble", "Baubles", "New gift"],
+  star: ["xmas-star", "Star", "New gift"],
+  reindeer: ["reindeer", "Reindeer", "New gift"],
+  scarf: ["scarf", "Scarf", "Passive"],
+  lantern: ["lantern", "Lantern", "Passive"],
+  sock: ["sock", "Sock", "Passive"],
 };
 export type Stash = { crumbs: number; perks: Perks; nights: number; met: number }; // nights: won so far, each frees an elf; met: the elves the hut has welcomed
 
 export function perks(): Perks {
-  return { cocoa: 0, magnet: 0, boots: 0, cards: 0 };
+  return {
+    cocoa: 0,
+    magnet: 0,
+    boots: 0,
+    cards: 0,
+    baubles: 0,
+    star: 0,
+    reindeer: 0,
+    scarf: 0,
+    lantern: 0,
+    sock: 0,
+  };
 }
 
 /** Perk k's next tier price; undefined at its top tier. */

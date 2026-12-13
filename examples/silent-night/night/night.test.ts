@@ -130,7 +130,7 @@ test("a delivery that fills the joy bar opens the cards only once its shower has
 
 test("hut perks deepen the night: more mugs, a wider pull, a faster walk, a fourth card", () => {
   const base = night(1, RING);
-  const n = night(1, RING, { cocoa: 2, magnet: 3, boots: 3, cards: 1 });
+  const n = night(1, RING, { ...perks(), cocoa: 2, magnet: 3, boots: 3, cards: 1 });
   expect(n.cocoa).toBe(COCOA + 2);
   n.offer.push("cocoa");
   pick(n, 0);

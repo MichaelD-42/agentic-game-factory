@@ -24,6 +24,12 @@ const CARDS: Record<Upgrade, [string, number, string, string]> = {
   bells: ["bell", 3, "Jingle bells", "Rings grumps back"],
   icicle: ["icicle", 3, "Icicle", "Flies through grumps"],
   toy: ["toy", 3, "Wind-up toy", "Walks to a grump, pops"],
+  baubles: ["bauble", 3, "Baubles", "Dropped, pop on grumps"],
+  star: ["xmas-star", 3, "Christmas star", "Its beam sweeps round"],
+  reindeer: ["reindeer", 2, "Reindeer", "Gallops across, calms"],
+  scarf: ["scarf", 3, "Warm scarf", "+8 % walk speed"],
+  lantern: ["lantern", 3, "Lantern", "Gifts reach farther"],
+  sock: ["sock", 3, "Lucky sock", "Calmed grumps drop more"],
   cocoa: ["mug", 3, "Hot cocoa", "+1 mug"],
 };
 
@@ -34,25 +40,25 @@ function label(u: Upgrade, tiers: Tiers) {
   return `Lv ${tiers[u] + 1}/${TOP}`;
 }
 
-const STEPS: Record<string, number> = {
-  ArrowLeft: -1,
-  ArrowUp: -1,
-  KeyA: -1,
-  KeyW: -1,
-  ArrowRight: 1,
-  ArrowDown: 1,
-  KeyD: 1,
-  KeyS: 1,
-};
+const ACROSS: Record<string, number> = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+const DOWN: Record<string, number> = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 };
 
-/** The arrows or WASD step through a row or list of choices, Enter or Space takes; each key event once, as Phaser 4.2.1 runs a frame's key events again with each new one. */
-export function pickKeys(scene: Phaser.Scene, step: (by: number) => void, take: () => void) {
+/** The arrows or WASD step through a row or list of choices, up and down by `turn` where one is given, Enter or Space takes;
+ * each key event once, as Phaser 4.2.1 runs a frame's key events again with each new one. */
+export function pickKeys(
+  scene: Phaser.Scene,
+  step: (by: number) => void,
+  take: () => void,
+  turn: (by: number) => void = step,
+) {
   const seen = new WeakSet<KeyboardEvent>();
   scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
     if (seen.has(event) || event.repeat) return;
     seen.add(event);
-    const by = STEPS[event.code] ?? 0;
+    const by = ACROSS[event.code] ?? 0;
     if (by) step(by);
+    const down = DOWN[event.code] ?? 0;
+    if (down) turn(down);
     if (event.code === "Enter" || event.code === "Space") take();
   });
 }
@@ -90,7 +96,7 @@ export class CardsScene extends Phaser.Scene {
         this.add.container(0, 0, [
           frame,
           this.add.image(0, 26, icon).setScale(scale),
-          this.add.text(0, 48, name, { ...STYLE, color: "#eef4f8", wordWrap: wrap }).setOrigin(0.5, 0),
+          this.add.text(0, 60, name, { ...STYLE, color: "#eef4f8", wordWrap: wrap }).setOrigin(0.5, 1), // a two-line name grows up, clear of its tier
           this.add.text(0, 64, tier, { ...STYLE, color: "#f472b6" }).setOrigin(0.5, 0),
           this.add.text(0, 80, effect, { ...STYLE, color: "#a9bcd6", wordWrap: wrap }).setOrigin(0.5, 0),
         ]),

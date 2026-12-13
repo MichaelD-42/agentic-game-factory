@@ -26,7 +26,7 @@ export class Icicle {
     if (this.wait <= 0) this.launch(w, horde);
     if (this.out < 0) return 0;
     this.out += dt;
-    if (this.out >= FLIGHT) {
+    if (this.out >= FLIGHT * w.far) {
       this.out = -1;
       return 0;
     }
