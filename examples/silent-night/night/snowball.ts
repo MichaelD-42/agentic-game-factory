@@ -12,6 +12,7 @@ const POINTS = 6; // grump points a tier the burst takes from each grump in it: 
 const RETRY = 0.1; // s to the next look when no grump is in range
 
 export const LOB = 3; // snowballs a Snowball fight lobs at once
+const FIGHT = 4; // grump points a tier each of its snowballs takes: at 6, three snowballs calmed 3x the hug, past the 1.5x to 2.5x evolution bar (2026-12-13)
 
 /** Aino's snowball hug: lobbed at the nearest grump, it bursts on him and takes grump points off every grump nearby; the
  * Snowball fight lobs three, each at its own grump, nearest first. */
@@ -41,7 +42,7 @@ export class Hug {
       this.follow(k, horde);
     }
     if (this.out[0] < FLIGHT) return 0; // a lob's snowballs fly together
-    return this.land(w, horde, crumbs, POINTS * t.hug);
+    return this.land(w, horde, crumbs, (t.fight > 0 ? FIGHT : POINTS) * t.hug);
   }
 
   /** Each snowball bursts where it lands; only the grumps they were thrown at flash. */

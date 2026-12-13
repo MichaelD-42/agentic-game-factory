@@ -13,7 +13,7 @@ function run(n: Night, seconds: number, each: () => void) {
   }
 }
 
-test("Reindeer herd: three gallop abreast, calming grumps on the lines either side of the first one's", () => {
+test("Reindeer herd: three gallop abreast, calming grumps on the lines either side of the first one's, each 14 grump points a tier", () => {
   const herd = (on: number) => {
     const n = night(1, 291, { ...perks(), reindeer: 1, scarf: 1 });
     n.horde.alive.fill(0);
@@ -35,8 +35,8 @@ test("Reindeer herd: three gallop abreast, calming grumps on the lines either si
     run(n, 1.5, () =>
       slots.forEach((i, k) => ([n.horde.x[i], n.horde.y[i]] = [x + spots[k][0], y + spots[k][1]])),
     );
-    return slots.map((i) => n.horde.grump[i] < 9999);
+    return slots.map((i) => 9999 - n.horde.grump[i]);
   };
-  expect(herd(0)).toEqual([true, false, false, false]);
-  expect(herd(1)).toEqual([true, true, true, false]);
+  expect(herd(0)).toEqual([180, 0, 0, 0]);
+  expect(herd(1)).toEqual([70, 70, 70, 0]);
 });

@@ -10,6 +10,7 @@ export const LYING = 8; // baubles lying in the snow at once; a ninth takes the 
 const NEAR = 6; // px between a grump's edge and a bauble that pops it
 export const BURST = 28; // px round a pop every grump is calmed some, as the snowball hug's burst
 const POINTS = 5; // grump points a tier a pop takes from each grump in its burst: on a crowd, within 25 % of the other gifts
+const GARLAND = 10; // grump points a tier a Bauble garland pop takes: its crumb alone calmed nothing on a crowd, under the 1.5x evolution bar (2026-12-13)
 
 /** Baubles: every 2 s the Wichtel drops a glass bauble behind him; a grump that comes near pops it, calming the grumps round it;
  * with the Bauble garland each pop drops a crumb. */
@@ -40,7 +41,13 @@ export class Baubles {
       this.pop.y = this.y[b];
       this.popped++;
       if (t.garland > 0) crumbs.drop(this.pop.x, this.pop.y);
-      calmed += calmWithin(horde, crumbs, this.pop, BURST * w.far, POINTS * t.baubles);
+      calmed += calmWithin(
+        horde,
+        crumbs,
+        this.pop,
+        BURST * w.far,
+        (t.garland > 0 ? GARLAND : POINTS) * t.baubles,
+      );
     }
     return calmed;
   }

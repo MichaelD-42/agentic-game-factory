@@ -11,6 +11,7 @@ const SIZE = 3; // px: its body for reaching a grump
 const POINTS = 20; // grump points a tier its pop takes off the grump it reaches
 
 export const PARADE = 3; // toys a Toy parade sends at once
+const MARCH = 14; // grump points a tier each toy of a Toy parade takes: at 20, three toys calmed 3x the toy, past the 1.5x to 2.5x evolution bar (2026-12-13)
 
 /** Tähti's wind-up toy: a toy soldier leaves the Wichtel, walks to the nearest grump and pops on it; the Toy parade sends
  * three at once, each for its own grump, nearest first. */
@@ -37,7 +38,7 @@ export class Toy {
         this.out[k] = -1;
         continue;
       }
-      calmed += this.walk(k, horde, crumbs, POINTS * t.toy, WALK * dt);
+      calmed += this.walk(k, horde, crumbs, (t.parade > 0 ? MARCH : POINTS) * t.toy, WALK * dt);
     }
     return calmed;
   }

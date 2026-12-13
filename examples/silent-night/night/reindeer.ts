@@ -9,6 +9,7 @@ const SPEED = 480; // px/s: across the 480 px view in a second
 const SIZE = 8; // px: half the reindeer's height, its body for hits
 export const ABREAST = 20; // px between the Reindeer herd's lines
 const POINTS = 36; // grump points a tier it takes from each grump in its path, once a gallop: at tier 1 the toughest Humbug's 4 + 32
+const HERD = 14; // grump points a tier each reindeer of a herd takes: at 36, the herd calmed 5.33x the Reindeer, past the 1.5x to 2.5x evolution bar (2026-12-13)
 
 /** Reindeer: every 6 s one gallops across the whole view in a line, calming every grump in its path; the Reindeer herd gallops
  * three abreast. */
@@ -48,7 +49,7 @@ export class Reindeer {
       }
       if (this.hit[i] || this.apart(i, horde) >= SIZE * w.far + horde.radius(i)) continue;
       this.hit[i] = 1;
-      calmed += calmBy(horde, crumbs, i, POINTS * t.reindeer);
+      calmed += calmBy(horde, crumbs, i, (this.side > 0 ? HERD : POINTS) * t.reindeer);
     }
     return calmed;
   }

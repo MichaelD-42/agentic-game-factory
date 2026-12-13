@@ -66,7 +66,7 @@ test("the wind-up toy calms a Humbug walking in at him", () => {
   expect(n.horde.grumpy(i)).toBe(false);
 });
 
-test("Toy parade: three toys leave at once, each for its own grump, nearest first", () => {
+test("Toy parade: three toys leave at once, each for its own grump, nearest first, each 14 grump points a tier", () => {
   const n = wound(5);
   n.tiers.count = 5;
   n.tiers.parade = 1;
@@ -86,5 +86,5 @@ test("Toy parade: three toys leave at once, each for its own grump, nearest firs
     most = Math.max(most, Array.from(n.toy.out as ArrayLike<number>).filter((out) => out >= 0).length);
   }
   expect(most).toBe(3);
-  expect(slots.map((i) => n.horde.grump[i])).toEqual([999 - 100, 999 - 100, 999 - 100, 999]);
+  expect(slots.map((i) => n.horde.grump[i])).toEqual([999 - 70, 999 - 70, 999 - 70, 999]);
 });
