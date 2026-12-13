@@ -106,3 +106,7 @@ The intro drew him as a Humbug scaled 3x with a gold crown, while night 5 and th
 ## 2026-12-13: Evolutions that make more of a thing calm less per thing, so every evolution meets one bar
 
 Snowball fight, Toy parade and Reindeer herd at full points per snowball, toy or reindeer measured 3.00x to 5.33x their gift, and the garland's crumb calmed nothing. The person kept the one 1.5x to 2.5x bar for all nine and tuned per-item points and the garland's pop strength to it instead of widening the bar. Lost: three snowballs that each hit as hard as the hug's one.
+
+## 2026-12-13: The example's win is checked each physics step
+
+`run.arrive()` ran once per drawn frame while the wizard moves in physics steps, and Phaser runs every step a long frame owes, so under load he could pass the finish line by several steps before braking (suspected cause of the autopilot's `gap > 60` flake). Checked on each step, the win fires on the step he crosses, however long the frame. The person chose it on 2026-12-13. Lost: nothing a player sees; a larger `FINISH` or a looser test would only have hidden it.
