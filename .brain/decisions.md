@@ -118,3 +118,7 @@ At 36 points a tier, tier 1 already calmed the toughest Humbug, so tiers 2 to 5 
 ## 2026-12-13: The four Workshop skills without a browser test get one combined spec, not four
 
 Vitest already tests the Christmas star, Reindeer, Lantern and Lucky sock rules, and buying and taking a card run the shop and card code the Baubles and Warm scarf specs cover. One Playwright test seeds all four through the save and reads one effect each, so the shared path is paid for once in a full run. The person chose it on 2026-12-13. Lost: a per-skill browser test that names the failing skill in its title.
+
+## 2026-12-13: The Reindeer's tiers are judged by a per-tier step, not the other gifts' tier-5 median
+
+The still crowd never calms, so it rewards points per hit, and a flat 36 a gallop reaches at most 43.2 grump points a second at tier 5 against the median bar's 117.5 at any wait that keeps one reindeer at a time. Tiers 2 to 5 are judged instead by a 10 % rise per tier over 120 s, with the night-1 sleep tests holding the balance. The person chose it on 2026-12-13. Lost: a bar tying the Reindeer's tier 5 to the other gifts' strength.
