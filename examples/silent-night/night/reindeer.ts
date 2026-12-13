@@ -1,14 +1,16 @@
 import { MAX, type Horde } from "./horde";
+import { TOP } from "./gifts";
 import { calmBy, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
 
 const FIRST = 0.5; // s after the pick to the first gallop, so a new gift shows at once
-const EVERY = 6; // s between gallops
+export const EVERY = 6; // s between gallops at tier 1
+export const FASTEST = 2.8; // s between gallops at tier 5: at 2.5 he slept 7 of 20 full-Workshop nights, at 3.4 tier 2 rose just 10 %
 const SPEED = 480; // px/s: across the 480 px view in a second
 const SIZE = 8; // px: half the reindeer's height, its body for hits
-const POINTS = 36; // grump points a tier it takes from each grump in its path, once a gallop: at tier 1 the toughest Humbug's 4 + 32
+const POINTS = 36; // grump points it takes from each grump in its path, once a gallop: the toughest Humbug's 4 + 32
 
-/** Reindeer: every 6 s one gallops across the whole view in a line, calming every grump in its path. */
+/** Reindeer: every 6 s at tier 1, more often each tier, one gallops across the whole view in a line, calming every grump in its path. */
 export class Reindeer {
   runs = 0; // gallops this night
   out = -1; // s into its gallop; -1 while none runs
@@ -28,7 +30,7 @@ export class Reindeer {
   step(w: Wichtel, horde: Horde, crumbs: Crumbs, tier: number, dt: number) {
     if (tier === 0) return 0;
     this.wait -= dt;
-    if (this.wait <= 0) this.launch(w, horde);
+    if (this.wait <= 0) this.launch(w, horde, tier);
     if (this.out < 0) return 0;
     this.out += dt;
     this.x += this.way * SPEED * dt;
@@ -48,15 +50,15 @@ export class Reindeer {
       )
         continue;
       this.hit[i] = 1;
-      calmed += calmBy(horde, crumbs, i, POINTS * tier);
+      calmed += calmBy(horde, crumbs, i, POINTS);
     }
     return calmed;
   }
 
   /** From one side of the view to the other, along the nearest grump's line, else his own; each the other way to the last. */
-  private launch(w: Wichtel, horde: Horde) {
+  private launch(w: Wichtel, horde: Horde, tier: number) {
     const i = nearest(w, horde);
-    this.wait += EVERY;
+    this.wait += EVERY - ((EVERY - FASTEST) * (tier - 1)) / (TOP - 1);
     this.way = -this.way;
     this.y = i < 0 ? w.y : horde.y[i];
     this.x = w.x - this.way * this.ring;

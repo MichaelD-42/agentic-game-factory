@@ -5,6 +5,7 @@ import { random } from "./random";
 import { WORKSHOP, perks } from "../home/perks";
 import { auraReach } from "./glitter";
 import { calmBy } from "./cookies";
+import { EVERY, FASTEST } from "./reindeer";
 
 const STEP = 1 / 60;
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
@@ -105,6 +106,24 @@ test("reindeer: every 6 s one gallops across the whole view in a line, calming e
   expect(n.horde.grump[off]).toBe(999);
 });
 
+test("reindeer: each tier gallops more often, every 6 s at tier 1 down to the tuned wait at tier 5", () => {
+  const gallops = (tier: number) => {
+    const n = night(1, 291, { ...perks(), reindeer: 1 });
+    n.horde.alive.fill(0);
+    n.safe = 999;
+    n.spawnIn = 999;
+    n.joy = -Infinity;
+    n.tiers.reindeer = tier;
+    run(n, 60);
+    return n.reindeer.runs;
+  };
+  expect(EVERY).toBe(6);
+  expect(FASTEST).toBeGreaterThanOrEqual(2.5);
+  expect(FASTEST).toBeLessThanOrEqual(4);
+  expect(gallops(1)).toBe(10); // at 0.5, 6.5, ... 54.5 s
+  expect(gallops(5)).toBe(22); // at 0.5, 3.3, ... 59.3 s
+});
+
 test("Warm scarf: each tier walks him 8 % faster", () => {
   const walked = (tier: number) => {
     const n = bought();
@@ -170,12 +189,12 @@ test("a Workshop skill is never offered until it is bought in the hut, and is in
   }
 });
 
-/** Grump points a second gift `g` at tier 1 takes, alone, off a still crowd that never calms: 8 grumps on each of rings 20, 50,
+/** Grump points a second gift `g` at `tier` takes over `seconds`, alone, off a still crowd that never calms: 8 grumps on each of rings 20, 50,
  * 80 and 110 px round a Wichtel who stands, on the 480x270 view's ring: every gift reaches some of it. */
-function pointsPerSecond(g: (typeof GIFTS)[number]) {
+function pointsPerSecond(g: (typeof GIFTS)[number], tier = 1, seconds = 30) {
   const n = night(1, 291, { ...perks(), baubles: 1, star: 1, reindeer: 1 }, 4);
   n.horde.alive.fill(0); // the night's first Humbugs: out of the crowd
-  n.tiers[g] = 1;
+  n.tiers[g] = tier;
   n.safe = Infinity;
   n.spawnIn = Infinity;
   n.joy = -Infinity;
@@ -187,7 +206,7 @@ function pointsPerSecond(g: (typeof GIFTS)[number]) {
   const crowd = at.map(([cx, cy]) => n.horde.spawnAt(cx, cy));
   const FULL = 60_000;
   let points = 0;
-  for (let t = 0; t < 32; t += STEP) {
+  for (let t = 0; t < 2 + seconds; t += STEP) {
     crowd.forEach((i, k) => {
       if (t >= 2) points += FULL - n.horde.grump[i]; // after a warm-up, so the first throw's wait counts once
       [n.horde.x[i], n.horde.y[i]] = at[k];
@@ -196,12 +215,12 @@ function pointsPerSecond(g: (typeof GIFTS)[number]) {
     n.cookies.wait = Infinity;
     stepNight(n, 0, 0, STEP);
   }
-  return points / 30;
+  return points / seconds;
 }
 
 test("each new gift's tier 1 calms within 25 % of the other gifts' median grump points a second on a still crowd", () => {
   const old = (["aura", "cane", "hug", "bells", "icicle", "toy"] as const)
-    .map(pointsPerSecond)
+    .map((g) => pointsPerSecond(g))
     .sort((a, b) => a - b);
   const median = (old[2] + old[3]) / 2;
   for (const g of ["baubles", "star", "reindeer"] as const) {
@@ -209,4 +228,10 @@ test("each new gift's tier 1 calms within 25 % of the other gifts' median grump 
     expect(pps, g).toBeGreaterThanOrEqual(median * 0.75);
     expect(pps, g).toBeLessThanOrEqual(median * 1.25);
   }
+});
+
+test("each Reindeer tier calms at least 10 % more grump points a second than the tier before, over 120 s on the still crowd", () => {
+  const reindeer = [1, 2, 3, 4, 5].map((tier) => pointsPerSecond("reindeer", tier, 120));
+  for (let k = 1; k < 5; k++)
+    expect(reindeer[k], `tier ${k + 1}`).toBeGreaterThanOrEqual(reindeer[k - 1] * 1.1);
 });
