@@ -1,9 +1,10 @@
-// The balance sim's skilled player, test code only: it sees grumps coming, delivers, collects crumbs and fights the General.
+// The balance sim's skilled player, test code only: it sees grumps coming, walks round song rings, delivers, collects crumbs and fights the General.
 import { CHARGE, type General } from "./general";
 import type { Lobs } from "./lobs";
 import { NOTE_SIZE } from "./choirmaster";
 import type { Upgrade } from "./gifts";
-import { MAX, NUTCRACKER, SPEED } from "./horde";
+import { CAROLER, MAX, NUTCRACKER, SPEED, STOP } from "./horde";
+import { pace } from "./carolers";
 import { BODY } from "./bump";
 import { pick, stepNight, type Night } from "./night";
 import { SLIDE, SPEED as WALK } from "./walk";
@@ -54,9 +55,9 @@ function decide(n: Night): [number, number] {
   let way: [number, number] = [0, 0];
   for (const [ux, uy] of WAYS) {
     const towards = (ux * dx + uy * dy) / far;
-    const pace = Math.min(WALK / n.speed, towards > 0.9 ? far / (n.speed * EASE) : 1); // boots or not, he steps no faster than he can steer
-    const mx = ux * pace;
-    const my = uy * pace;
+    const stride = Math.min(WALK / n.speed, towards > 0.9 ? far / (n.speed * EASE) : 1); // boots or not, he steps no faster than he can steer
+    const mx = ux * stride;
+    const my = uy * stride;
     const [ex, ey] = ahead(n, mx, my, EASE);
     const left = Math.hypot(dx - ex, dy - ey);
     const score = far - left - danger(n, mx, my);
@@ -87,11 +88,13 @@ function goal({ wichtel: w, horde, general: g, chimney: c, dropped }: Night): [n
   return at;
 }
 
-/** How close walking by (mx, my) brings him to the grumps he sees and the notes flying at him, nearer in time weighing more. */
+/** How close walking by (mx, my) brings him to the grumps he sees and the notes flying at him, nearer in time weighing more,
+ * plus the px a step ending in a song ring costs: it takes 1 / SLOW as long. */
 function danger(n: Night, mx: number, my: number) {
   const { wichtel: w, horde, general: g } = n;
   const charging = g.threatens();
-  let sum = 0;
+  const [sx, sy] = ahead(n, mx, my, EASE);
+  let sum = Math.hypot(sx, sy) * (1 / pace({ x: w.x + sx, y: w.y + sy }, horde) - 1);
   for (let i = 0; i < MAX; i++) {
     if (!horde.grumpy(i) || Math.hypot(w.x - horde.x[i], w.y - horde.y[i]) > SIGHT) continue;
     if (i === g.slot && !charging) continue; // harmless to touch
@@ -143,7 +146,7 @@ function notes(n: Night, g: General, mx: number, my: number) {
 }
 
 /** px from (px, py) to where grump i will be in t s; for the General, to the line he charges along. */
-function gapTo(
+export function gapTo(
   { wichtel: w, horde, general: g, place }: Night,
   i: number,
   px: number,
@@ -162,8 +165,9 @@ function gapTo(
   const soldier = horde.kind[i] === NUTCRACKER;
   const still = soldier && horde.turning(i) ? 0 : 1; // a wind-up soldier stands while its key turns
   const d = Math.hypot(w.x - x, w.y - y) || 1;
-  const vx = (soldier ? horde.vx[i] * still : ((w.x - x) / d) * SPEED) + place.belt(x, y); // a belt carries it on
-  const vy = soldier ? horde.vy[i] * still : ((w.y - y) / d) * SPEED;
+  const walks = horde.kind[i] === CAROLER && d <= STOP ? 0 : SPEED / d; // a caroler at its stop sings where it stands
+  const vx = (soldier ? horde.vx[i] * still : (w.x - x) * walks) + place.belt(x, y); // a belt carries it on
+  const vy = soldier ? horde.vy[i] * still : (w.y - y) * walks;
   return Math.hypot(px - x - vx * t, py - y - vy * t);
 }
 

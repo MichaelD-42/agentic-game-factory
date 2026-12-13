@@ -122,3 +122,11 @@ Vitest already tests the Christmas star, Reindeer, Lantern and Lucky sock rules,
 ## 2026-12-13: The Reindeer's tiers are judged by a per-tier step, not the other gifts' tier-5 median
 
 The still crowd never calms, so it rewards points per hit, and a flat 36 a gallop reaches at most 43.2 grump points a second at tier 5 against the median bar's 117.5 at any wait that keeps one reindeer at a time. Tiers 2 to 5 are judged instead by a 10 % rise per tier over 120 s, with the night-1 sleep tests holding the balance. The person chose it on 2026-12-13. Lost: a bar tying the Reindeer's tier 5 to the other gifts' strength.
+
+## 2026-12-13: Night 2 is retuned to three singing groups and a 170-point Choirmaster
+
+Once the balance bot walked round song rings and let a singing caroler stand, it slept on 9 of 80 nights against the 16 to 40 bar. 180 points with two groups reached 15; three groups at 170 reach 20 of 80, a median 34.9 s fight, gifts first 4 of 20, bells 2 of 20, the bells unchanged. Night 5's castle groups share the cap, where the skilled bot sleeps on 35 of 80 nights (bar 16 to 40). Lost: the two-group cap.
+
+## 2026-12-12: The Humbug King has 420 grump points
+
+At 400 points, under the two-group caroler cap and the old balance bot, his fight lasted 50.4 s with phase 3 at 10.3 s, too near the 10 s phase bar in `balance.test.ts`. At 420, measured the same day, his fight median was 55.6 s, phases 15.1, 14.4 and 11.8 s. Lost: the shorter 400-point fight of 50.4 s.

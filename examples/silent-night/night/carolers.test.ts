@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { CAROLER, GRUMP, Horde, SPEED, STOP } from "./horde";
-import { choir } from "./carolers";
+import { CHOIRS, GROUP, choir } from "./carolers";
 import { night, stepNight } from "./night";
 import { SPEED as WALK, wichtel } from "./walk";
 import { random } from "./random";
@@ -32,18 +32,18 @@ test("carolers come in groups of three, close together on the ring, as tough as 
   }
 });
 
-test("two groups sing at once at most: a third comes only once a whole group's worth is calmed", () => {
+test(`${CHOIRS} groups sing at once at most: one more comes only once a whole group's worth is calmed`, () => {
   const horde = new Horde();
   const w = wichtel(0, 0);
-  for (let k = 0; k < 3; k++) choir(horde, w, 300, random(k));
-  expect(horde.count).toBe(6);
+  for (let k = 0; k <= CHOIRS; k++) choir(horde, w, 300, random(k));
+  expect(horde.count).toBe(CHOIRS * GROUP);
   horde.hit(0, 99);
   choir(horde, w, 300, random(9));
-  expect(horde.count).toBe(6); // 5 singing: a third group would make 8
+  expect(horde.count).toBe(CHOIRS * GROUP); // one short of full groups singing: one more group would break the cap
   horde.hit(1, 99);
   horde.hit(2, 99);
   choir(horde, w, 300, random(10));
-  expect(horde.count).toBe(9);
+  expect(horde.count).toBe((CHOIRS + 1) * GROUP);
 });
 
 test("inside a singer's 40 px song ring the Wichtel walks at 60 % speed, outside at full", () => {
