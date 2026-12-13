@@ -110,3 +110,7 @@ Snowball fight, Toy parade and Reindeer herd at full points per snowball, toy or
 ## 2026-12-13: The example's win is checked each physics step
 
 `run.arrive()` ran once per drawn frame while the wizard moves in physics steps, and Phaser runs every step a long frame owes, so under load he could pass the finish line by several steps before braking (suspected cause of the autopilot's `gap > 60` flake). Checked on each step, the win fires on the step he crosses, however long the frame. The person chose it on 2026-12-13. Lost: nothing a player sees; a larger `FINISH` or a looser test would only have hidden it.
+
+## 2026-12-13: A Reindeer tier gallops more often, at a flat 36 points
+
+At 36 points a tier, tier 1 already calmed the toughest Humbug, so tiers 2 to 5 only mattered on nutcrackers and bosses. Each tier now shortens the wait between gallops, from 6 s at tier 1, and every gallop takes a flat 36, so tier 1 stays as tuned and a player sees each upgrade as a reindeer more often. The person chose it on 2026-12-13. Lost: a tier-5 Reindeer about half as strong on a single boss as before.
