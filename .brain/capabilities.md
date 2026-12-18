@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-18: Silent Night's intro draws the Humbug King as the same 48x64 sprite as night 5 and the ending, striding in and off on two globe-less frames, the snow globe floating just above his right glove; the intro's gold crown is gone.
 - 2026-12-13: Silent Night's Reindeer gallops more often each tier at a flat 36 grump points a gallop: every 6 s at tier 1, in even steps down to 2.8 s at tier 5, each tier calming at least 10 % more than the one before over 120 s on the still crowd.
 - 2026-12-13: Silent Night's hut has two shelves, Perks and Workshop (Up and Down or a tap on a name switch them). The Workshop sells six skills once each: Baubles, Christmas star and Reindeer as gifts at 120 crumbs, Warm scarf (+8 % walk speed a tier), Lantern (+10 % gift reach a tier) and Lucky sock (a 10 % chance a tier of a second crumb) as passives at 90. A skill joins a night's level-up pool only once bought.
 - 2026-12-12: Silent Night's night 5, the ice castle, is playable from the map once four nights are won: flagstones with ice patches and ice pillars, every earlier grump kind plus Ice Humbugs that slide on ice and Guard squads that turn on the Wichtel, and the Humbug King's three-phase fight (charge, then big snowballs, then a fan of notes, a 2 s shout between phases); his first win plays the ending, a replay shows the win card, and every map sign is then open.

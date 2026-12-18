@@ -1,0 +1,38 @@
+import { expect, test, type Page } from "@playwright/test";
+import "../../tests/game";
+import { shot } from "./steps";
+import type { IntroScene } from "./night/intro";
+
+const caption = (page: Page) =>
+  page.evaluate(() => (window.game.scene.getScene("intro") as IntroScene).caption.text);
+
+/** The King's texture key and every stage actor's. */
+const cast = (page: Page) =>
+  page.evaluate(() => {
+    const scene = window.game.scene.getScene("intro") as IntroScene;
+    const stage = scene.children.list.find((o) => "list" in o) as Phaser.GameObjects.Container;
+    const keys = (stage.list as Phaser.GameObjects.Image[]).map((o) => o.texture.key);
+    return { king: scene.king.texture.key, keys };
+  });
+
+test("the intro's Humbug King is the kings.ts sprite in beats 2 to 4, with no crown", async ({
+  page,
+}, info) => {
+  await page.goto("/examples/silent-night/");
+  await page.waitForFunction(() => window.game?.scene.isActive("menu"));
+  await page.waitForTimeout(400); // the menu ignores keys for a moment
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => window.game.scene.isActive("intro"));
+  await page.waitForTimeout(400); // and so does the story
+  const captions = ["Then the Humbug King came", "He trapped Santa's joy", "...and Santa's elves"];
+  for (const [k, line] of captions.entries()) {
+    if (!(await caption(page)).startsWith(line)) await page.keyboard.press("Space");
+    await expect.poll(() => caption(page)).toContain(line);
+    await page.waitForTimeout([900, 2200, 2000][k]); // mid-stride in beats 2 and 4, the star in the glass in beat 3
+    const { king, keys } = await cast(page);
+    expect(king).toMatch(/^king/);
+    expect(keys).not.toContain("humbug-0-0-0");
+    expect(keys).not.toContain("crown");
+    await shot(page, info, `intro-${k + 2}`);
+  }
+});
