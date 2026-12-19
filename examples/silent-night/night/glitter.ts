@@ -44,8 +44,8 @@ const WHIRL = 3.6; // s a whirling cane takes out to the cane's reach and back
  * the Candy whirl's two fly out and back without a pause while they turn round him. */
 export class Cane {
   out = -1; // s into its flight, or into the whirl; -1 while it is home
-  readonly x = new Float32Array(CANES); // each cane's spot; the first is the plain cane's
-  readonly y = new Float32Array(CANES);
+  readonly x = new Float64Array(CANES); // each cane's spot; the first is the plain cane's
+  readonly y = new Float64Array(CANES);
   private dx = 1;
   private dy = 0;
   private wait = CANE_FIRST;

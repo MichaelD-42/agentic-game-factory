@@ -16,10 +16,10 @@ const MARCH = 14; // grump points a tier each toy of a Toy parade takes: at 20, 
 /** Tähti's wind-up toy: a toy soldier leaves the Wichtel, walks to the nearest grump and pops on it; the Toy parade sends
  * three at once, each for its own grump, nearest first. */
 export class Toy {
-  readonly out = new Float32Array(PARADE).fill(-1); // s each has walked; -1 while it does not walk
-  readonly x = new Float32Array(PARADE);
-  readonly y = new Float32Array(PARADE);
-  readonly since = new Float32Array(PARADE).fill(Infinity); // s since each one's last pop, for its burst
+  readonly out = new Float64Array(PARADE).fill(-1); // s each has walked; -1 while it does not walk
+  readonly x = new Float64Array(PARADE);
+  readonly y = new Float64Array(PARADE);
+  readonly since = new Float64Array(PARADE).fill(Infinity); // s since each one's last pop, for its burst
   private readonly target = new Int16Array(PARADE).fill(-1); // the grump each walks to
   private readonly at = { x: 0, y: 0 }; // a toy's spot, made once so a retarget allocates nothing
   private wait = FIRST;

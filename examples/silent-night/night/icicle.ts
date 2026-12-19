@@ -17,11 +17,11 @@ const FAN = 0.17; // rad between a Blizzard's icicles
 /** Lumi's icicle: leaves the Wichtel the way he walks, bent at the nearest grump ahead, through every grump on its line; the
  * Blizzard sends a fan of three. */
 export class Icicle {
-  readonly out = new Float32Array(VOLLEY).fill(-1); // s into each one's flight; -1 while it is not flying
-  readonly x = new Float32Array(VOLLEY);
-  readonly y = new Float32Array(VOLLEY);
-  readonly dx = new Float32Array(VOLLEY).fill(1); // the way each flies
-  readonly dy = new Float32Array(VOLLEY);
+  readonly out = new Float64Array(VOLLEY).fill(-1); // s into each one's flight; -1 while it is not flying
+  readonly x = new Float64Array(VOLLEY);
+  readonly y = new Float64Array(VOLLEY);
+  readonly dx = new Float64Array(VOLLEY).fill(1); // the way each flies
+  readonly dy = new Float64Array(VOLLEY);
   private wait = FIRST;
   private readonly hit = new Uint8Array(MAX * VOLLEY); // grumps each flight already passed
 

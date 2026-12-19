@@ -17,11 +17,11 @@ const FIGHT = 4; // grump points a tier each of its snowballs takes: at 6, three
 /** Aino's snowball hug: lobbed at the nearest grump, it bursts on him and takes grump points off every grump nearby; the
  * Snowball fight lobs three, each at its own grump, nearest first. */
 export class Hug {
-  readonly out = new Float32Array(LOB).fill(-1); // s into each one's flight; -1 while it does not fly
+  readonly out = new Float64Array(LOB).fill(-1); // s into each one's flight; -1 while it does not fly. 64 bit, as every gift's flight: 32 bit rounding moved hits and replayed the seeded nights differently
   fromX = 0; // where they were thrown from
   fromY = 0;
-  readonly x = new Float32Array(LOB); // where each lands: on its grump, followed while it flies
-  readonly y = new Float32Array(LOB);
+  readonly x = new Float64Array(LOB); // where each lands: on its grump, followed while it flies
+  readonly y = new Float64Array(LOB);
   private readonly target = new Int16Array(LOB).fill(-1); // each one's grump while it is followed; -1 once calmed or left
   since = Infinity; // s since the last burst, for drawing it
   private wait = FIRST;
