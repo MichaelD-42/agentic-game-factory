@@ -20,7 +20,7 @@ Night 4's boss (`night/colonel.ts`), a `General` subclass: a big wind-up nutcrac
 
 ## Evolution
 
-A one-tier level-up card that changes a tier-5 gift once its paired lever or passive is at tier 5 too, for example Blizzard from Icicle 5 and Quick hands 5. Every offer holds it until it is taken, and it keeps the gift's slot.
+A one-tier level-up card that changes a tier-5 gift once its paired lever or passive is taken too, at any tier, for example Blizzard from Icicle 5 and Quick hands. Every offer holds it until it is taken, and it keeps the gift's slot.
 
 ## Frost
 

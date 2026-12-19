@@ -130,3 +130,11 @@ The first two minutes held about one grump on screen, so the person asked for pa
 ## 2026-12-19: The Humbug King has 520 grump points
 
 Replaces: The Humbug King has 420 grump points. The busy opening brings more cards, which shorten his fight; at 520 it lasts a median 53.6 s, phases 13.1, 12.0 and 12.3 s, clear of the 45 s and 10 s bars in `balance.test.ts`. Lost: 420 to 500, where some settings left a phase near or under 10 s.
+
+## 2026-12-19: A gift evolves with its partner taken at any tier
+
+The spec asked for both at tier 5: 10 cards of the 13 to 17 a night deals. A simulated skilled player chasing one pair evolved on 0 of 108 nights with the Workshop bought and on 16 of 108 night-5 nights with every perk; at any tier, 6 cards, on 15 and 43. The person chose it. Lost: a pair built up in full; a partner at tier 3, which reached 4 and 37.
+
+## 2026-12-19: The Reindeer herd's first reindeer keeps the full 36 points, the two beside it take 11
+
+At an equal 14 each a lone boss lost 14 a gallop instead of the plain Reindeer's 36, so evolving weakened boss fights. This way the herd calms about 2.3x the Reindeer on a crowd, inside the 1.5x to 2.5x bar. The person chose it. Lost: three equal reindeer.

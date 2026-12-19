@@ -33,7 +33,7 @@ function expectLegal(n: Night, offer: Upgrade[]) {
   expect(offer.length).toBeGreaterThan(0);
   expect(offer.length).toBeLessThanOrEqual(n.cards);
   expect(new Set(offer).size).toBe(offer.length);
-  const ready = PAIRS.filter(([e, g, p]) => n.tiers[e] === 0 && n.tiers[g] === TOP && n.tiers[p] === TOP).map(
+  const ready = PAIRS.filter(([e, g, p]) => n.tiers[e] === 0 && n.tiers[g] === TOP && n.tiers[p] > 0).map(
     ([e]) => e,
   );
   const legal = n.pool.filter(

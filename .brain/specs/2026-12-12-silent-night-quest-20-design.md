@@ -34,9 +34,9 @@ person settled every point below on 2026-12-12.
 
 ## Evolutions (item 006)
 
-- A gift at tier 5 evolves when its paired lever or passive is at tier 5 too. From then on every
-  offer holds its evolution card, which shows the pair ("Icicle 5 + Quick hands 5"). Taken, the
-  evolution replaces the gift in its slot.
+- A gift at tier 5 evolves when its paired lever or passive is taken too, at any tier (settled
+  2026-12-19; it was tier 5). From then on every offer holds its evolution card, which shows the
+  pair ("Icicle 5 + Quick hands"). Taken, the evolution replaces the gift in its slot.
 - The nine pairs; More cookies makes more of a thing, Quick hands faster, Big cookies stronger:
   - Snowball hug + More cookies: Snowball fight, three snowballs a lob.
   - Wind-up toy + More cookies: Toy parade, three toys at once.
@@ -51,9 +51,9 @@ person settled every point below on 2026-12-12.
   crowd, with the skilled bot's sleep rate inside night 1's 20 % to 50 % bar.
   Settled 2026-12-13 after the first build measured four outside it: each snowball of Snowball
   fight and each toy of Toy parade calms 50 % to 80 % of its gift's points; each reindeer of the
-  herd calms 30 % to 60 % of the Reindeer's; the garland's pops calm harder as well as dropping a
+  herd's two side reindeer calms 30 % to 60 % of the Reindeer's, the first all of it (2026-12-19); the garland's pops calm harder as well as dropping a
   crumb, their strength tuned to the same bar.
-- Done when: a test raises the icicle and Quick hands to tier 5, reads the Blizzard card in the
+- Done when: a test raises the icicle to tier 5 with Quick hands taken, reads the Blizzard card in the
   next offer, takes it and reads three icicles a throw; Vitest reads the pairing rule for all
   nine.
 

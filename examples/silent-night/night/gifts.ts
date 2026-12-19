@@ -42,8 +42,8 @@ export const GIFTS = [
   "star",
   "reindeer",
 ] as const; // upgrades that add a gift; the rest deepen cookies or are passives
-/** Each evolution's gift and the lever or passive it pairs with: both at the top tier, every offer holds it; taken, it
- * takes the gift's slot. */
+/** Each evolution's gift and the lever or passive it pairs with: with the gift at the top tier and its partner taken at any,
+ * every offer holds it; taken, it takes the gift's slot. */
 export const EVOLUTIONS = {
   fight: ["hug", "count"],
   parade: ["toy", "count"],
@@ -130,7 +130,10 @@ export function isEvolution(u: Upgrade): u is Evolution {
 
 function legal(n: Leveling, u: Upgrade) {
   if (u === "cocoa") return false;
-  if (isEvolution(u)) return n.tiers[u] === 0 && EVOLUTIONS[u].every((half) => n.tiers[half] >= TOP);
+  if (isEvolution(u)) {
+    const [gift, partner] = EVOLUTIONS[u];
+    return n.tiers[u] === 0 && n.tiers[gift] >= TOP && n.tiers[partner] > 0;
+  }
   if (n.tiers[u] >= TOP) return false;
   return !isGift(u) || n.tiers[u] > 0 || owned(n) < SLOTS;
 }

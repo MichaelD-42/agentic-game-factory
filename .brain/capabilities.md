@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-19: Silent Night: nine gift evolutions; a gift at tier 5 with its partner upgrade taken offers its evolution at every level-up (Icicle and Quick hands become Blizzard, three icicles a throw), 1.5x to 2.5x as strong, in the gift's own slot.
 - 2026-12-19: Silent Night's nights start busy: over twice as many Humbugs from the first second and each night's own march from 1:00, with tougher grumps from 2:00 on. The hut's prices are 3.5x what they were, so buying everything takes about 21 good nights; kept crumbs and bought perks stay.
 - 2026-12-19: Silent Night's player can turn on Frost for any open night on the night map, with F or a tap on its snowflake: grumps have 1.3x grump points, Humbugs come 1.2x as often, soldiers' rows are 1.2x as long, and the hut keeps 1.5x the crumbs. A win on Frost leaves a frost star on the night's sign.
 - 2026-12-19: Silent Night's player can banish a level-up card, 2 a night and 3 with the hut's Banish perk: B for the chosen card, or a tap on the button and then on a card. Its upgrade stays out of that night's pool and a fresh card takes its place; a card that cannot be banished shakes.

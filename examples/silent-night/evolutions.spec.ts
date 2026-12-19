@@ -3,7 +3,7 @@ import "../../tests/game";
 import { go, hutWith, shot } from "./steps";
 import type { NightScene } from "./night/scene";
 
-test("with the icicle and Quick hands at tier 5 the next offer holds Blizzard, which throws three icicles a throw", async ({
+test("with the icicle at tier 5 and Quick hands taken the next offer holds Blizzard, which throws three icicles a throw", async ({
   page,
 }, info) => {
   await hutWith(page, '{"crumbs":0,"nights":3}'); // Lumi freed: the icicle is in the pool
@@ -14,7 +14,7 @@ test("with the icicle and Quick hands at tier 5 the next offer holds Blizzard, w
     night.spawnIn = 1e9;
     night.horde.alive.fill(0);
     night.tiers.icicle = 5;
-    night.tiers.quick = 5;
+    night.tiers.quick = 1;
     night.joy = 1e9; // a full bar: the next offer
   });
   await page.waitForFunction(() => window.game.scene.isActive("cards"));
@@ -29,7 +29,7 @@ test("with the icicle and Quick hands at tier 5 the next offer holds Blizzard, w
       .map((o) => o.text)
       .filter(Boolean),
   );
-  expect(texts).toEqual(expect.arrayContaining(["Blizzard", "Evolution", "Icicle 5 + Quick hands 5"]));
+  expect(texts).toEqual(expect.arrayContaining(["Blizzard", "Evolution", "Icicle 5 + Quick hands"]));
   await shot(page, info, "card-blizzard");
   await page.waitForTimeout(400); // the cards ignore input for a moment
   for (let i = 0; i < offer.indexOf("blizzard"); i++) await page.keyboard.press("ArrowRight");

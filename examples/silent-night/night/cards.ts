@@ -45,11 +45,11 @@ const PLAIN: Record<Exclude<Upgrade, Evolution>, Card> = {
   cocoa: ["mug", 3, "Hot cocoa", "+1 mug"],
 };
 
-/** An evolution's card: its gift's icon, and the pair at the top tier as its effect ("Icicle 5 + Quick hands 5"). */
+/** An evolution's card: its gift's icon, and the pair it takes as its effect ("Icicle 5 + Quick hands"). */
 function evolved(e: Evolution, name: string): Card {
   const [gift, half] = EVOLUTIONS[e];
   const [icon, scale, giftName] = PLAIN[gift];
-  return [icon, scale, name, `${giftName} ${TOP} + ${PLAIN[half][2]} ${TOP}`];
+  return [icon, scale, name, `${giftName} ${TOP} + ${PLAIN[half][2]}`];
 }
 
 const CARDS: Record<Upgrade, Card> = {

@@ -231,18 +231,20 @@ test("each new gift's tier 1 calms within 25 % of the other gifts' median grump 
   }
 });
 
-test("each evolution calms 1.5x to 2.5x its tier-5 gift's grump points a second on a still crowd, its pair at 5 both times", () => {
-  const ratios = (Object.keys(EVOLUTIONS) as Evolution[]).map((e) => {
-    const [g, half] = EVOLUTIONS[e];
-    const plain = pointsPerSecond(g, TOP, 120, { [half]: TOP });
-    return [e, pointsPerSecond(g, TOP, 120, { [half]: TOP, [e]: 1 }) / plain] as const;
-  });
-  console.log(ratios.map(([e, r]) => `${e} ${r.toFixed(2)}`).join(", "));
-  for (const [e, r] of ratios) {
-    expect(r, e).toBeGreaterThanOrEqual(1.5);
-    expect(r, e).toBeLessThanOrEqual(2.5);
-  }
-});
+test.each([1, TOP])(
+  "each evolution calms 1.5x to 2.5x its tier-5 gift's grump points a second on a still crowd, its partner at %i both times",
+  (partner) => {
+    const ratios = (Object.keys(EVOLUTIONS) as Evolution[]).map((e) => {
+      const [g, half] = EVOLUTIONS[e];
+      const plain = pointsPerSecond(g, TOP, 120, { [half]: partner });
+      return [e, pointsPerSecond(g, TOP, 120, { [half]: partner, [e]: 1 }) / plain] as const;
+    });
+    for (const [e, r] of ratios) {
+      expect(r, e).toBeGreaterThanOrEqual(1.5);
+      expect(r, e).toBeLessThanOrEqual(2.5);
+    }
+  },
+);
 
 test("each Reindeer tier calms at least 10 % more grump points a second than the tier before, over 120 s on the still crowd", () => {
   const reindeer = [1, 2, 3, 4, 5].map((tier) => pointsPerSecond("reindeer", tier, 120));

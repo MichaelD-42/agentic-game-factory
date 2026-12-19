@@ -236,4 +236,4 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       upgrades a real night has (quest 8's roast); then retune the waves, the General and the gifts
       against it. Built on 2026-12-04; a busy first two minutes and a hut 3.5x as dear followed on
       2026-12-19, from the person's play. Done when: the sim's new asserts pass and the person calls a night a challenge.
-- [ ] 20. (bonus) Gift evolutions; Banish and the opt-in Frost difficulty are done.
+- [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

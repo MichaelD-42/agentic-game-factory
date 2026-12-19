@@ -18,7 +18,7 @@ const PAIRS = [
   ["garland", "baubles", "sock"],
 ] as const;
 
-test("an evolution is in every offer once its gift and its pair are both at tier 5, never before, and gone once taken", () => {
+test("an evolution is in every offer once its gift is at tier 5 and its partner taken at any tier, never before, and gone once taken", () => {
   for (const [e, g, p] of PAIRS) {
     const n = night(
       3,
@@ -37,12 +37,13 @@ test("an evolution is in every offer once its gift and its pair are both at tier
       return seen;
     };
     tiers[g] = TOP;
-    tiers[p] = TOP - 1;
-    expect(offers(), `${e} with ${p} at 4`).toBe(0);
+    tiers[p] = 0;
+    expect(offers(), `${e} without ${p}`).toBe(0);
     tiers[g] = TOP - 1;
     tiers[p] = TOP;
     expect(offers(), `${e} with ${g} at 4`).toBe(0);
     tiers[g] = TOP;
+    tiers[p] = 1;
     expect(offers(), e).toBe(20);
     const slots = owned(n);
     levelUp(n);
