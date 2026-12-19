@@ -1,8 +1,7 @@
 import Phaser from "phaser";
-import { Story } from "./story";
+import { IDLE, Story } from "./story";
 import { music } from "./music";
 
-const IDLE = 400; // ms per idle frame: a laugh, a bob
 const GROUND = 34; // px below the stage's centre: where everyone stands
 const KING_X = 60;
 const HAND: [number, number] = [KING_X - 21, GROUND - 16]; // his right glove, where the globe sits
@@ -130,7 +129,7 @@ export class EndingScene extends Story {
   /** Beat 2: Santa grows out of the broken globe, steps down and laughs; the King bobs, smiling. */
   private freed() {
     this.king.setVisible(true).setPosition(KING_X, GROUND).setTexture("king-calm");
-    this.tweens.add({ targets: this.king, y: GROUND - 1, duration: IDLE, yoyo: true, repeat: -1 });
+    this.bob(this.king);
     this.santa.setVisible(true).setPosition(HAND[0], HAND[1]).setScale(0.3).setTexture("santa");
     this.tweens.add({ targets: this.santa, scale: 1, duration: 500, ease: "Back.easeOut" });
     this.tweens.add({

@@ -36,3 +36,27 @@ test("the intro's Humbug King is the kings.ts sprite in beats 2 to 4, with no cr
     await shot(page, info, `intro-${k + 2}`);
   }
 });
+
+test("the intro's Humbug King bobs while he stands, in beats 2 to 4", async ({ page }) => {
+  await page.goto("/examples/silent-night/");
+  await page.waitForFunction(() => window.game?.scene.isActive("menu"));
+  const heights = await page.evaluate(async () => {
+    const seen: Record<string, number[]> = {};
+    window.game.scene.stop("menu").start("intro");
+    const scene = window.game.scene.getScene("intro") as IntroScene;
+    await new Promise<void>((done) => {
+      const look = () => {
+        if (!scene.scene.isActive()) return;
+        const { king, caption } = scene;
+        if (caption.text.startsWith("Calm")) {
+          window.game.events.off("poststep", look);
+          done();
+        } else if (king.visible && king.texture.key === "king") (seen[caption.text] ??= []).push(king.y);
+      };
+      window.game.events.on("poststep", look);
+    });
+    return Object.values(seen).map((ys) => Math.max(...ys) - Math.min(...ys));
+  });
+  expect(heights).toHaveLength(3);
+  for (const height of heights) expect(height).toBeGreaterThan(0.9);
+});

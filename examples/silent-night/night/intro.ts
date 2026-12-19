@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { Story } from "./story";
+import { IDLE, Story } from "./story";
 import { music } from "./music";
 
 const GROUND = 34; // px below the stage's centre: where everyone stands
@@ -13,6 +13,7 @@ const GRUMPS: [number, number, string][] = [
   [140, GROUND + 10, "3-2"],
   [150, GROUND - 14, "5-1"],
 ];
+const LEAVE = 1600; // ms the King stands in beat 4 before he strides off: two bobs
 const BEATS = ["home", "arrive", "trap", "elves", "calm"] as const; // each beat's method, in order
 const CAPTIONS = [
   "Christmas Eve in Lapland. The Wichtel is home.",
@@ -92,7 +93,7 @@ export class IntroScene extends Story {
       duration: 1600,
       ease: "Quad.easeOut",
       onUpdate: this.stepping(this.king, "king-stride-1", "king-stride-2"),
-      onComplete: () => this.king.setTexture("king"),
+      onComplete: () => this.bob(this.king.setTexture("king")),
     });
     this.grumps.forEach((grump, k) => {
       const [x, y, look] = GRUMPS[k];
@@ -121,6 +122,7 @@ export class IntroScene extends Story {
   /** Beat 3: a snow globe pops up over the King and Santa's joy, a star, falls from the sky into it. */
   private trap() {
     this.standoff();
+    this.bob(this.king);
     this.globe.setVisible(true).setPosition(GLOBE_X, GLOBE_Y).setScale(0);
     this.tweens.add({ targets: this.globe, scale: 2, duration: 400, ease: "Back.easeOut" });
     this.joy.setVisible(true).setPosition(-20, -160).setScale(2);
@@ -145,6 +147,7 @@ export class IntroScene extends Story {
   /** Beat 4: an elf appears in the glass beside the joy, and the King carries the globe away. */
   private elves() {
     this.standoff();
+    this.bob(this.king, LEAVE / (2 * IDLE) - 1);
     this.globe.setVisible(true).setPosition(GLOBE_X, GLOBE_Y).setScale(2).setAngle(0);
     this.joy
       .setVisible(true)
@@ -159,7 +162,7 @@ export class IntroScene extends Story {
     this.tweens.add({
       targets: leaving,
       x: "+=260",
-      delay: 1600,
+      delay: LEAVE,
       duration: 1400,
       ease: "Quad.easeIn",
       onUpdate: this.stepping(this.king, "king-stride-1", "king-stride-2"),

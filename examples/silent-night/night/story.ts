@@ -7,6 +7,7 @@ import { MAX_VIEW } from "../view";
 const DEAF = 300; // ms a story ignores input, so a tap that opened it can't skip its first beat unseen
 const BEAT = 3200; // ms each beat plays before the next starts on its own
 const STRIDE = 140; // ms per walk or waddle frame
+export const IDLE = 400; // ms per idle frame: a laugh, a bob
 
 type Actor = Phaser.GameObjects.Image;
 
@@ -90,6 +91,11 @@ export abstract class Story extends Phaser.Scene {
         yoyo: true,
         repeat: -1,
       });
+  }
+
+  /** An actor standing still rises and sinks a pixel, for as long as the beat lasts unless `repeat` says. */
+  protected bob(actor: Actor, repeat = -1) {
+    this.tweens.add({ targets: actor, y: actor.y - 1, duration: IDLE, yoyo: true, repeat });
   }
 
   /** Steps between frames while a tween moves the actor: a walk or a waddle. */
