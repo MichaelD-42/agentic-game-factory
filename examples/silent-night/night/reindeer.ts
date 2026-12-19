@@ -10,7 +10,7 @@ const SPEED = 480; // px/s: across the 480 px view in a second
 const SIZE = 8; // px: half the reindeer's height, its body for hits
 export const ABREAST = 20; // px between the Reindeer herd's lines
 const POINTS = 36; // grump points it takes from each grump in its path, once a gallop
-const SIDE = 11; // grump points each of a herd's two others takes: the herd calms 2.3x the Reindeer, at 36 each 5.3x, past the evolutions' 2.5x bar
+const SIDE = 11; // grump points each of a herd's two others takes from a grump the first one's line misses: the herd calms 2.3x the Reindeer, at 36 each 5.3x, past the evolutions' 2.5x bar
 
 /** Reindeer: every 6 s at tier 1, more often each tier, one gallops across the whole view in a line, calming every grump in its path;
  * the Reindeer herd gallops three abreast. */
@@ -48,16 +48,12 @@ export class Reindeer {
         this.hit[i] = 0; // a slot freed and refilled mid-gallop holds a new grump
         continue;
       }
-      if (this.hit[i] || this.apart(i, horde) >= SIZE * w.far + horde.radius(i)) continue;
+      const near = SIZE * w.far + horde.radius(i);
+      if (this.hit[i] || this.apart(i, horde) >= near) continue;
       this.hit[i] = 1;
-      calmed += calmBy(horde, crumbs, i, this.flank(i, horde) ? SIDE : POINTS);
+      calmed += calmBy(horde, crumbs, i, Math.abs(horde.y[i] - this.y) < near ? POINTS : SIDE);
     }
     return calmed;
-  }
-
-  /** Whether one of the herd's two others, not the first reindeer, is the nearest to grump i. */
-  private flank(i: number, horde: Horde) {
-    return this.side > 0 && Math.abs(horde.y[i] - this.y) > ABREAST / 2;
   }
 
   /** px from grump i to the nearest reindeer of the gallop. */

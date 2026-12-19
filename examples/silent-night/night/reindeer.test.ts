@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { night, stepNight, type Night } from "./night";
 import { TOP } from "./gifts";
+import { GENERAL } from "./horde";
 import { perks } from "../home/perks";
 
 const STEP = 1 / 60;
@@ -13,7 +14,7 @@ function run(n: Night, seconds: number, each: () => void) {
   }
 }
 
-test("Reindeer herd: three gallop abreast; the first calms as hard as the plain Reindeer, the two beside it 11 grump points each", () => {
+test("Reindeer herd: three gallop abreast; the first calms all it touches as hard as the plain Reindeer, the two beside it 11 grump points each of the rest", () => {
   const herd = (on: number) => {
     const n = night(1, 291, { ...perks(), reindeer: 1, scarf: 1 });
     n.horde.alive.fill(0);
@@ -29,14 +30,18 @@ test("Reindeer herd: three gallop abreast; the first calms as hard as the plain 
       [-150, 24], // abreast below
       [150, -24], // abreast above
       [0, 90], // off every line
+      [-100, 12], // off the middle line, within the first one's reach
+      [200, 20], // a wide boss there too
     ];
     const slots = spots.map(([dx, dy]) => n.horde.spawnAt(x + dx, y + dy));
+    n.horde.kind[slots[5]] = GENERAL;
+    n.horde.big = 24; // the Humbug King's
     n.horde.grump.fill(9999);
     run(n, 1.5, () =>
       slots.forEach((i, k) => ([n.horde.x[i], n.horde.y[i]] = [x + spots[k][0], y + spots[k][1]])),
     );
     return slots.map((i) => 9999 - n.horde.grump[i]);
   };
-  expect(herd(0)).toEqual([36, 0, 0, 0]);
-  expect(herd(1)).toEqual([36, 11, 11, 0]);
+  expect(herd(0)).toEqual([36, 0, 0, 0, 36, 36]);
+  expect(herd(1)).toEqual([36, 11, 11, 0, 36, 36]);
 });

@@ -69,7 +69,7 @@ export class Shine {
     this.snow = scene.add
       .particles(0, 0, "flake", {
         emitting: false,
-        maxAliveParticles: 2 * SNOW,
+        maxAliveParticles: LOB * SNOW,
         lifespan: { min: 250, max: 500 },
         speed: { min: 30, max: 100 },
         gravityY: 120,
