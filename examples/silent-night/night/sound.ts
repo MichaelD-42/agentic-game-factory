@@ -79,6 +79,7 @@ const SFX = {
   gift: () => bells([C6, G6], 0.08, 0.04),
   choose: () => tone(880, 0, 0.03, 1, { type: "triangle", volume: 0.02 }),
   take: () => bells([G5, C6], 0.06, 0.03),
+  evolve: () => bells([G5, C6, E6, G6, 0, C6, E6, G6], 0.07, 0.05), // the night's big payoff: the take's rise, run twice
   refuse: () => tone(180, 0, 0.12, 0.7, { type: "square", volume: 0.02 }),
   door: () => tone(90, 0, 0.3, 1.6, { type: "triangle", volume: 0.06 }),
   // the last line of Silent Night (public domain)

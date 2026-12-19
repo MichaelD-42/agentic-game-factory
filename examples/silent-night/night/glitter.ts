@@ -1,4 +1,4 @@
-import { MAX, type Horde } from "./horde";
+import { GENERAL, MAX, type Horde } from "./horde";
 import { calmBy, calmWithin, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
 import type { Tiers } from "./gifts";
@@ -25,6 +25,7 @@ export function auraReach(tier: number) {
  * Northern lights reach farther and pulse faster. */
 export class Aura {
   wait = PULSE;
+  private readonly flashes = new Float32Array(MAX); // each grump's hit flash before a pulse
 
   step(w: Wichtel, horde: Horde, crumbs: Crumbs, t: Tiers, dt: number) {
     if (t.aura === 0) return 0;
@@ -32,7 +33,11 @@ export class Aura {
     if (this.wait > 0) return 0;
     const lights = t.lights > 0;
     this.wait += lights ? LIGHTS_PULSE : PULSE;
-    return calmWithin(horde, crumbs, w, auraReach(t.aura) * w.far * (lights ? LIGHTS : 1), 1 + 2 * t.aura);
+    this.flashes.set(horde.flash);
+    const reach = auraReach(t.aura) * w.far * (lights ? LIGHTS : 1);
+    const calmed = calmWithin(horde, crumbs, w, reach, 1 + 2 * t.aura);
+    for (let i = 0; lights && i < MAX; i++) if (horde.kind[i] !== GENERAL) horde.flash[i] = this.flashes[i]; // their wide pulses turned the whole crowd white
+    return calmed;
   }
 }
 
@@ -44,6 +49,7 @@ const WHIRL = 3.6; // s a whirling cane takes out to the cane's reach and back
  * the Candy whirl's two fly out and back without a pause while they turn round him. */
 export class Cane {
   out = -1; // s into its flight, or into the whirl; -1 while it is home
+  whirling = false; // the Candy whirl runs: from the plain cane's return, so a cane in flight never jumps
   readonly x = new Float64Array(CANES); // each cane's spot; the first is the plain cane's
   readonly y = new Float64Array(CANES);
   private dx = 1;
@@ -53,7 +59,11 @@ export class Cane {
 
   step(w: Wichtel, horde: Horde, crumbs: Crumbs, t: Tiers, dt: number) {
     if (t.cane === 0) return 0;
-    if (t.whirl > 0) return this.whirl(w, horde, crumbs, CANE_POINTS * t.cane, dt);
+    if (t.whirl > 0 && this.out < 0 && !this.whirling) {
+      this.whirling = true;
+      this.hit.fill(0);
+    }
+    if (this.whirling) return this.whirl(w, horde, crumbs, CANE_POINTS * t.cane, dt);
     if (this.out < 0) {
       this.wait -= dt;
       if (this.wait <= 0) this.launch(w, horde);

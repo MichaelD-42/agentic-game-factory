@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { night, stepNight } from "./night";
 import { TOP } from "./gifts";
+import { GENERAL } from "./horde";
 import { auraReach } from "./glitter";
 
 const STEP = 1 / 60;
@@ -60,4 +61,48 @@ test("Candy whirl: canes circle him all the time, calming grumps on every side",
   }
   expect(home).toBe(0);
   for (const i of slots) expect(n.horde.grump[i]).toBeLessThan(9999);
+});
+
+test("Candy whirl taken while the cane flies: it finishes its flight, so no cane jumps, then both leave from him", () => {
+  const n = night(1, FAR);
+  const { cane, wichtel: w } = n;
+  n.tiers.cane = TOP;
+  const step = () => cane.step(w, n.horde, n.dropped, n.tiers, STEP);
+  while (cane.out < 0.6) step(); // at the far end of its flight
+  n.tiers.whirl = 1;
+  let most = 0;
+  let [x, y] = [cane.x[0], cane.y[0]];
+  let started = 0; // px from him the second cane first shows at
+  for (let t = 0; t < 3; t += STEP) {
+    const was = cane.whirling;
+    step();
+    if (cane.whirling && !was) started = Math.hypot(cane.x[1] - w.x, cane.y[1] - w.y);
+    most = Math.max(most, Math.hypot(cane.x[0] - x, cane.y[0] - y));
+    [x, y] = [cane.x[0], cane.y[0]];
+  }
+  expect(cane.whirling).toBe(true);
+  expect(most).toBeLessThan(6); // 100 px out and back in 1.2 s: 4.4 px a step at its fastest
+  expect(started).toBeLessThan(6);
+});
+
+test("Northern lights flash no grump white but a boss, where the plain aura flashes each", () => {
+  const flashes = (lights: number) => {
+    const n = night(1, FAR);
+    n.tiers.aura = TOP;
+    n.tiers.lights = lights;
+    const { x, y } = n.wichtel;
+    const slots = [n.horde.spawnAt(x + 30, y), n.horde.spawnAt(x - 30, y)];
+    n.horde.kind[slots[1]] = GENERAL;
+    n.horde.grump.fill(999);
+    n.aura.step(n.wichtel, n.horde, n.dropped, n.tiers, 1);
+    return slots.map((i) => [n.horde.flash[i] > 0, n.horde.grump[i]]);
+  };
+  expect(flashes(0)).toEqual([
+    [true, 988],
+    [true, 988],
+  ]);
+  expect(flashes(1)).toEqual([
+    [false, 988],
+    [true, 988],
+  ]);
 });

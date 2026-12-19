@@ -181,12 +181,13 @@ export class NightScene extends Phaser.Scene {
     }
   }
 
-  /** A taken card lands on him in a burst and the joy bar flashes; a mug of cocoa shows at once. */
-  joy(icon: string) {
+  /** A taken card lands on him in a burst and the joy bar flashes, an evolution's bigger and with a shake; a mug of cocoa shows at once. */
+  joy(icon: string, evolved: boolean) {
     this.figure.take(icon);
     this.hud.flash();
     this.hud.show(this.night.cocoa);
-    this.juice.burst(this.wichtel.x, this.wichtel.y - AIM_Y, 30);
+    this.juice.burst(this.wichtel.x, this.wichtel.y - AIM_Y, evolved ? 90 : 30);
+    if (evolved) this.juice.shake(0.3, 5);
   }
 
   /** The General's new stance sounds where it asks something of the player. */

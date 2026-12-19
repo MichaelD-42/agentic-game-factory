@@ -1,6 +1,6 @@
 import { MAX, type Horde } from "./horde";
 import { TOP, type Tiers } from "./gifts";
-import { calmBy, nearest, type Crumbs } from "./cookies";
+import { calmBy, calmQuietly, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
 
 const FIRST = 0.5; // s after the pick to the first gallop, so a new gift shows at once
@@ -51,7 +51,10 @@ export class Reindeer {
       const near = SIZE * w.far + horde.radius(i);
       if (this.hit[i] || this.apart(i, horde) >= near) continue;
       this.hit[i] = 1;
-      calmed += calmBy(horde, crumbs, i, Math.abs(horde.y[i] - this.y) < near ? POINTS : SIDE);
+      calmed +=
+        Math.abs(horde.y[i] - this.y) < near
+          ? calmBy(horde, crumbs, i, POINTS)
+          : calmQuietly(horde, crumbs, i, SIDE); // three lines of white hid the crowd
     }
     return calmed;
   }

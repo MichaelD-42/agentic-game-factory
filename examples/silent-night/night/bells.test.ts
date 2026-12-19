@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { MARCH, NUTCRACKER } from "./horde";
+import { GENERAL, MARCH, NUTCRACKER } from "./horde";
 import { night, stepNight } from "./night";
 import { TOP } from "./gifts";
 import { perks } from "../home/perks";
@@ -107,4 +107,26 @@ test("Sleigh bells: the ring reaches 1.5x as far and pushes each grump 24 px", (
   expect(n.horde.grump[out]).toBeLessThan(99);
   expect(n.horde.grump[past]).toBe(99);
   expect(pushed).toBeGreaterThan(24 - 1); // less the step's waddle in
+});
+
+test("Sleigh bells flash no grump white but a boss, where the plain bells flash each", () => {
+  const flashes = (sleigh: number) => {
+    const n = night(1, FAR, perks(), 2);
+    n.tiers.bells = TOP;
+    n.tiers.sleigh = sleigh;
+    const { x, y } = n.wichtel;
+    const slots = [n.horde.spawnAt(x + 40, y), n.horde.spawnAt(x - 40, y)];
+    n.horde.kind[slots[1]] = GENERAL;
+    n.horde.grump.fill(999);
+    n.bells.step(n.wichtel, n.horde, n.dropped, n.tiers, 1);
+    return slots.map((i) => [n.horde.flash[i] > 0, n.horde.grump[i]]);
+  };
+  expect(flashes(0)).toEqual([
+    [true, 979],
+    [true, 979],
+  ]);
+  expect(flashes(1)).toEqual([
+    [false, 979],
+    [true, 979],
+  ]);
 });

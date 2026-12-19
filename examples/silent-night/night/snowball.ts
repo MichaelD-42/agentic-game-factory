@@ -24,6 +24,7 @@ export class Hug {
   readonly y = new Float64Array(LOB);
   private readonly target = new Int16Array(LOB).fill(-1); // each one's grump while it is followed; -1 once calmed or left
   since = Infinity; // s since the last burst, for drawing it
+  landed = 0; // snowballs in that burst: a Snowball fight taken mid-lob changes only the next
   private wait = FIRST;
   private readonly at = { x: 0, y: 0 }; // a landing, made once so a burst allocates nothing
   private readonly flashes = new Float32Array(MAX); // each grump's hit flash before the burst
@@ -47,12 +48,13 @@ export class Hug {
 
   /** Each snowball bursts where it lands; only the grumps they were thrown at flash. */
   private land(w: Wichtel, horde: Horde, crumbs: Crumbs, points: number) {
-    this.since = 0;
+    this.since = this.landed = 0;
     this.flashes.set(horde.flash);
     let calmed = 0;
     for (let k = 0; k < LOB; k++) {
       if (this.out[k] < 0) continue;
       this.out[k] = -1;
+      this.landed++;
       this.at.x = this.x[k];
       this.at.y = this.y[k];
       calmed += calmWithin(horde, crumbs, this.at, BURST * w.far, points);

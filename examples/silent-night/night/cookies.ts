@@ -94,6 +94,14 @@ export function calmBy(horde: Horde, crumbs: Crumbs, i: number, points: number) 
   return 1;
 }
 
+/** As `calmBy`, without the white hit flash on any but a boss: for what hits a whole crowd at once and would hide it. */
+export function calmQuietly(horde: Horde, crumbs: Crumbs, i: number, points: number) {
+  const flash = horde.flash[i];
+  const calmed = calmBy(horde, crumbs, i, points);
+  if (horde.kind[i] !== GENERAL) horde.flash[i] = flash;
+  return calmed;
+}
+
 /** Takes `points` off every grumpy Humbug within `reach` of `at`, edge to edge; returns how many it calmed. */
 export function calmWithin(
   horde: Horde,

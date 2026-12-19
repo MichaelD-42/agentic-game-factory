@@ -51,6 +51,7 @@ const PALETTE: Record<string, string> = {
   D: "#643039",
   z: "#f472b6", // calmed Humbug, glitter pink
   Z: "#c94f92",
+  a: "#86e0b0", // the Northern lights' green
   u: "#d9a066", // cookie, gingerbread
   y: "#fde68a", // crumb, candle yellow, so loot reads on snow
   m: "#c8423b", // mug, the cap's red
@@ -93,32 +94,9 @@ const MUG = [".kkkkk...", "kCCCCCk..", "kmmmmmkkk", "kmwmmmk.k", "kmwmmmkkk", "k
 
 const COOKIE = ["..kkk..", ".kuuuk.", "kuCuuuk", "kuuuCuk", "kuCuuuk", ".kuuuk.", "..kkk.."];
 const CRUMB = [".kkkk..", "kyyyyk.", "kyuyyyk", "kyyyuyk", ".kuuuk.", "..kkk.."]; // a broken-off chunk, unlike the round cookie, snow and glints
-const CANE = [
-  "..kkkk..",
-  ".krwwrk.",
-  "krkkkkwk",
-  "kwk..krk",
-  "kkk..kwk",
-  ".....krk",
-  ".....kwk",
-  ".....krk",
-  ".....kwk",
-  ".....kkk",
-]; // a candy cane, red and white
 const SPARKLE = ["..k..", ".kzk.", "kzwzk", ".kzk.", "..k.."]; // one glint of the glitter aura
 const GLINT = [".z.", "zwz", ".z."]; // its twinkle: a small bright cross
 const STAR = ["..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."]; // one of the stars circling the dizzy General
-const MITTEN = [
-  ".kkkk...",
-  "krrrrk..",
-  "krrrrkkk",
-  "krrrrkrk",
-  "krrrrrrk",
-  "kRRRRRk.",
-  "kwwwwwk.",
-  ".kkkkk..",
-]; // the quick-hands card: his red mitten
-const BOOT = ["..kkkk..", "..kbbk..", "..kbbk..", "..kbbk..", "..kbbkk.", ".kbbbbbk", "kbbbbbbk", ".kkkkkk."]; // the hut's quick boots: his felt boot
 const CARD = [
   "kkkkkkk",
   "kwwwwwk",
@@ -232,7 +210,6 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "print", PRINT);
   draw(scene, "cookie", COOKIE);
   draw(scene, "crumb", CRUMB);
-  draw(scene, "cane", CANE);
   draw(scene, "sparkle", SPARKLE);
   draw(scene, "glint", GLINT);
   draw(
@@ -242,8 +219,6 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   ); // white, so a burst tints it
   draw(scene, "star", STAR);
   draw(scene, "note", NOTE);
-  draw(scene, "mitten", MITTEN);
-  draw(scene, "boot", BOOT);
   draw(scene, "card", CARD);
   draw(
     scene,
@@ -259,6 +234,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);
   ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
+  [7, 12, 16].forEach((radius, k) => ring(scene, `pop-${k}`, radius, false)); // a Toy parade's pop, growing
   ring(scene, "song", SONG, false); // a singing caroler's song ring, where the Wichtel wades
   CHIMES.forEach((key, tier) => ring(scene, key, bellsReach(tier + 1), false)); // the jingle bells' ring, as wide as it reaches at each tier
   draw(scene, "shadow", SHADOW);

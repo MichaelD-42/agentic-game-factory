@@ -82,3 +82,20 @@ test("the snowball hug throws every 2 s at tier 1, its flight included", () => {
   }
   expect(throws[1] - throws[0]).toBeCloseTo(2, 1);
 });
+
+test("Snowball fight taken mid-lob: the one snowball that flew is the one that bursts, the next lob's three all do", () => {
+  const n = night(1, FAR, perks(), 1);
+  n.tiers.hug = TOP;
+  n.horde.grump[n.horde.spawnAt(n.wichtel.x + 60, n.wichtel.y)] = 9999;
+  const step = () => n.hug.step(n.wichtel, n.horde, n.dropped, n.tiers, STEP);
+  const land = () => {
+    do step();
+    while (n.hug.since > 0);
+  };
+  while (n.hug.out[0] < 0) step();
+  n.tiers.fight = 1;
+  land();
+  expect(n.hug.landed).toBe(1);
+  land();
+  expect(n.hug.landed).toBe(3);
+});

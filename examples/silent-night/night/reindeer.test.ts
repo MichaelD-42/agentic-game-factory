@@ -45,3 +45,19 @@ test("Reindeer herd: three gallop abreast; the first calms all it touches as har
   expect(herd(0)).toEqual([36, 0, 0, 0, 36, 36]);
   expect(herd(1)).toEqual([36, 11, 11, 0, 36, 36]);
 });
+
+test("Reindeer herd: only the grumps on the first one's line flash white", () => {
+  const n = night(1, 291, { ...perks(), reindeer: 1, scarf: 1 });
+  n.tiers.reindeer = TOP;
+  n.tiers.herd = 1;
+  const { x, y } = n.wichtel;
+  const slots = [n.horde.spawnAt(x + 60, y), n.horde.spawnAt(x - 150, y + 24)];
+  n.horde.grump.fill(999);
+  const flashed = new Set<number>();
+  for (let t = 0; t < 1.5; t += STEP) {
+    n.reindeer.step(n.wichtel, n.horde, n.dropped, n.tiers, STEP);
+    for (const i of slots) if (n.horde.flash[i] > 0) flashed.add(i);
+  }
+  expect(n.horde.grump[slots[1]]).toBe(999 - 11);
+  expect([...flashed]).toEqual([slots[0]]);
+});

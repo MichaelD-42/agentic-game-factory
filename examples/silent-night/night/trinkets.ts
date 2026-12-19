@@ -69,6 +69,29 @@ const REINDEER = [
 ];
 const STRETCHED = ["kQk.......kQk.....", "kk.........kk....."];
 const TUCKED = ["..kQk...kQk.......", "..kk.....kk......."];
+const CANE = [
+  "..kkkk..",
+  ".krwwrk.",
+  "krkkkkwk",
+  "kwk..krk",
+  "kkk..kwk",
+  ".....krk",
+  ".....kwk",
+  ".....krk",
+  ".....kwk",
+  ".....kkk",
+]; // a candy cane, red and white
+const MITTEN = [
+  ".kkkk...",
+  "krrrrk..",
+  "krrrrkkk",
+  "krrrrkrk",
+  "krrrrrrk",
+  "kRRRRRk.",
+  "kwwwwwk.",
+  ".kkkkk..",
+]; // the quick-hands card: his red mitten
+const BOOT = ["..kkkk..", "..kbbk..", "..kbbk..", "..kbbk..", "..kbbkk.", ".kbbbbbk", "kbbbbbbk", ".kkkkkk."]; // the hut's quick boots: his felt boot
 const BANISH = [
   "kkkkkkk",
   "kwwwwwk",
@@ -82,9 +105,17 @@ const BANISH = [
 ]; // a card crossed out
 const BEAM = [".yy.", "ywwy", "ywwy", ".yy."]; // one glow of the star's beam: light, so no outline
 
+// One strip of the Northern lights' curtain, fading up from its bright hem: light, so no outline.
+const CURTAIN = [".a.", ".a.", "...", ".a.", "aa.", ".aa", "aaa", "aaa", "awa", "awa", ".w."];
+
 export function trinkets(): [string, string[]][] {
   return [
     ["bauble", BAUBLE],
+    ["bauble-green", BAUBLE.map((row) => row.replace(/r/g, "f").replace(/R/g, "F"))], // the Bauble garland's others
+    ["bauble-ice", BAUBLE.map((row) => row.replace(/r/g, "S").replace(/R/g, "l"))],
+    ["cane", CANE],
+    ["mitten", MITTEN],
+    ["boot", BOOT],
     ["xmas-star", XMAS_STAR],
     ["scarf", SCARF],
     ["lantern", LANTERN],
@@ -92,6 +123,8 @@ export function trinkets(): [string, string[]][] {
     ["reindeer", [...REINDEER, ...STRETCHED]],
     ["reindeer-1", [...REINDEER, ...TUCKED]],
     ["beam", BEAM],
+    ["curtain", CURTAIN],
+    ["curtain-pink", CURTAIN.map((row) => row.replace(/a/g, "z"))],
     ["banish", BANISH],
   ];
 }

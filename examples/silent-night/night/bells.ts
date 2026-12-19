@@ -1,5 +1,5 @@
 import { GENERAL, MAX, NUTCRACKER, type Horde } from "./horde";
-import { calmBy, type Crumbs } from "./cookies";
+import { calmBy, calmQuietly, type Crumbs } from "./cookies";
 import { TOP, type Tiers } from "./gifts";
 import type { Wichtel } from "./walk";
 
@@ -32,9 +32,15 @@ export class Bells {
     if (this.wait > 0) return 0;
     this.wait += EVERY;
     this.since = 0;
+    return this.ring(w, horde, crumbs, t);
+  }
+
+  /** One ring: every grump in reach is calmed some and, but for a boss or a nutcracker, pushed back. */
+  private ring(w: Wichtel, horde: Horde, crumbs: Crumbs, t: Tiers) {
     const sleigh = t.sleigh > 0;
     const reach = bellsReach(t.bells) * w.far * (sleigh ? SLEIGH : 1);
     const push = sleigh ? SLEIGH_PUSH : PUSH;
+    const calm = sleigh ? calmQuietly : calmBy; // its wide ring turned the whole crowd white
     let calmed = 0;
     for (let i = 0; i < MAX; i++) {
       if (!horde.grumpy(i)) continue;
@@ -47,7 +53,7 @@ export class Bells {
         horde.x[i] += d > 0 ? (dx / d) * push : push;
         horde.y[i] += d > 0 ? (dy / d) * push : 0;
       }
-      calmed += calmBy(horde, crumbs, i, POINTS * t.bells);
+      calmed += calm(horde, crumbs, i, POINTS * t.bells);
     }
     return calmed;
   }
