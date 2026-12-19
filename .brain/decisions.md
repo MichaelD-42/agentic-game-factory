@@ -130,3 +130,7 @@ Once the balance bot walked round song rings and let a singing caroler stand, it
 ## 2026-12-12: The Humbug King has 420 grump points
 
 At 400 points, under the two-group caroler cap and the old balance bot, his fight lasted 50.4 s with phase 3 at 10.3 s, too near the 10 s phase bar in `balance.test.ts`. At 420, measured the same day, his fight median was 55.6 s, phases 15.1, 14.4 and 11.8 s. Lost: the shorter 400-point fight of 50.4 s.
+
+## 2026-12-19: Silent Night's opening gets busy, and later grumps get tougher to pay for it
+
+The first two minutes held about one grump on screen, so the person asked for pace, not only difficulty. More grumps drop more crumbs and cards, which makes whole nights easier; tougher grumps from 2:00 on win that back. Gift-first nights may then be lost as often as ordinary ones, half at most. Lost: dearer cards, which slow the rewards too; looser sleep bars; stronger gifts.

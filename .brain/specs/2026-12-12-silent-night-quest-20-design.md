@@ -73,6 +73,6 @@ person settled every point below on 2026-12-12.
   points and waves are bigger; every crumb kept counts 1.5x in the hut, not in the joy bar. A
   night won on Frost shows a frost star on its sign.
 - Tunable: grump points +30 % to +60 %, waves +20 % to +50 %, so the skilled bot sleeps on 40 % to
-  70 % of 40 or more seeds a ring on Frost.
+  80 % of 40 or more seeds a ring on Frost (70 % until 2026-12-19; the person's ruling).
 - Done when: a test turns Frost on for night 1 on the map, wins it, and reads the crumbs kept at
   1.5x and the frost star on the sign after a reload; `balance.test.ts` passes Frost's bar.
