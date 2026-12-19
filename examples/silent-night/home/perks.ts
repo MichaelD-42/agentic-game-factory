@@ -1,6 +1,6 @@
 // Hut upgrades bought with kept crumbs. Prices from the balance sim: a delivering night earns a
 // median 94 crumbs, a dodging one 38 (30 seeds, 2026-12-01), so the first buy takes about a night
-// and the whole set about eleven.
+// and the whole set about twelve.
 
 /** Each perk's tier prices, in order. */
 export const PERKS = {
@@ -8,6 +8,7 @@ export const PERKS = {
   magnet: [40, 80, 160], // magnet mittens: a wider crumb pull
   boots: [40, 80, 160], // quick boots: a faster walk
   cards: [250], // a fourth card at each level-up
+  banish: [120], // a third Banish a night
   // the Workshop's unlocks, one price each, gifts dearer than passives: all six take about 7 delivering nights
   baubles: [120],
   star: [120],
@@ -25,6 +26,7 @@ export const SHOP: Record<Perk, [string, string, string]> = {
   magnet: ["crumb", "Magnet", "Pull far"],
   boots: ["boot", "Boots", "Faster"],
   cards: ["card", "4th card", "+1 card"],
+  banish: ["banish", "Banish", "+1 banish"],
   baubles: ["bauble", "Baubles", "New gift"],
   star: ["xmas-star", "Star", "New gift"],
   reindeer: ["reindeer", "Reindeer", "New gift"],
@@ -40,6 +42,7 @@ export function perks(): Perks {
     magnet: 0,
     boots: 0,
     cards: 0,
+    banish: 0,
     baubles: 0,
     star: 0,
     reindeer: 0,

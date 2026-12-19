@@ -222,12 +222,13 @@ test.describe("on a 390x844 phone", () => {
           });
       }, KEYS);
     const perks = await cards();
-    expect(perks.map(({ k }) => k)).toEqual(["cocoa", "magnet", "boots", "cards"]);
+    await shot(page, info, "perks-shelf-390");
+    expect(perks.map(({ k }) => k)).toEqual(["cocoa", "magnet", "boots", "cards", "banish"]);
     await page.keyboard.press("ArrowDown");
     await shot(page, info, "workshop-shelf-390");
     const workshop = await cards();
     expect(workshop.map(({ k }) => k)).toEqual([...WORKSHOP]);
-    for (const { k, whole } of workshop) expect(whole, k).toBe(true);
+    for (const { k, whole } of [...perks, ...workshop]) expect(whole, k).toBe(true);
     for (const a of workshop)
       for (const b of workshop)
         if (a !== b)

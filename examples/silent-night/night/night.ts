@@ -31,6 +31,7 @@ const SETTLE = 0.86; // share of the shove left after each 60 Hz step
 const MITTENS = 12; // px of crumb pull each magnet-mitten tier adds
 const BOOTS = 10; // px/s each quick-boots tier adds: 5 went unfelt (roast, 2026-12-01)
 const CARDS = 3; // cards a level-up offers before the hut's fourth
+const BANISHES = 2; // Banishes a night before the hut's perk
 
 /** One night's state: the simulation Phaser draws. */
 export type Night = {
@@ -67,7 +68,8 @@ export type Night = {
   baubles: Baubles;
   star: Star;
   reindeer: Reindeer;
-  pool: readonly Upgrade[]; // upgrades this night may offer
+  pool: readonly Upgrade[]; // upgrades this night may offer; a Banish takes one out
+  banishes: number; // Banishes left this night
   tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
   level: number;
   joy: number; // crumbs towards the next level-up
@@ -118,6 +120,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     star: new Star(),
     reindeer: new Reindeer(ring),
     pool: offered(perks, nights),
+    banishes: BANISHES + perks.banish,
     tiers: tiers(),
     level: 1,
     joy: 0,

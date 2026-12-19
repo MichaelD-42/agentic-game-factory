@@ -2,6 +2,10 @@
 
 <!-- One `## Term` heading per entry, definition below it. Alphabetical. -->
 
+## Banish
+
+Taking a level-up card's upgrade out of the night's pool and dealing a fresh card in its place (`banish` in `night/gifts.ts`): 2 a night, 3 with the hut's Banish perk.
+
 ## Belt
 
 A conveyor belt on night 4's factory floor (`night/belts.ts`): a strip on the 512 px tile that carries the Wichtel and every grump on it at 40 px/s along its way. A belt is not the delivery ring's ground: a hut never lights with its ring on one.

@@ -4,7 +4,7 @@ import { PERKS, SHOP, WORKSHOP, price, type Perk, type Perks } from "./perks";
 
 export const KEYS = Object.keys(PERKS) as Perk[];
 export const SHELVES: [string, readonly Perk[]][] = [
-  ["Perks", ["cocoa", "magnet", "boots", "cards"]],
+  ["Perks", ["cocoa", "magnet", "boots", "cards", "banish"]],
   ["Workshop", WORKSHOP],
 ];
 const W = 72; // px: a perk card, 9 characters

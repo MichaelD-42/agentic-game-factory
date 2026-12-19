@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { PERKS, WORKSHOP, buy, perks } from "./perks";
 import { parse } from "./stash";
+import { night } from "../night/night";
 
 test("a perk costs its tier's price and raises its tier", () => {
   const stash = { crumbs: 100, perks: perks() };
@@ -45,4 +46,14 @@ test("the Workshop's six unlocks cost 80 to 200 crumbs, gifts dearer than passiv
   const nights = WORKSHOP.reduce((sum, k) => sum + cost(k), 0) / 94; // a delivering night's median crumbs (sim, 2026-12-01)
   expect(nights).toBeGreaterThanOrEqual(4);
   expect(nights).toBeLessThanOrEqual(8);
+});
+
+test("the Banish perk sells once at 120 crumbs and makes a night's Banishes 3", () => {
+  const stash = { crumbs: 120, perks: perks() };
+  expect(night(1, 2000, stash.perks).banishes).toBe(2);
+  expect(buy(stash, "banish")).toBe(true);
+  expect(stash.crumbs).toBe(0);
+  expect(night(1, 2000, stash.perks).banishes).toBe(3);
+  stash.crumbs = 1000;
+  expect(buy(stash, "banish")).toBe(false);
 });

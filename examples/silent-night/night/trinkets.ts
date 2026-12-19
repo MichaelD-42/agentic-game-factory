@@ -1,4 +1,5 @@
-// The Workshop's code sprites: the hut's unlock icons, the level-up cards' and what the gifts leave in the snow.
+// The Workshop's code sprites: the hut's unlock icons, the level-up cards' and what the gifts leave in the snow;
+// and the Banish's icon.
 
 // A red glass bauble with a gold cap, dropped behind the Wichtel; also its card.
 const BAUBLE = ["...k...", "..kyk..", ".kkkkk.", "krwrrrk", "kwrrrrk", "krrrrRk", ".kRRRk.", "..kkk.."];
@@ -68,6 +69,17 @@ const REINDEER = [
 ];
 const STRETCHED = ["kQk.......kQk.....", "kk.........kk....."];
 const TUCKED = ["..kQk...kQk.......", "..kk.....kk......."];
+const BANISH = [
+  "kkkkkkk",
+  "kwwwwwk",
+  "krwwwrk",
+  "kwrwrwk",
+  "kwwrwwk",
+  "kwrwrwk",
+  "krwwwrk",
+  "kwwwwwk",
+  "kkkkkkk",
+]; // a card crossed out
 const BEAM = [".yy.", "ywwy", "ywwy", ".yy."]; // one glow of the star's beam: light, so no outline
 
 export function trinkets(): [string, string[]][] {
@@ -80,5 +92,6 @@ export function trinkets(): [string, string[]][] {
     ["reindeer", [...REINDEER, ...STRETCHED]],
     ["reindeer-1", [...REINDEER, ...TUCKED]],
     ["beam", BEAM],
+    ["banish", BANISH],
   ];
 }

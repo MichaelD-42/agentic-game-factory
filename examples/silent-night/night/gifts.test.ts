@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { GRUMP } from "./horde";
 import { EVERY } from "./cookies";
 import { COCOA, night, pick, stepNight, type Night } from "./night";
-import { SLOTS, TOP, UPGRADES, isGift, joyFor, levelUp, owned, type Upgrade } from "./gifts";
+import { SLOTS, TOP, UPGRADES, banish, isGift, joyFor, levelUp, owned, type Upgrade } from "./gifts";
 import { random } from "./random";
 import { perks } from "../home/perks";
 
@@ -44,6 +44,29 @@ test("every offer is legal, over many nights of random picks", () => {
     expect([...n.offer]).toEqual(["cocoa"]);
     for (const u of UPGRADES) if (u !== "cocoa") expect(n.tiers[u]).toBe(n.pool.includes(u) ? TOP : 0);
   }
+});
+
+test("a Banish deals a fresh card in the chosen one's place and takes its upgrade out of the night's pool", () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const n = night(seed, FAR);
+    levelUp(n);
+    const before = [...n.offer];
+    expect([n.banishes, banish(n, 1), n.banishes]).toEqual([2, true, 1]);
+    expect(new Set(n.offer).size).toBe(3);
+    expect([n.offer[0], n.offer[2]]).toEqual([before[0], before[2]]);
+    for (let level = 0; level < 40; level++, pick(n, 0), levelUp(n)) expect(n.offer).not.toContain(before[1]);
+  }
+});
+
+test("a Banish never takes cocoa, nor goes past the night's last; with nothing fresh left it deals cocoa once", () => {
+  const n = night(1, FAR);
+  n.pool = ["count", "power", "quick", "cocoa"];
+  levelUp(n);
+  expect(banish(n, 0)).toBe(true);
+  expect(n.offer[0]).toBe("cocoa");
+  expect([banish(n, 0), banish(n, 1), n.banishes]).toEqual([false, false, 1]); // cocoa, then nothing fresh
+  n.pool = UPGRADES;
+  expect([banish(n, 1), banish(n, 2), n.banishes]).toEqual([true, false, 0]);
 });
 
 test("a pick raises its tier; cocoa refills one mug, never past full", () => {

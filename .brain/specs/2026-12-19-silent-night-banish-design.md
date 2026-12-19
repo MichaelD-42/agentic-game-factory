@@ -1,6 +1,6 @@
 # Silent Night: Banish: design
 
-Queue item 007. Built on its kept branch; what is left is the resize during a refused card's shake.
+Queue item 007, shipped 2026-12-19.
 
 ## Problem Statement
 
