@@ -1,7 +1,7 @@
 # Silent Night quest 20: more skills, evolutions, Banish and Frost: design
 
-Quest 20 in `examples/silent-night/GAME.md`, plus more skills in the pool, built by the factory
-from queue items 005 (new skills), 006 (evolutions), 007 (Banish) and 008 (Frost), after night 5
+Quest 20 in `examples/silent-night/GAME.md`, plus more skills in the pool, built
+as items 005 (new skills), 006 (evolutions), 007 (Banish) and 008 (Frost), after night 5
 (items 003, 004) and before quest 21's balance pass, which tunes the game as it finally is. The
 person settled every point below on 2026-12-12.
 

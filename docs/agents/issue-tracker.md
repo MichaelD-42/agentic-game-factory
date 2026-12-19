@@ -1,7 +1,7 @@
 # Issue tracker: .brain
 
-Issues, specs and plans for this repo live in `.brain/`, the repo's project knowledge. Load the
-`brain` skill before writing there.
+Issues, specs and plans for this repo live in `.brain/`, the repo's project knowledge. Each file
+states its format at the top: read it before writing there.
 
 ## Conventions
 

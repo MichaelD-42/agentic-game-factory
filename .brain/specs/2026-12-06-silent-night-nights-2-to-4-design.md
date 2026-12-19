@@ -1,6 +1,6 @@
 # Silent Night nights 2 to 4: design
 
-Quests 16, 17 and 18 in `examples/silent-night/GAME.md`, built by the factory from queue items
+Quests 16, 17 and 18 in `examples/silent-night/GAME.md`, built as items
 004 (the night map), 005, 006 and 007 (one night each). Quest 19 (night 5, the Humbug King, the ending) is not in it. The person chose a boss per night (2026-12-06).
 
 ## Shared

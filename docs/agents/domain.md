@@ -1,7 +1,8 @@
 # Domain Docs
 
 How the engineering skills consume this repo's domain documentation. Single-context: one glossary
-and one decision log, both in `.brain/`. Load the `brain` skill before writing there.
+and one decision log, both in `.brain/`. Each file states its format at the top:
+read it before writing there.
 
 ## Before exploring, read these
 
