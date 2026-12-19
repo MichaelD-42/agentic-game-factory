@@ -122,27 +122,26 @@ const LATER: [number, string, Exclude<Upgrade, "cocoa">][] = [
   [3, "Clockwork Colonel", "toy"], // the toy factory, Aino, Eetu and Lumi freed; Tähti's wind-up toy
 ];
 
-describe.each(LATER)("the night after %i won ones, against the %s", (played, boss, gift) => {
-  const later = (seed: number, ring: number) => night(seed, ring, perks(), played, played);
+const later = (played: number, seed: number, ring: number) => night(seed, ring, perks(), played, played);
+
+describe.each(LATER)("the night after %i won ones, against the %s", (played, boss) => {
   describe.each(RINGS)("on ring %i", (ring) => {
     test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
-      expect(play(later(seed, ring), still, END).clock).toBeLessThan(180);
+      expect(play(later(played, seed, ring), still, END).clock).toBeLessThan(180);
     });
     test.each(SEEDS)("dodging, seed %i, is awake at 5:00", (seed) => {
-      expect(play(later(seed, ring), dodge, END).asleep).toBe(false);
+      expect(play(later(played, seed, ring), dodge, END).asleep).toBe(false);
     });
   });
   const nights: Night[] = [];
   const fights: number[] = []; // s from the boss waking to his smile
-  const gifted: Night[] = [];
-  const taken: Night[] = [];
   test.each(RINGS.flatMap((ring) => Array.from({ length: 40 }, (_, i) => [ring, i + 1])))(
     "a skilled player on ring %i, seed %i, plays the night",
     (ring, seed) => {
       const bot = skilled();
       let woke = 0;
       const n = play(
-        later(seed, ring),
+        later(played, seed, ring),
         (m) => {
           if (m.general.slot >= 0) woke ||= m.clock;
           return bot(m);
@@ -151,9 +150,6 @@ describe.each(LATER)("the night after %i won ones, against the %s", (played, bos
       );
       nights.push(n);
       if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
-      if (seed > 10) return;
-      gifted.push(play(later(seed, ring), skilled(), LONG, GIFTS));
-      taken.push(play(night(seed, ring, perks(), played + 1, played), skilled(), LONG, [gift])); // a replay, her freed
     },
   );
   test("a skilled player loses cocoa on most nights and falls asleep on 20 % to 50 %", () => {
@@ -167,6 +163,24 @@ describe.each(LATER)("the night after %i won ones, against the %s", (played, bos
     const median = fights.sort((a, b) => a - b)[Math.floor(fights.length / 2)];
     expect(median).toBeGreaterThanOrEqual(20);
     expect(median).toBeLessThanOrEqual(40);
+  });
+});
+
+describe.each(LATER)("the gifts of the night after %i won ones, against the %s", (played, _boss, gift) => {
+  const gifted: Night[] = [];
+  const taken: Night[] = [];
+  // One night a test: three under one timeout ran past it on a busy machine.
+  describe.each(RINGS)("on ring %i", (ring) => {
+    const seeds = Array.from({ length: 10 }, (_, i) => i + 1);
+    test.each(seeds)("a skilled player who takes new gifts first, seed %i, plays the night", (seed) => {
+      gifted.push(play(later(played, seed, ring), skilled(), LONG, GIFTS));
+    });
+    test.each(seeds)(
+      `a skilled player who takes the ${gift}, seed %i, replays the night, her freed`,
+      (seed) => {
+        taken.push(play(night(seed, ring, perks(), played + 1, played), skilled(), LONG, [gift]));
+      },
+    );
   });
   test("a skilled player who takes new gifts first falls asleep on at most one night in three", () => {
     expect(gifted).toHaveLength(20);
