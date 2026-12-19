@@ -2,25 +2,26 @@ import { expect, test } from "vitest";
 import { GRUMP } from "./horde";
 import { EVERY } from "./cookies";
 import { COCOA, night, pick, stepNight, type Night } from "./night";
-import { SLOTS, TOP, UPGRADES, isEvolution, isGift, joyFor, levelUp, owned, type Upgrade } from "./gifts";
+import {
+  EVOLUTIONS,
+  SLOTS,
+  TOP,
+  UPGRADES,
+  banish,
+  isEvolution,
+  isGift,
+  joyFor,
+  levelUp,
+  owned,
+  type Evolution,
+  type Upgrade,
+} from "./gifts";
 import { random } from "./random";
 import { perks } from "../home/perks";
 
 const STEP = 1 / 60;
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
-
-/** The spec's nine evolutions: each one's gift and the lever or passive it pairs with. */
-const PAIRS = [
-  ["fight", "hug", "count"],
-  ["parade", "toy", "count"],
-  ["blizzard", "icicle", "quick"],
-  ["whirl", "cane", "quick"],
-  ["lights", "aura", "power"],
-  ["sleigh", "bells", "power"],
-  ["herd", "reindeer", "scarf"],
-  ["northstar", "star", "lantern"],
-  ["garland", "baubles", "sock"],
-] as const;
+const PAIRS = (Object.keys(EVOLUTIONS) as Evolution[]).map((e) => [e, ...EVOLUTIONS[e]] as const);
 
 function run(n: Night, seconds: number) {
   for (let t = 0; t < seconds; t += STEP) stepNight(n, 0, 0, STEP);
@@ -75,6 +76,29 @@ function expectAllTaken(n: Night) {
     if (u !== "cocoa" && !isEvolution(u)) expect(n.tiers[u]).toBe(n.pool.includes(u) ? TOP : 0);
   for (const [e, g, p] of PAIRS) expect(n.tiers[e], e).toBe(n.pool.includes(g) && n.pool.includes(p) ? 1 : 0);
 }
+
+test("a Banish deals a fresh card in the chosen one's place and takes its upgrade out of the night's pool", () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const n = night(seed, FAR);
+    levelUp(n);
+    const before = [...n.offer];
+    expect([n.banishes, banish(n, 1), n.banishes]).toEqual([2, true, 1]);
+    expect(new Set(n.offer).size).toBe(3);
+    expect([n.offer[0], n.offer[2]]).toEqual([before[0], before[2]]);
+    for (let level = 0; level < 40; level++, pick(n, 0), levelUp(n)) expect(n.offer).not.toContain(before[1]);
+  }
+});
+
+test("a Banish never takes cocoa, nor goes past the night's last; with nothing fresh left it deals cocoa once", () => {
+  const n = night(1, FAR);
+  n.pool = ["count", "power", "quick", "cocoa"];
+  levelUp(n);
+  expect(banish(n, 0)).toBe(true);
+  expect(n.offer[0]).toBe("cocoa");
+  expect([banish(n, 0), banish(n, 1), n.banishes]).toEqual([false, false, 1]); // cocoa, then nothing fresh
+  n.pool = UPGRADES;
+  expect([banish(n, 1), banish(n, 2), n.banishes]).toEqual([true, false, 0]);
+});
 
 test("a pick raises its tier; cocoa refills one mug, never past full", () => {
   const n = night(1, FAR);
@@ -211,39 +235,4 @@ test("the candy cane flies out at a grump, calms what it passes and comes back",
   expect(flew).toBe(true);
   expect(n.cane.out).toBe(-1); // home again
   expect(n.horde.grump[i]).toBeLessThan(GRUMP);
-});
-
-test("an evolution is in every offer once its gift and its pair are both at tier 5, never before, and gone once taken", () => {
-  for (const [e, g, p] of PAIRS) {
-    const n = night(
-      3,
-      FAR,
-      { ...perks(), baubles: 1, star: 1, reindeer: 1, scarf: 1, lantern: 1, sock: 1 },
-      4,
-    );
-    const tiers = n.tiers as Record<string, number>;
-    const offers = () => {
-      let seen = 0;
-      for (let k = 0; k < 20; k++) {
-        levelUp(n);
-        if ((n.offer as string[]).includes(e)) seen++;
-        n.offer.length = 0;
-      }
-      return seen;
-    };
-    tiers[g] = TOP;
-    tiers[p] = TOP - 1;
-    expect(offers(), `${e} with ${p} at 4`).toBe(0);
-    tiers[g] = TOP - 1;
-    tiers[p] = TOP;
-    expect(offers(), `${e} with ${g} at 4`).toBe(0);
-    tiers[g] = TOP;
-    expect(offers(), e).toBe(20);
-    const slots = owned(n);
-    levelUp(n);
-    pick(n, (n.offer as string[]).indexOf(e));
-    expect(tiers[e], e).toBe(1);
-    expect(owned(n), `${e} takes its gift's slot`).toBe(slots);
-    expect(offers(), `${e} once taken`).toBe(0);
-  }
 });

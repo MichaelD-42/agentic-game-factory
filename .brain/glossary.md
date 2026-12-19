@@ -2,6 +2,10 @@
 
 <!-- One `## Term` heading per entry, definition below it. Alphabetical. -->
 
+## Banish
+
+Taking a level-up card's upgrade out of the night's pool and dealing a fresh card in its place (`banish` in `night/gifts.ts`): 2 a night, 3 with the hut's Banish perk.
+
 ## Belt
 
 A conveyor belt on night 4's factory floor (`night/belts.ts`): a strip on the 512 px tile that carries the Wichtel and every grump on it at 40 px/s along its way. A belt is not the delivery ring's ground: a hut never lights with its ring on one.
@@ -17,6 +21,10 @@ Night 4's boss (`night/colonel.ts`), a `General` subclass: a big wind-up nutcrac
 ## Evolution
 
 A one-tier level-up card that changes a tier-5 gift once its paired lever or passive is at tier 5 too, for example Blizzard from Icicle 5 and Quick hands 5. Every offer holds it until it is taken, and it keeps the gift's slot.
+
+## Frost
+
+A night's opt-in harder mode, turned on with the snowflake under its sign on the night map (`night/frost.ts`): tougher grumps and bigger waves, and the hut counts the night's crumbs 1.5x. A night won on it shows a frost star on its sign. Not the Frost Grump, night 3's boss.
 
 ## Frost Grump
 

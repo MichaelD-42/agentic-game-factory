@@ -1,18 +1,19 @@
 import { MAX, type Horde } from "./horde";
+import { TOP, type Tiers } from "./gifts";
 import { calmBy, nearest, type Crumbs } from "./cookies";
 import type { Wichtel } from "./walk";
-import type { Tiers } from "./gifts";
 
 const FIRST = 0.5; // s after the pick to the first gallop, so a new gift shows at once
-const EVERY = 6; // s between gallops
+export const EVERY = 6; // s between gallops at tier 1
+export const FASTEST = 2.8; // s between gallops at tier 5: at 2.5 he slept 7 of 20 full-Workshop nights, at 3.4 tier 2 rose just 10 %
 const SPEED = 480; // px/s: across the 480 px view in a second
 const SIZE = 8; // px: half the reindeer's height, its body for hits
 export const ABREAST = 20; // px between the Reindeer herd's lines
-const POINTS = 36; // grump points a tier it takes from each grump in its path, once a gallop: at tier 1 the toughest Humbug's 4 + 32
-const HERD = 14; // grump points a tier each reindeer of a herd takes: at 36, the herd calmed 5.33x the Reindeer, past the 1.5x to 2.5x evolution bar (2026-12-13)
+const POINTS = 36; // grump points it takes from each grump in its path, once a gallop
+const SIDE = 11; // grump points each of a herd's two others takes: the herd calms 2.3x the Reindeer, at 36 each 5.3x, past the evolutions' 2.5x bar
 
-/** Reindeer: every 6 s one gallops across the whole view in a line, calming every grump in its path; the Reindeer herd gallops
- * three abreast. */
+/** Reindeer: every 6 s at tier 1, more often each tier, one gallops across the whole view in a line, calming every grump in its path;
+ * the Reindeer herd gallops three abreast. */
 export class Reindeer {
   runs = 0; // gallops this night
   out = -1; // s into its gallop; -1 while none runs
@@ -33,7 +34,7 @@ export class Reindeer {
   step(w: Wichtel, horde: Horde, crumbs: Crumbs, t: Tiers, dt: number) {
     if (t.reindeer === 0) return 0;
     this.wait -= dt;
-    if (this.wait <= 0) this.launch(w, horde, t.herd > 0 ? 1 : 0);
+    if (this.wait <= 0) this.launch(w, horde, t);
     if (this.out < 0) return 0;
     this.out += dt;
     this.x += this.way * SPEED * dt;
@@ -49,9 +50,14 @@ export class Reindeer {
       }
       if (this.hit[i] || this.apart(i, horde) >= SIZE * w.far + horde.radius(i)) continue;
       this.hit[i] = 1;
-      calmed += calmBy(horde, crumbs, i, (this.side > 0 ? HERD : POINTS) * t.reindeer);
+      calmed += calmBy(horde, crumbs, i, this.flank(i, horde) ? SIDE : POINTS);
     }
     return calmed;
+  }
+
+  /** Whether one of the herd's two others, not the first reindeer, is the nearest to grump i. */
+  private flank(i: number, horde: Horde) {
+    return this.side > 0 && Math.abs(horde.y[i] - this.y) > ABREAST / 2;
   }
 
   /** px from grump i to the nearest reindeer of the gallop. */
@@ -62,11 +68,11 @@ export class Reindeer {
   }
 
   /** From one side of the view to the other, along the nearest grump's line, else his own; each the other way to the last; a
-   * herd's two others `side` ABREAST either side of it. */
-  private launch(w: Wichtel, horde: Horde, side: number) {
-    this.side = side;
+   * herd's two others ABREAST either side of it. */
+  private launch(w: Wichtel, horde: Horde, t: Tiers) {
+    this.side = t.herd;
     const i = nearest(w, horde);
-    this.wait += EVERY;
+    this.wait += EVERY - ((EVERY - FASTEST) * (t.reindeer - 1)) / (TOP - 1);
     this.way = -this.way;
     this.y = i < 0 ? w.y : horde.y[i];
     this.x = w.x - this.way * this.ring;

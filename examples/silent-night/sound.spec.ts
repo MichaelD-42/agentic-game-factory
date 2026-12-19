@@ -88,13 +88,13 @@ test("the General's waking, telegraph, charge and calming each play their sound"
 });
 
 test("the hut clicks on a choice, a buy, a refused buy and its door", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":40}'));
+  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":150}'));
   await page.goto("/examples/silent-night/");
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
-  await hears(page, "choose", () => page.keyboard.press("ArrowRight")); // cocoa, 60 crumbs
+  await hears(page, "choose", () => page.keyboard.press("ArrowRight")); // cocoa, 210 crumbs
   await hears(page, "refuse", () => page.keyboard.press("Enter"));
-  await page.keyboard.press("ArrowRight"); // the magnet, 40
+  await page.keyboard.press("ArrowRight"); // the magnet, 140
   await hears(page, "take", () => page.keyboard.press("Enter"));
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");

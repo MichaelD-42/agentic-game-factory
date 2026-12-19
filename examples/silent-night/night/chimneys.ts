@@ -64,3 +64,15 @@ export class Chimney {
     this.held = 0;
   }
 }
+
+/** A hut just lit steps down off any belt under its delivery ring: a belt carried him out of it, and 72 % of such nights were
+ * lost against 30 % (sim, 2026-12-10). */
+export function offBelts(c: Chimney, belt: (x: number, y: number) => number) {
+  while (
+    belt(c.x, c.y - REACH / 2) !== 0 ||
+    belt(c.x, c.y + REACH / 2) !== 0 ||
+    belt(c.x - REACH, c.y) !== 0 ||
+    belt(c.x + REACH, c.y) !== 0
+  )
+    c.y += REACH / 2;
+}

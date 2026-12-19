@@ -15,10 +15,10 @@ export const BELTS = [
 /** px/s along x the belt under the world point (x, y) carries it, signed; 0 off every belt. */
 export function onBelt(x: number, y: number) {
   for (const [bx, by, length, way] of BELTS)
-    if (wrap(x - bx) < length && wrap(y - by) < WIDE) return way * BELT;
+    if (wrap(y - by) < WIDE && wrap(x - bx) < length) return way * BELT; // y first: it rules out most belts
   return 0;
 }
 
 function wrap(d: number) {
-  return ((d % TILE) + TILE) % TILE;
+  return d - TILE * Math.floor(d / TILE); // faster than % in the balance sim
 }

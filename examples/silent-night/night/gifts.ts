@@ -67,6 +67,7 @@ type Leveling = {
   rand: Random;
   cards: number;
   pool: readonly Upgrade[]; // upgrades this night may offer: an elf's gift only once she is freed
+  banishes: number; // Banishes left this night
 };
 
 export function tiers(): Tiers {
@@ -145,4 +146,18 @@ export function levelUp(n: Leveling) {
   while (n.offer.length < n.cards && pool.length > 0)
     n.offer.push(pool.splice(Math.floor(n.rand() * pool.length), 1)[0]);
   if (n.offer.length < n.cards) n.offer.push("cocoa");
+}
+
+/** Banishes card k: its upgrade leaves the night's pool and a fresh legal card, else cocoa, takes its place; returns whether it did.
+ * Never cocoa, never without a Banish left, never with nothing fresh to deal. */
+export function banish(n: Leveling, k: number) {
+  const gone = n.offer[k];
+  if (n.banishes <= 0 || gone === undefined || gone === "cocoa") return false;
+  const fresh = n.pool.filter((u) => u !== gone && legal(n, u) && !n.offer.includes(u));
+  const dealt = fresh.length > 0 ? fresh[Math.floor(n.rand() * fresh.length)] : "cocoa";
+  if (n.offer.includes(dealt)) return false;
+  n.pool = n.pool.filter((u) => u !== gone);
+  n.offer[k] = dealt;
+  n.banishes--;
+  return true;
 }

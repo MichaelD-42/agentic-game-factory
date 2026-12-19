@@ -20,7 +20,7 @@ const ROYALS = ["royal", "royal-side"].map((key) => [
 ]); // the castle's Guards, always wind-up ones
 const ICE = Array.from({ length: STEPS }, (_, step) => looks(`ice-humbug-${step}`));
 const TURN = 0.12; // s per quarter turn of a standing wind-up soldier's key
-const GUARD = 24; // grump points from which a nutcracker is of the black guard: minute three on
+const GUARD = 27; // grump points from which a nutcracker is of the black guard: minute three on
 const STEP = 9; // grump points per step of a Humbug's toughness: a minute or two each
 const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
   Array.from({ length: STEPS }, (_, step) => looks(`humbug-${look}-${step}`)),

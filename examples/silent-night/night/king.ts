@@ -9,7 +9,7 @@ import type { Wichtel } from "./walk";
 export const PACE = 25; // px/s he walks in
 export const SHOUT = 2; // s he stops and shouts between two phases
 export const PHASES = 3; // a third of his grump bar each
-const KING_GRUMP = 420; // grump points // grump points
+const KING_GRUMP = 520; // grump points
 
 /** Night 5's boss, the Humbug King: the General's charge, joined in phase 2 by the Frost Grump's three big snowballs and in
  * phase 3 by the Choirmaster's fan of notes; between phases he stops and shouts. */

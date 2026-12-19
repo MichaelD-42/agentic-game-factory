@@ -1,7 +1,7 @@
 # Silent Night quest 20: more skills, evolutions, Banish and Frost: design
 
-Quest 20 in `examples/silent-night/GAME.md`, plus more skills in the pool, built by the factory
-from queue items 005 (new skills), 006 (evolutions), 007 (Banish) and 008 (Frost), after night 5
+Quest 20 in `examples/silent-night/GAME.md`, plus more skills in the pool, built
+as items 005 (new skills), 006 (evolutions), 007 (Banish) and 008 (Frost), after night 5
 (items 003, 004) and before quest 21's balance pass, which tunes the game as it finally is. The
 person settled every point below on 2026-12-12.
 
@@ -59,20 +59,8 @@ person settled every point below on 2026-12-12.
 
 ## Banish (item 007)
 
-- 2 Banishes a night: a small button under the level-up cards, or B. A Banish takes the chosen
-  card's upgrade out of the pool for the rest of the night and deals a fresh card in its place;
-  the count shows in the cards' corner. A Banish perk on the Perks shelf, one tier at 120 crumbs,
-  makes it 3.
-- Done when: a test banishes a card and reads a new card in its place, that upgrade never offered
-  again that night, and the count fall from 2 to 1; a test buys the perk and reads 3.
+`2026-12-19-silent-night-banish-design.md` owns it.
 
 ## Frost (item 008)
 
-- An opt-in snowflake toggle on each night's sign on the map, kept in the save (a new field read
-  in `try`/`catch` like the rest; an old save reads Frost off). On Frost, grumps have more grump
-  points and waves are bigger; every crumb kept counts 1.5x in the hut, not in the joy bar. A
-  night won on Frost shows a frost star on its sign.
-- Tunable: grump points +30 % to +60 %, waves +20 % to +50 %, so the skilled bot sleeps on 40 % to
-  70 % of 40 or more seeds a ring on Frost.
-- Done when: a test turns Frost on for night 1 on the map, wins it, and reads the crumbs kept at
-  1.5x and the frost star on the sign after a reload; `balance.test.ts` passes Frost's bar.
+`2026-12-19-silent-night-frost-design.md` owns it.

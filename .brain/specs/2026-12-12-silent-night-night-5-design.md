@@ -1,6 +1,6 @@
 # Silent Night night 5 and the ending: design
 
-Quest 19 in `examples/silent-night/GAME.md`, built by the factory from queue items 003 (the
+Quest 19 in `examples/silent-night/GAME.md`, built as items 003 (the
 ending) and 004 (the castle night). The person settled every point below on 2026-12-12.
 
 ## Shared

@@ -31,10 +31,6 @@ delivering bot in the sim. Lost: until quest 7 ships, a player who keeps moving 
 
 The person asked for original music with CC0 Christmas tunes woven in, played with `smplr`. Its built-in instruments load from another site at runtime, which the project forbids, so 18 CC0 samples (315 KB) ship with the game. Lost: music from code oscillators, as the effects are.
 
-## 2026-12-06: The factory may build a quest whose done-when a test can read
-
-To try the `.brain/queue` loop on real game work, a quest refined into a queue item whose done-when is a test the factory builds and pushes to `main`; the person judges its look from the saved screenshots after the push. Quests built with `/quest` still follow "Detail, test, grade, then show each quest". Lost: seeing a factory-built quest before it is on `main`.
-
 ## 2026-12-06: Every Silent Night night has its own boss
 
 Nights 2 to 4 each end on a boss of their own (the Choirmaster, the Frost Grump, the Clockwork Colonel), built on the General's move, telegraph, attack and open cycle, for variety from night to night. Lost: smaller items with the General closing every night, and the Humbug King as the only new boss.
@@ -118,3 +114,19 @@ At 36 points a tier, tier 1 already calmed the toughest Humbug, so tiers 2 to 5 
 ## 2026-12-13: The four Workshop skills without a browser test get one combined spec, not four
 
 Vitest already tests the Christmas star, Reindeer, Lantern and Lucky sock rules, and buying and taking a card run the shop and card code the Baubles and Warm scarf specs cover. One Playwright test seeds all four through the save and reads one effect each, so the shared path is paid for once in a full run. The person chose it on 2026-12-13. Lost: a per-skill browser test that names the failing skill in its title.
+
+## 2026-12-13: The Reindeer's tiers are judged by a per-tier step, not the other gifts' tier-5 median
+
+The still crowd never calms, so it rewards points per hit, and a flat 36 a gallop reaches at most 43.2 grump points a second at tier 5 against the median bar's 117.5 at any wait that keeps one reindeer at a time. Tiers 2 to 5 are judged instead by a 10 % rise per tier over 120 s, with the night-1 sleep tests holding the balance. The person chose it on 2026-12-13. Lost: a bar tying the Reindeer's tier 5 to the other gifts' strength.
+
+## 2026-12-13: Night 2 is retuned to three singing groups and a 170-point Choirmaster
+
+Once the balance bot walked round song rings and let a singing caroler stand, it slept on 9 of 80 nights against the 16 to 40 bar. 180 points with two groups reached 15; three groups at 170 reach 20 of 80, a median 34.9 s fight, gifts first 4 of 20, bells 2 of 20, the bells unchanged. Night 5's castle groups share the cap, where the skilled bot sleeps on 35 of 80 nights (bar 16 to 40). Lost: the two-group cap.
+
+## 2026-12-19: Silent Night's opening gets busy, and later grumps get tougher to pay for it
+
+The first two minutes held about one grump on screen, so the person asked for pace, not only difficulty. More grumps drop more crumbs and cards, which makes whole nights easier; tougher grumps from 2:00 on win that back. Gift-first nights may then be lost as often as ordinary ones, half at most. Lost: dearer cards, which slow the rewards too; looser sleep bars; stronger gifts.
+
+## 2026-12-19: The Humbug King has 520 grump points
+
+Replaces: The Humbug King has 420 grump points. The busy opening brings more cards, which shorten his fight; at 520 it lasts a median 53.6 s, phases 13.1, 12.0 and 12.3 s, clear of the 45 s and 10 s bars in `balance.test.ts`. Lost: 420 to 500, where some settings left a phase near or under 10 s.

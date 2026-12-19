@@ -12,7 +12,7 @@ export const NOTE_SPEED = 120; // px/s a note flies: faster than he walks, so th
 const NOTE_LIFE = 2; // s a note flies before it fades: 240 px, well past him
 export const NOTE_SIZE = 3; // px: a note's body for hits
 export const NOTES = 2 * FAN; // notes in the air at once: an attack's fan fades before the next
-const CHOIR_GRUMP = 140; // grump points: a median 28 s picking cards at random, asleep on 21 of 80 skilled nights; 115 was 24 s and 14 of 80, 165 was 38 s and 32 of 80 (sim, 2026-12-09)
+const CHOIR_GRUMP = 170; // grump points: 10 more or less moved his fight by 2 to 3 s (sim, 2026-12-13)
 const JOIN = 3; // carolers who step out beside him as he attacks
 const BESIDE = 22; // px from him they appear
 
@@ -63,13 +63,13 @@ export class Choirmaster extends General {
   /** He stands and conducts. */
   protected override charge() {}
 
-  /** The fan leaves his baton along his aim, and three carolers step out beside him unless his last three still sing or two groups already do. */
+  /** The fan leaves his baton along his aim, and three carolers step out beside him unless his last three still sing or CHOIRS groups already do. */
   protected override attack(horde: Horde) {
     const hx = horde.x[this.slot];
     const hy = horde.y[this.slot];
     const aim = Math.atan2(this.aimY, this.aimX);
     fan(this.notes, hx, hy, aim);
-    if (this.choirSings(horde) || singers(horde) > (CHOIRS - 1) * GROUP) return; // his own group counts as one of the two that may sing
+    if (this.choirSings(horde) || singers(horde) > (CHOIRS - 1) * GROUP) return; // his own group counts as one of the CHOIRS that may sing
     for (let j = 0; j < JOIN; j++) {
       const a = aim + Math.PI / 2 + (j * Math.PI) / (JOIN - 1); // from one side round behind him to the other
       this.joined[j] = horde.spawnAt(hx + Math.cos(a) * BESIDE, hy + Math.sin(a) * BESIDE, CAROLER);

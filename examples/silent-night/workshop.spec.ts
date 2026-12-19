@@ -58,13 +58,13 @@ const quiet = (page: Page) =>
 test("Baubles bought in the Workshop come up as a card, and a taken bauble pops on a grump and calms it", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":200}');
+  await hutWith(page, '{"crumbs":500}');
   await buyInWorkshop(page, WORKSHOP.indexOf("baubles"));
   await shot(page, info, "workshop-bought");
   const bought = await home(page);
   expect(bought.shelf).toBe(1);
   expect(bought.perks.baubles).toBe(1);
-  expect(bought.crumbs).toBe(200 - PERKS.baubles[0]);
+  expect(bought.crumbs).toBe(500 - PERKS.baubles[0]);
   await go(page);
   expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).owned.perks)).toEqual(
     [],
@@ -111,7 +111,7 @@ async function pace(page: Page) {
 }
 
 test("Warm scarf bought in the Workshop, then taken, walks him 8 % faster", async ({ page }) => {
-  await hutWith(page, '{"crumbs":200}');
+  await hutWith(page, '{"crumbs":500}');
   await buyInWorkshop(page, WORKSHOP.indexOf("scarf"));
   expect((await home(page)).perks.scarf).toBe(1);
   await go(page);
@@ -122,6 +122,76 @@ test("Warm scarf bought in the Workshop, then taken, walks him 8 % faster", asyn
   const after = await pace(page);
   expect(after / before).toBeCloseTo(1.08, 1);
   expect(after).toBeGreaterThan(before * 1.04);
+});
+
+/** A lone grump (dx, dy) px from him, placed before the card: the night waits while the cards are open. */
+const place = (page: Page, dx: number, dy: number) =>
+  page.evaluate(
+    ([dx, dy]) => {
+      const { night } = window.game.scene.getScene("night") as NightScene;
+      night.horde.grump[night.horde.spawnAt(night.wichtel.x + dx, night.wichtel.y + dy)] = 1; // one hit calms it
+    },
+    [dx, dy],
+  );
+
+/** The night once `seconds` more of it have passed. */
+async function after(page: Page, seconds: number) {
+  const read = () =>
+    page.evaluate(() => {
+      const { clock, pacified, reindeer, wichtel, dropped } = (
+        window.game.scene.getScene("night") as NightScene
+      ).night;
+      return { clock, pacified, runs: reindeer.runs, far: wichtel.far, luck: dropped.luck };
+    });
+  const { clock } = await read();
+  await page.waitForFunction(
+    (until) => (window.game.scene.getScene("night") as NightScene).night.clock > until,
+    clock + seconds,
+  );
+  return read();
+}
+
+test("the Christmas star and a Reindeer each calm a grump, the Lantern reaches 10 % farther, the Lucky sock brings 10 % luck", async ({
+  page,
+}) => {
+  await hutWith(page, '{"perks":{"star":1,"reindeer":1,"lantern":1,"sock":1}}');
+  await go(page);
+  await quiet(page);
+  const pool = await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.cookies.wait = 1e9; // only the skill under test calms
+    return [...night.pool];
+  });
+  /** Takes `u`, the pool narrowed to it: cards taken on the way could fill the gift slots or calm the grump themselves. */
+  const take = async (u: Upgrade) => {
+    await page.evaluate(
+      (only) => {
+        (window.game.scene.getScene("night") as NightScene).night.pool = only;
+      },
+      pool.filter((v) => v === u),
+    );
+    await takeWhenOffered(page, u);
+  };
+
+  await place(page, 0, 90);
+  await take("star");
+  const starred = await after(page, 2); // the beam points down after 1 s
+  expect(starred.pacified, "grumps the star calmed").toBe(1);
+
+  await page.evaluate(() => {
+    (window.game.scene.getScene("night") as NightScene).night.tiers.star = 0; // or its beam calms the Reindeer's grump
+  });
+  await place(page, 80, 0);
+  await take("reindeer");
+  const galloped = await after(page, 2); // the first gallop starts 0.5 s after the pick and takes about 1 s
+  expect(galloped.runs, "gallops").toBeGreaterThan(0);
+  expect(galloped.pacified - starred.pacified, "grumps the Reindeer calmed").toBe(1);
+
+  await take("lantern");
+  await take("sock");
+  const { far, luck } = await after(page, 0);
+  expect(far, "the Lantern's reach").toBeCloseTo(1.1, 5);
+  expect(luck, "the Lucky sock's luck").toBeCloseTo(0.1, 5);
 });
 
 // Upright, the narrowest view the hut supports: 390 art px across.
@@ -152,12 +222,13 @@ test.describe("on a 390x844 phone", () => {
           });
       }, KEYS);
     const perks = await cards();
-    expect(perks.map(({ k }) => k)).toEqual(["cocoa", "magnet", "boots", "cards"]);
+    await shot(page, info, "perks-shelf-390");
+    expect(perks.map(({ k }) => k)).toEqual(["cocoa", "magnet", "boots", "cards", "banish"]);
     await page.keyboard.press("ArrowDown");
     await shot(page, info, "workshop-shelf-390");
     const workshop = await cards();
     expect(workshop.map(({ k }) => k)).toEqual([...WORKSHOP]);
-    for (const { k, whole } of workshop) expect(whole, k).toBe(true);
+    for (const { k, whole } of [...perks, ...workshop]) expect(whole, k).toBe(true);
     for (const a of workshop)
       for (const b of workshop)
         if (a !== b)

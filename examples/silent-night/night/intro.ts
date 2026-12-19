@@ -4,9 +4,9 @@ import { music } from "./music";
 
 const GROUND = 34; // px below the stage's centre: where everyone stands
 const KING_X = 90;
-const GLOBE_X = 50; // the globe floats over the King's raised arm
-const GLOBE_Y = -6; // its base
-const JOY_Y = -40; // the trapped star, in the middle of the glass
+const GLOBE_X = 54; // the globe floats just above the King's right glove
+const GLOBE_Y = 6; // its base
+const JOY_Y = GLOBE_Y - 34; // the trapped star, in the middle of the glass
 // The King's grumps: [x, y, look], each waddling in behind him.
 const GRUMPS: [number, number, string][] = [
   [30, GROUND + 6, "1-2"],
@@ -27,8 +27,7 @@ type Actor = Phaser.GameObjects.Image;
 /** Before a new player's first night: the story in five short animated beats. A key or a tap skips to the next; after the last it walks out into the night. */
 export class IntroScene extends Story {
   private wichtel!: Actor;
-  private king!: Actor;
-  private crown!: Actor;
+  king!: Actor; // read by tests
   private globe!: Actor;
   private joy!: Actor;
   private aino!: Actor;
@@ -53,8 +52,7 @@ export class IntroScene extends Story {
     this.aino = at("aino");
     this.globe = at("globe");
     this.grumps = GRUMPS.map(([, , look]) => at(`humbug-${look}-0`));
-    this.king = at("humbug-0-0-0").setScale(3);
-    this.crown = at("crown").setScale(3);
+    this.king = at("king");
     this.wichtel = at("wichtel-idle");
     this.cookies = GRUMPS.map(() => at("cookie").setOrigin(0.5));
   }
@@ -64,19 +62,9 @@ export class IntroScene extends Story {
   }
 
   protected show(beat: number) {
-    for (const actor of [
-      this.joy,
-      this.aino,
-      this.globe,
-      this.king,
-      this.crown,
-      ...this.grumps,
-      ...this.cookies,
-    ])
-      actor
-        .setVisible(false)
-        .setAlpha(1)
-        .setScale(actor === this.king || actor === this.crown ? 3 : 1);
+    for (const actor of [this.joy, this.aino, this.globe, this.king, ...this.grumps, ...this.cookies])
+      actor.setVisible(false).setAlpha(1).setScale(1);
+    this.king.setTexture("king"); // a beat skipped mid-stride leaves him standing
     const name = BEATS[beat];
     music(name === "home" || name === "calm" ? "calm" : "boss"); // the King marches in
     this[name]();
@@ -98,7 +86,14 @@ export class IntroScene extends Story {
   private arrive() {
     this.wichtel.setPosition(-46, GROUND).setTexture("wichtel-idle");
     this.placeKing(KING_X + 220);
-    this.tweens.add({ targets: [this.king, this.crown], x: KING_X, duration: 1600, ease: "Quad.easeOut" });
+    this.tweens.add({
+      targets: this.king,
+      x: KING_X,
+      duration: 1600,
+      ease: "Quad.easeOut",
+      onUpdate: this.stepping(this.king, "king-stride-1", "king-stride-2"),
+      onComplete: () => this.king.setTexture("king"),
+    });
     this.grumps.forEach((grump, k) => {
       const [x, y, look] = GRUMPS[k];
       grump
@@ -160,8 +155,15 @@ export class IntroScene extends Story {
       .setPosition(GLOBE_X - 3, GLOBE_Y - 18) // on the snow inside the glass
       .setAlpha(0);
     this.tweens.add({ targets: this.aino, alpha: 1, duration: 500 });
-    const leaving = [this.king, this.crown, this.globe, this.joy, this.aino];
-    this.tweens.add({ targets: leaving, x: "+=260", delay: 1600, duration: 1400, ease: "Quad.easeIn" });
+    const leaving = [this.king, this.globe, this.joy, this.aino];
+    this.tweens.add({
+      targets: leaving,
+      x: "+=260",
+      delay: 1600,
+      duration: 1400,
+      ease: "Quad.easeIn",
+      onUpdate: this.stepping(this.king, "king-stride-1", "king-stride-2"),
+    });
   }
 
   /** Beat 5: the Wichtel throws a cookie at each grump, and each turns pink and smiles. */
@@ -197,7 +199,6 @@ export class IntroScene extends Story {
   }
 
   private placeKing(x: number) {
-    this.king.setVisible(true).setPosition(x, GROUND).setFlipX(true);
-    this.crown.setVisible(true).setPosition(x, GROUND - 32);
+    this.king.setVisible(true).setPosition(x, GROUND);
   }
 }

@@ -224,6 +224,8 @@ export function kings(): [string, string[]][] {
   return [
     ["king", king("grumpy")],
     ["king-calm", king("calm")],
+    ["king-stride-1", king("grumpy", 1)], // the intro's march, before the globe
+    ["king-stride-2", king("grumpy", 2)],
     ...court(),
     ["santa", whole(SANTA)],
     ["santa-laugh", whole(SANTA.map((row, y) => LAUGH[y as keyof typeof LAUGH] ?? row))],
