@@ -2,6 +2,7 @@
 
 <!-- `- [ ] item`, newest at the top. Delete an item once it's done or dropped; git history keeps it, and shipped work goes to capabilities.md. -->
 
+- [ ] Flaky: 25 Silent Night browser tests, the first to start in one `bun run check` with 14 workers, failed together on 2026-12-19 (the two errors read were 30 s timeouts at page load); the full e2e run after it passed 272/272, the check's rerun 89/89, and each passed 3 of 3 with one worker; cause not established, a game was using about 333 % CPU when looked at afterwards; met by factory item 012
 - [ ] Silent Night: the intro's Humbug King has no idle animation in beat 3 and the start of beat 4, which .brain/rubrics/art.md asks of a character standing still; ending.ts gives him a y-bob (Minor, ponytail-review and mattpocock-skills:code-review of factory item 011)
 - [ ] examples/silent-night/night/balance.test.ts Clockwork Colonel skilled-player tests take 5.0 to 7.8 s against the 5 s Vitest timeout and fail on base 41082c7 as on 011 (each fully green 1 run in 3, failing at load 2 to 23); not yet explained: slow sim or a test timeout too tight; seen by factory item 011 on 2026-12-18
 - [ ] Flaky: examples/silent-night/elves.spec.ts:52 "winning night 3 frees Elf Lumi" failed in 1 of 1 full browser run at load average 20 to 30 and passed alone 3 of 3; met by factory item 011 on 2026-12-18
