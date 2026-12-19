@@ -12,7 +12,7 @@ export const NOTE_SPEED = 120; // px/s a note flies: faster than he walks, so th
 const NOTE_LIFE = 2; // s a note flies before it fades: 240 px, well past him
 export const NOTE_SIZE = 3; // px: a note's body for hits
 export const NOTES = 2 * FAN; // notes in the air at once: an attack's fan fades before the next
-const CHOIR_GRUMP = 170; // grump points: a median 34.9 s picking cards at random, asleep on 20 of 80 skilled nights; 160 was 33.2 s and 19 of 80, 180 was 37.5 s and 23 of 80 (3 groups, sim, 2026-12-13)
+const CHOIR_GRUMP = 170; // grump points: 10 more or less moved his fight by 2 to 3 s (sim, 2026-12-13)
 const JOIN = 3; // carolers who step out beside him as he attacks
 const BESIDE = 22; // px from him they appear
 

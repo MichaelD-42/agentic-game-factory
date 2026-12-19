@@ -5,13 +5,14 @@ import type { Wichtel } from "./walk";
 /** The spawn table, one row per minute of the night from 0:00, the last held: s between new Humbugs, s between
  * nutcracker rows (0: none), soldiers per row and the grump points new grumps have beyond their kind's. */
 export const WAVES = [
-  { gap: 2.5, march: 0, soldiers: 0, tough: 0 },
-  { gap: 2.0, march: 0, soldiers: 0, tough: 5 },
+  { gap: 1.0, march: 0, soldiers: 0, tough: 0 },
+  { gap: 0.9, march: 8, soldiers: 5, tough: 5 },
   { gap: 1.2, march: 6, soldiers: 8, tough: 11 },
   { gap: 0.9, march: 6, soldiers: 9, tough: 18 },
   { gap: 0.7, march: 6, soldiers: 10, tough: 25 },
   { gap: 0.5, march: 5, soldiers: 11, tough: 32 },
 ] as const;
+export const LATE = 2; // the table row from which a night's own `late` makes its grumps tougher
 
 const APART = 14; // px between soldiers side by side
 const APART_DOWN = 17; // px when they stand one below the other, marching sideways: closer, each hides the next one's legs

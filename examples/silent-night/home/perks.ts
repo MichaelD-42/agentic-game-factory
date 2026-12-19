@@ -1,21 +1,20 @@
-// Hut upgrades bought with kept crumbs. Prices from the balance sim: a delivering night earns a
-// median 94 crumbs, a dodging one 38 (30 seeds, 2026-12-01), so the first buy takes about a night
-// and the whole set about twelve.
+// Hut upgrades bought with kept crumbs. Everything together takes 15 to 25 of a skilled night's median crumbs
+// (balance.test.ts): one night bought far too much (the person, 2026-12-04).
 
 /** Each perk's tier prices, in order. */
 export const PERKS = {
-  cocoa: [60, 150], // +1 mug a tier
-  magnet: [40, 80, 160], // magnet mittens: a wider crumb pull
-  boots: [40, 80, 160], // quick boots: a faster walk
-  cards: [250], // a fourth card at each level-up
-  banish: [120], // a third Banish a night
-  // the Workshop's unlocks, one price each, gifts dearer than passives: all six take about 7 delivering nights
-  baubles: [120],
-  star: [120],
-  reindeer: [120],
-  scarf: [90],
-  lantern: [90],
-  sock: [90],
+  cocoa: [210, 525], // +1 mug a tier
+  magnet: [140, 280, 560], // magnet mittens: a wider crumb pull
+  boots: [140, 280, 560], // quick boots: a faster walk
+  cards: [875], // a fourth card at each level-up
+  banish: [420], // a third Banish a night
+  // the Workshop's unlocks, one price each, gifts dearer than passives
+  baubles: [420],
+  star: [420],
+  reindeer: [420],
+  scarf: [315],
+  lantern: [315],
+  sock: [315],
 } as const;
 export type Perk = keyof typeof PERKS;
 export const WORKSHOP = ["baubles", "star", "reindeer", "scarf", "lantern", "sock"] as const; // skills a level-up offers only once bought here

@@ -58,13 +58,13 @@ const quiet = (page: Page) =>
 test("Baubles bought in the Workshop come up as a card, and a taken bauble pops on a grump and calms it", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":200}');
+  await hutWith(page, '{"crumbs":500}');
   await buyInWorkshop(page, WORKSHOP.indexOf("baubles"));
   await shot(page, info, "workshop-bought");
   const bought = await home(page);
   expect(bought.shelf).toBe(1);
   expect(bought.perks.baubles).toBe(1);
-  expect(bought.crumbs).toBe(200 - PERKS.baubles[0]);
+  expect(bought.crumbs).toBe(500 - PERKS.baubles[0]);
   await go(page);
   expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).owned.perks)).toEqual(
     [],
@@ -111,7 +111,7 @@ async function pace(page: Page) {
 }
 
 test("Warm scarf bought in the Workshop, then taken, walks him 8 % faster", async ({ page }) => {
-  await hutWith(page, '{"crumbs":200}');
+  await hutWith(page, '{"crumbs":500}');
   await buyInWorkshop(page, WORKSHOP.indexOf("scarf"));
   expect((await home(page)).perks.scarf).toBe(1);
   await go(page);

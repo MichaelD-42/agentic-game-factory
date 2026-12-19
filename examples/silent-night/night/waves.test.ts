@@ -57,14 +57,14 @@ test("a row into a nearly full pool spawns what fits", () => {
   expect(horde.count).toBe(MAX);
 });
 
-test("no nutcracker before minute 2, a row as minute 2 starts", () => {
+test("no nutcracker before 1:00, a row as it starts", () => {
   const n = night(1, RING);
   n.joy = -Infinity; // no level-ups: gifts would calm the row before it is counted
   n.safe = 1e9; // no bumps: asleep, the night would stop
-  for (; n.clock < 119;) stepNight(n, 0, 0, STEP);
+  for (; n.clock < 59;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(0);
-  for (; n.clock < 120.5;) stepNight(n, 0, 0, STEP);
-  expect(n.wave).toBe(2);
+  for (; n.clock < 60.5;) stepNight(n, 0, 0, STEP);
+  expect(n.wave).toBe(1);
   expect(nutcrackers(n.horde).length).toBeGreaterThan(0);
 });
 
@@ -73,12 +73,12 @@ test("rows march at the table's interval, each as long as its row says", () => {
   n.joy = -Infinity;
   n.safe = 1e9;
   n.cookies.wait = 1e9; // no cookies: a calmed soldier would leave the count
-  const { march, soldiers } = WAVES[2];
-  for (; n.clock < 120.5;) stepNight(n, 0, 0, STEP);
+  const { march, soldiers } = WAVES[1];
+  for (; n.clock < 60.5;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(soldiers);
-  for (; n.clock < 120 + march - 1;) stepNight(n, 0, 0, STEP);
+  for (; n.clock < 60 + march - 1;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(soldiers);
-  for (; n.clock < 120 + march + 0.5;) stepNight(n, 0, 0, STEP);
+  for (; n.clock < 60 + march + 0.5;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(2 * soldiers);
 });
 
@@ -141,7 +141,7 @@ test("a grump that comes later in the night takes more grump points, the first m
   };
   expect(newest(0)).toBe(GRUMP);
   expect(newest(60)).toBe(GRUMP + WAVES[1].tough);
-  expect(newest(240)).toBe(GRUMP + WAVES[4].tough);
+  expect(newest(240)).toBe(Math.ceil((GRUMP + WAVES[4].tough) * (night(1, RING).place.late / 100)));
   expect(WAVES[4].tough).toBeGreaterThan(WAVES[1].tough);
 });
 

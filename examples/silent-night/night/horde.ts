@@ -44,6 +44,7 @@ export class Horde {
   wound = false; // new soldiers are wind-up ones: they march WOUND s, stand KEY s while their keys turn, and march again
   crowned = false; // new grumps are in the King's colours
   ice: (x: number, y: number) => boolean = () => false; // where an Ice Humbug slides: the night's ice
+  late = 100; // percent: new grumps' points from 2:00 on, by the night's place, rounded up; the General's aside
   tough = 0; // grump points new grumps have beyond their kind's, by the spawn table; the General none
   frost = 100; // percent: new grumps' points, rounded up, the General's aside: FROST_POINTS on a night played on Frost
 
@@ -72,9 +73,11 @@ export class Horde {
     return i;
   }
 
-  /** A new grump's grump points by its kind: a boss's own, else its kind's and the spawn table's, more on Frost. */
+  /** A new grump's grump points by its kind: a boss's own, else its kind's and the spawn table's, more by `late` and on Frost, each rounded up. */
   points(kind: number) {
-    return kind === GENERAL ? GRUMPS[kind] : Math.ceil(((GRUMPS[kind] + this.tough) * this.frost) / 100);
+    if (kind === GENERAL) return GRUMPS[kind];
+    const plain = Math.ceil(((GRUMPS[kind] + this.tough) * this.late) / 100);
+    return Math.ceil((plain * this.frost) / 100);
   }
 
   /** Whether wind-up soldier i stands still while its key turns. */

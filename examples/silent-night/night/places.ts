@@ -32,6 +32,7 @@ export type Place = {
   belt: (x: number, y: number) => number; // px/s along x a conveyor belt carries what stands at (x, y)
   wound: boolean; // its soldiers are wind-up ones, who stop while their keys turn
   icy: number; // the share of its Humbugs that are Ice Humbugs
+  late: number; // percent of their grump points its grumps have from 2:00 on, tuned in balance.test.ts: a busy opening brings more cards
 };
 
 /** Night 1's nutcracker rows, which the factory sends as wind-up squads. */
@@ -64,6 +65,7 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0,
+    late: 150,
   },
   {
     boss: () => new Choirmaster(),
@@ -73,6 +75,7 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0,
+    late: 145,
   },
   {
     boss: () => new FrostGrump(),
@@ -82,6 +85,7 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0,
+    late: 135,
   },
   {
     boss: () => new Colonel(),
@@ -91,6 +95,7 @@ export const PLACES: readonly Place[] = [
     belt: onBelt,
     wound: true,
     icy: 0,
+    late: 145,
   },
   {
     boss: () => new King(),
@@ -100,5 +105,6 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0.3,
+    late: 115,
   },
 ];

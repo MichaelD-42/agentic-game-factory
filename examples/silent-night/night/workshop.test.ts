@@ -196,7 +196,7 @@ function pointsPerSecond(g: (typeof GIFTS)[number], tier = 1, seconds = 30) {
   n.horde.alive.fill(0); // the night's first Humbugs: out of the crowd
   n.tiers[g] = tier;
   n.safe = Infinity;
-  n.spawnIn = Infinity;
+  n.spawnIn = n.marchIn = Infinity;
   n.joy = -Infinity;
   const { x, y } = n.wichtel;
   const at: [number, number][] = [];

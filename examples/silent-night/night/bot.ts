@@ -1,4 +1,4 @@
-// The balance sim's skilled player, test code only: it sees grumps coming, walks round song rings, delivers, collects crumbs and fights the General.
+// The balance sim's players, test code only: one stands still, one only dodges, and the skilled one sees grumps coming, walks round song rings, delivers, collects crumbs and fights the General.
 import { CHARGE, type General } from "./general";
 import type { Lobs } from "./lobs";
 import { NOTE_SIZE } from "./choirmaster";
@@ -16,6 +16,9 @@ const AHEAD = [0.15, 0.35, 0.6, 0.9]; // s ahead he checks for a bump
 const SIGHT = 180; // px within which he heeds a grump
 const CIRCLE = 90; // px he keeps from the General, near enough to draw the charge
 const WAYS = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)]);
+
+const REACH = 90; // px within which the dodging bot heeds a grump
+const SHADOW = 30; // px within which it heeds a snowball's landing shadow
 
 export type Bot = (n: Night) => [number, number];
 
@@ -35,6 +38,29 @@ export function play(n: Night, bot: Bot, end: number, wants: readonly Upgrade[] 
   }
   return n;
 }
+
+/** Never moves. */
+export const still: Bot = () => [0, 0];
+
+/** Walks away from every grumpy slot within REACH and every snowball shadow within SHADOW, each weighted by inverse squared
+ * distance; stands when none is near. */
+export const dodge: Bot = ({ wichtel: w, horde, throwers, general }) => {
+  let mx = 0;
+  let my = 0;
+  const away = (x: number, y: number, reach: number) => {
+    const dx = w.x - x;
+    const dy = w.y - y;
+    const d2 = dx * dx + dy * dy || 1;
+    if (d2 > reach * reach) return;
+    mx += dx / d2;
+    my += dy / d2;
+  };
+  for (let i = 0; i < MAX; i++) if (horde.grumpy(i)) away(horde.x[i], horde.y[i], REACH);
+  for (const { land, toX, toY } of [throwers.lobs, general.lobs])
+    for (let k = 0; k < land.length; k++) if (land[k] > 0) away(toX[k], toY[k], SHADOW);
+  const len = Math.hypot(mx, my) || 1; // full speed: walk() clamps input down, never up
+  return [mx / len, my / len];
+};
 
 /** A skilled player for one night: every REACT steps he takes the way that best trades danger against his goal. */
 export function skilled(): Bot {

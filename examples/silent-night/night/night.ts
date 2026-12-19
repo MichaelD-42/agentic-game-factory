@@ -5,7 +5,7 @@ import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES, offBelts } from "./chimneys";
 import type { General } from "./general";
 import { PLACES, type Place } from "./places";
-import { WAVES, humbug, wave, type Aim } from "./waves";
+import { LATE, WAVES, humbug, wave, type Aim } from "./waves";
 import { soldiers, spawnGap } from "./frost";
 import { UPGRADES, joyFor, levelUp, passives, tiers, type Tiers, type Upgrade } from "./gifts";
 import { Hug } from "./snowball";
@@ -251,6 +251,7 @@ function spawn(n: Night, dt: number) {
   const { horde, wichtel: w } = n;
   const row = WAVES[(n.wave = wave(n.clock))];
   horde.tough = row.tough;
+  horde.late = n.wave < LATE ? 100 : n.place.late;
   n.spawnIn -= dt;
   if (n.spawnIn <= 0) {
     const i = humbug(horde, w, n.ring, n.rand, n.wave);

@@ -234,6 +234,6 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       the judge first: a skilled bot that dodges, delivers and fights the General must lose cocoa on
       most nights and sometimes fall asleep, and the General's fight must take 20 to 40 s with the
       upgrades a real night has (quest 8's roast); then retune the waves, the General and the gifts
-      against it. Built on 2026-12-04; left from the person's play that day, for later: the first two
-      minutes are a bit too easy, and the crumbs of one night buy far too much in the hut. Done when: the sim's new asserts pass and the person calls a night a challenge.
+      against it. Built on 2026-12-04; a busy first two minutes and a hut 3.5x as dear followed on
+      2026-12-19, from the person's play. Done when: the sim's new asserts pass and the person calls a night a challenge.
 - [ ] 20. (bonus) Gift evolutions; Banish and the opt-in Frost difficulty are done.

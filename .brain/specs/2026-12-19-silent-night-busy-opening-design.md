@@ -1,6 +1,6 @@
 # Silent Night quest 21: a busy opening and a dearer hut: design
 
-Queue item 010. New scope: it replaces the stuck item of the same number, whose price work is reused.
+Queue item 010, shipped 2026-12-19; its settings and results are in the game's `CLAUDE.md`.
 
 ## Problem Statement
 

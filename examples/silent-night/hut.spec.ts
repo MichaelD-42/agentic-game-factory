@@ -26,7 +26,7 @@ test("the hut keeps a night's crumbs across a reload, and its door starts a fres
 test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an extra mug", async ({
   page,
 }) => {
-  await hutWith(page, '{"crumbs":100}');
+  await hutWith(page, '{"crumbs":250}');
   await page.keyboard.press("ArrowRight"); // from the door round to the first card, warmer cocoa
   await page.keyboard.press("Enter");
   expect(await shown(page)).toBe(40);
@@ -86,7 +86,7 @@ async function pressFirstCard(page: Page) {
 test("a buy pops its card, flashes it candle yellow and sends crumbs from the counter to it", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":100}');
+  await hutWith(page, '{"crumbs":250}');
   const [restX, countY] = await page.evaluate(() => {
     const home = window.game.scene.getScene("home") as HomeScene;
     return [home.shop.cards[0].x, home.count.y + home.count.height / 2];
@@ -134,7 +134,7 @@ const owned = (page: Page) =>
 test("the night after a buy shows the owned perks once, with a pull ring for the magnet", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":40,"perks":{"boots":1}}');
+  await hutWith(page, '{"crumbs":140,"perks":{"boots":1}}');
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight"); // the magnet
   await page.keyboard.press("Enter");

@@ -8,7 +8,7 @@ export const EVERY = 6; // s between gallops at tier 1
 export const FASTEST = 2.8; // s between gallops at tier 5: at 2.5 he slept 7 of 20 full-Workshop nights, at 3.4 tier 2 rose just 10 %
 const SPEED = 480; // px/s: across the 480 px view in a second
 const SIZE = 8; // px: half the reindeer's height, its body for hits
-const POINTS = 36; // grump points it takes from each grump in its path, once a gallop: the toughest Humbug's 4 + 32
+const POINTS = 36; // grump points it takes from each grump in its path, once a gallop
 
 /** Reindeer: every 6 s at tier 1, more often each tier, one gallops across the whole view in a line, calming every grump in its path. */
 export class Reindeer {
