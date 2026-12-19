@@ -1,6 +1,6 @@
 # Silent Night: Frost: design
 
-Queue item 008. Built and reviewed on its kept branch; what is left is the wider sleep bar.
+Queue item 008, shipped 2026-12-19.
 
 ## Problem Statement
 

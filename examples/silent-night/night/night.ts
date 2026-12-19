@@ -2,10 +2,11 @@ import { Horde, MAX } from "./horde";
 import { bump } from "./bump";
 import { ARC, Cookies, Crumbs } from "./cookies";
 import { Aura, Cane } from "./glitter";
-import { Chimney, DELIVERIES, REACH } from "./chimneys";
+import { Chimney, DELIVERIES, offBelts } from "./chimneys";
 import type { General } from "./general";
 import { PLACES, type Place } from "./places";
 import { WAVES, humbug, wave, type Aim } from "./waves";
+import { soldiers, spawnGap } from "./frost";
 import { UPGRADES, joyFor, levelUp, passives, tiers, type Tiers, type Upgrade } from "./gifts";
 import { Hug } from "./snowball";
 import { Bells } from "./bells";
@@ -81,6 +82,7 @@ export type Night = {
   place: Place; // what sets this night apart: its boss and what its marches send
   pace: number; // his speed's share this step: below 1 while he wades through a caroler's song
   throwers: Throwers; // the snowball grumps' throws
+  waves: number; // percent of the spawn table's Humbug rate and soldiers: more on Frost (frost.ts)
 };
 
 /** Night `played` (0 for night 1), fresh, with the hut's perks and the gifts of the elves `nights` won have freed; none for the tests and the balance sim. */
@@ -132,6 +134,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     place: PLACES[played],
     pace: 1,
     throwers: new Throwers(),
+    waves: 100,
   };
   n.dropped.rand = n.rand;
   n.horde.wound = n.place.wound;
@@ -223,7 +226,7 @@ function deliver(n: Night, dt: number) {
   const c = n.chimney;
   const { delivered, lit } = c;
   c.step(n.wichtel, n.clock, n.ring, n.rand, dt);
-  if (c.lit && !lit) offBelts(c, n.place);
+  if (c.lit && !lit) offBelts(c, n.place.belt);
   if (c.delivered === delivered) return;
   n.cheer = CHEER;
   n.dropped.fromX = c.x;
@@ -233,18 +236,6 @@ function deliver(n: Night, dt: number) {
     const d = SCATTER * n.pull * (1 / 3 + (2 / 3) * n.rand());
     n.dropped.drop(c.x + Math.cos(angle) * d, c.y + Math.sin(angle) * d, ARC);
   }
-}
-
-/** A hut just lit steps down off any belt under its delivery ring: a belt carried him out of it, and 72 % of such nights were
- * lost against 30 % (sim, 2026-12-10). */
-function offBelts(c: Chimney, { belt }: Place) {
-  while (
-    belt(c.x, c.y - REACH / 2) !== 0 ||
-    belt(c.x, c.y + REACH / 2) !== 0 ||
-    belt(c.x - REACH, c.y) !== 0 ||
-    belt(c.x + REACH, c.y) !== 0
-  )
-    c.y += REACH / 2;
 }
 
 /** Takes card k of the open offer and lets the night go on. */
@@ -264,11 +255,11 @@ function spawn(n: Night, dt: number) {
   if (n.spawnIn <= 0) {
     const i = humbug(horde, w, n.ring, n.rand, n.wave);
     if (i >= 0 && n.place.icy > 0) horde.royal[i] = n.rand() < n.place.icy ? 1 : 0; // only the castle's draw, so other nights replay
-    n.spawnIn += row.gap;
+    n.spawnIn += spawnGap(n, row.gap);
   }
   if (row.march === 0) return;
   n.marchIn -= dt;
   if (n.marchIn > 0) return;
-  n.place.march(n, row.soldiers);
+  n.place.march(n, soldiers(n, row.soldiers));
   n.marchIn += row.march;
 }

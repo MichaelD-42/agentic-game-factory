@@ -26,7 +26,7 @@ test("a perk at its top tier sells no more", () => {
 
 test("a Workshop unlock sells once at its one price, then stays bought in the save", () => {
   for (const k of WORKSHOP) {
-    const stash = { crumbs: 1000, perks: perks(), nights: 0, met: 0 };
+    const stash = { crumbs: 1000, perks: perks(), nights: 0, met: 0, frost: 0, frosted: 0 };
     expect(buy(stash, k)).toBe(true);
     expect(stash.crumbs).toBe(1000 - PERKS[k][0]);
     expect(buy(stash, k)).toBe(false);

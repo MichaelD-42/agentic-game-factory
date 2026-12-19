@@ -34,7 +34,16 @@ export const SHOP: Record<Perk, [string, string, string]> = {
   lantern: ["lantern", "Lantern", "Passive"],
   sock: ["sock", "Sock", "Passive"],
 };
-export type Stash = { crumbs: number; perks: Perks; nights: number; met: number }; // nights: won so far, each frees an elf; met: the elves the hut has welcomed
+// nights: won so far, each frees an elf; met: the elves the hut has welcomed; frost: a bit per night (1 for night 1)
+// played on Frost; frosted: a bit per night won on Frost, its sign's frost star
+export type Stash = {
+  crumbs: number;
+  perks: Perks;
+  nights: number;
+  met: number;
+  frost: number;
+  frosted: number;
+};
 
 export function perks(): Perks {
   return {

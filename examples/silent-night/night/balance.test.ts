@@ -4,6 +4,7 @@ import { MAX } from "./horde";
 import { play, skilled, type Bot } from "./bot";
 import { GIFTS, type Upgrade } from "./gifts";
 import { COCOA, night, type Night } from "./night";
+import { frost } from "./frost";
 import { perks } from "../home/perks";
 import type { King } from "./king";
 
@@ -111,6 +112,26 @@ describe("a skilled player with the whole Workshop bought who takes new gifts fi
       nights.filter((n) => n.tiers.baubles + n.tiers.star + n.tiers.reindeer > 0).length,
     ).toBeGreaterThan(15);
     expect(nights.filter((n) => n.asleep).length).toBeLessThanOrEqual(6);
+  });
+});
+
+// Frost, the opt-in harder night: more grump points and bigger waves within the spec's ranges, so a skilled player
+// sleeps on 40 % to 80 % of night 1's: it is opt-in, and he has no perks.
+describe("a skilled player on night 1 on Frost", () => {
+  const nights: Night[] = [];
+  test.each(RINGS.flatMap((ring) => Array.from({ length: 40 }, (_, i) => [ring, i + 1])))(
+    "on ring %i, seed %i, plays the night",
+    (ring, seed) => {
+      const n = night(seed, ring);
+      frost(n);
+      nights.push(play(n, skilled(), LONG));
+    },
+  );
+  test("falls asleep on 40 % to 80 %", () => {
+    expect(nights).toHaveLength(80);
+    const asleep = nights.filter((n) => n.asleep).length;
+    expect(asleep).toBeGreaterThanOrEqual(32);
+    expect(asleep).toBeLessThanOrEqual(64);
   });
 });
 

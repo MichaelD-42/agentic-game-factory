@@ -23,6 +23,7 @@ import { mood } from "./score";
 import { play } from "./sound";
 import { SHAKER, SPEAKER, Toggle } from "./toggles";
 import { finale } from "./finale";
+import { frost, haul } from "./frost";
 import { Juice } from "./juice";
 import { Tension } from "./tension";
 import { AIM_Y, Eye } from "./eye";
@@ -59,6 +60,7 @@ export class NightScene extends Phaser.Scene {
   played!: number; // which night this is, 0 for night 1, read by tests
   private fresh!: boolean; // never won before: a win counts in the nights won and frees an elf
   private tonight = 0; // the crumbs this night kept, once they are saved: the hut counts them up
+  private frost!: number; // this night's number if played on Frost, as the map's snowflake says, else -1
 
   constructor() {
     super("night");
@@ -76,11 +78,13 @@ export class NightScene extends Phaser.Scene {
   /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
   create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
-    const { perks, nights } = kept();
+    const { perks, nights, frost: frosty } = kept();
     this.played = played ?? first(nights);
+    this.frost = frosty & (1 << this.played) ? this.played : -1;
     this.fresh = this.played === nights; // a won night replays for crumbs only
     this.freed = undefined;
     this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights, this.played); // a restarted night starts fresh
+    if (this.frost >= 0) frost(this.night);
     const w = this.night.wichtel;
     this.lag = this.frozen = 0;
     this.dozing = this.cheering = false;
@@ -214,8 +218,8 @@ export class NightScene extends Phaser.Scene {
   private end(x: number, y: number) {
     const n = this.night;
     if (!n.asleep && !n.won) return;
-    const crumbs = n.crumbs + (n.won ? n.dropped.lying : 0); // those still flying to him count too
-    const nights = keep(crumbs, n.won && this.fresh);
+    const crumbs = haul(n.crumbs + (n.won ? n.dropped.lying : 0), this.frost >= 0); // those still flying to him count too
+    const nights = keep(crumbs, n.won && this.fresh, n.won ? this.frost : -1);
     this.tonight = nights === undefined ? 0 : crumbs;
     if (n.won && this.fresh && nights !== undefined) this.freed = ELVES[nights - 1]; // a first win frees the next elf, if one is left
     if (n.asleep) this.doze(x, y);

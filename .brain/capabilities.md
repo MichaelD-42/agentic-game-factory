@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-19: Silent Night's player can turn on Frost for any open night on the night map, with F or a tap on its snowflake: grumps have 1.3x grump points, Humbugs come 1.2x as often, soldiers' rows are 1.2x as long, and the hut keeps 1.5x the crumbs. A win on Frost leaves a frost star on the night's sign.
 - 2026-12-19: Silent Night's player can banish a level-up card, 2 a night and 3 with the hut's 120-crumb Banish perk: B for the chosen card, or a tap on the button and then on a card. Its upgrade stays out of that night's pool and a fresh card takes its place; a card that cannot be banished shakes.
 - 2026-12-18: Silent Night's intro draws the Humbug King as the same 48x64 sprite as night 5 and the ending, striding in and off on two globe-less frames, the snow globe floating just above his right glove; the intro's gold crown is gone.
 - 2026-12-13: Silent Night's Reindeer gallops more often each tier at a flat 36 grump points a gallop: every 6 s at tier 1, in even steps down to 2.8 s at tier 5, each tier calming at least 10 % more than the one before over 120 s on the still crowd.

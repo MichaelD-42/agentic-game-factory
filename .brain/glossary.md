@@ -18,6 +18,10 @@ Silent Night's night-2 grump (`night/carolers.ts`): a Humbug in a green bobble h
 
 Night 4's boss (`night/colonel.ts`), a `General` subclass: a big wind-up nutcracker who fires a cork from a toy cannon and sends a wind-up squad out after it. "Colonel" on the end screens.
 
+## Frost
+
+A night's opt-in harder mode, turned on with the snowflake under its sign on the night map (`night/frost.ts`): tougher grumps and bigger waves, and the hut counts the night's crumbs 1.5x. A night won on it shows a frost star on its sign. Not the Frost Grump, night 3's boss.
+
 ## Frost Grump
 
 Silent Night's night-3 boss (`night/frostgrump.ts`), a `General` subclass: he lobs three big snowballs whose landing shadows show during his telegraph, then slides 120 px in a straight line.

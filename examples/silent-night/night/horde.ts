@@ -45,6 +45,7 @@ export class Horde {
   crowned = false; // new grumps are in the King's colours
   ice: (x: number, y: number) => boolean = () => false; // where an Ice Humbug slides: the night's ice
   tough = 0; // grump points new grumps have beyond their kind's, by the spawn table; the General none
+  frost = 100; // percent: new grumps' points, rounded up, the General's aside: FROST_POINTS on a night played on Frost
 
   /** A new grump at a random point on the ring around (cx, cy); its slot, or -1 when the pool is full. */
   spawn(cx: number, cy: number, ring: number, rand: Random, kind = HUMBUG) {
@@ -63,12 +64,17 @@ export class Horde {
     this.vy[i] = vy;
     this.wind[i] = kind === NUTCRACKER && this.wound ? 0 : -1;
     this.royal[i] = this.crowned ? 1 : 0;
-    this.full[i] = GRUMPS[kind] + (kind === GENERAL ? 0 : this.tough);
+    this.full[i] = this.points(kind);
     this.grump[i] = this.full[i];
     this.calm[i] = 0;
     this.flash[i] = 0;
     this.count++;
     return i;
+  }
+
+  /** A new grump's grump points by its kind: a boss's own, else its kind's and the spawn table's, more on Frost. */
+  points(kind: number) {
+    return kind === GENERAL ? GRUMPS[kind] : Math.ceil(((GRUMPS[kind] + this.tough) * this.frost) / 100);
   }
 
   /** Whether wind-up soldier i stands still while its key turns. */
