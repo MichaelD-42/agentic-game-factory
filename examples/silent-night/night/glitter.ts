@@ -42,7 +42,7 @@ export class Aura {
 }
 
 export const CANES = 2; // canes the Candy whirl circles him with
-const ORBIT = 1.5; // rad/s the Candy whirl's canes turn round him
+const ORBIT = 2.2; // rad/s the Candy whirl's canes turn round him: at 1.5 only 1.3x the cane round a walking player, under the 1.5x floor
 const WHIRL = 3.6; // s a whirling cane takes out to the cane's reach and back
 
 /** One candy cane: flies out at the nearest grump (or the way he faces) and back to him, taking points off each it passes;

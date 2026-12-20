@@ -8,9 +8,9 @@ export const EVERY = 6; // s between gallops at tier 1
 export const FASTEST = 2.8; // s between gallops at tier 5: at 2.5 he slept 7 of 20 full-Workshop nights, at 3.4 tier 2 rose just 10 %
 const SPEED = 480; // px/s: across the 480 px view in a second
 const SIZE = 8; // px: half the reindeer's height, its body for hits
-export const ABREAST = 20; // px between the Reindeer herd's lines
+export const ABREAST = 40; // px between the Reindeer herd's lines: with SIDE at 18, 20 px calmed 3.2x the Reindeer on a still crowd, past the 2.5x bar
 const POINTS = 36; // grump points it takes from each grump in its path, once a gallop
-const SIDE = 11; // grump points each of a herd's two others takes from a grump the first one's line misses: the herd calms 2.3x the Reindeer, at 36 each 5.3x, past the evolutions' 2.5x bar
+const SIDE = 18; // grump points each of a herd's two others takes from a grump the first one's line misses: the herd calms 2.0x the Reindeer on a still crowd, 1.8x round a walking player
 
 /** Reindeer: every 6 s at tier 1, more often each tier, one gallops across the whole view in a line, calming every grump in its path;
  * the Reindeer herd gallops three abreast. */
