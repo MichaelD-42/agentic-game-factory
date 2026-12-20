@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 const exploring =
   process.env.GAME_EXPLORE_SEED !== undefined && process.env.STRYKER_MUTATOR_WORKER === undefined;
-const timeout = exploring ? 40_000 : 5000;
+const timeout = exploring ? 40_000 : 20_000; // stops a hung test only: a simulated night takes 0.4 s alone and passed 5 s beside other work
 
 export default defineConfig({
   test: {
