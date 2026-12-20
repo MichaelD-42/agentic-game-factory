@@ -4,7 +4,8 @@ import { pickKeys } from "../night/cards";
 import { NOD } from "../night/figure";
 import { DARK, FADE, STYLE, endCard } from "../night/sleepy";
 import { play } from "../night/sound";
-import { THUMB } from "../night/toggles";
+import { PAUSER } from "../night/pause";
+import { THUMB, Toggle } from "../night/toggles";
 import { MAX_VIEW } from "../view";
 import { NIGHTS, first, open } from "./nights";
 import { SIGN_TOP } from "./signs";
@@ -37,6 +38,7 @@ export class MapScene extends Phaser.Scene {
   private bought!: boolean;
   private gone!: boolean; // the map starts one night: a key and a tap can share a frame
   frames!: Phaser.GameObjects.Rectangle[]; // read by tests
+  pauser!: Toggle; // read by tests
   private name!: Phaser.GameObjects.Text;
   private wichtel!: Phaser.GameObjects.Image;
   private walking = false;
@@ -90,6 +92,7 @@ export class MapScene extends Phaser.Scene {
         if (!this.walking) this.wichtel.setTexture(up ? "wichtel-bob" : "wichtel-idle");
       },
     });
+    this.pauser = new Toggle(this, PAUSER);
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);
     pickKeys(
@@ -99,6 +102,10 @@ export class MapScene extends Phaser.Scene {
       undefined,
       { KeyF: () => this.freeze(this.chosen) },
     );
+  }
+
+  update() {
+    this.pauser.draw();
   }
 
   /** Sign k on its post, with the trodden path to the next one; its number when open, else a padlock; a star once won. Returns its frame. */

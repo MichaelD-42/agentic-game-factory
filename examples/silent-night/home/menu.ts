@@ -1,4 +1,4 @@
-import { isGerman, switchLanguage, t } from "../lang";
+import { hint, isGerman, switchLanguage, t } from "../lang";
 import Phaser from "phaser";
 import { bake } from "../night/art";
 import { pickKeys } from "../night/cards";
@@ -89,7 +89,7 @@ export class MenuScene extends Phaser.Scene {
       ...STYLE,
       color: "#eef4f8",
       align: "center",
-      wordWrap: { width: W + 24 },
+      wordWrap: { callback: (text: string) => text.replace(", ", ",\n") },
     });
     this.line.setOrigin(0.5, 1).setStroke("#0b1118", 4).setLineSpacing(3);
     this.text = this.add.container(0, 0, [this.line]);
@@ -105,7 +105,7 @@ export class MenuScene extends Phaser.Scene {
 
   /** The other language's own name, top left, so a player finds it whatever this one is. */
   private tongue() {
-    this.language.setText(isGerman() ? "L: English" : "L: Deutsch");
+    this.language.setText(hint(isGerman() ? "L: English" : "L: Deutsch"));
     this.place();
   }
 
@@ -166,7 +166,7 @@ export class MenuScene extends Phaser.Scene {
     const paused = this.over.length > 0;
     const first = paused ? TOP : GAP - entries.length * (h + GAP); // on the start screen they stand on its lower edge
     const top = (i: number) => first + i * (h + GAP);
-    this.line.setText(paused ? line : (line || t("Arrows + Enter, or tap")).replace(", ", ",\n"));
+    this.line.setText(line || (paused ? "" : t("Arrows + Enter, or tap")));
     if (!paused) this.line.setY(first - 5);
     this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h, 0x232f45).setOrigin(0.5, 0));
     this.names = entries.map(([label], i) =>

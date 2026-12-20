@@ -14,6 +14,7 @@ import { kept, save } from "./stash";
 import { ELVES } from "./elves";
 import { music } from "../night/music";
 import { play } from "../night/sound";
+import { PAUSER } from "../night/pause";
 import { SPEAKER, Toggle } from "../night/toggles";
 
 // [texture, x, y] from the title's centre down to each sprite's base, drawn in this order, at 1x on the art grid
@@ -39,6 +40,7 @@ export class HomeScene extends Phaser.Scene {
   stash!: Stash; // read by tests
   elves!: string[]; // the freed elves' names, read by tests
   speaker!: Toggle; // read by tests
+  pauser!: Toggle; // read by tests
   count!: Phaser.GameObjects.Text; // the crumbs kept, read by tests
   tonight!: Phaser.GameObjects.Text; // "+N tonight" over the count after a night, read by tests
   glow!: Phaser.GameObjects.Rectangle; // the door's candlelight as he leaves, read by tests
@@ -103,6 +105,7 @@ export class HomeScene extends Phaser.Scene {
     this.scale.on("resize", place);
     this.events.once("shutdown", () => this.scale.off("resize", place));
     this.speaker = new Toggle(this, SPEAKER);
+    this.pauser = new Toggle(this, PAUSER, 1);
     this.credits = this.link(t("C: credits"), "credits");
     this.ending =
       this.stash.nights >= ENDING ? this.link(t("E: ending"), "ending", this.credits.height) : undefined;
@@ -126,6 +129,7 @@ export class HomeScene extends Phaser.Scene {
 
   update() {
     this.speaker.draw();
+    this.pauser.draw();
     this.trimmings.draw(this.time.now / 1000);
   }
 

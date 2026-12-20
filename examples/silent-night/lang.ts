@@ -20,9 +20,16 @@ export const isGerman = () => german;
 
 const filled = new Map<string, [string, (string | number)[]]>(); // each filled-in text shown, to say it again in the other language
 
+/** On a screen without a mouse, a phone or a tablet, a hint says only the tap: "B: Banish" is "Banish", "Enter, or tap" is "Tap". */
+const TOUCH = typeof matchMedia !== "undefined" && !matchMedia("(any-hover: hover)").matches;
+const KEYS =
+  /^(?:[A-Z]: |(?:Arrows \+ )?Enter, or |A key or a |F or |(?:Pfeile \+ )?Enter oder |Taste oder |F oder )(.)/;
+export const hint = (text: string) =>
+  TOUCH ? text.replace(KEYS, (_, first: string) => first.toUpperCase()) : text;
+
 /** The English text `en` in the player's language, {0} and {1} filled in with `values`. */
 export function t(en: string, ...values: (string | number)[]): string {
-  const said = german ? (GERMAN[en] ?? en) : en;
+  const said = hint(german ? (GERMAN[en] ?? en) : en);
   if (values.length === 0) return said;
   const text = said.replace(/\{(\d)\}/g, (_, k: string) => {
     const value = values[Number(k)];
@@ -35,7 +42,7 @@ export function t(en: string, ...values: (string | number)[]): string {
 /** Switches the language, remembers it, and says what `scenes` show again in it. */
 export function switchLanguage(scenes: Phaser.Scene[]) {
   const back = new Map<string, string>(); // what is on screen, to its English
-  for (const [en, de] of Object.entries(GERMAN)) back.set(german ? de : en, en);
+  for (const [en, de] of Object.entries(GERMAN)) back.set(hint(german ? de : en), en);
   german = !german;
   try {
     localStorage.setItem(KEY, german ? "de" : "en");

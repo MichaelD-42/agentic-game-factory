@@ -21,7 +21,7 @@ import { Owned } from "./owned";
 import { ELVES } from "../home/elves";
 import { first } from "../home/nights";
 import { music } from "./music";
-import { openMenu } from "./pause";
+import { PAUSER } from "./pause";
 import { mood } from "./score";
 import { play } from "./sound";
 import { SHAKER, SPEAKER, Toggle } from "./toggles";
@@ -112,7 +112,7 @@ export class NightScene extends Phaser.Scene {
     this.chain = new Chain(this, this.juice);
     this.speaker = new Toggle(this, SPEAKER);
     this.shaker = new Toggle(this, SHAKER, 1);
-    this.pauser = new Toggle(this, { look: () => "pause", flip: () => openMenu(this.game) }, 2);
+    this.pauser = new Toggle(this, PAUSER, 2);
     this.tension = new Tension();
     this.controls = new Controls(this);
     const cam = this.cameras.main;

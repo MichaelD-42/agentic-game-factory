@@ -75,7 +75,7 @@ export const toggles = (): [string, string[]][] => [
   ["pause", PAUSE],
 ];
 
-type Setting = { look: () => string; flip: () => void };
+export type Setting = { look: () => string; flip: (scene: Phaser.Scene) => void };
 export const SPEAKER: Setting = {
   look: () => (sound.muted ? "speaker-off" : "speaker"),
   flip: toggleMute,
@@ -109,7 +109,7 @@ export class Toggle {
         new Phaser.Geom.Rectangle(SIZE + EDGE - reach, -EDGE, reach, reach),
         (area: Phaser.Geom.Rectangle, x: number, y: number) => area.contains(x, y),
       )
-      .on("pointerdown", setting.flip);
+      .on("pointerdown", () => setting.flip(scene));
     // Under the cards and end screens the paused night takes no taps, so it shows no icon.
     const show = (on: boolean) => void (this.icon.setVisible(on), this.plate.setVisible(on));
     const hide = () => show(false);

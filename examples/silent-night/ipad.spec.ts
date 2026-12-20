@@ -122,3 +122,48 @@ for (const [width, height] of SIZES)
       );
     });
   });
+
+test.describe("on a screen without a mouse", () => {
+  test.use({ viewport: { width: 1194, height: 834 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+
+  test("the pause icon opens the menu in the hut and on the map, Continue goes back, and no hint names a key", async ({
+    page,
+  }, info) => {
+    const words = (scene: string) =>
+      page.evaluate((scene) => {
+        const said: string[] = [];
+        const read = (o: Phaser.GameObjects.GameObject) => {
+          if (o.type === "Container") (o as Phaser.GameObjects.Container).list.forEach(read);
+          if (o.type === "Text") said.push((o as Phaser.GameObjects.Text).text);
+        };
+        window.game.scene.getScene(scene).children.list.forEach(read);
+        return said.filter((text) => /^[A-Z]: |Enter|\bkey\b|^F or/.test(text));
+      }, scene);
+    const pause = async (scene: "home" | "map") => {
+      await page.waitForTimeout(800);
+      expect(await words(scene)).toEqual([]);
+      await shot(page, info, `touch-${scene}`);
+      if (scene === "home")
+        await tap(page, () => (window.game.scene.getScene("home") as HomeScene).pauser.icon.getBounds());
+      else await tap(page, () => (window.game.scene.getScene("map") as MapScene).pauser.icon.getBounds());
+      await active(page, "menu");
+      await page.waitForTimeout(600);
+      expect(await words("menu")).toEqual([]);
+      await tap(page, () => (window.game.scene.getScene("menu") as MenuScene).frames[0].getBounds());
+      await active(page, scene);
+    };
+    await page.goto("/examples/silent-night/");
+    await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":250,"nights":5,"met":4}'));
+    await page.reload();
+    await active(page, "menu");
+    await page.waitForTimeout(600);
+    expect(await words("menu")).toEqual([]);
+    await shot(page, info, "touch-menu");
+    await tap(page, () => (window.game.scene.getScene("menu") as MenuScene).frames[0].getBounds());
+    await active(page, "home");
+    await pause("home");
+    await tap(page, () => (window.game.scene.getScene("home") as HomeScene).start.plate.getBounds());
+    await active(page, "map");
+    await pause("map");
+  });
+});

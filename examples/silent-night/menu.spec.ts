@@ -177,6 +177,10 @@ for (const [shape, width, height] of [
   }, info) => {
     await page.setViewportSize({ width, height });
     await openWith(page, 1234);
+    const line = () => page.evaluate(() => (window.game.scene.getScene("menu") as MenuScene).line.text);
+    expect(await line()).toBe("1234 crumbs kept");
+    await page.keyboard.press("l");
+    expect(await line()).toBe("1234 Krümel gespart");
     const boxes = await page.evaluate(() => {
       const { frames, line, language, scale } = window.game.scene.getScene("menu") as MenuScene;
       const box = (o: { getBounds(): Phaser.Geom.Rectangle }) => {
