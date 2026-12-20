@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import BRAND from "./brand.json" with { type: "json" };
 
@@ -6,6 +6,9 @@ import BRAND from "./brand.json" with { type: "json" };
 const games = readdirSync("examples")
   .map((name) => `examples/${name}/index.html`)
   .filter((page) => existsSync(page));
+
+// A link preview needs the cover at a fixed address, which the pages' og:image names.
+const COVER = "examples/silent-night/cover.webp";
 
 export default defineConfig({
   base: "./",
@@ -22,6 +25,12 @@ export default defineConfig({
           injectTo: "head-prepend",
         },
       ],
+    },
+    {
+      name: "cover",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: COVER, source: readFileSync(COVER) });
+      },
     },
   ],
   // Phaser alone is over 1 MB; a single game file of that size is fine for a game.

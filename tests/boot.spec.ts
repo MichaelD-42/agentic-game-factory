@@ -36,3 +36,12 @@ test("/ opens Silent Night at once", async ({ page }) => {
   await page.waitForURL("**/examples/silent-night/");
   await page.waitForFunction(() => window.game?.scene.isActive("menu"));
 });
+
+test("the link preview's picture is published where both pages name it", async ({ request }) => {
+  for (const path of ["/", "/examples/silent-night/"]) {
+    const html = await (await request.get(path)).text();
+    const image = /og:image"\s+content="[^"]*\/agentic-game-factory(\/[^"]+)"/.exec(html)?.[1];
+    const picture = await request.get(image ?? "/missing");
+    expect(picture.headers()["content-type"]).toBe("image/webp");
+  }
+});

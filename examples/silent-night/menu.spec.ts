@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { hut, open } from "./steps";
+import { hut, open, shot } from "./steps";
 import type { MenuScene } from "./home/menu";
 import type { NightScene } from "./night/scene";
 
@@ -166,3 +166,37 @@ test("Escape opens the menu in the hut, and a new game from there starts over", 
   await expect.poll(() => active(page)).toEqual(["intro"]);
   expect(await save(page)).toBeNull();
 });
+
+for (const [shape, width, height] of [
+  ["a full-HD screen", 1920, 1080],
+  ["an upright phone", 390, 844],
+  ["a phone on its side", 844, 390],
+] as const)
+  test(`on ${shape} the start screen's entries and texts stay in view and off each other, and its picture moves`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width, height });
+    await openWith(page, 1234);
+    const boxes = await page.evaluate(() => {
+      const { frames, line, language, scale } = window.game.scene.getScene("menu") as MenuScene;
+      const box = (o: { getBounds(): Phaser.Geom.Rectangle }) => {
+        const { left, right, top, bottom } = o.getBounds();
+        return { left, right, top, bottom };
+      };
+      return { all: [language, line, ...frames].map(box), width: scale.width, height: scale.height };
+    });
+    boxes.all.forEach((b, i) => {
+      expect(b.left).toBeGreaterThanOrEqual(0);
+      expect(b.right).toBeLessThanOrEqual(boxes.width);
+      expect(b.bottom).toBeLessThanOrEqual(boxes.height);
+      if (i > 0) expect(b.top).toBeGreaterThanOrEqual(boxes.all[i - 1].bottom - 1); // each under the one before
+    });
+    const heights = () =>
+      page.evaluate(() => {
+        const { world, friends } = (window.game.scene.getScene("menu") as MenuScene).title;
+        return [...world.list, ...friends.list].map((o) => (o as Phaser.GameObjects.Image).y).join();
+      });
+    const before = await heights();
+    await expect.poll(heights).not.toBe(before);
+    await shot(page, info, "start");
+  });

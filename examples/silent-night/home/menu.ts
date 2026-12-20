@@ -2,22 +2,19 @@ import { isGerman, switchLanguage, t } from "../lang";
 import Phaser from "phaser";
 import { bake } from "../night/art";
 import { pickKeys } from "../night/cards";
-import { NOD } from "../night/figure";
 import { music } from "../night/music";
 import { DEAF, STYLE, endCard } from "../night/sleepy";
 import { play, sound } from "../night/sound";
 import { RADIUS } from "../night/stick";
 import { THUMB } from "../night/toggles";
-import { MAX_VIEW } from "../view";
 import { ELVES } from "./elves";
-import { YARD } from "./scene";
 import { forget, kept, saved } from "./stash";
+import { Title, loadTitle } from "./title";
 
 const W = 136; // px: an entry, 17 characters
 const H = 20; // at least; on a phone an entry is as tall as a thumb needs
 const GAP = 6;
 const TOP = 40; // px below the title's centre: the first entry's top edge over a night
-const UNDER_YARD = 110; // and on the start menu
 
 type Entry = [label: string, take: () => void];
 
@@ -30,11 +27,18 @@ export class MenuScene extends Phaser.Scene {
   private chosen!: number;
   private over!: string[]; // the screens paused under it, none at the start
   private text!: Phaser.GameObjects.Container;
+  line!: Phaser.GameObjects.Text; // under the title, or over the entries on the start screen
+  private place = () => {}; // the start screen fitted to the window
+  title!: Title; // the start screen's picture, read by tests
   language!: Phaser.GameObjects.Text; // the switch, read by tests
   private names!: Phaser.GameObjects.Text[]; // the entries' texts
 
   constructor() {
     super("menu");
+  }
+
+  preload() {
+    loadTitle(this);
   }
 
   create({ over = [] }: { over?: string[] }) {
@@ -43,23 +47,16 @@ export class MenuScene extends Phaser.Scene {
     this.frames = [];
     this.shown = [];
     if (paused) this.scene.bringToTop();
-    else {
-      bake(this, RADIUS); // the game opens here, before any night baked the art
-      this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
-    }
+    else bake(this, RADIUS); // the game opens here, before any night baked the art
     music(paused ? sound.mood : "calm", 0, false, paused ? sound.night : 0);
-    const lines: [string, string][] = [
-      [paused ? "Paused" : "Silent Night", "#fde68a"],
-      ["", "#eef4f8"],
-      ["Arrows + Enter, or tap", "#a9bcd6"],
-    ];
-    this.text = endCard(this, paused ? (over[0] === "night" ? 0.8 : 0.97) : 0.5, lines, 0).text;
-    if (!paused) this.yard();
+    if (paused) this.pausedCard();
+    else this.start();
     this.main();
     this.language = this.add
       .text(0, 0, "", { ...STYLE, color: "#eef4f8", backgroundColor: "#232f45", padding: { x: 10, y: 14 } }) // room for a thumb
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", () => this.translate());
+    if (!paused) this.language.setBackgroundColor("rgba(0,0,0,0)").setStroke("#0b1118", 4);
     this.tongue();
     this.input.enabled = false;
     this.time.delayedCall(DEAF / 2, () => {
@@ -74,25 +71,42 @@ export class MenuScene extends Phaser.Scene {
     });
   }
 
-  /** The hut's yard, the Wichtel nodding in it. */
-  private yard() {
-    const yard = YARD.map(([key, x, y]) => this.add.image(x, y, key).setOrigin(0.5, 1));
-    this.text.add(yard);
-    const wichtel = yard[YARD.length - 1];
-    let up = false;
-    this.time.addEvent({
-      delay: NOD * 1000,
-      loop: true,
-      callback: () => {
-        up = !up;
-        wichtel.setTexture(up ? "wichtel-bob" : "wichtel-idle");
-      },
+  private pausedCard() {
+    this.place = () => {}; // the start screen's is gone with it
+    const lines: [string, string][] = [
+      ["Paused", "#fde68a"],
+      ["", "#eef4f8"],
+      ["Arrows + Enter, or tap", "#a9bcd6"],
+    ];
+    this.text = endCard(this, this.over[0] === "night" ? 0.8 : 0.97, lines, 0).text;
+    this.line = this.text.list[1] as Phaser.GameObjects.Text;
+  }
+
+  /** The start screen: the cover come alive, the entries on the free snow beside the Wichtel. */
+  private start() {
+    const title = (this.title = new Title(this));
+    this.line = this.add.text(0, 0, "", {
+      ...STYLE,
+      color: "#eef4f8",
+      align: "center",
+      wordWrap: { width: W + 24 },
     });
+    this.line.setOrigin(0.5, 1).setStroke("#0b1118", 4).setLineSpacing(3);
+    this.text = this.add.container(0, 0, [this.line]);
+    this.place = () => {
+      const { width, height } = this.scale;
+      title.layout(width, height);
+      this.text.setPosition(title.x, title.bottom);
+      this.language.setPosition(width - this.language.width, 0);
+    };
+    this.scale.on("resize", this.place);
+    this.events.once("shutdown", () => this.scale.off("resize", this.place));
   }
 
   /** The other language's own name, top left, so a player finds it whatever this one is. */
   private tongue() {
     this.language.setText(isGerman() ? "L: English" : "L: Deutsch");
+    this.place();
   }
 
   /** The other language, here and on the screens paused under the menu. */
@@ -145,12 +159,15 @@ export class MenuScene extends Phaser.Scene {
 
   /** The line under the title and the entries, the first one chosen. */
   private show(line: string, entries: Entry[]) {
-    (this.text.list[1] as Phaser.GameObjects.Text).setText(line);
     for (const old of this.shown) old.destroy();
     this.entries = entries;
     this.labels = entries.map(([label]) => label);
     const h = Math.max(H, Math.ceil(THUMB / this.scale.zoom));
-    const top = (i: number) => (this.over.length > 0 ? TOP : UNDER_YARD) + i * (h + GAP);
+    const paused = this.over.length > 0;
+    const first = paused ? TOP : GAP - entries.length * (h + GAP); // on the start screen they stand on its lower edge
+    const top = (i: number) => first + i * (h + GAP);
+    this.line.setText(paused ? line : (line || t("Arrows + Enter, or tap")).replace(", ", ",\n"));
+    if (!paused) this.line.setY(first - 5);
     this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h, 0x232f45).setOrigin(0.5, 0));
     this.names = entries.map(([label], i) =>
       this.add.text(0, top(i) + h / 2, label, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5),

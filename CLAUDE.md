@@ -8,8 +8,8 @@ Answer in the language the person writes in.
 
 The person's game is one folder, `examples/<game-name>/`: every file of it goes there, so its pull
 request merges beside every other game. Without that folder, start with the `game-wizard` skill: it
-finds the game with the person and creates it with `GAME.md`. With it, the `quest` skill builds the
-game, one quest at a time. Among several games, the person's is the one whose `GAME.md` their Git
+finds the game with the person and creates it with `GAME.md`. With it, the superpowers skills plan and
+build the game, one quest of `GAME.md` at a time; without that plugin, the `quest` skill does. Among several games, the person's is the one whose `GAME.md` their Git
 identity committed:
 `git log --author="$(git config user.email)" --format= --name-only -- "examples/*/GAME.md"`.
 
@@ -46,8 +46,8 @@ including typescript-eslint.
   `vite.config.ts`) and `studio/` (through `studio/scripts/brand.mjs`) read them from there; the
   game's own pixel palette stays in its files.
 - `examples/<game-name>/`: the person's game. `index.html` is its page and `main.ts` its entry.
-  `GAME.md` holds the pitch, reference games, scope and quest plan, written by `game-wizard`; `quest`
-  marks quests done. Its tests are `*.test.ts` (Vitest) and `*.spec.ts` (Playwright), its files from
+  `GAME.md` holds the pitch, reference games, scope and quest plan, written by `game-wizard`; a finished
+  quest is marked done there. Its tests are `*.test.ts` (Vitest) and `*.spec.ts` (Playwright), its files from
   elsewhere are in `assets/` with a row each in its `CREDITS.md`, and its decisions are in its own
   `CLAUDE.md`.
 - `tests/`: one spec per area; read the test titles.
@@ -66,8 +66,9 @@ including typescript-eslint.
 
 ## How to work
 
-The `quest` skill owns a quest's steps: plan and wait for the OK, the smallest playable slice,
-playtest, review, check, commit. For every change, in a quest or not:
+The superpowers skills own a quest's planning and execution, from `superpowers:brainstorming` to the
+person's OK and the build; without that plugin, the `quest` skill owns them. Either way a quest ends with
+playtest, review, check and commit. For every change, in a quest or not:
 
 - Record a decision the next session needs (controls, tile size, level format) in the game's
   `CLAUDE.md`, in one line each.

@@ -12,11 +12,11 @@ The person chose that every freed elf follows the Wichtel at night, each with a 
 
 ## 2026-11-29: Superpowers owns planning and execution
 
-The person stepped back to rediscuss the game idea and moved planning and execution to superpowers. Lost: the repo's own skills (`game-wizard`, `quest`) for planning and execution.
+The person stepped back to rediscuss the game idea and moved planning and execution to superpowers. Confirmed on 2026-12-20, and `CLAUDE.md` says so. Lost: the repo's own `quest` skill, except where the plugin is missing.
 
 ## 2026-11-29: Detail, test, grade, then show each quest
 
-So the person can give feedback on each quest built with `/quest`: write its task details only just before starting it, test it when finished, and show it on the dev server once all grader and feedback agents agree. Lost: detailing all quests up front; `/loop /quest` running on without a feedback stop.
+So the person can give feedback on each quest: write its task details only just before starting it, test it when finished, and show it on the dev server once all grader and feedback agents agree. Lost: detailing all quests up front; `/loop /quest` running on without a feedback stop.
 
 ## 2026-11-29: Work stays in the fork
 
@@ -150,3 +150,15 @@ Replaces: The Reindeer herd's first reindeer keeps the full 36 points, the two b
 ## 2026-12-20: The fork's root page opens Silent Night
 
 The person wanted the list of games gone and kept the game's own title screen. The root page redirects, and the tiles code went with it; `cover.webp` stays, since the source repository's list shows it. Lost: the list of games, with the example and the starter reachable only by address; opening straight in a running night. A merge from the source repository that touches `index.html` or `vite.config.ts` will conflict.
+
+## 2026-12-12: Night 5 varies earlier grumps
+
+The person suggested variations of existing enemies for the ice castle: Ice Humbugs that slide, and Guards that turn on the Wichtel each time their key stops. Each adds one rule to code the earlier nights already tested. Since 2026-12-20 night 5, like every night, also has one enemy of its own. Lost: a castle filled with new kinds only.
+
+## 2026-12-12: The Humbug King is the biggest grump in the game
+
+The person wants the final boss to be unmistakably the largest, so his art is 48x64 px against the other bosses' 28x44, and no later grump outsizes him. Lost: a 36x52 King, only somewhat bigger than the other bosses.
+
+## 2026-12-12: Mutation testing runs sparingly, on changed files only
+
+The person found mutation tests very costly in time: Stryker runs only once the whole suite passes, with `--mutate` on the changed source files, and not for a change to tests alone. Paused altogether since 2026-12-20, until the person lifts it. Lost: a Stryker run in every round.

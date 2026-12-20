@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-20: Silent Night opens on an animated pixel-art title in English or German that fits any window, and a shared link carries its cover.
 - 2026-12-20: Silent Night has 43 more kinds of background props in 75 looks, from sleds, owls and market stalls to penguins, toy trains and ice swans, on every night, night 1's woods included; no view repeats a kind side by side.
 - 2026-12-20: The example game's win is checked every physics step, so a dash over the finish line no longer stops the wizard inside the laptop's reach.
 - 2026-12-20: Silent Night speaks German and English: the browser's language first, a switch in the menu, remembered; tests check that the texts fit in both.
