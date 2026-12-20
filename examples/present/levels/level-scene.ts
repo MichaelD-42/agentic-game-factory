@@ -123,6 +123,8 @@ export class LevelScene extends Phaser.Scene {
       goal: goal.x,
     });
     goal.addPresent(start.x, start.y);
+    // The win, checked each physics step: once a drawn frame, a dash carried him two steps on, to 54 px from the goal.
+    this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, () => this.run.arrive(p.body.center.x));
     const resume = (hidden: number) => this.run.skip(hidden);
     this.game.events.on(Phaser.Core.Events.RESUME, resume);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
@@ -188,9 +190,6 @@ UNDER ${clock(GOLD_TIME)} +${POINTS.gold}, RANK S AT ${RANKS[0][1]}`;
 
   update() {
     const { run, player: p } = this;
-    // The win, checked during a hit-stop too: skipped there, a stomp just before the finish line once left him
-    // stopping 48 px from the goal.
-    run.arrive(p.sprite.x);
     // A hit-stop pauses the world, the bugs and the wizard (who thinks in its steps) with it. Keys pressed meanwhile
     // stay pending (JustDown) and count when it ends; drawing, sound and the HUD run on.
     this.hudView.updateTime(run.clock(this.time.now));

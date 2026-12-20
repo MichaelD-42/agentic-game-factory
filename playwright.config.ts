@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { defineConfig } from "@playwright/test";
 import { launchOptions } from "./tests/chrome";
 
@@ -8,6 +9,9 @@ export const ignoredBelow = (dir: string) =>
 
 export default defineConfig({
   forbidOnly: true,
+  // Half the cores, as Playwright's default, but at most 6: with 14, the first page of every browser at once often did not
+  // answer for 30 s; with 6, all 340 tests loaded, in 9 minutes (2026-12-20).
+  workers: Math.max(1, Math.min(6, Math.floor(availableParallelism() / 2))),
   testDir: ".",
   testMatch: "{tests,examples}/**/*.spec.ts",
   testIgnore: ["**/node_modules/**", ...ignoredBelow(import.meta.dirname)],

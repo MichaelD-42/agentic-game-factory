@@ -101,6 +101,28 @@ for (const [delay, width, height, touch] of [
     await page.close();
   });
 
+// A dash covers 16 px a step: with the win checked once a drawn frame, on the frame before's place, he stopped 54 to 61.5 px
+// from the laptop, where a run over the line left 75 to 86 (2026-12-20).
+test("a dash over the finish line still stops him clear of the laptop", async ({ page }) => {
+  await startLevel(page);
+  const gap = await page.evaluate(`new Promise((done) => {
+    const l = (${level.toString()})(), p = l.player;
+    ${bugsOff}
+    p.moveTo(l.laptop.x - 232, l.laptop.y - 190);
+    p.body.setVelocity(337, 0);
+    p.pad.right = true;
+    p.setPad("dash", true);
+    const check = () => {
+      if (!l.won) return;
+      l.game.events.off("postrender", check);
+      p.pad.right = false;
+      setTimeout(() => done(l.laptop.x - p.sprite.x), 1300);
+    };
+    l.game.events.on("postrender", check);
+  })`);
+  expect(gap).toBeGreaterThan(64);
+});
+
 // The autopilot thinks in physics steps, as the wizard does: thinking once a drawn frame, with its waits counted in
 // frames, it held jump twice as long at 30 Hz and never reached the laptop. At 30 Hz the game runs two steps a frame.
 test("an autopilot finishes the example level at 30 Hz", async ({ page }) => {
