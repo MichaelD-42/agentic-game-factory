@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { ABREAST } from "./reindeer";
 import { bakeDrowsy } from "./drowsy";
 import type { Juice } from "./juice";
+import { bakeLight } from "./light";
 import { Moon, bakeMoon } from "./moon";
 import type { Night } from "./night";
 
@@ -24,6 +25,7 @@ const FADE = 1.5; // per second the sky changes as an evolution is taken
 export function bakeSky(scene: Phaser.Scene) {
   bakeDrowsy(scene);
   bakeMoon(scene);
+  bakeLight(scene);
   const gale = scene.textures.createCanvas("gale", GALE, GALE)!;
   const snow = gale.getContext();
   snow.fillStyle = "#eef4f8";

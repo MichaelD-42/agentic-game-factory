@@ -9,6 +9,7 @@ import { BELT } from "./belts";
 import { FLOORS } from "./floor";
 import { Fairy } from "./fairy";
 import { Robin } from "./robin";
+import { Light } from "./light";
 import { flat, furnish, high } from "./furnish";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
@@ -35,6 +36,7 @@ export class Forest {
   private readonly baseX: number[] = [];
   private readonly baseY: number[] = [];
   readonly fairy: Fairy; // read by tests
+  readonly light: Light; // read by tests
   readonly robin?: Robin; // under an open sky, read by tests
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
@@ -79,6 +81,7 @@ export class Forest {
     furnish(ground, this.period, random, stand, (x, y, w, h) => this.free(x, y, w, h));
     this.fairy = new Fairy(scene);
     if (!this.factory && ground !== "castle") this.robin = new Robin(scene, startX, startY);
+    this.light = new Light(scene, this.trees);
     this.scene = scene;
   }
 
@@ -132,6 +135,7 @@ export class Forest {
       this.fairy.hang(tree, wx, wy, time);
     }
     this.fairy.done();
+    this.light.draw(n, wx, wy, cam, time);
   }
 }
 
