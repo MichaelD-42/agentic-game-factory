@@ -31,26 +31,8 @@ for (const path of ["/starter/", ...games.map((name) => `/examples/${name}/`)]) 
   });
 }
 
-test("/ shows every game as a tile, with its cover where it has one, and links nothing else", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("console", (msg) => {
-    if (["error", "warning"].includes(msg.type())) errors.push(msg.text());
-  });
-  page.on("pageerror", (error) => errors.push(error.message));
+test("/ opens Silent Night at once", async ({ page }) => {
   await page.goto("/");
-  const links = page.locator("a");
-  const hrefs = await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-  expect(hrefs).toHaveLength(games.length);
-  expect(new Set(hrefs)).toEqual(new Set(games.map((name) => `examples/${name}/`)));
-  for (const text of await links.allInnerTexts()) expect(text.trim()).not.toBe("");
-  for (const name of games) {
-    const cover = page.locator(`a[href="examples/${name}/"] img`);
-    if (existsSync(`examples/${name}/cover.webp`)) {
-      await cover.scrollIntoViewIfNeeded();
-      await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(640);
-    } else await expect(cover).toHaveCount(0);
-  }
-  expect(errors).toEqual([]);
+  await page.waitForURL("**/examples/silent-night/");
+  await page.waitForFunction(() => window.game?.scene.isActive("menu"));
 });

@@ -18,7 +18,7 @@ identity committed:
 Bun 1.4.5 or newer is a prerequisite (README): install and add packages with `bun`, so `bun.lock` pins the versions.
 
 - `bun run dev`: dev server. `http://localhost:5173/examples/<game-name>/` is the person's game,
-  `/examples/present/` the example game, `/starter/` the starter, `/` the list of games.
+  `/examples/present/` the example game, `/starter/` the starter, `/` opens Silent Night.
 - `bun run check`: installs from the lockfile, checks formatting, type-aware lint, styles, imports,
   TypeScript, links and dependency rules, runs every unit test, builds the game and plays it in the
   browser. Run it before every commit. What the commit and push hooks check, and every other check
@@ -60,7 +60,7 @@ including typescript-eslint.
 - `.github/workflows/`: `pages.yml` builds, starts every page in Chrome and publishes `dist/` to GitHub
   Pages on every push to `main`; `check.yml` runs the push checks and the boot test on a pull
   request.
-- Every `examples/*/index.html` is a page: built, shown on the root page as a tile, its `<title>` under its
+- Every `examples/*/index.html` is a page: built, its picture in
   `cover.webp` (the `playtest` script's `--cover` saves one), started
   by `tests/boot.spec.ts` and published.
 

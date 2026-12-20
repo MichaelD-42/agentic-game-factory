@@ -2,6 +2,10 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-20: The site's root address opens Silent Night's title screen instead of a list of games.
+- 2026-12-20: Silent Night shows the way with a round badge at the screen's edge (a present, then a house, and in red the boss) and a marker bobbing over the sleigh or the lit hut once it is in view.
+- 2026-12-20: Every house the Wichtel delivers to in Silent Night stays for the rest of the night, decorated: candles lit, blinking lights on the roof, a wreath and two Christmas trees.
+- 2026-12-20: Silent Night's Candy whirl and Reindeer herd pay off for a player on the move: the canes circle faster, and the herd gallops twice as wide with stronger side reindeer. Every evolution is tested to aim at least 1.5x its gift's points round a walking player.
 - 2026-12-20: Silent Night's Humbug King fight lasts at least 45 s whatever gifts and evolutions the player holds: his bar falls no faster than evenly over 45 s, and he has 440 grump points instead of 520.
 - 2026-12-19: Silent Night's level-up cards say which gift and partner evolve together before the pair is ready, and an evolution's plum card says what it does. Taking one has its own sound, a bigger burst and a shake, and each evolution looks its part: Northern lights as a green and pink curtain, baubles in three colours, pink rings on Toy parade's pops, a trail on both canes, and no crowd flashing white.
 - 2026-12-19: Silent Night: nine gift evolutions; a gift at tier 5 with its partner upgrade taken offers its evolution at every level-up (Icicle and Quick hands become Blizzard, three icicles a throw), 1.5x to 2.5x as strong, in the gift's own slot.

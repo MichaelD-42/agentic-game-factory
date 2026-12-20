@@ -124,3 +124,24 @@ test("after four deliveries no chimney lights", () => {
   run(c, wichtel(0, 0), clock, 120);
   expect(c.lit).toBe(false);
 });
+
+test("every house delivered to keeps its place, and no later house or sleigh lights within 64 px of one", () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const c = new Chimney();
+    const rand = random(seed);
+    const w = wichtel(0, 0);
+    const done: [number, number][] = [];
+    for (let k = 0; k < DELIVERIES; k++) {
+      c.step(w, 1000, RING, rand, STEP); // long past every minute: the next lights at once
+      for (const [x, y] of done) {
+        expect(Math.hypot(c.x - x, c.y - y)).toBeGreaterThanOrEqual(64);
+        expect(Math.hypot(c.sleighX - x, c.sleighY - y)).toBeGreaterThanOrEqual(64);
+      }
+      done.push([c.x, c.y]);
+      c.carrying = true;
+      const at = wichtel(c.x, c.y);
+      while (c.lit) c.step(at, 1000, RING, rand, STEP);
+      expect(done).toEqual(done.map((_, i) => [c.doneX[i], c.doneY[i]]));
+    }
+  }
+});

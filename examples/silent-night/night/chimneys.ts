@@ -6,6 +6,8 @@ export const HOLD = 2; // s the Wichtel stands in a lit chimney to deliver
 export const FIRST = 15; // s into the night the first chimney lights; each next a minute later, or at once if that has passed
 const TOSS = 0.4; // s before the delivery the gift flies from his back into the chimney
 export const SPREAD = 40; // px beyond the Humbugs' ring, just outside the view, a chimney may light
+const APART = 64; // px a new house and its sleigh keep from every delivered house
+const TURN = Math.PI / 4; // rad they swing round him at a time until they do
 export const REACH = 10; // px: the ring in front of the door he stands in, this wide each way and half as tall
 export const GRAB = 10; // px from the crashed sleigh he picks up its gift
 
@@ -13,8 +15,8 @@ export const GRAB = 10; // px from the crashed sleigh he picks up its gift
 export class Chimney {
   x = 0;
   y = 0;
-  lastX = 0; // the hut before this one: it stays standing
-  lastY = 0;
+  readonly doneX = new Float64Array(DELIVERIES); // the houses delivered to, in order: they stay standing
+  readonly doneY = new Float64Array(DELIVERIES);
   sleighX = 0;
   sleighY = 0;
   carrying = false; // he has the sleigh's gift on his back; only then can he deliver
@@ -45,21 +47,31 @@ export class Chimney {
     const inside = this.carrying && Math.hypot((w.x - this.x) / REACH, ((w.y - this.y) * 2) / REACH) <= 1;
     this.held = inside ? this.held + dt : 0;
     if (this.held < HOLD) return;
+    this.doneX[this.delivered] = this.x;
+    this.doneY[this.delivered] = this.y;
     this.delivered++;
     this.lit = false;
     this.carrying = false;
   }
 
+  /** Whether a delivered house stands within APART of (x, y). */
+  private built(x: number, y: number) {
+    for (let k = 0; k < this.delivered; k++)
+      if (Math.hypot(x - this.doneX[k], y - this.doneY[k]) < APART) return true;
+    return false;
+  }
+
   private light(w: Wichtel, ring: number, rand: Random) {
-    const angle = rand() * Math.PI * 2;
+    let angle = rand() * Math.PI * 2;
     const d = ring + rand() * SPREAD;
-    this.lastX = this.x;
-    this.lastY = this.y;
-    this.x = w.x + Math.cos(angle) * d;
-    this.y = w.y + Math.sin(angle) * d;
     const far = ring + rand() * SPREAD; // the sleigh: half a turn round from the hut
-    this.sleighX = w.x - Math.cos(angle) * far;
-    this.sleighY = w.y - Math.sin(angle) * far;
+    for (let turns = 0; turns < 8; turns++, angle += TURN) {
+      this.x = w.x + Math.cos(angle) * d;
+      this.y = w.y + Math.sin(angle) * d;
+      this.sleighX = w.x - Math.cos(angle) * far;
+      this.sleighY = w.y - Math.sin(angle) * far;
+      if (!this.built(this.x, this.y) && !this.built(this.sleighX, this.sleighY)) break;
+    }
     this.lit = true;
     this.held = 0;
   }

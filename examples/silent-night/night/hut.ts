@@ -1,6 +1,6 @@
 import Phaser from "phaser";
-import { Arrow } from "./arrow";
-import { HOLD, type Chimney } from "./chimneys";
+import { Arrow, OVER, ROUND } from "./arrow";
+import { DELIVERIES, HOLD, type Chimney } from "./chimneys";
 import { BACK_X, BACK_Y } from "./figure";
 import { PLATE_BOTTOM } from "./hud";
 import { CHEER, type Night } from "./night";
@@ -17,17 +17,19 @@ const SLEIGH_HALF = 12; // px: half the sleigh's width
 const STEP = 4; // px from the spot up to the door: he stands in front of the hut, not on it
 const BELOW = 10; // px under his feet the warm bar shows, just below the ring: above his cap it sat on the roof
 const INSET = 4; // px the first night's line keeps from the view's edges
-const BESIDE = 10; // px between it and the arrow
-const TELL_Y = 46; // px above the spot the first hut's line sits, over its smoke
-const TELL_SLEIGH = 20; // px above the sleigh's foot its line sits
+const BESIDE = ROUND + 1; // px between it and the badge's middle
+const TELL = 18; // px over the marker's tip the first hut's line sits, clear of its bob
+const BLINK = 2; // times a second a delivered house's lights change
 const FLASH = 0.12; // s the hut flashes as a gift lands
 const LOB = 16; // px the gift rises over its way into the chimney
+const DECKED = ["hut-decked-0", "hut-decked-1"]; // its two blinks
 const WARM = Array.from({ length: 8 }, (_, fill) => `warm-${fill}`); // texture keys by eighths filled, made once
 
-/** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, and an arrow at the screen's edge to the sleigh, the hut, then the General. */
+/** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, the delivered houses with their lights up, and the way to the sleigh, the hut, then the General. */
 export class Hut {
   private readonly hut: Phaser.GameObjects.Image;
-  private readonly last: Phaser.GameObjects.Image; // the hut delivered before this one
+  private readonly decked: Phaser.GameObjects.Image[] = []; // the houses delivered to
+  private readonly warmth: Phaser.GameObjects.Image[] = []; // the light round each on the snow
   private readonly spot: Phaser.GameObjects.Image;
   private readonly glow: Phaser.GameObjects.Image;
   private readonly gift: Phaser.GameObjects.Image; // on its way into the chimney
@@ -45,13 +47,18 @@ export class Hut {
       .setDepth(-1e5 + 2)
       .setVisible(false); // the hut's glow, so the wreck reads as a goal
     this.sleigh = scene.add.image(0, 0, "sleigh").setOrigin(0.5, 1).setVisible(false);
-    this.hut = scene.add.image(0, 0, "hut").setOrigin(0.5, 1).setVisible(false);
-    this.last = scene.add.image(0, 0, "hut").setOrigin(0.5, 1).setVisible(false);
-    this.glow = scene.add
-      .image(0, 0, "glow")
-      .setBlendMode(Phaser.BlendModes.ADD) // light brightens the snow; mixed in, it reads as mud
-      .setDepth(-1e5 - 1) // on the snow, under the shadows and footprints
-      .setVisible(false);
+    this.hut = scene.add.image(0, 0, "hut-lit").setOrigin(0.5, 1).setVisible(false);
+    const light = () =>
+      scene.add
+        .image(0, 0, "glow")
+        .setBlendMode(Phaser.BlendModes.ADD) // light brightens the snow; mixed in, it reads as mud
+        .setDepth(-1e5 - 1) // on the snow, under the shadows and footprints
+        .setVisible(false);
+    this.glow = light();
+    for (let k = 0; k < DELIVERIES; k++) {
+      this.warmth.push(light());
+      this.decked.push(scene.add.image(0, 0, DECKED[0]).setOrigin(0.5, 1).setVisible(false));
+    }
     this.gift = scene.add.image(0, 0, "gift").setVisible(false);
     this.spot = scene.add
       .image(0, 0, "spot")
@@ -81,13 +88,12 @@ export class Hut {
     const top = cam.scrollY;
     const hx = Math.round(c.x);
     const hy = Math.round(c.y);
-    // The last delivered hut stays, its candle out.
     this.hut
-      .setVisible(c.lit || c.delivered > 0)
-      .setTexture(c.lit ? "hut-lit" : "hut")
+      .setVisible(c.lit)
       .setPosition(hx, hy - STEP)
       .setDepth(hy - STEP - top);
     this.glow.setVisible(c.lit).setPosition(hx, hy);
+    this.deck(n, top, time);
     this.deliver(n, x, y, top);
     this.spot.setVisible(c.lit).setPosition(hx, hy);
     const sx = Math.round(c.sleighX);
@@ -120,17 +126,19 @@ export class Hut {
     this.teach(c, cam);
   }
 
-  /** The first night's line over the sleigh, then the hut; beside the arrow while that goal is outside the view. */
+  /** The first night's line over the marker on the sleigh, then the hut; beside the badge while that goal is outside the view. */
   private teach(c: Chimney, cam: Phaser.Cameras.Scene2D.Camera) {
     if (!this.tell) return;
     this.tell
       .setVisible(c.lit && c.delivered === 0)
       .setText(c.carrying ? "Stand in\nthe ring" : "Fetch the\nsleigh's gift"); // re-renders only on a change
     const { width, height } = this.tell;
-    const { image: arrow } = this.arrow;
+    const { disc: arrow } = this.arrow;
     const beside = arrow.y < cam.height / 2 ? BESIDE + height : -BESIDE; // below an arrow at the top, else above it
     const x = arrow.visible ? arrow.x : c.goalX - cam.scrollX;
-    const y = arrow.visible ? arrow.y + beside : c.goalY - cam.scrollY - (c.carrying ? TELL_Y : TELL_SLEIGH);
+    const y = arrow.visible
+      ? arrow.y + beside
+      : c.goalY - cam.scrollY - OVER[c.carrying ? "house" : "gift"] - TELL;
     const side = width / 2 + INSET;
     this.tell.setPosition(
       Math.round(cam.scrollX + Phaser.Math.Clamp(x, side, cam.width - side)),
@@ -138,14 +146,23 @@ export class Hut {
     );
   }
 
-  /** The gift flies from his back at (x, y) into the chimney, and the hut flashes as it lands. */
-  private deliver({ chimney: c, wichtel: w, cheer, asleep }: Night, x: number, y: number, top: number) {
-    this.last
-      .setVisible(c.lit && c.delivered > 0)
-      .setPosition(Math.round(c.lastX), Math.round(c.lastY) - STEP)
-      .setDepth(Math.round(c.lastY) - STEP - top);
-    if (cheer > CHEER - FLASH) this.hut.setTint(0xfde68a).setTintMode(Phaser.TintModes.FILL);
-    else this.hut.clearTint();
+  /** Every house delivered to stands decorated for the rest of the night; the last flashes as its gift lands. */
+  private deck({ chimney: c, cheer }: Night, top: number, time: number) {
+    const texture = DECKED[Math.floor(time * BLINK) % DECKED.length];
+    for (let k = 0; k < c.delivered; k++) {
+      const x = Math.round(c.doneX[k]);
+      const y = Math.round(c.doneY[k]);
+      this.warmth[k].setVisible(true).setPosition(x, y);
+      const house = this.decked[k].setVisible(true).setTexture(texture);
+      house.setPosition(x, y - STEP).setDepth(y - STEP - top);
+      if (k === c.delivered - 1 && cheer > CHEER - FLASH)
+        house.setTint(0xfde68a).setTintMode(Phaser.TintModes.FILL);
+      else house.clearTint();
+    }
+  }
+
+  /** The gift flies from his back at (x, y) into the chimney. */
+  private deliver({ chimney: c, wichtel: w, asleep }: Night, x: number, y: number, top: number) {
     const t = asleep ? 0 : c.tossed; // a stopped night leaves no gift hanging in the air
     this.gift.setVisible(t > 0);
     if (t === 0) return;
@@ -157,13 +174,19 @@ export class Hut {
       .setDepth(y - top + 2);
   }
 
-  /** The arrow's goal: the sleigh, once he carries its gift the lit hut, and at last the grumpy General. */
+  /** Where the way leads: the sleigh, once he carries its gift the lit hut, and at last the grumpy General. */
   private point({ chimney: c, general: g, horde, asleep }: Night) {
     const { carrying } = c;
     if (c.lit)
-      this.arrow.point(c.goalX, c.goalY, carrying ? HALF : SLEIGH_HALF, carrying ? CHIMNEY_Y / 2 : SLEIGH_UP);
+      this.arrow.point(
+        c.goalX,
+        c.goalY,
+        carrying ? HALF : SLEIGH_HALF,
+        carrying ? CHIMNEY_Y / 2 : SLEIGH_UP,
+        carrying ? "house" : "gift",
+      );
     else if (g.slot >= 0 && horde.grumpy(g.slot) && !asleep)
-      this.arrow.point(horde.x[g.slot], horde.y[g.slot], g.width / 2, g.height / 2, true); // half his size
+      this.arrow.point(horde.x[g.slot], horde.y[g.slot], g.width / 2, g.height / 2, "boss"); // half his size
     else this.arrow.hide();
   }
 }

@@ -131,10 +131,14 @@ The first two minutes held about one grump on screen, so the person asked for pa
 
 The spec asked for both at tier 5: 10 cards of the 13 to 17 a night deals. A simulated skilled player chasing one pair evolved on 0 of 108 nights with the Workshop bought and on 16 of 108 night-5 nights with every perk; at any tier, 6 cards, on 15 and 43. The person chose it. Lost: a pair built up in full; a partner at tier 3, which reached 4 and 37.
 
-## 2026-12-19: The Reindeer herd's first reindeer keeps the full 36 points, the two beside it take 11
-
-At an equal 14 each a lone boss lost 14 a gallop instead of the plain Reindeer's 36, so evolving weakened boss fights. This way the herd calms about 2.3x the Reindeer on a crowd, inside the 1.5x to 2.5x bar. The person chose it. Lost: three equal reindeer.
-
 ## 2026-12-20: The Humbug King's bar takes at least 45 s to empty, and he has 440 grump points
 
 Replaces: The Humbug King has 520 grump points. Evolved builds calmed him in 17 to 26 s, and 33 of 47 wins without perks took under 45 s: the old median counted lost fights as endless. Only a cap held the floor; 440 points keep a skilled player without perks asleep on 39 of 80 nights, under the bar of 40. The person chose it. Lost: evolutions that shorten his fight further; 2.5x points against an evolved player, which punished evolving; more points alone.
+
+## 2026-12-20: Evolutions hold their 1.5x floor round a walking player too
+
+Replaces: The Reindeer herd's first reindeer keeps the full 36 points, the two beside it take 11. The still crowd flattered two: round a walking player Candy whirl aimed 1.2x and the herd 1.4x their gift's points. The whirl now turns 2.2 rad/s, and the herd's two others gallop 40 px out at 18 points; its first keeps 36, so a lone boss loses nothing. Lost: a bar on grumps really calmed, which their supply caps; the 2.5x upper bar for a walking player, which four others pass.
+
+## 2026-12-20: The fork's root page opens Silent Night
+
+The person wanted the list of games gone and kept the game's own title screen. The root page redirects, and the tiles code went with it; `cover.webp` stays, since the source repository's list shows it. Lost: the list of games, with the example and the starter reachable only by address; opening straight in a running night. A merge from the source repository that touches `index.html` or `vite.config.ts` will conflict.

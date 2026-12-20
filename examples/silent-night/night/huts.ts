@@ -33,28 +33,96 @@ const HUT = [
   "....kkkkkkkkkkkkkkkkkkkkkkkk....",
 ];
 const SMOKE = [".SSS.", "SwwwS", "SwwwS", ".SSS."];
+// The edge badge's head, the marker over a goal in view, and the badge's icons.
 const ARROW = [
-  "....k....",
-  "....kk...",
-  "....kyk..",
-  "kkkkkyyk.",
-  "kyyyyyyyk",
-  "kkkkkyyk.",
-  "....kyk..",
-  "....kk...",
-  "....k....",
-]; // points right
-const ARROW_DIAG = [
   "kk.......",
   "kyk......",
-  ".kyk..kkk",
-  "..kyk.kyk",
-  "...kykyyk",
-  "....kyyyk",
-  "..kkyyyyk",
-  "..kyyyyyk",
-  "..kkkkkkk",
+  "kyyk.....",
+  "kyyyk....",
+  "kyyyyk...",
+  "kyyyyyk..",
+  "kyyyyyyk.",
+  "kyyyyyyyk",
+  "kyyyyyyk.",
+  "kyyyyyk..",
+  "kyyyyk...",
+  "kyyyk....",
+  "kyyk.....",
+  "kyk......",
+  "kk.......",
+]; // points right
+const ARROW_DIAG = [
+  "..........kk",
+  ".........kyk",
+  "........kyyk",
+  ".......kyyyk",
+  "......kyyyyk",
+  ".....kyyyyyk",
+  "....kyyyyyyk",
+  "...kyyyyyyyk",
+  "..kyyyyyyyyk",
+  ".kyyyyyyyyyk",
+  "kyyyyyyyyyyk",
+  "kkkkkkkkkkkk",
 ]; // points down-right
+const MARKER = [
+  "..kkkkkkk..",
+  "..kyyyyyk..",
+  "..kyyyyyk..",
+  "..kyyyyyk..",
+  "kkkyyyyykkk",
+  "kyyyyyyyyyk",
+  ".kyyyyyyyk.",
+  "..kyyyyyk..",
+  "...kyyyk...",
+  "....kyk....",
+  ".....k.....",
+];
+const BADGE_GIFT = [
+  "..kkk...kkk..",
+  ".krrrk.krrrk.",
+  ".krkrrkrrkrk.",
+  ".kkrrrrrrrkk.",
+  "kkkkkrrrkkkkk",
+  "kyyyyrrryyyyk",
+  "kyyyyrrryyyyk",
+  "kkkkkkkkkkkkk",
+  ".kyyyrrryyyk.",
+  ".krrrrrrrrrk.",
+  ".krrrrrrrrrk.",
+  ".kyyyrrryyyk.",
+  ".kyyyrrryyyk.",
+  ".kkkkkkkkkkk.",
+];
+const BADGE_HOUSE = [
+  "......k..kkk.",
+  ".....kwk.krk.",
+  "....kwwwkkrk.",
+  "...kwwwwwkrk.",
+  "..kwwwwwwwkk.",
+  ".kwwwwwwwwwk.",
+  "kkkkkkkkkkkkk",
+  ".kttttttttTk.",
+  ".ktyytkkktTk.",
+  ".ktyytkrktTk.",
+  ".kttttkrktTk.",
+  ".kttttkrktTk.",
+  ".kkkkkkkkkkk.",
+];
+const BADGE_BOSS = [
+  "kkkkk",
+  "kwwwk",
+  "kwwwk",
+  "kwwwk",
+  "kwwwk",
+  "kwwwk",
+  "kkwkk",
+  ".kkk.",
+  "kkkkk",
+  "kwwwk",
+  "kwwwk",
+  "kkkkk",
+];
 const HOUSE = [
   ".....kk.",
   "...kkkRk",
@@ -84,13 +152,61 @@ const SLEIGH = [
 ];
 const GIFT = SLEIGH.slice(7).map((row) => row.slice(17)); // the sleigh's present, on his back
 
+const BULBS = ["r", "y", "a", "z"]; // a string of lights' colours along the roof
+const WREATH = [".ffff.", "ffyfff", "ff..ff", "ffffyf", ".frrf.", "..rr.."]; // on the door
+const WREATH_AT = [13, 17]; // its left column and top row on HUT
+const XMAS = [
+  "......k......",
+  ".....kyk.....",
+  "....kyyyk....",
+  ".....kyk.....",
+  "....kfffk....",
+  "...kfrfffk...",
+  "...kffffFk...",
+  "....kfyfk....",
+  "...kffffFk...",
+  "..kfzfffrfk..",
+  ".kffffyfffFk.",
+  "...kfffffk...",
+  "..kfrffffFk..",
+  ".kffffzfffyk.",
+  "kfyfffffrffFk",
+  "kkkkkktkkkkkk",
+  ".....ktk.....",
+  ".....kkk.....",
+]; // a Christmas tree, beside each wall
+
+/** A delivered house, happy again: its candles lit, a wreath on the door, lights on the roof, every other one out by turns as
+ * `blink` is 0 or 1, and a Christmas tree on either side. */
+function decked(blink: number) {
+  const house = HUT.map((row) => row.split(""));
+  for (let x = 5, bulb = 0; x < 27; x += 3, bulb++) {
+    const char = bulb % 2 === blink ? BULBS[bulb % BULBS.length] : "l";
+    for (const y of [12, 13]) house[y][x] = house[y][x + 1] = char;
+  }
+  const [left, top] = WREATH_AT;
+  WREATH.forEach((row, y) =>
+    row.split("").forEach((char, x) => char !== "." && (house[top + y][left + x] = char)),
+  );
+  const blank = ".".repeat(XMAS[0].length);
+  return house.map((row, y) => {
+    const tree = XMAS[y - (HUT.length - XMAS.length)] ?? blank;
+    return tree + row.join("") + tree;
+  });
+}
+
 export function huts(): [string, string[]][] {
   return [
     ["hut-lit", HUT],
-    ["hut", HUT.map((row) => row.replace(/y/g, "p"))],
+    ["hut-decked-0", decked(0)],
+    ["hut-decked-1", decked(1)],
     ["smoke", SMOKE],
     ["arrow", ARROW],
     ["arrow-diag", ARROW_DIAG],
+    ["marker", MARKER],
+    ["badge-gift", BADGE_GIFT],
+    ["badge-house", BADGE_HOUSE],
+    ["badge-boss", BADGE_BOSS],
     // a village cottage: red walls, so it never reads as a brown hut to deliver to, its windows dark
     [
       "cottage",

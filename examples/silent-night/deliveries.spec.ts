@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { open } from "./steps";
+import { open, shot } from "./steps";
 import type { NightScene } from "./night/scene";
 import { HOLD } from "./night/chimneys";
 import { SCATTER, SHOWER } from "./night/night";
@@ -92,4 +92,80 @@ test("at 0:15 a chimney and its sleigh light; fetching the gift and standing in 
   ).toBe(false);
   // The shower lands around the hut: what lies within his pull flies to him, the rest lies there.
   await expect.poll(() => loot(page), { timeout: 1500 }).toBeGreaterThanOrEqual(before + SHOWER);
+});
+
+/** The textures of everything shown on the night whose key starts with `prefix`. */
+const shown = (page: Page, prefix: string) =>
+  page.evaluate(
+    (prefix) =>
+      window.game.scene
+        .getScene("night")
+        .children.list.map((o) => o as Phaser.GameObjects.Image)
+        .filter((o) => o.visible && o.texture?.key.startsWith(prefix))
+        .map((o) => o.texture.key),
+    prefix,
+  );
+
+/** Puts the Wichtel `dx` px from where he walks next. */
+const beside = (page: Page, dx: number) =>
+  page.evaluate((dx) => {
+    const { chimney: c, wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
+    w.x = w.prevX = c.goalX + dx;
+    w.y = w.prevY = c.goalY;
+  }, dx);
+
+test("a badge at the edge shows the present, then the house; in view, a marker bobs over each", async ({
+  page,
+}, info) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.safe = 1e9;
+    night.joy = -Infinity;
+    night.clock = 14.9;
+  });
+  for (const goal of ["gift", "house"]) {
+    await expect.poll(() => shown(page, "badge")).toEqual([`badge-${goal}`]);
+    expect(await shown(page, "marker")).toEqual([]);
+    await page.waitForTimeout(300); // the camera settles
+    await shot(page, info, `way-${goal}-badge`);
+    await beside(page, 60);
+    await expect.poll(() => shown(page, "marker")).toEqual(["marker"]);
+    expect(await shown(page, "badge")).toEqual([]);
+    await page.waitForTimeout(600);
+    await shot(page, info, `way-${goal}-marker`);
+    await page.evaluate(() => {
+      const { chimney: c, wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
+      c.carrying = true;
+      w.x = w.prevX = c.x - 320;
+    });
+  }
+});
+
+test("a house delivered to is decorated, and stays so as the next ones light", async ({ page }, info) => {
+  await open(page);
+  expect(await shown(page, "hut-decked")).toEqual([]);
+  for (let houses = 1; houses <= 2; houses++) {
+    await page.evaluate(() => {
+      const { night: n } = window.game.scene.getScene("night") as NightScene;
+      n.safe = 1e9;
+      n.joy = -Infinity;
+      n.clock = Math.max(n.clock, 80); // the next one lights at once
+    });
+    await page.waitForFunction(() => (window.game.scene.getScene("night") as NightScene).night.chimney.lit);
+    await page.evaluate((hold) => {
+      const { chimney: c, wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
+      c.carrying = true;
+      c.held = hold;
+      w.x = w.prevX = c.x;
+      w.y = w.prevY = c.y;
+    }, HOLD - 0.1);
+    await expect.poll(async () => (await shown(page, "hut-decked")).length).toBe(houses);
+  }
+  await page.evaluate(() => {
+    const { chimney: c, wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
+    w.x = w.prevX = c.doneX[1] + 50; // beside it, so the picture shows the house
+  });
+  await page.waitForTimeout(700);
+  await shot(page, info, "house-decked");
 });

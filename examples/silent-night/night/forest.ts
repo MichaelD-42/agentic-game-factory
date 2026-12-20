@@ -126,9 +126,8 @@ function street(
 
 /** Whether a tree at (x, y) would hide a hut or the lit one's sleigh: it steps aside, so neither stands in a thicket. */
 function inTheWay(c: Chimney, x: number, y: number) {
-  if ((c.lit || c.delivered > 0) && near(x - c.x, y - c.y)) return true;
-  if (!c.lit) return false;
-  return near(x - c.sleighX, y - c.sleighY) || (c.delivered > 0 && near(x - c.lastX, y - c.lastY));
+  for (let k = 0; k < c.delivered; k++) if (near(x - c.doneX[k], y - c.doneY[k])) return true;
+  return c.lit && (near(x - c.x, y - c.y) || near(x - c.sleighX, y - c.sleighY));
 }
 
 /** How much of a tree at (x, y) shows beside the awake General: 0 near him, all of it half a ROOM further out. */
