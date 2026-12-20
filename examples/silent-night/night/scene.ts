@@ -175,7 +175,7 @@ export class NightScene extends Phaser.Scene {
     if (n.pacified > pacified && !n.won) play("pacify"); // the win's jingle plays alone
     if (n.cocoa < cocoa) this.bumped();
     else if (n.cocoa > cocoa) this.hud.show(n.cocoa); // Tähti's mug
-    if (n.general.state !== stance) warn(n, stance === "asleep", this.juice);
+    if (n.general.state !== stance) this.frozen += warn(n, stance === "asleep", this.juice);
     if (n.chimney.x !== hutX) play("lit"); // a frame can deliver and light the next, so `lit` may not change
     if (n.chimney.delivered > delivered) {
       play("deliver");
@@ -253,6 +253,7 @@ export class NightScene extends Phaser.Scene {
         freed: this.freed?.name,
         boss: this.night.general.called,
         tonight: this.tonight,
+        free: kept().nights,
       });
       this.scene.pause();
     });

@@ -1,5 +1,6 @@
 import { t } from "../lang";
 import Phaser from "phaser";
+import { ENTRANCE, enter } from "./entrance";
 import type { Night } from "./night";
 import { NOTES } from "./choirmaster";
 import { STYLE } from "./sleepy";
@@ -7,6 +8,7 @@ import type { Juice } from "./juice";
 import { play } from "./sound";
 
 const BAR = 80; // px: the General's grump bar at full, bottom centre
+const PLATE = 120; // px wide at least: the Colonel's name is longer
 const UP = 19; // px from the bottom of the screen to his bar: at the top it hid him as he telegraphed from above (roast, 2026-12-04)
 export const PLATE_TOP = UP + 4; // px from the bottom of the screen to its plate's top edge
 const STARS_Y = 6; // px over his head his dizzy stars circle, over his hat
@@ -25,6 +27,7 @@ const NOTE_Y = 14; // px above the snow his notes fly, at his chest
 export class Boss {
   private readonly bar: Phaser.GameObjects.Container;
   private readonly fill: Phaser.GameObjects.Rectangle;
+  private readonly plate: Phaser.GameObjects.Rectangle;
   private readonly name: Phaser.GameObjects.Text;
   private readonly mark: Phaser.GameObjects.Text;
   private readonly stars: Phaser.GameObjects.Image[] = [];
@@ -40,12 +43,15 @@ export class Boss {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    const plate = scene.add.rectangle(0, -4, 120, 19, 0x0b1118).setOrigin(0.5, 0).setStrokeStyle(1, 0x6d84a8); // or his name and bar fuse with snowy firs
+    this.plate = scene.add
+      .rectangle(0, -4, PLATE, 19, 0x0b1118)
+      .setOrigin(0.5, 0)
+      .setStrokeStyle(1, 0x6d84a8); // or his name and bar fuse with snowy firs
     const track = scene.add.rectangle(0, 0, BAR + 2, 5, 0x10141c);
     this.fill = scene.add.rectangle(-BAR / 2, 0, BAR, 3, 0xc8423b).setOrigin(0, 0.5);
     this.name = scene.add.text(0, 4, "", { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0);
     this.bar = scene.add
-      .container(0, 0, [plate, track, this.fill, this.name])
+      .container(0, 0, [this.plate, track, this.fill, this.name])
       .setScrollFactor(0)
       .setDepth(1e5);
     this.mark = scene.add
@@ -139,16 +145,18 @@ export class Boss {
     }
   }
 
-  /** His name pops into the HUD and a shout across the screen says he is coming. */
+  /** His name pops into the HUD and he comes in across the screen. */
   private wake(name: string) {
     this.name.setText(t(name).toUpperCase());
+    const wide = Math.max(PLATE, this.name.width + 8);
+    this.plate.setSize(wide, 19).setOrigin(0.5, 0);
     this.scene.tweens.add({
       targets: this.name,
       scale: { from: 2, to: 1 },
       duration: 400,
       ease: "Back.easeOut",
     });
-    this.call(t("The {0} wakes!", name));
+    enter(this.scene, name);
   }
 
   /** `line` pops up across the screen and fades. */
@@ -172,13 +180,17 @@ export class Boss {
   }
 }
 
-/** A boss's new stance sounds where it asks something of the player; `woke`: he has just arrived. */
+/** A boss's new stance sounds where it asks something of the player; `woke`: he has just arrived. Returns the seconds the
+ * night holds still for it. */
 export function warn({ general: { state } }: Night, woke: boolean, juice: Juice) {
   if (woke) {
     play("boss");
-    juice.shake(0.4, 8);
-  } else if (state === "shout") {
+    juice.shake(0.5, 8);
+    return ENTRANCE;
+  }
+  if (state === "shout") {
     play("boss");
     juice.shake(0.3, 6); // the King stomps between his phases
   } else if (state === "telegraph" || state === "charge") play(state);
+  return 0;
 }

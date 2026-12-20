@@ -30,7 +30,6 @@ export const GERMAN: Record<string, string> = {
   "Stand in\nthe ring": "Stell dich\nin den Ring",
   "Fetch the\nsleigh's gift": "Hol das\nGeschenk",
   "{0} smiles": "{0} Lächeln",
-  "The {0} wakes!": "Der {0} erwacht!",
   "Grr... still grumpy!": "Grr... immer noch grummelig!",
   "Grumpy General": "Grummelgeneral",
   Choirmaster: "Chorleiter",

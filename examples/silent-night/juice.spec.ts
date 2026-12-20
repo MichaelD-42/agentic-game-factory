@@ -49,6 +49,9 @@ test("a dizzy General's first hit stops the night for a moment, later ones do no
   await page.waitForFunction(
     () => (window.game.scene.getScene("night") as NightScene).night.general.state !== "asleep",
   );
+  const clock = () => page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.clock);
+  const held = await clock();
+  await expect.poll(clock).toBeGreaterThan(held); // his entrance holds the night first
   const stops = await page.evaluate(
     () =>
       new Promise<number>((resolve) => {

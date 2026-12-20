@@ -15,6 +15,10 @@ const LIFT = 4; // px the chosen card rises
 const NUDGE = 3; // px a refused card shakes to each side, as the hut's
 const FADE = 150; // ms the cards fade in over the night
 const DEAF = 300; // ms the cards ignore input, so a key or tap meant for the night can't pick blind
+const FLIP = 90; // ms each half of a card's turn takes
+const STAGGER = 60; // ms between two cards' turns
+const RAYS = 12;
+const SPIN = 14000; // ms the rays behind an evolution take round
 const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px", align: "center", lineSpacing: 2 };
 
 /** A card's icon, tier, effect, and its hint or pair along the bottom. */
@@ -50,6 +54,24 @@ export function pickKeys(
   });
 }
 
+/** Golden rays from one middle, baked once, fading out in steps. */
+function bakeRays(scene: Phaser.Scene) {
+  if (scene.textures.exists("rays")) return;
+  const size = 2 * H;
+  const texture = scene.textures.createCanvas("rays", size, size)!;
+  const ctx = texture.getContext();
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const [dx, dy] = [x - H + 0.5, y - H + 0.5];
+      const far = Math.hypot(dx, dy) / H;
+      const turn = ((Math.atan2(dy, dx) / (2 * Math.PI) + 1) * RAYS) % 1;
+      if (far > 1 || turn > 0.5) continue;
+      ctx.fillStyle = `rgba(253, 200, 90, ${Math.ceil((1 - far) * 6) / 12})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  texture.refresh();
+}
+
 /** Over the paused night: the open offer as cards; left and right choose, Enter or Space takes, a tap takes that card;
  * B banishes the chosen card; a tap on the button under them arms it, and the next tap on a card banishes that card, as
  * touch has no hover to choose with; the Banishes left show in the row's top right corner. */
@@ -64,6 +86,7 @@ export class CardsScene extends Phaser.Scene {
   private shakes: Phaser.Tweens.Tween[] = []; // each refused card's last shake, by card
   private frames: Phaser.GameObjects.Rectangle[] = [];
   private faces: Face[] = [];
+  rays: Phaser.GameObjects.Image[] = []; // behind an evolution's card, read by tests
 
   constructor() {
     super("cards");
@@ -78,7 +101,7 @@ export class CardsScene extends Phaser.Scene {
     this.shakes = [];
     this.frames = [];
     this.names = [];
-    this.faces = [];
+    [this.faces, this.rays] = [[], []];
     this.armed = false;
     const dim = this.add.rectangle(0, 0, 1, 1, 0x0b1118, 0.8).setOrigin(0);
     const title = this.add.text(0, 0, t("Joy! Pick one"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
@@ -140,13 +163,41 @@ export class CardsScene extends Phaser.Scene {
       this.add.text(0, H - 4, "", { ...STYLE, color: "#f9a8d4", wordWrap: wrap }).setOrigin(0.5, 1),
     ];
     const name = this.add.text(0, 60, "", { ...STYLE, color: "#eef4f8", wordWrap: wrap }).setOrigin(0.5, 1); // a two-line name grows up, clear of its tier
+    bakeRays(this);
+    const rays = this.add.image(0, H / 2, "rays").setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: rays, angle: 360, duration: SPIN, repeat: -1 });
+    this.rays.push(rays);
     this.frames.push(frame);
     this.faces.push(face);
     this.names.push(name);
-    this.cards.push(this.add.container(0, 0, [frame, name, ...face]));
+    this.cards.push(this.add.container(0, 0, [rays, frame, name, ...face]));
     this.deal(k, tiers);
+    this.flip(k, FLIP + k * STAGGER);
     frame.setInteractive().on("pointerover", () => this.choose(k));
     frame.on("pointerdown", () => (this.armed ? this.banish(k) : this.take(k)));
+  }
+
+  /** Card k turns over: its back for the first half, then its face. */
+  private flip(k: number, wait = 0) {
+    const back = this.add.rectangle(0, 0, W, H, 0x8a3444).setOrigin(0.5, 0).setStrokeStyle(1, 0xfde68a);
+    const trim = this.add
+      .rectangle(0, 5, W - 10, H - 10)
+      .setOrigin(0.5, 0)
+      .setStrokeStyle(1, 0xf59e42);
+    const star = this.add.image(0, H / 2, "xmas-star").setScale(4);
+    const card = this.cards[k].add([back, trim, star]);
+    this.tweens.add({
+      targets: card,
+      scaleX: 0,
+      delay: wait,
+      duration: FLIP,
+      onComplete: () => {
+        back.destroy();
+        trim.destroy();
+        star.destroy();
+        this.tweens.add({ targets: card, scaleX: 1, duration: FLIP, ease: "Back.easeOut" });
+      },
+    });
   }
 
   private choose(k: number) {
@@ -163,6 +214,7 @@ export class CardsScene extends Phaser.Scene {
     const u = night.offer[k];
     const [icon, scale, name, effect] = CARDS[u];
     const [image, tier, line, pair] = this.faces[k];
+    this.rays[k].setVisible(isEvolution(u));
     this.frames[k].setFillStyle(isEvolution(u) ? PLUM : 0x232f45);
     image.setTexture(icon).setScale(scale);
     this.names[k].setText(t(name));
@@ -193,7 +245,9 @@ export class CardsScene extends Phaser.Scene {
       this.armed = false;
       play("choose");
       this.deal(k, night.tiers);
-    } else if (!this.tweens.isTweening(this.cards[k])) {
+      this.cards[k].setScale(0, 1); // the fresh one turns up in its place
+      this.tweens.add({ targets: this.cards[k], scaleX: 1, duration: 2 * FLIP, ease: "Back.easeOut" });
+    } else if (!(this.shakes[k] as Phaser.Tweens.Tween | undefined)?.isPlaying()) {
       const card = this.cards[k]; // one shake at a time, or a second starts off centre and leaves it there
       this.shakes[k] = this.tweens.add({
         targets: card,
