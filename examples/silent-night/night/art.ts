@@ -247,7 +247,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
     "cookies",
     COOKIE.map((row) => `${row}.${row}`),
   ); // the more-cookies card: two side by side
-  for (const [key, rows] of [...bars("bar", "r"), ...bars("warm", "y")]) draw(scene, key, rows);
+  for (const [key, rows] of bars("bar", "r")) draw(scene, key, rows);
   for (const [key, rows] of [...huts(), ...signs()]) draw(scene, key, rows);
   spot(scene, "spot", [REACH, REACH / 2], "y");
   spot(scene, "landing", [9, 5], "r"); // where a jumper will land

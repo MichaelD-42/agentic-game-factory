@@ -16,7 +16,9 @@ const HALF = 16; // px: half the hut's width
 const SLEIGH_UP = 7; // px from the sleigh's foot up to its middle, where the arrow aims
 const SLEIGH_HALF = 12; // px: half the sleigh's width
 const STEP = 4; // px from the spot up to the door: he stands in front of the hut, not on it
-const BELOW = 10; // px under his feet the warm bar shows, just below the ring: above his cap it sat on the roof
+const BELOW = 14; // px under his feet the warm bar's middle sits, just below the ring: above his cap it sat on the roof
+const BAR_W = 44; // px the full warm bar is wide, wider than the hut, or nobody saw it fill
+const BAR_H = 6;
 const INSET = 4; // px the first night's line keeps from the view's edges
 const BESIDE = ROUND + 1; // px between it and the badge's middle
 const TELL = 18; // px over the marker's tip the first hut's line sits, clear of its bob
@@ -24,7 +26,6 @@ const BLINK = 2; // times a second a delivered house's lights change
 const FLASH = 0.12; // s the hut flashes as a gift lands
 const LOB = 16; // px the gift rises over its way into the chimney
 const DECKED = ["hut-decked-0", "hut-decked-1"]; // its two blinks
-const WARM = Array.from({ length: 8 }, (_, fill) => `warm-${fill}`); // texture keys by eighths filled, made once
 
 /** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, the delivered houses with their lights up, and the way to the sleigh, the hut, then the General. */
 export class Hut {
@@ -35,7 +36,8 @@ export class Hut {
   private readonly glow: Phaser.GameObjects.Image;
   private readonly gift: Phaser.GameObjects.Image; // on its way into the chimney
   private readonly puffs: Phaser.GameObjects.Image[] = [];
-  private readonly bar: Phaser.GameObjects.Image;
+  private readonly bar: Phaser.GameObjects.Container;
+  private readonly fill: Phaser.GameObjects.Image;
   private readonly arrow: Arrow;
   private readonly sleigh: Phaser.GameObjects.Image;
   private readonly sleighSpot: Phaser.GameObjects.Image;
@@ -66,7 +68,22 @@ export class Hut {
       .setDepth(-1e5 + 2)
       .setVisible(false); // on the snow, under every footprint
     for (let i = 0; i < PUFFS; i++) this.puffs.push(scene.add.image(0, 0, "smoke").setVisible(false));
-    this.bar = scene.add.image(0, 0, "warm-1").setVisible(false);
+    const strip = (w: number, h: number, color: number) =>
+      scene.add
+        .image(-w / 2, 0, "__WHITE")
+        .setOrigin(0, 0.5)
+        .setDisplaySize(w, h)
+        .setTint(color);
+    this.fill = strip(BAR_W, BAR_H, 0xfde68a);
+    this.bar = scene.add
+      .container(0, 0, [
+        strip(BAR_W + 4, BAR_H + 4, 0xeef4f8),
+        strip(BAR_W + 2, BAR_H + 2, 0x10141c),
+        this.fill,
+        scene.add.image(-BAR_W / 2 - 5, 0, "gift"),
+      ])
+      .setDepth(1e5 - 2)
+      .setVisible(false);
     this.arrow = new Arrow(scene);
     if (teach)
       this.tell = scene.add
@@ -118,11 +135,10 @@ export class Hut {
     }
     const warming = c.lit && c.held > 0;
     this.bar.setVisible(warming);
-    if (warming)
-      this.bar
-        .setTexture(WARM[Phaser.Math.Clamp(Math.floor((c.held / HOLD) * 8), 1, 7)])
-        .setPosition(x, y + BELOW)
-        .setDepth(1e5 - 2);
+    if (warming) {
+      this.bar.setPosition(x, y + BELOW);
+      this.fill.setDisplaySize(Math.ceil((c.held / HOLD) * BAR_W), BAR_H);
+    }
     this.point(n);
     this.teach(c, cam);
   }
