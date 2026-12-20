@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { bake } from "./art";
 import { STYLE } from "./sleepy";
@@ -38,9 +39,9 @@ export abstract class Story extends Phaser.Scene {
     this.beat = 0;
     this.gone = false;
     this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
-    const title = this.add.text(0, 0, "Silent Night", { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
+    const title = this.add.text(0, 0, t("Silent Night"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
     this.caption = this.add.text(0, 0, "", { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0);
-    this.hint = this.add.text(0, 0, this.last, { ...STYLE, color: "#6d84a8" }).setOrigin(0.5, 0);
+    this.hint = this.add.text(0, 0, t(this.last), { ...STYLE, color: "#6d84a8" }).setOrigin(0.5, 0);
     const stage = this.add.container(0, 0);
     this.cast(stage);
     const layout = () => {
@@ -79,7 +80,7 @@ export abstract class Story extends Phaser.Scene {
   private play() {
     this.tweens.killAll();
     this.time.removeAllEvents();
-    this.caption.setText(this.captions[this.beat]);
+    this.caption.setText(t(this.captions[this.beat]));
     this.hint.setAlpha(0);
     this.show(this.beat);
     if (this.beat < this.captions.length - 1) this.time.delayedCall(BEAT, () => this.next());

@@ -179,6 +179,7 @@ function walking(
   n.tiers[e] = evolved ? 1 : 0;
   n.joy = -Infinity;
   n.safe = Infinity;
+  n.finds.step = () => 0; // no sack's upgrades, no bell's wave: only the evolution differs
   const { horde, cookies } = n;
   const hit = horde.hit.bind(horde);
   const bake = cookies.step.bind(cookies);

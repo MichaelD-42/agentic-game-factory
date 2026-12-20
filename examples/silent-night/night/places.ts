@@ -69,7 +69,7 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [JUMPER],
     share: 0.2,
-    late: 160,
+    late: 225,
   },
   {
     boss: () => new Choirmaster(),
@@ -81,7 +81,7 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [CHARGER],
     share: 0.2,
-    late: 140,
+    late: 172,
   },
   {
     boss: () => new FrostGrump(),
@@ -93,7 +93,7 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [],
     share: 0,
-    late: 135,
+    late: 175,
   },
   {
     boss: () => new Colonel(),
@@ -105,7 +105,7 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [SHOOTER],
     share: 0.2,
-    late: 125,
+    late: 172,
   },
   {
     boss: () => new King(),
@@ -117,6 +117,6 @@ export const PLACES: readonly Place[] = [
     icy: 0.3,
     own: [JUMPER, CHARGER, SHOOTER, ICER],
     share: 0.16,
-    late: 110,
+    late: 155,
   },
 ];

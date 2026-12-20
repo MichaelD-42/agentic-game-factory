@@ -3,6 +3,7 @@ import {
   CAROLER,
   CHARGER,
   GENERAL,
+  GOLDEN,
   ICER,
   JUMPER,
   MAX,
@@ -20,9 +21,11 @@ import type { General } from "./general";
 import type { Night } from "./night";
 import { LOOKS, STEPS } from "./humbugs";
 import { Flights } from "./flights";
+import { Quirks } from "./quirks";
 
 const WADDLE = 0.2; // s per waddle frame
 const BAR_Y = 15; // px above the feet the grump bar floats, just over the head
+const TALL = 8; // px higher over a golden grump
 const BARS = Array.from({ length: 8 }, (_, fill) => `bar-${fill}`); // texture keys by eighths filled, made once
 const looks = (key: string) => [`${key}-0`, `${key}-1`, `${key}-0-calm`, `${key}-1-calm`]; // two grumpy frames, then two calm
 const SOLDIERS = ["nut", "nut-side", "guard", "guard-side"];
@@ -40,6 +43,7 @@ const STEP = 9; // grump points per step of a Humbug's toughness: a minute or tw
 const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
   Array.from({ length: STEPS }, (_, step) => looks(`humbug-${look}-${step}`)),
 );
+const GOLD = looks("golden");
 const CAROLERS = Array.from({ length: STEPS }, (_, step) => looks(`caroler-${step}`));
 const warned = (name: string) =>
   Array.from({ length: STEPS }, (_, step) => [
@@ -81,6 +85,7 @@ export class Crowd {
   private readonly juice: Juice;
   private readonly smiles: Smiles;
   private readonly stunts: Stunts;
+  readonly quirks: Quirks; // read by tests
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
 
   constructor(scene: Phaser.Scene, juice: Juice, smiles: Smiles) {
@@ -106,6 +111,7 @@ export class Crowd {
       );
       this.notes.push(scene.add.image(0, 0, "note").setVisible(false));
     }
+    this.quirks = new Quirks(scene, this.images);
   }
 
   // shortcut: Humbugs draw at the last step's position, not interpolated; fine at 60 Hz, add prev arrays if they judder at 120 Hz.
@@ -138,11 +144,12 @@ export class Crowd {
       this.smile(i, calm, boss);
       if (hurt)
         bar
-          .setPosition(x, y - up - BAR_Y)
+          .setPosition(x, y - up - head(horde, i))
           .setTexture(BARS[Math.min(7, Math.max(1, Math.round((8 * horde.grump[i]) / horde.full[i])))])
           .setDepth(y - top + 0.5);
       this.shadows[i].setPosition(x, y).setTexture(boss ? "shadow-big" : "shadow");
     }
+    this.quirks.draw(n, time);
   }
 
   /** A singing caroler's song ring round its feet, and a note bobbing over its head and over a grump Eetu's bells hold. */
@@ -169,6 +176,11 @@ export class Crowd {
   }
 }
 
+/** px above slot i's feet its grump bar floats. */
+function head({ kind }: Horde, i: number) {
+  return kind[i] === GOLDEN ? BAR_Y + TALL : BAR_Y;
+}
+
 /** Slot i's waddle frame: neighbours out of step, so a crowd shuffles; one Eetu's bells hold stands. */
 function waddle({ held }: Horde, i: number, time: number) {
   return held[i] > 0 ? 0 : (Math.floor(time / WADDLE) + i) % 2;
@@ -180,6 +192,7 @@ function texture(n: Night, i: number, frame: number, calm: boolean, time: number
   if (horde.kind[i] === GENERAL) return key(general.art, look(general, time, calm));
   if (horde.kind[i] === CAROLER)
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
+  if (horde.kind[i] === GOLDEN) return GOLD[frame + (calm ? 2 : 0)];
   if (horde.kind[i] in OWN) return own(n, i, frame, calm);
   if (horde.kind[i] === NUTCRACKER && !calm && horde.turning(i))
     return soldier(horde, i)[4 + cycle(KEY, time, TURN)];

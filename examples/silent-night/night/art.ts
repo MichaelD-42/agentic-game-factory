@@ -1,4 +1,6 @@
 import { RIPPLE } from "./smiles";
+import { festive } from "./trims";
+import { bakeSky } from "./sky";
 import Phaser from "phaser";
 import { REACH } from "./chimneys";
 import { carolers, humbugs, throwers } from "./humbugs";
@@ -202,6 +204,7 @@ function sets(): [string, string[]][] {
     ...carolers(),
     ...throwers(),
     ...newcomers(),
+    ...festive(),
     ...nutcrackers(),
     ...general(),
     ...choir(),
@@ -262,6 +265,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   draw(scene, "shadow", SHADOW);
   draw(scene, "shadow-big", BIG_SHADOW);
   snow(scene);
+  bakeSky(scene);
   for (const ground of ["village", "lake", "castle"] as const)
     snow(scene, ground === "village" ? "lanes" : ground, ground);
   floor(scene);

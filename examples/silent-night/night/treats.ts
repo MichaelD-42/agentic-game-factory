@@ -1,22 +1,30 @@
 import Phaser from "phaser";
+import type { Juice } from "./juice";
+import type { Night } from "./night";
+import { Wonders } from "./wonders";
 import { CHIMNEY_X, CHIMNEY_Y } from "./hut";
-import { ARC, CRUMBS, FLYING, type Cookies, type Crumbs } from "./cookies";
+import { ARC, CRUMBS, FLYING } from "./cookies";
 
 const HAND = 8; // px above the feet a cookie flies at: the Wichtel's mittens
 const LOB = 26; // px a delivery's crumb rises over its way out of the chimney
 const SPIN = 720; // degrees a cookie turns per second
 
-/** Draws cookies in the air and crumbs in the snow: one image per pool slot, made once. */
+/** Draws cookies in the air, crumbs in the snow and what else lies there: one image per pool slot, made once. */
 export class Treats {
   private readonly cookies: Phaser.GameObjects.Image[] = [];
   private readonly crumbs: Phaser.GameObjects.Image[] = [];
+  private readonly wonders: Wonders;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, juice: Juice) {
+    this.wonders = new Wonders(scene, juice);
     for (let i = 0; i < FLYING; i++) this.cookies.push(scene.add.image(0, 0, "cookie").setVisible(false));
     for (let i = 0; i < CRUMBS; i++) this.crumbs.push(scene.add.image(0, 0, "crumb").setVisible(false));
   }
 
-  draw(cookies: Cookies, crumbs: Crumbs, time: number, top: number) {
+  draw(n: Night, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
+    const { cookies, dropped: crumbs } = n;
+    const top = cam.scrollY;
+    this.wonders.draw(n, cam, time);
     for (let i = 0; i < FLYING; i++) {
       const live = cookies.life[i] > 0;
       const image = this.cookies[i].setVisible(live);

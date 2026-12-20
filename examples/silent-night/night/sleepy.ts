@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import type { Night } from "./night";
 
@@ -35,7 +36,9 @@ export function endCard(
   const text = scene.add.container(
     0,
     0,
-    lines.map(([line, color], k) => scene.add.text(0, rows[k], line, { ...STYLE, color }).setOrigin(0.5, 0)),
+    lines.map(([line, color], k) =>
+      scene.add.text(0, rows[k], t(line), { ...STYLE, color }).setOrigin(0.5, 0),
+    ),
   );
   const layout = () => {
     const { width, height } = scene.scale;
@@ -79,7 +82,7 @@ export class SleepyScene extends Phaser.Scene {
         ["Too sleepy...", "#eef4f8"],
         ["An elf carries you home.", "#a9bcd6"],
         ...(general > 0
-          ? [[`The ${boss} was still ${general}% grumpy.`, "#a9bcd6"] as [string, string]]
+          ? [[t("The {0} was still {1}% grumpy.", boss, general), "#a9bcd6"] as [string, string]]
           : []),
         ["A key or a tap: home", "#6d84a8"],
       ],

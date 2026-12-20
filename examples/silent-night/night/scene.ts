@@ -10,6 +10,7 @@ import { CHIMNEY_X, CHIMNEY_Y, Hut } from "./hut";
 import { Boss, warn } from "./boss";
 import { Shine } from "./shine";
 import { Gleam } from "./gleam";
+import { Sky } from "./sky";
 import { Chain } from "./chain";
 import { Smiles } from "./smiles";
 import { byBoss, night, stepNight, type Night } from "./night";
@@ -45,16 +46,17 @@ export class NightScene extends Phaser.Scene {
   private staggered = false; // this dizzy spell's first hit has landed
   private tension!: Tension;
   private controls!: Controls;
-  private forest!: Forest;
-  private figure!: Figure;
+  forest!: Forest; // read by tests
+  figure!: Figure; // read by tests
   troupe!: Troupe; // read by tests
-  private crowd!: Crowd;
+  crowd!: Crowd; // read by tests
   private treats!: Treats;
-  private hud!: Hud;
+  hud!: Hud; // read by tests
   chain!: Chain; // read by tests
   private smiles!: Smiles;
-  private shine!: Shine;
+  shine!: Shine; // read by tests
   private gleam!: Gleam;
+  sky!: Sky; // read by tests
   private hut!: Hut;
   private boss!: Boss;
   private dozing = false;
@@ -101,9 +103,10 @@ export class NightScene extends Phaser.Scene {
     this.troupe = new Troupe(this, this.figure, this.juice, this.night.company.count);
     this.smiles = new Smiles(this, this.juice);
     this.crowd = new Crowd(this, this.juice, this.smiles);
-    this.treats = new Treats(this);
+    this.treats = new Treats(this, this.juice);
     this.shine = new Shine(this);
     this.gleam = new Gleam(this);
+    this.sky = new Sky(this, this.juice);
     this.boss = new Boss(this);
     this.hud = new Hud(this, this.night.mugs);
     this.chain = new Chain(this, this.juice);
@@ -138,7 +141,7 @@ export class NightScene extends Phaser.Scene {
     this.troupe.draw(n, t, Math.round(x), Math.round(y));
     this.crowd.draw(n, x, time / 1000, cam.scrollY);
     this.boss.draw(n, time / 1000, cam.scrollY);
-    this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
+    this.treats.draw(n, cam, time / 1000);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.gleam.draw(n, x, y, time / 1000, cam.scrollY);
     this.hut.draw(n, Math.round(x), Math.round(y), cam, time / 1000);
@@ -146,14 +149,16 @@ export class NightScene extends Phaser.Scene {
     this.speaker.draw();
     this.shaker.draw();
     this.pauser.draw();
+    this.sky.draw(n, cam, time / 1000);
     this.juice.draw(cam, time / 1000);
     this.tension.step(n, delta / 1000);
     music(mood(n), this.tension.notch, this.tension.relieved, this.played);
-    this.hud.draw(n);
+    this.hud.draw(n, delta / 1000);
     this.chain.draw(n, x, y - AIM_Y, delta / 1000);
     this.smiles.draw();
     if (!this.dozing && !this.cheering) this.end(x, y);
-    if (n.offer.length > 0) this.cards();
+    if (n.finds.prizes.length > 0) this.over("sack");
+    else if (n.offer.length > 0) this.over("cards");
   }
 
   /** Steps the night through this frame's time, and plays and shows what the steps changed. */
@@ -253,11 +258,11 @@ export class NightScene extends Phaser.Scene {
     });
   }
 
-  /** A full joy bar: the cards show over the night, which waits until one is taken. */
-  private cards() {
-    this.hud.joy(1, 1);
+  /** A full joy bar's cards, or a sack's prizes, show over the night, which waits. */
+  private over(scene: "cards" | "sack") {
+    if (scene === "cards") this.hud.joy(1, 1);
     play("levelUp");
-    this.scene.launch("cards");
+    this.scene.launch(scene);
     this.scene.pause();
   }
 

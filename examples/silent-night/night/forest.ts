@@ -7,7 +7,9 @@ import { LANE, LANES } from "./snow";
 import { SHORE, TILE, offIce, onIce } from "./ice";
 import { BELT } from "./belts";
 import { FLOORS } from "./floor";
-import { FLAT, HIGH, furnish } from "./furnish";
+import { Fairy } from "./fairy";
+import { Robin } from "./robin";
+import { flat, furnish, high } from "./furnish";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
@@ -25,12 +27,15 @@ const PILLARS = ["pillar", "pillar-short"]; // the castle's ice pillars, standin
 const STREET = 96; // px between two cottages along a lane, give or take a third
 
 export class Forest {
+  private readonly scene: Phaser.Scene;
   private readonly snow: Phaser.GameObjects.TileSprite;
   private readonly trees: Phaser.GameObjects.Image[] = [];
   private readonly flat: boolean[] = []; // lies on the ground, under everyone
   private readonly tall: boolean[] = []; // firs and saplings, not the bushes, logs and stumps that hide no one
   private readonly baseX: number[] = [];
   private readonly baseY: number[] = [];
+  readonly fairy: Fairy; // read by tests
+  readonly robin?: Robin; // under an open sky, read by tests
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
@@ -48,8 +53,8 @@ export class Forest {
     const random = new Phaser.Math.RandomDataGenerator(["forest"]);
     const stand = (x: number, y: number, key: string) => {
       if (Math.hypot(x - startX, y - startY) < CLEARING) return;
-      this.tall.push([...TREES, ...PILLARS, ...HIGH, "cottage"].includes(key));
-      this.flat.push(FLAT.includes(key));
+      this.tall.push([...TREES, ...PILLARS, "cottage"].includes(key) || high(key));
+      this.flat.push(flat(key));
       this.baseX.push(x);
       this.baseY.push(y);
       this.trees.push(
@@ -71,7 +76,20 @@ export class Forest {
     };
     if (ground === "village") this.village(plant, random);
     else if (!this.factory) grove(this.period, random, plant);
-    furnish(ground, this.period, random, stand);
+    furnish(ground, this.period, random, stand, (x, y, w, h) => this.free(x, y, w, h));
+    this.fairy = new Fairy(scene);
+    if (!this.factory && ground !== "castle") this.robin = new Robin(scene, startX, startY);
+    this.scene = scene;
+  }
+
+  /** Whether nothing planted so far overlaps a prop `w` by `h` at (x, y). */
+  private free(x: number, y: number, w: number, h: number) {
+    return this.trees.every(
+      (tree, i) =>
+        Math.abs(this.baseX[i] - x) > (tree.width + w) / 2 + 2 ||
+        this.baseY[i] < y - h - 2 ||
+        this.baseY[i] - tree.height > y + 2,
+    );
   }
 
   /** Cottages along both banks of every lane, firs and props in the yards between. */
@@ -97,6 +115,8 @@ export class Forest {
       this.snow.setSize(cam.width, cam.height);
     this.snow.setTilePosition(Math.round(cam.scrollX), Math.round(cam.scrollY));
     if (this.factory) this.snow.setTexture(FLOORS[Math.floor(n.clock * BELT) % FLOORS.length]); // a tread a px each 1/40 s: 40 px/s
+    const time = this.scene.time.now / 1000;
+    this.robin?.draw(wx, wy, cam.scrollY, time);
     const left = cam.scrollX - MARGIN;
     const top = cam.scrollY - MARGIN;
     for (let i = 0; i < this.trees.length; i++) {
@@ -109,7 +129,9 @@ export class Forest {
         .setDepth(this.flat[i] ? -1e5 : y - cam.scrollY)
         .setVisible(!inTheWay(n.chimney, x, y))
         .setAlpha((covers && !this.flat[i] ? SEE_THROUGH : 1) * (this.tall[i] ? room(n, x, y) : 1));
+      this.fairy.hang(tree, wx, wy, time);
     }
+    this.fairy.done();
   }
 }
 

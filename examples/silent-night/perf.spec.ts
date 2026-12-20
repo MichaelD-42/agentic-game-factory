@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { open } from "./steps";
+import { go, hutWith, open } from "./steps";
 import type { NightScene } from "./night/scene";
 import { TOP } from "./night/gifts";
 import { CAROLER, CHARGER, HUMBUG, ICER, JUMPER, MAX, NUTCRACKER, SHOOTER, SNOWBALLER } from "./night/horde";
@@ -9,8 +9,12 @@ const KINDS = [HUMBUG, NUTCRACKER, CAROLER, SNOWBALLER, JUMPER, CHARGER, SHOOTER
 
 // Frame-time probe, from `tests/perf.spec.ts` (its header says how it measures): a full horde of every kind, refilled as it is
 // calmed, against every gift at its top tier. `busy` ms of extra work a frame is the control.
-async function probe(page: Page, busy: number) {
-  await open(page);
+async function probe(page: Page, busy: number, nights = 0) {
+  if (nights === 0) await open(page);
+  else {
+    await hutWith(page, JSON.stringify({ crumbs: 0, nights, met: nights }));
+    await go(page);
+  }
   return page.evaluate(
     ([top, busy, kinds]) =>
       new Promise<{ work: number; gap: number; pacified: number; grumps: number; gpu: boolean }>(
@@ -59,13 +63,24 @@ async function probe(page: Page, busy: number) {
   );
 }
 
-test("200 grumps and every gift stay within the frame budget", async ({ page }) => {
+async function holds(page: Page, nights: number) {
   test.setTimeout(60_000);
-  const { work, gap, pacified, grumps, gpu } = await probe(page, 0);
+  const { work, gap, pacified, grumps, gpu } = await probe(page, 0, nights);
   console.log(`p95 work ${work.toFixed(1)} ms, frame ${gap.toFixed(1)} ms, ${pacified} pacified, GPU ${gpu}`);
   expect(grumps).toBeGreaterThan(MAX * 0.9);
   expect(work).toBeLessThan(gpu ? 16.7 : 100); // SwiftShader draws on the CPU: there only a stall fails
   if (gpu) expect(gap).toBeLessThan(25); // an occasional dropped frame at most
+}
+
+test("200 grumps and every gift stay within the frame budget", ({ page }) => holds(page, 0));
+
+test.describe("on an iPad's screen", () => {
+  test.use({ viewport: { width: 1194, height: 834 }, deviceScaleFactor: 2 });
+
+  // the lake's northern lights, and the castle with all four elves
+  for (const nights of [2, 4])
+    test(`night ${nights + 1} with them and its elves stays within it too`, ({ page }) =>
+      holds(page, nights));
 });
 
 test("the probe sees slow frames", async ({ page }) => {

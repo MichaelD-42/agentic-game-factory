@@ -1,3 +1,4 @@
+import { isGerman, switchLanguage, t } from "../lang";
 import Phaser from "phaser";
 import { bake } from "../night/art";
 import { pickKeys } from "../night/cards";
@@ -29,6 +30,8 @@ export class MenuScene extends Phaser.Scene {
   private chosen!: number;
   private over!: string[]; // the screens paused under it, none at the start
   private text!: Phaser.GameObjects.Container;
+  language!: Phaser.GameObjects.Text; // the switch, read by tests
+  private names!: Phaser.GameObjects.Text[]; // the entries' texts
 
   constructor() {
     super("menu");
@@ -53,6 +56,11 @@ export class MenuScene extends Phaser.Scene {
     this.text = endCard(this, paused ? (over[0] === "night" ? 0.8 : 0.97) : 0.5, lines, 0).text;
     if (!paused) this.yard();
     this.main();
+    this.language = this.add
+      .text(0, 0, "", { ...STYLE, color: "#eef4f8", backgroundColor: "#232f45", padding: { x: 10, y: 14 } }) // room for a thumb
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.translate());
+    this.tongue();
     this.input.enabled = false;
     this.time.delayedCall(DEAF / 2, () => {
       this.input.enabled = true;
@@ -60,6 +68,8 @@ export class MenuScene extends Phaser.Scene {
         this,
         (by) => this.choose((this.chosen + by + this.entries.length) % this.entries.length),
         () => this.take(this.chosen),
+        undefined,
+        { KeyL: () => this.translate() },
       );
     });
   }
@@ -80,20 +90,36 @@ export class MenuScene extends Phaser.Scene {
     });
   }
 
+  /** The other language's own name, top left, so a player finds it whatever this one is. */
+  private tongue() {
+    this.language.setText(isGerman() ? "L: English" : "L: Deutsch");
+  }
+
+  /** The other language, here and on the screens paused under the menu. */
+  private translate() {
+    play("choose");
+    switchLanguage([...this.over.map((key) => this.scene.get(key)), this]);
+    this.tongue();
+    this.labels = this.labels.map((_, i) => this.names[i].text);
+  }
+
   private main() {
     const { crumbs, nights } = kept();
     const elves = Math.min(nights, ELVES.length);
-    const summary = `${crumbs} crumbs kept${elves > 0 ? `, ${elves} ${elves > 1 ? "elves" : "elf"} free` : ""}`;
-    const goOn: Entry = ["Continue", () => this.goOn()];
-    const fresh: Entry = ["New game", () => (this.over.length > 0 || saved() ? this.ask() : this.fresh())];
+    const summary =
+      elves === 0
+        ? t("{0} crumbs kept", crumbs)
+        : t(`{0} crumbs kept, {1} ${elves > 1 ? "elves" : "elf"} free`, crumbs, elves);
+    const goOn: Entry = [t("Continue"), () => this.goOn()];
+    const fresh: Entry = [t("New game"), () => (this.over.length > 0 || saved() ? this.ask() : this.fresh())];
     this.show(saved() ? summary : "", this.over.length > 0 || saved() ? [goOn, fresh] : [fresh]);
   }
 
   private ask() {
-    const question = saved() ? "Erase crumbs, perks and elves?" : "Start over?";
+    const question = t(saved() ? "Erase crumbs, perks and elves?" : "Start over?");
     this.show(question, [
-      ["No", () => this.main()],
-      ["Yes, start over", () => this.fresh()],
+      [t("No"), () => this.main()],
+      [t("Yes, start over"), () => this.fresh()],
     ]);
   }
 
@@ -114,7 +140,7 @@ export class MenuScene extends Phaser.Scene {
 
   /** Escape: the first entry is the safe one, Continue or No; the start menu has nothing to go back to. */
   back() {
-    if (this.input.enabled && (this.over.length > 0 || this.labels[0] === "No")) this.take(0);
+    if (this.input.enabled && (this.over.length > 0 || this.labels[0] === t("No"))) this.take(0);
   }
 
   /** The line under the title and the entries, the first one chosen. */
@@ -126,14 +152,14 @@ export class MenuScene extends Phaser.Scene {
     const h = Math.max(H, Math.ceil(THUMB / this.scale.zoom));
     const top = (i: number) => (this.over.length > 0 ? TOP : UNDER_YARD) + i * (h + GAP);
     this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h, 0x232f45).setOrigin(0.5, 0));
-    const names = entries.map(([label], i) =>
+    this.names = entries.map(([label], i) =>
       this.add.text(0, top(i) + h / 2, label, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5),
     );
     // no hover: a resting mouse must not move what Enter takes
     this.frames.forEach((frame, i) =>
       frame.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(i)),
     );
-    this.shown = [...this.frames, ...names];
+    this.shown = [...this.frames, ...this.names];
     this.text.add(this.shown);
     this.choose(0);
   }

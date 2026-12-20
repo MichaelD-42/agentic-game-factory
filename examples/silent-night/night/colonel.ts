@@ -12,7 +12,7 @@ const CORKS = 2; // corks in the air at once: one an attack, and the last one st
 const SQUAD = 3; // wind-up soldiers who march out of him as he fires
 const AHEAD = 22; // px in front of him along his aim they appear
 const APART = 14; // px between two of them, side by side across his aim
-const COLONEL_GRUMP = 160; // grump points
+const COLONEL_GRUMP = 200; // grump points
 
 /** Night 4's boss, a big wind-up nutcracker with a toy cannon: he marches in, fires a cork at the Wichtel, a wind-up squad
  * marches out of him at the Wichtel, and he stands open while his key turns. */

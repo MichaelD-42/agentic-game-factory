@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { Prints } from "./prints";
 import { SAFE } from "./bump";
 import type { Night } from "./night";
+import { Idler, naps } from "./idler";
 
 const STRIDE = 0.14; // s per walk frame
 const BOB = 1; // px he lifts on a stride
@@ -24,6 +25,7 @@ export class Figure {
   private readonly sprite: Phaser.GameObjects.Image;
   private readonly icon: Phaser.GameObjects.Image; // the card just taken
   private taking = 0; // s left of its drop
+  readonly idler: Idler; // read by tests
   private walked = 0;
   private idle = 0;
 
@@ -36,6 +38,7 @@ export class Figure {
       .setDepth(-1e5 + 1);
     this.gift = scene.add.image(0, 0, "gift").setOrigin(0.5, 1).setVisible(false);
     this.sprite = scene.add.image(0, 0, "wichtel-idle").setOrigin(0.5, 1);
+    this.idler = new Idler(scene);
     this.icon = scene.add
       .image(0, 0, "cookie")
       .setDepth(1e5 - 5)
@@ -46,6 +49,7 @@ export class Figure {
     this.sprite.setVisible(false);
     this.gift.setVisible(false);
     this.icon.setVisible(false);
+    this.idler.hide();
   }
 
   /** The taken card's icon pops over his head and drops onto him. */
@@ -85,6 +89,7 @@ export class Figure {
     if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
     else this.sprite.clearTint();
     this.carry(n, x, y - lift, hit);
+    this.idler.draw(this.idle, x, y, n.wichtel.facing, y - depth);
     this.shadow.setPosition(x, y);
     this.taking = Math.max(0, this.taking - delta / 1000);
     const t = 1 - this.taking / TAKE;
@@ -108,6 +113,6 @@ export class Figure {
     this.walked = moving ? this.walked + dt : 0;
     this.idle = moving ? 0 : this.idle + dt;
     if (moving) return Math.floor(this.walked / STRIDE) % 2 === 0 ? "wichtel-stride" : "wichtel-idle";
-    return Math.floor(this.idle / NOD) % 2 === 1 ? "wichtel-bob" : "wichtel-idle";
+    return !naps(this.idle) && Math.floor(this.idle / NOD) % 2 === 1 ? "wichtel-bob" : "wichtel-idle";
   }
 }

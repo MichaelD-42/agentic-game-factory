@@ -1,12 +1,15 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { bake } from "../night/art";
 import { pickKeys } from "../night/cards";
 import { DARK, DEAF, FADE, STYLE, endCard } from "../night/sleepy";
 import { RADIUS } from "../night/stick";
 import { MAX_VIEW } from "../view";
-import { buy, type Stash } from "./perks";
+import { SHOP, buy, price, type Stash } from "./perks";
+import { Tell, button } from "./tell";
 import { KEYS, SHELVES, Shop } from "./shop";
 import { bubble } from "./bubble";
+import { Trimmings } from "./trimmings";
 import { kept, save } from "./stash";
 import { ELVES } from "./elves";
 import { music } from "../night/music";
@@ -30,7 +33,8 @@ const GONE = 150; // ms he fades into the doorway, then the night starts
 const ENDING = 5; // nights won before the hut replays the ending
 
 /** Between nights: the Wichtel's hut shows the crumbs kept and sells perks and Workshop unlocks on two shelves; up and down
- * switch shelves, left and right choose, Enter, Space or a tap buys or takes the door. */
+ * switch shelves; left and right or a tap choose a card, which says what it does; Enter, Space or the Buy button buys it; the
+ * Start button or the hut starts the night. */
 export class HomeScene extends Phaser.Scene {
   stash!: Stash; // read by tests
   elves!: string[]; // the freed elves' names, read by tests
@@ -42,13 +46,15 @@ export class HomeScene extends Phaser.Scene {
   shop!: Shop; // read by tests
   bubble?: Phaser.GameObjects.Container; // the newest elf's speech bubble, read by tests
   says?: Phaser.GameObjects.Text; // and her lines in it, read by tests
+  trimmings!: Trimmings; // read by tests
   private bought!: boolean; // the night after a buy shows the perks owned
   private credits!: Phaser.GameObjects.Text;
   private ending?: Phaser.GameObjects.Text; // once night 5 is won
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
   private halo!: Phaser.GameObjects.Rectangle; // the candlelight spilling round the door, behind him as he steps in
-  private hint!: Phaser.GameObjects.Text; // what Enter does on the chosen frame
+  tell!: Tell; // read by tests
+  start!: ReturnType<typeof button>; // read by tests
   private door!: Phaser.GameObjects.Rectangle;
   private frames!: Phaser.GameObjects.Rectangle[]; // each card's of the shelf shown, then the door's
 
@@ -69,15 +75,17 @@ export class HomeScene extends Phaser.Scene {
       0.5,
       [
         ["Home in the hut", "#fde68a"],
-        [tonight > 0 ? `+${tonight} tonight` : "", "#fde68a"],
+        [tonight > 0 ? t("+{0} tonight", tonight) : "", "#fde68a"],
         ["", "#eef4f8"],
-        ["", "#a9bcd6"],
       ],
       DEAF,
     );
-    [, this.tonight, this.count, this.hint] = text.list as Phaser.GameObjects.Text[];
+    [, this.tonight, this.count] = text.list as Phaser.GameObjects.Text[];
+    this.count.setY(6);
     this.yard(text);
+    this.trimmings = new Trimmings(this, text, this.stash, Math.min(this.stash.nights, ELVES.length));
     this.welcome(text);
+    this.tell = new Tell(this, text, () => this.take(this.chosen));
     this.shop = new Shop(this, text, this.count, (s) => this.turn(s));
     this.door = this.add.rectangle(4, 82, 48, 40); // around the hut and the Wichtel beside it, unfilled
     text.add(this.door);
@@ -88,15 +96,16 @@ export class HomeScene extends Phaser.Scene {
     this.shop.frames.forEach((frame, i) =>
       frame
         .setInteractive({ useHandCursor: true })
-        .on("pointerdown", () => this.take(this.shop.keys.indexOf(KEYS[i]))),
+        .on("pointerdown", () => this.choose(this.shop.keys.indexOf(KEYS[i]))),
     );
     this.turn(0);
     const place = () => this.turn(this.shop.shelf, true);
     this.scale.on("resize", place);
     this.events.once("shutdown", () => this.scale.off("resize", place));
     this.speaker = new Toggle(this, SPEAKER);
-    this.credits = this.link("C: credits", "credits");
-    this.ending = this.stash.nights >= ENDING ? this.link("E: ending", "ending") : undefined;
+    this.credits = this.link(t("C: credits"), "credits");
+    this.ending =
+      this.stash.nights >= ENDING ? this.link(t("E: ending"), "ending", this.credits.height) : undefined;
     music("calm");
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);
@@ -117,15 +126,13 @@ export class HomeScene extends Phaser.Scene {
 
   update() {
     this.speaker.draw();
-    this.credits.setPosition(this.scale.width, this.scale.height); // the view can resize
-    this.ending?.setPosition(this.scale.width - this.credits.width, this.scale.height);
+    this.trimmings.draw(this.time.now / 1000);
   }
 
-  /** Bottom right, a tap doing what its key does; placed by update(). */
-  private link(label: string, scene: string) {
+  /** Top left, a tap doing what its key does. */
+  private link(label: string, scene: string, y = 0) {
     return this.add
-      .text(0, 0, label, { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: 12 } }) // room for a thumb
-      .setOrigin(1)
+      .text(0, y, label, { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: 12 } }) // room for a thumb
       .setInteractive()
       .on("pointerdown", () => this.away(scene));
   }
@@ -136,6 +143,9 @@ export class HomeScene extends Phaser.Scene {
 
   /** The hut, its trees and the Wichtel, with the door's light, dark until he leaves, between the hut and him. */
   private yard(yard: Phaser.GameObjects.Container) {
+    this.start = button(this, 112, t("Start night"), () => this.take(this.frames.length - 1));
+    this.start.box.setPosition(0, 25); // under the crumbs kept, over the elf's bubble and the firs
+    yard.add(this.start.box);
     for (const [key, x, y] of YARD) {
       const image = this.add.image(x, y, key).setOrigin(0.5, 1);
       yard.add(image);
@@ -153,12 +163,12 @@ export class HomeScene extends Phaser.Scene {
   /** The total counts up from `from` to the crumbs kept; done before input, so a buy never races it. */
   private countUp(from: number) {
     const to = this.stash.crumbs;
-    this.count.setText(`${from} crumbs kept`);
+    this.count.setText(t("{0} crumbs kept", from));
     this.tweens.addCounter({
       from,
       to,
       duration: COUNT,
-      onUpdate: (tween) => this.count.setText(`${Math.round(tween.getValue() ?? to)} crumbs kept`),
+      onUpdate: (tween) => this.count.setText(t("{0} crumbs kept", Math.round(tween.getValue() ?? to))),
     });
   }
 
@@ -202,8 +212,8 @@ export class HomeScene extends Phaser.Scene {
     }
     const said = bubble(
       this,
-      first ? `${newest.name} moved in!` : `${newest.name}:`,
-      newest.lines,
+      first ? t("{0} moved in!", newest.name) : `${newest.name}:`,
+      newest.lines.map((line) => t(line)),
       newest.home,
     );
     [this.bubble, this.says] = [said.bubble, said.says];
@@ -215,6 +225,7 @@ export class HomeScene extends Phaser.Scene {
     const door = !keep && (this.frames.length === 0 || this.chosen === this.frames.length - 1);
     if (s !== this.shop.shelf) play("choose");
     this.shop.place(s, this.scale.width);
+    this.tell.place(this.shop.bottom, this.scale.width);
     this.frames = [...this.shop.keys.map((k) => this.shop.frames[KEYS.indexOf(k)]), this.door];
     if (!keep) this.chosen = door ? this.frames.length - 1 : 0;
     this.show();
@@ -248,13 +259,11 @@ export class HomeScene extends Phaser.Scene {
   /** The crumbs kept, each perk's tier and price, dimmed when out of reach, and the chosen frame. */
   private show() {
     const { crumbs, perks } = this.stash;
-    this.count.setText(`${crumbs} crumbs kept`);
+    this.count.setText(t("{0} crumbs kept", crumbs));
     this.shop.show(crumbs, perks);
-    this.hint.setText(
-      this.chosen === this.frames.length - 1
-        ? "Enter or tap the hut: start the night"
-        : "Arrows + Enter: buy",
-    );
+    const key = this.shop.keys[this.chosen];
+    if (this.chosen === this.frames.length - 1) this.tell.door();
+    else this.tell.show(t(SHOP[key][2]), price(perks, key), crumbs);
     this.frames.forEach((frame, i) => {
       frame.setStrokeStyle(1, i === this.chosen ? 0xfde68a : 0x6d84a8); // the door's too, so a touch player sees the way out
     });

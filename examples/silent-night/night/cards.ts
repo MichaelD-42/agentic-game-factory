@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { CARDS, hint, label } from "./faces";
 import { banish, isEvolution, type Tiers } from "./gifts";
@@ -7,7 +8,7 @@ import { music } from "./music";
 import { play, sound } from "./sound";
 
 const W = 104; // px: a card, 12 characters with a margin; four fit the 480 px view
-const H = 144; // an evolution's effect and its pair on three lines fit under its name
+const H = 156; // an evolution's effect and its pair on three lines fit under its name
 const GAP = 8;
 const PLUM = 0x4a1f3d; // an evolution's card; its frame stays free to mark the chosen one
 const LIFT = 4; // px the chosen card rises
@@ -80,14 +81,14 @@ export class CardsScene extends Phaser.Scene {
     this.faces = [];
     this.armed = false;
     const dim = this.add.rectangle(0, 0, 1, 1, 0x0b1118, 0.8).setOrigin(0);
-    const title = this.add.text(0, 0, "Joy! Pick one", { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
+    const title = this.add.text(0, 0, t("Joy! Pick one"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
     const hint = this.add
-      .text(0, 0, "Arrows + Enter, or tap a card", { ...STYLE, color: "#6d84a8" })
+      .text(0, 0, t("Arrows + Enter, or tap a card"), { ...STYLE, color: "#6d84a8" })
       .setOrigin(0.5, 0);
     const badge = this.add.image(0, 0, "banish").setOrigin(1, 0.5);
     this.count = this.add.text(0, 0, "", { ...STYLE, color: "#eef4f8" }).setOrigin(1, 0);
     this.button = this.add
-      .text(0, 0, "B: Banish", { ...STYLE, backgroundColor: "#232f45", padding: { x: 4, y: 4 } }) // room for a thumb
+      .text(0, 0, t("B: Banish"), { ...STYLE, backgroundColor: "#232f45", padding: { x: 4, y: 4 } }) // room for a thumb
       .setOrigin(0.5, 0)
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", () => this.arm());
@@ -164,9 +165,9 @@ export class CardsScene extends Phaser.Scene {
     const [image, tier, line, pair] = this.faces[k];
     this.frames[k].setFillStyle(isEvolution(u) ? PLUM : 0x232f45);
     image.setTexture(icon).setScale(scale);
-    this.names[k].setText(name);
+    this.names[k].setText(t(name));
     tier.setText(label(u, tiers));
-    line.setText(effect);
+    line.setText(t(effect));
     pair.setText(hint(u, night));
   }
 
@@ -174,7 +175,7 @@ export class CardsScene extends Phaser.Scene {
   private counted() {
     const { night } = this.scene.get("night") as NightScene;
     this.count.setText(String(night.banishes));
-    this.button.setText(this.armed ? "Tap a card" : "B: Banish");
+    this.button.setText(t(this.armed ? "Tap a card" : "B: Banish"));
     this.button.setColor(night.banishes > 0 ? "#fde68a" : "#6d84a8");
   }
 

@@ -60,7 +60,7 @@ export const TOP = 5; // tiers per upgrade; an evolution has one
 export const SLOTS = 4; // gifts the Wichtel carries at most, cookies included
 
 /** The part of a night that levels up. */
-type Leveling = {
+export type Leveling = {
   tiers: Tiers;
   level: number;
   offer: Upgrade[];
@@ -149,6 +149,14 @@ export function levelUp(n: Leveling) {
   while (n.offer.length < n.cards && pool.length > 0)
     n.offer.push(pool.splice(Math.floor(n.rand() * pool.length), 1)[0]);
   if (n.offer.length < n.cards) n.offer.push("cocoa");
+}
+
+/** Gives one upgrade out of a sack at once, an evolution that is ready first, cocoa when nothing else is left; returns it. */
+export function grant(n: Leveling, rand: Random): Upgrade {
+  const pool = n.pool.filter((u) => legal(n, u)); // once a sack, never per frame
+  const u = pool.find(isEvolution) ?? pool[Math.floor(rand() * pool.length)] ?? "cocoa";
+  if (u !== "cocoa") n.tiers[u]++;
+  return u;
 }
 
 /** Banishes card k: its upgrade leaves the night's pool and a fresh legal card, else cocoa, takes its place; returns whether it did.

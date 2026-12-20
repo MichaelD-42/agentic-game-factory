@@ -1,5 +1,12 @@
-// Nights 2 to 5's background props as character grids (palette in art.ts); furnish.ts says where they stand.
+// The nights' background props as character grids (palette in art.ts); furnish.ts says where they stand.
+import { HAMLET } from "./hamlet";
 import { INDOORS } from "./indoors";
+import { LAKESIDE } from "./lakeside";
+import { PLAYROOM } from "./playroom";
+import { THRONEROOM } from "./throneroom";
+import { GINGER } from "./trims";
+import { drawn } from "./variants";
+import { WOODLAND } from "./woodland";
 
 const SNOWMAN = [
   "....kkkkk.....",
@@ -124,13 +131,28 @@ const BOAT = [
 ];
 export const SPRITES: Record<string, string[]> = {
   snowman: SNOWMAN,
+  "snowman-1": drawn(SNOWMAN, { r: "f" }),
+  "snowman-2": drawn(SNOWMAN, { r: "l", X: "R" }),
   lamp: LAMP,
   fence: FENCE,
   well: WELL,
+  gingerbread: GINGER,
   reeds: REEDS,
   hole: HOLE,
   boat: BOAT,
+  "boat-1": drawn(BOAT, { r: "l", R: "p" }),
+  "boat-2": drawn(BOAT, { r: "f", R: "F" }),
   ...INDOORS,
+  "banner-1": drawn(INDOORS.banner, { r: "l", R: "p" }),
+  "banner-2": drawn(INDOORS.banner, { r: "f", R: "F" }),
+  ...WOODLAND,
+  ...HAMLET,
+  ...LAKESIDE,
+  ...PLAYROOM,
+  ...THRONEROOM,
 };
+
+/** The looks of each kind of prop: `boat`, `boat-1` and `boat-2` are three boats. */
+export const kindOf = (key: string) => key.replace(/-\d$/, "");
 
 export const scenery = () => Object.entries(SPRITES);

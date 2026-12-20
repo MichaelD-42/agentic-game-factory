@@ -67,6 +67,11 @@ export class Juice {
     this.glitter.explode(count, x, y);
   }
 
+  /** One spark over something worth fetching. */
+  glint(x: number, y: number) {
+    this.glitter.emitParticleAt(x, y, 1);
+  }
+
   /** Shakes the world by up to `px` for `s` seconds, easing out: the bigger the moment, the more. */
   shake(s: number, px: number) {
     if (px < (this.size * this.left) / this.span) return; // a bigger one still runs

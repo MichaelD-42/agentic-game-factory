@@ -1,6 +1,8 @@
 // The Humbugs' pixel art as character grids (palette in art.ts): one round fuzzy grump facing right,
 // varied by face and accessory, so a crowd reads as many characters, its fur and scowl by how tough it is. Original, not a Grinch.
 
+import { SANTA } from "./trims";
+
 export const BODY = [
   "...k.kk.k...",
   "..khkhhkhk..",
@@ -139,7 +141,7 @@ export function humbugs(): [string, string[]][] {
     const face = FACES[look % FACES.length];
     const wear = WEAR[Math.floor(look / FACES.length)];
     const grumpy = BODY.map((row, y) => wear[y] ?? scowl[y] ?? face[y] ?? row);
-    const calm = grumpy.map((row, y) => (SMILE[y] ? row[0] + SMILE[y] + row[11] : row));
+    const calm = grumpy.map((row, y) => SANTA[y] ?? (SMILE[y] ? row[0] + SMILE[y] + row[11] : row)); // off it waddles in Santa's hat
     const tint = (rows: string[], a: string, b: string) =>
       rows.map((row) => row.replace(/h/g, a).replace(/H/g, b));
     WADDLE.forEach((feet, frame) => {

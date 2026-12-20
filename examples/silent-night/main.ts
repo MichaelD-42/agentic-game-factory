@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import { NightScene } from "./night/scene";
 import { SleepyScene } from "./night/sleepy";
 import { CardsScene } from "./night/cards";
+import { SackScene } from "./night/sack";
 import { WonScene } from "./night/won";
 import { CreditsScene } from "./home/credits";
 import { HomeScene } from "./home/scene";
@@ -13,7 +14,10 @@ import { EndingScene } from "./night/ending";
 import { openMenu } from "./night/pause";
 import { hotkey } from "./night/settings";
 import { sound } from "./night/sound";
+import { page } from "./lang";
 import { ART_H, ART_W, zoomFor } from "./view";
+
+page();
 
 // Before the first text, or Phaser draws a fallback font; a failed load still starts the game.
 await document.fonts.load('8px "Press Start 2P"').catch(() => undefined);
@@ -39,6 +43,7 @@ const game = new Phaser.Game({
     NightScene,
     SleepyScene,
     CardsScene,
+    SackScene,
     WonScene,
     HomeScene,
     MapScene,

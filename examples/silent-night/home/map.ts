@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { pickKeys } from "../night/cards";
 import { NOD } from "../night/figure";
@@ -35,7 +36,7 @@ export class MapScene extends Phaser.Scene {
   frosty!: Phaser.GameObjects.Text; // the Frost line, read by tests
   private bought!: boolean;
   private gone!: boolean; // the map starts one night: a key and a tap can share a frame
-  private frames!: Phaser.GameObjects.Rectangle[];
+  frames!: Phaser.GameObjects.Rectangle[]; // read by tests
   private name!: Phaser.GameObjects.Text;
   private wichtel!: Phaser.GameObjects.Image;
   private walking = false;
@@ -171,10 +172,10 @@ export class MapScene extends Phaser.Scene {
 
   private show() {
     const [number, where] = NIGHTS[this.chosen];
-    this.name.setText(`${number}: ${where}`);
+    this.name.setText(`${t(number)}: ${t(where)}`);
     this.frames.forEach((frame, k) => frame.setStrokeStyle(1, k === this.chosen ? 0xfde68a : 0x6d84a8));
     this.icons.forEach((icon, k) => icon?.setTexture(this.frost[k] ? "snowflake" : "snowflake-off"));
     const [line, color] = this.frost[this.chosen] ? FROSTED : FROSTY;
-    this.frosty.setText(line).setColor(color);
+    this.frosty.setText(t(line)).setColor(color);
   }
 }

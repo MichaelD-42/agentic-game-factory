@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { DEAF, endCard } from "./sleepy";
 
@@ -14,7 +15,10 @@ export class WonScene extends Phaser.Scene {
       0.4, // light enough to see who is free
       [
         ["Silent night!", "#fde68a"],
-        [freed ? `Four gifts, and Elf ${freed} is free!` : `Four gifts, and the ${boss} smiles.`, "#eef4f8"],
+        [
+          freed ? t("Four gifts, and Elf {0} is free!", freed) : t("Four gifts, and the {0} smiles.", boss),
+          "#eef4f8",
+        ],
         ["A key or a tap: home", "#a9bcd6"],
       ],
       DEAF,

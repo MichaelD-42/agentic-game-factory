@@ -11,6 +11,9 @@ const ICONS = ["crumb", "bell", "shield", "mug"]; // by elf: over her head while
 const ICON_Y = 24; // px above her feet it floats
 const BOB = 1.5; // px it bobs
 const STEP = 0.15; // s per bob of a walking elf
+const JIG = 5; // px they hop as they dance at a delivery
+const REST = 1.5; // s the row stands before a snowball flies
+const LOB = 0.6; // s it flies
 const RING = 0.5; // s the bells' ring and the shield's ice show
 const MIDDLE = 8; // px above the Wichtel's feet: his middle
 const ICE = 24; // ice sparks a shield breaks into
@@ -25,6 +28,9 @@ export class Troupe {
   private readonly figure: Figure;
   private readonly juice: Juice;
   private readonly helped = new Uint16Array(ALL); // helps shown so far
+  readonly ball: Phaser.GameObjects.Image; // their snowball fight's, read by tests
+  private to = 1; // who it flies at
+  private thrown = 0; // s the last one landed, or the row last walked
   private broke = -Infinity; // s the shield last broke
 
   constructor(scene: Phaser.Scene, figure: Figure, juice: Juice, count: number) {
@@ -33,6 +39,7 @@ export class Troupe {
     this.juice = juice;
     this.elves = ELVES.slice(0, count).map((elf) => scene.add.image(0, 0, elf.sprite).setOrigin(0.5, 1));
     this.icons = this.elves.map((_, k) => scene.add.image(0, 0, ICONS[k]).setVisible(false));
+    this.ball = scene.add.image(0, 0, "snowball-small").setVisible(false);
     const ring = (key: string, tint: number) =>
       scene.add
         .image(0, 0, key)
@@ -52,7 +59,13 @@ export class Troupe {
       const ex = Math.round(Phaser.Math.Linear(c.prevX[k], c.x[k], t));
       const ey = Math.round(Phaser.Math.Linear(c.prevY[k], c.y[k], t));
       const walks = c.prevX[k] !== c.x[k] || c.prevY[k] !== c.y[k];
-      const lift = walks ? (Math.floor(time / STEP) + k) % 2 : 0;
+      const dances = n.cheer > 0;
+      this.elves[k].setFlipX(dances && Math.floor(time * 6 + k) % 2 === 1);
+      const lift = dances
+        ? Math.round(Math.abs(Math.sin(time * 12 + k)) * JIG)
+        : walks
+          ? (Math.floor(time / STEP) + k) % 2
+          : 0;
       this.elves[k].setPosition(ex, ey - lift).setDepth(ey - top);
       this.icons[k]
         .setVisible(!n.asleep && !n.won && (k === AINO ? c.held > 0 : c.ready(k)))
@@ -61,8 +74,33 @@ export class Troupe {
       if (c.helped[k] !== this.helped[k]) this.show(k, x, y, time);
       this.helped[k] = c.helped[k];
     }
+    this.play(n, time);
     fade(this.ring, c.since / RING, x, y - MIDDLE);
     fade(this.ice, (time - this.broke) / RING, x, y - MIDDLE);
+  }
+
+  /** While the row stands, one elf lobs a snowball at the next, who shakes it off. */
+  private play(n: Night, time: number) {
+    const { company: c } = n;
+    if (c.prevX[1] !== c.x[1] || n.asleep || n.won) this.thrown = time;
+    const t = (time - this.thrown - REST) / LOB;
+    const on = this.elves.length > 1 && t > 0 && t < 1;
+    this.ball.setVisible(on);
+    if (t >= 1) {
+      const hit = this.elves[this.to];
+      if (hit) this.juice.burst(hit.x, hit.y - 14, 4);
+      this.to = (this.to + 1) % Math.max(1, this.elves.length);
+      this.thrown = time;
+    }
+    if (!on) return;
+    const a = this.elves[(this.to + this.elves.length - 1) % this.elves.length];
+    const b = this.elves[this.to];
+    this.ball
+      .setPosition(
+        Math.round(Phaser.Math.Linear(a.x, b.x, t)),
+        Math.round(Phaser.Math.Linear(a.y, b.y, t) - 12 - Math.sin(t * Math.PI) * 14),
+      )
+      .setDepth(Math.max(a.depth, b.depth) + 1);
   }
 
   /** Elf k's help, heard and seen; a fetched crumb already sounds as any crumb does. */

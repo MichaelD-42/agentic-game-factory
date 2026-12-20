@@ -3,6 +3,8 @@ import "../../tests/game";
 import { go, hutWith, near, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import { SNOWBALLER, THROW } from "./night/horde";
+import { AFLOAT } from "./night/furnish";
+import { SPRITES, kindOf } from "./night/scenery";
 
 /** Night 3, the frozen lake, from a save with nights 1 and 2 won: the map chooses it first. No grump comes. */
 async function lake(page: Page) {
@@ -70,13 +72,14 @@ test("on the lake's ice the Wichtel slides on 0.3 s after the keys are released;
 
 test("no tree on night 3's lake hangs any of its image over the ice", async ({ page }) => {
   await lake(page);
-  const [standing, wet] = await page.evaluate(() => {
+  const afloat = Object.keys(SPRITES).filter((key) => AFLOAT.includes(kindOf(key))); // these lie on the ice: night/scenery.test.ts holds them there
+  const [standing, wet] = await page.evaluate((afloat) => {
     const scene = window.game.scene.getScene("night") as NightScene;
     type Trees = { trees: Phaser.GameObjects.Image[]; baseX: number[]; baseY: number[] }; // the forest's private arrays
     const { trees, baseX, baseY } = (scene as unknown as { forest: Trees }).forest;
     const wet: string[] = [];
     trees.forEach(({ width, height, texture }, i) => {
-      if (["hole", "boat"].includes(texture.key)) return; // these lie on the ice: night/scenery.test.ts holds them there
+      if (afloat.includes(texture.key)) return;
       const [x, y] = [baseX[i], baseY[i]];
       for (let dy = 0; dy < height; dy++)
         for (let dx = 0; dx < width; dx++)
@@ -84,7 +87,7 @@ test("no tree on night 3's lake hangs any of its image over the ice", async ({ p
             return void wet.push(`${texture.key} at ${x}, ${y}`);
     });
     return [trees.length, wet] as const;
-  });
+  }, afloat);
   expect(standing).toBeGreaterThan(100); // the lake's snow still holds a wood
   expect(wet).toEqual([]);
 });

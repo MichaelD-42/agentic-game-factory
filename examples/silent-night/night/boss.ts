@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import type { Night } from "./night";
 import { NOTES } from "./choirmaster";
@@ -88,7 +89,7 @@ export class Boss {
     this.shout.setVisible(
       (g.state === "march" || g.state === "shout") && !n.asleep && !n.won && n.offer.length === 0,
     ); // never over his "!", the cards or the sleepy screen
-    if (g.state === "shout" && g.state !== this.was) this.call(RAGE);
+    if (g.state === "shout" && g.state !== this.was) this.call(t(RAGE));
     this.was = g.state;
     this.sing(n, top);
     if (g.slot < 0 || !horde.grumpy(g.slot)) return this.hide();
@@ -140,14 +141,14 @@ export class Boss {
 
   /** His name pops into the HUD and a shout across the screen says he is coming. */
   private wake(name: string) {
-    this.name.setText(name.toUpperCase());
+    this.name.setText(t(name).toUpperCase());
     this.scene.tweens.add({
       targets: this.name,
       scale: { from: 2, to: 1 },
       duration: 400,
       ease: "Back.easeOut",
     });
-    this.call(`The ${name} wakes!`);
+    this.call(t("The {0} wakes!", name));
   }
 
   /** `line` pops up across the screen and fades. */

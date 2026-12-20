@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { Arrow, OVER, ROUND } from "./arrow";
 import { DELIVERIES, HOLD, type Chimney } from "./chimneys";
@@ -131,7 +132,7 @@ export class Hut {
     if (!this.tell) return;
     this.tell
       .setVisible(c.lit && c.delivered === 0)
-      .setText(c.carrying ? "Stand in\nthe ring" : "Fetch the\nsleigh's gift"); // re-renders only on a change
+      .setText(t(c.carrying ? "Stand in\nthe ring" : "Fetch the\nsleigh's gift")); // re-renders only on a change
     const { width, height } = this.tell;
     const { disc: arrow } = this.arrow;
     const beside = arrow.y < cam.height / 2 ? BESIDE + height : -BESIDE; // below an arrow at the top, else above it

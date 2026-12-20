@@ -171,7 +171,7 @@ test("the boss's last hit plays in slow motion, then the grumps smile from him o
 }, info) => {
   await open(page);
   await wake(page);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;
     const { horde, general: g } = n;
     n.cookies.wait = 1e9;
@@ -183,10 +183,11 @@ test("the boss's last hit plays in slow motion, then the grumps smile from him o
         n.wichtel.x + 40 + Math.cos(k * 2.4) * (40 + k * 3),
         n.wichtel.y + Math.sin(k * 2.4) * (40 + k * 2),
       );
+    for (let k = 0; k < 2; k++) await new Promise((done) => requestAnimationFrame(done)); // drawn, so all are watched below
   });
   const seen = await page.evaluate(
     () =>
-      new Promise<{ first: number; last: number }>((resolve) => {
+      new Promise<{ grumps: number; first: number; last: number }>((resolve) => {
         const scene = window.game.scene.getScene("night") as NightScene;
         const { horde, general: g } = scene.night;
         const at: number[] = []; // ms after the hit each grump's smile showed
@@ -207,12 +208,13 @@ test("the boss's last hit plays in slow motion, then the grumps smile from him o
             }
           if (smiles.size < grumps.length) return;
           window.game.events.off("postrender", look);
-          resolve({ first: at[0], last: at.at(-1)! });
+          resolve({ grumps: grumps.length, first: at[0], last: at.at(-1)! });
         };
         window.game.events.on("postrender", look);
       }),
   );
   await shot(page, info, "finale");
+  expect(seen.grumps).toBeGreaterThanOrEqual(60);
   expect(seen.first).toBeGreaterThan(700); // the slow motion first
   expect(seen.last - seen.first).toBeGreaterThan(200);
   await page.waitForFunction(() => window.game.scene.isActive("won"));

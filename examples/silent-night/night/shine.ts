@@ -39,7 +39,7 @@ export class Shine {
   private readonly toys: Phaser.GameObjects.Image[] = [];
   private readonly pops: Phaser.GameObjects.Image[] = []; // the ring of each Toy parade pop, over the crowd
   private readonly landings: Phaser.GameObjects.Image[] = []; // each flying snowball's shadow on the snow
-  private readonly trail: Phaser.GameObjects.Particles.ParticleEmitter;
+  readonly trail: Phaser.GameObjects.Particles.ParticleEmitter; // read by tests
   private readonly snow: Phaser.GameObjects.Particles.ParticleEmitter;
   private dot = 0; // the trail's last dot, counted from the scene's start
   private readonly popAt = new Float32Array(PARADE).fill(Infinity); // s since each toy last popped, last frame

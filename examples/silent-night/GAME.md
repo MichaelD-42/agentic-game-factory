@@ -46,8 +46,10 @@ Outer loop, between nights, in the Wichtel's hut:
 ## Controls
 
 - Arrow keys or WASD: walk. Touch: a floating stick where the thumb lands.
-- Gifts fire on their own. Level-up and hut picks: left and right plus Enter or Space, or a tap on
-  the card.
+- Gifts fire on their own. Level-up picks: left and right plus Enter or Space, or a tap on the card.
+- The hut: an arrow or a tap chooses a card and says what it does; Enter or the Buy button buys it; the Start button
+  starts the night.
+- German or English: L or a tap on the switch in the menu.
 - Escape on any screen, or a tap on the night's pause icon: the menu, which pauses the game. Menu: arrows plus Enter or Space, or a tap.
 
 ## Art direction

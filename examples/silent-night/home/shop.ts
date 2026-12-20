@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { STYLE } from "../night/sleepy";
 import { PERKS, SHOP, WORKSHOP, price, type Perk, type Perks } from "./perks";
@@ -8,21 +9,20 @@ export const SHELVES: [string, readonly Perk[]][] = [
   ["Workshop", WORKSHOP],
 ];
 const W = 72; // px: a perk card, 9 characters
-const H = 56;
+const H = 48;
 const GAP = 8;
 const TABS = 110; // px below the title's centre: the shelves' names, under the yard
 const TOP = 122; // the cards' top edge, under the names; the last row ends clear of the credits link on a 270 px view
-const TAB_X = [-36, 24]; // px from the middle: "Perks" and "Workshop" side by side 8 px apart, within the yard's 56 px either
-// side, where the newest elf's bubble never reaches
 const POP = 90; // ms a bought card grows, and as long back
 const FLASH = 300; // ms its candle-yellow flash fades
 const SPENT = 5; // crumbs that fly from the counter to a bought card
 const FLY = 250; // ms each one flies, 50 ms after the one before
 const NUDGE = 3; // px a refused card shakes to each side
 
-/** The hut's shelves under the yard, one shown at a time: each card's icon, name, effect or kind, tier and price; a buy pops
+/** The hut's shelves under the yard, one shown at a time: each card's icon, name, tier and price; a buy pops
  * its card, a refusal shakes it. */
 export class Shop {
+  bottom = 0; // px below the title's centre: where the cards of the shelf shown end
   shelf = 0; // the shelf shown, read by tests
   readonly tabs: Phaser.GameObjects.Text[]; // each shelf's name, read by tests
   readonly cards: Phaser.GameObjects.Container[] = []; // each perk's card, which pops or shakes, read by tests
@@ -46,11 +46,14 @@ export class Shop {
     KEYS.forEach((k) => yard.add(this.card(k)));
     this.tabs = SHELVES.map(([name], s) =>
       scene.add
-        .text(TAB_X[s], TABS, name, { ...STYLE, padding: { x: 4, y: 4 } }) // room for a thumb
+        .text(0, TABS, t(name), { ...STYLE, padding: { x: 4, y: 4 } }) // room for a thumb
         .setOrigin(0.5)
         .setInteractive({ useHandCursor: true })
         .on("pointerdown", () => turn(s)),
     );
+    const [a, b] = this.tabs;
+    a.x = Math.round(-b.width / 2);
+    b.x = Math.round(a.width / 2); // side by side, the pair centred
     yard.add(this.tabs);
     this.spent = Array.from({ length: SPENT }, () =>
       scene.add.image(0, 0, "crumb").setScale(2).setVisible(false),
@@ -77,25 +80,27 @@ export class Shop {
       this.rest[i] = [(at - row * perRow - (inRow - 1) / 2) * (W + GAP), TOP + H / 2 + row * (H + GAP)];
       this.settle(i);
     });
-    this.tabs.forEach((tab, t) => tab.setColor(t === s ? "#fde68a" : "#6d84a8"));
+    this.tabs.forEach((tab, t) =>
+      tab.setColor(t === s ? "#fde68a" : "#a9bcd6").setBackgroundColor(t === s ? "#4a3a1c" : "#232f45"),
+    ); // both plates, so neither looks switched off
+    this.bottom = TOP + Math.ceil(keys.length / perRow) * (H + GAP) - GAP + 4;
   }
 
   /** Perk k's card, around its middle so it pops in place. */
   private card(k: Perk) {
     const { add } = this.scene;
-    const [icon, name, effect] = SHOP[k];
+    const [icon, name] = SHOP[k];
     const top = -H / 2;
     const frame = add.rectangle(0, top, W, H, 0x232f45).setOrigin(0.5, 0);
     const flash = add.rectangle(0, top, W, H, 0xfde68a).setOrigin(0.5, 0).setAlpha(0);
     const tier = add
-      .text(0, top + 38, "", { ...STYLE, color: "#f472b6", wordWrap: { width: W - 2 } }) // "In the pool" takes two lines
+      .text(0, top + 29, "", { ...STYLE, color: "#f472b6", wordWrap: { width: W - 2 } }) // "In the pool" takes two lines
       .setOrigin(0.5, 0);
-    const cost = add.text(0, top + 47, "", STYLE).setOrigin(0.5, 0);
+    const cost = add.text(0, top + 38, "", STYLE).setOrigin(0.5, 0);
     const card = add.container(0, 0, [
       frame,
       add.image(0, top + 10, icon).setScale(icon === "reindeer" ? 1 : 2),
-      add.text(0, top + 20, name, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0),
-      add.text(0, top + 29, effect, { ...STYLE, color: "#a9bcd6" }).setOrigin(0.5, 0),
+      add.text(0, top + 20, t(name), { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0),
       tier,
       cost,
       flash,
@@ -113,11 +118,13 @@ export class Shop {
       const [tier, cost] = this.lines[i];
       const next = price(perks, k);
       const unlock = (WORKSHOP as readonly Perk[]).includes(k);
-      tier.setText(unlock ? (next === undefined ? "In the pool" : "") : `Lv ${perks[k]}/${PERKS[k].length}`);
+      tier.setText(
+        unlock ? (next === undefined ? t("In the pool") : "") : t("Lv {0}/{1}", perks[k], PERKS[k].length),
+      );
       if (unlock && next === undefined) cost.setText("");
       else
         cost
-          .setText(next === undefined ? "Max" : String(next))
+          .setText(next === undefined ? t("Max") : String(next))
           .setColor(next === undefined ? "#f472b6" : next <= crumbs ? "#fde68a" : "#6d84a8");
     });
   }

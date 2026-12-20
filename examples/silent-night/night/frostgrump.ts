@@ -11,7 +11,7 @@ const SKIRT = 1; // how much of his march goes round the Wichtel against towards
 export const BIG = 8; // px: a big snowball's body where it lands
 const BESIDE = 24; // px either side of the Wichtel the outer two land, across his aim
 export const AIR = 0.5; // s a big snowball flies: thrown as the telegraph ends, it lands mid-slide
-const FROST_GRUMP = 175; // grump points
+const FROST_GRUMP = 225; // grump points
 export const BOSS_BALLS = 6; // big snowballs in the air at once: an attack's three, and the next telegraph's
 
 /** A boss's three big snowballs from his slot, at the Wichtel and BESIDE px either side across his aim, landing as his

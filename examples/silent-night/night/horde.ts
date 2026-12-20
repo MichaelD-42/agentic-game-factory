@@ -13,7 +13,7 @@ export const MARCH = 30; // px/s a nutcracker marches: a third of the Wichtel's 
 export const WOUND = 2; // s a wind-up soldier marches before it stops
 export const KEY = 1.5; // s it then stands while its key turns
 export const GENERAL = 2; // the night's boss, whichever `General` subclass his night has; general.ts moves him
-export const GENERAL_GRUMP = 157; // grump points: a median 18 to 33 s, by the cards taken (sim)
+export const GENERAL_GRUMP = 196; // grump points: a median 18 to 33 s, by the cards taken (sim)
 export const CAROLER = 3; // a Humbug in a scarf who stops short of the Wichtel and sings: night 2's grump
 export const STOP = 60; // px from the Wichtel a caroler stands to sing
 export const SNOWBALLER = 4; // a Humbug in a bobble toque who stops short of the Wichtel and lobs snowballs: night 3's grump
@@ -23,12 +23,13 @@ export const CHARGER = 6; // a Humbug on a sledge that takes aim and dashes past
 export const SHOOTER = 7; // a tin soldier who stops short of him and fires corks: night 4's own (poppers.ts)
 export const POP = 120; // px from the Wichtel he stands to fire
 export const ICER = 8; // a guard who stops THROW px short of him and lobs ice: night 5's own (icers.ts)
+export const GOLDEN = 9; // a big golden Humbug who carries Santa's lost sack (finds.ts)
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit
-const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP]; // by kind
-const RADII = [RADIUS, RADIUS, 0, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS]; // by kind; the boss's is `big`
-const STOPS = [0, 0, 0, STOP, THROW, 0, 0, POP, THROW]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
+const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, 40]; // by kind
+const RADII = [RADIUS, RADIUS, 0, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS, 10]; // by kind; the boss's is `big`
+const STOPS = [0, 0, 0, STOP, THROW, 0, 0, POP, THROW, 0]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
 
 /** The Humbugs, pure TypeScript: a fixed pool in typed arrays, so a step allocates nothing. */
 export class Horde {

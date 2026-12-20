@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { DELIVERIES } from "./chimneys";
 import { joyFor } from "./gifts";
 import type { Night } from "./night";
+import { Drowsy } from "./drowsy";
 
 const BAR = 51; // px: the joy bar's fill at full
 export const PLATE_BOTTOM = 2 + 45; // px: the HUD plate's bottom edge on screen
@@ -20,10 +21,12 @@ export class Hud {
   private readonly houses: Phaser.GameObjects.Text;
   private delivered = -1;
   private readonly scene: Phaser.Scene;
+  readonly drowsy: Drowsy; // read by tests
 
   /** `mugs`: cocoa at most, so the plate fits every mug. */
   constructor(scene: Phaser.Scene, mugs: number) {
     this.scene = scene;
+    this.drowsy = new Drowsy(scene);
     // A plate under the mugs and the crumbs, so they read over dark firs at the screen's edge.
     scene.add
       .rectangle(2, 2, mugs * 11 + 6, PLATE_BOTTOM - 2, 0x0b1118, 0.8)
@@ -72,7 +75,8 @@ export class Hud {
       .setDepth(1e5);
   }
 
-  draw(n: Night) {
+  draw(n: Night, dt: number) {
+    this.drowsy.draw(n, dt);
     this.crumbs(n.crumbs);
     this.clock(n.clock);
     this.deliveries(n.chimney.delivered);

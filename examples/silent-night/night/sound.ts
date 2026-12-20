@@ -91,6 +91,16 @@ const SFX = {
   charge: () => tone(160, 0, 0.35, 0.4, { type: "sawtooth", volume: 0.07 }),
   lit: () => bells([G5, E6], 0.1, 0.03),
   gift: () => bells([C6, G6], 0.08, 0.04),
+  yawn: () => tone(390, 0, 0.8, 0.5, { type: "triangle", volume: 0.04 }), // sleepy, on his last mug
+  toll: () => {
+    for (const [f, volume] of [
+      [262, 0.12],
+      [523, 0.07],
+      [659, 0.05],
+      [1047, 0.03],
+    ])
+      tone(f, 0, 2.4, 0.99, { type: "sine", volume });
+  }, // the great bell: one deep stroke with its overtones
   // the elves' helps
   hush: () => bells([E6, G6, E6, G6], 0.06, 0.04),
   shield: () => tone(1320, 0, 0.3, 0.5, { type: "triangle", volume: 0.07 }), // ice cracks: high, where a lost mug is low

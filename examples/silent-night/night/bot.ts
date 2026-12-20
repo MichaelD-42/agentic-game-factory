@@ -42,6 +42,7 @@ export type Bot = (n: Night) => [number, number];
 /** Plays `n` to `end` s, sleep or a win, taking the first card offered from `wants`, else the first card. */
 export function play(n: Night, bot: Bot, end: number, wants: readonly Upgrade[] = []) {
   while (n.clock < end && !n.asleep && !n.won) {
+    n.finds.prizes.length = 0; // seen
     if (n.offer.length > 0)
       pick(
         n,
@@ -129,14 +130,16 @@ function decide(n: Night): [number, number] {
   return way;
 }
 
-/** Where he wants to be: circling the General, at the lit hut's errand, else at the nearest crumb. */
-function goal({ wichtel: w, horde, general: g, chimney: c, dropped }: Night): [number, number] {
+/** Where he wants to be: circling the General, at a sack or a great bell, at the lit hut's errand, else at the nearest crumb. */
+function goal({ wichtel: w, horde, general: g, chimney: c, dropped, finds: f }: Night): [number, number] {
   if (g.slot >= 0) {
     const dx = w.x - horde.x[g.slot];
     const dy = w.y - horde.y[g.slot];
     const d = Math.hypot(dx, dy) || 1;
     return [horde.x[g.slot] + (dx * CIRCLE - dy * 30) / d, horde.y[g.slot] + (dy * CIRCLE + dx * 30) / d];
   }
+  if (f.sack) return [f.sackX, f.sackY];
+  if (f.bellFor > 0) return [f.bellX, f.bellY];
   if (c.lit) return [c.goalX, c.goalY];
   let near = SIGHT;
   let at: [number, number] = [w.x, w.y];

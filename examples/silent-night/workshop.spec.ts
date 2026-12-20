@@ -237,9 +237,8 @@ test.describe("on a 390x844 phone", () => {
           ).toBe(true);
     expect(new Set(workshop.map(({ box }) => box[1])).size).toBe(2); // six cards on 390 px: two rows
     const baubles = workshop.find(({ k }) => k === "baubles")?.lines ?? [];
-    expect(baubles).toEqual(expect.arrayContaining(["Baubles", "New gift", String(PERKS.baubles[0])]));
+    expect(baubles).toEqual(expect.arrayContaining(["Baubles", String(PERKS.baubles[0])]));
     const lantern = workshop.find(({ k }) => k === "lantern")?.lines.join(" ") ?? "";
-    expect(lantern).toContain("Passive");
     expect(lantern).toContain("In the pool");
     await page.keyboard.press("ArrowUp");
     expect((await home(page)).shelf).toBe(0);

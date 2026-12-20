@@ -12,6 +12,7 @@ function quiet(nights: number) {
   n.horde.count = 0;
   n.spawnIn = n.marchIn = Infinity;
   n.cookies.wait = Infinity;
+  n.finds.step = () => 0; // no golden grump either
   return n;
 }
 function run(n: Night, s: number, mx = 0) {

@@ -5,8 +5,8 @@ import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES, offBelts } from "./chimneys";
 import type { General } from "./general";
 import { PLACES, type Place } from "./places";
-import { LATE, WAVES, humbug, wave, type Aim } from "./waves";
-import { soldiers, spawnGap } from "./frost";
+import { WAVES, type Aim } from "./waves";
+import { spawn } from "./spawn";
 import { joyFor, levelUp, passives, tiers, type Tiers, type Upgrade } from "./gifts";
 import { Hug } from "./snowball";
 import { Bells } from "./bells";
@@ -19,13 +19,14 @@ import { pace } from "./carolers";
 import type { Throwers } from "./throwers";
 import type { Poppers } from "./poppers";
 import type { Icers } from "./icers";
-import { enlist, senders } from "./own";
+import { senders } from "./own";
 import { random, type Random } from "./random";
 import { SPEED as WALK, START, walk, wichtel, type Wichtel } from "./walk";
 import { perks as none, type Perks } from "../home/perks";
 import { offered } from "../home/pool";
 import { carry } from "./belts";
 import { Company } from "./company";
+import { Finds } from "./finds";
 
 export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
 const FIRST = 3; // Humbugs on the ring when the night starts
@@ -36,6 +37,19 @@ const SETTLE = 0.86; // share of the shove left after each 60 Hz step
 const MITTENS = 12; // px of crumb pull each magnet-mitten tier adds
 const BOOTS = 10; // px/s each quick-boots tier adds: 5 went unfelt (roast, 2026-12-01)
 const CARDS = 3; // cards a level-up offers before the hut's fourth
+/** What calms grumps each step, in this order. */
+const THROWN = [
+  "cookies",
+  "aura",
+  "cane",
+  "hug",
+  "bells",
+  "icicle",
+  "toy",
+  "baubles",
+  "star",
+  "reindeer",
+] as const;
 const BANISHES = 2; // Banishes a night before the hut's perk
 
 /** One night's state: the simulation Phaser draws. */
@@ -75,6 +89,7 @@ export type Night = {
   baubles: Baubles;
   star: Star;
   reindeer: Reindeer;
+  finds: Finds; // the great bell and Santa's sack
   pool: readonly Upgrade[]; // upgrades this night may offer; a Banish takes one out
   banishes: number; // Banishes left this night
   tiers: Tiers; // each upgrade's tier; 0 for a gift not taken
@@ -132,6 +147,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     baubles: new Baubles(),
     star: new Star(),
     reindeer: new Reindeer(ring),
+    finds: new Finds(seed),
     pool: offered(perks, nights),
     banishes: BANISHES + perks.banish,
     tiers: tiers(),
@@ -163,7 +179,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
     w.prevY = w.y;
   }
   if (n.won) n.crumbs += n.dropped.sweep(w) + n.company.give();
-  if (n.asleep || n.won || n.offer.length > 0) return;
+  if (n.asleep || n.won || showing(n)) return;
   n.clock += dt;
   n.pace = pace(w, horde);
   w.ice = n.icers.slides(w, n.place.ice);
@@ -175,16 +191,8 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   spawn(n, dt);
   foes(n, dt);
   general(n, dt);
-  n.pacified += n.cookies.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.aura.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.cane.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.hug.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.bells.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.icicle.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.toy.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.baubles.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.star.step(w, horde, n.dropped, n.tiers, dt);
-  n.pacified += n.reindeer.step(w, horde, n.dropped, n.tiers, dt);
+  for (const g of THROWN) n.pacified += n[g].step(w, horde, n.dropped, n.tiers, dt);
+  n.pacified += n.finds.step(n, n.general.slot >= 0, dt);
   const caught = n.dropped.step(w, dt, n.pull) + n.company.step(n, dt);
   n.crumbs += caught;
   n.joy += caught;
@@ -197,11 +205,20 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
     return; // the win ends the night on this step: no bump, delivery or cards after it
   }
   bump(n);
-  if (!n.asleep) deliver(n, dt); // asleep, no delivery lands unseen
-  if (n.asleep || n.cheer > 0 || n.joy < joyFor(n.level)) return;
+  if (n.asleep) return; // or a delivery lands unseen
+  deliver(n, dt);
+  cards(n);
+}
+
+/** Opens the cards once the joy bar is full and nothing else holds the night up. */
+function cards(n: Night) {
+  if (showing(n) || n.cheer > 0 || n.joy < joyFor(n.level)) return;
   n.joy -= joyFor(n.level);
   levelUp(n);
 }
+
+/** Whether cards or a sack's prizes are up: the night waits for them. */
+const showing = (n: Night) => n.offer.length + n.finds.prizes.length > 0;
 
 /** The grumps move, are carried by the factory's belts, and throw and fire. */
 function foes({ wichtel: w, horde, ring, rand, place, senders }: Night, dt: number) {
@@ -246,24 +263,4 @@ export function pick(n: Night, k: number) {
   n.offer.length = 0;
   if (u === "cocoa") n.cocoa = Math.min(n.cocoa + 1, n.mugs);
   else n.tiers[u]++;
-}
-
-/** New Humbugs and nutcracker rows as the spawn table's row for this minute says. */
-function spawn(n: Night, dt: number) {
-  const { horde, wichtel: w } = n;
-  const row = WAVES[(n.wave = wave(n.clock))];
-  horde.tough = row.tough;
-  horde.late = n.wave < LATE ? 100 : n.place.late;
-  n.spawnIn -= dt;
-  if (n.spawnIn <= 0) {
-    const i = humbug(horde, w, n.ring, n.rand, n.wave);
-    if (i >= 0 && n.place.icy > 0) horde.royal[i] = n.rand() < n.place.icy ? 1 : 0; // only the castle's draw, so other nights replay
-    if (i >= 0) enlist(horde, i, n.place, n.wave, n.draw);
-    n.spawnIn += spawnGap(n, row.gap);
-  }
-  if (row.march === 0) return;
-  n.marchIn -= dt;
-  if (n.marchIn > 0) return;
-  n.place.march(n, soldiers(n, row.soldiers));
-  n.marchIn += row.march;
 }

@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import type Phaser from "phaser";
 import type { Juice } from "./juice";
 import type { Night } from "./night";
@@ -42,7 +43,7 @@ export class Chain {
     text.setX(Math.round(this.scene.scale.width / 2));
     if (!on || streak.count === this.shown) return;
     this.shown = streak.count;
-    text.setText(`${streak.count} smiles`).setColor(streak.count >= MARKS[0] ? "#fde68a" : "#f9a8d4");
+    text.setText(t("{0} smiles", streak.count)).setColor(streak.count >= MARKS[0] ? "#fde68a" : "#f9a8d4");
   }
 
   /** The bigger the chain, the more glitter. */

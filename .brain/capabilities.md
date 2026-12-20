@@ -2,6 +2,15 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-20: Silent Night has 43 more kinds of background props in 75 looks, from sleds, owls and market stalls to penguins, toy trains and ice swans, on every night, night 1's woods included; no view repeats a kind side by side.
+- 2026-12-20: The example game's win is checked every physics step, so a dash over the finish line no longer stops the wizard inside the laptop's reach.
+- 2026-12-20: Silent Night speaks German and English: the browser's language first, a switch in the menu, remembered; tests check that the texts fit in both.
+- 2026-12-20: Silent Night's hut explains itself: a tap or arrow chooses a card and says in a sentence what it does, a Buy button buys, a Start button starts; level-up cards say clearer what they do.
+- 2026-12-20: Silent Night is tested by touch alone at iPad size, upright and sideways, in Chrome, and holds the frame budget there with 200 grumps and every gift.
+- 2026-12-20: Silent Night's festive looks: cocoa, a snowman and naps while he stands, a robin, firs that light up, Santa's sleigh before the moon, northern lights over the lake, sneezing and slipping grumps, the elves' snowball fight and dance, gingerbread houses, and a hut with smoke, ornaments and stockings.
+- 2026-12-20: Silent Night gets sleepier with every mug lost: the view's edges close in, and on the last mug his eyelids droop and he yawns.
+- 2026-12-20: Silent Night has a great bell whose golden wave calms every grump it reaches, and Santa's lost sack, left by a golden grump, with one, three or five upgrades; every night balanced again.
+- 2026-12-20: Silent Night's evolutions fill the screen: a gale for the Blizzard, an aurora for the Northern lights.
 - 2026-12-20: Silent Night counts the grumps calmed in a row under the clock, bursting at 25, 50 and 100 until a lost mug or 3 s without one, and crumbs picked up quickly play a rising scale.
 - 2026-12-20: Silent Night's last hit on a boss plays in slow motion, then a wave of smiles runs outward from him through the crowd.
 - 2026-12-20: Silent Night's freed elves come along at night, walking behind the Wichtel: Aino fetches crumbs he left lying, Eetu's bells stop a crowd near him, Lumi's ice shield takes a bump and Tähti brings a mug back; nights 4 and 5 are retuned so all stay about as hard.

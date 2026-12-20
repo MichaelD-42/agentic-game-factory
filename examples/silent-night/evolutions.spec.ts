@@ -199,6 +199,7 @@ const LOOKS: [Evolution, number][] = [
   ["herd", 1150],
   ["whirl", 1400],
   ["northstar", 900],
+  ["blizzard", 1750], // a throw whitens the air
 ];
 for (const [e, ms] of LOOKS)
   test(`how ${e} looks`, async ({ page }, info) => {
@@ -218,12 +219,7 @@ for (const [e, ms] of LOOKS)
             const i = n.horde.spawnAt(n.wichtel.x + Math.cos(a) * r, n.wichtel.y + Math.sin(a) * r * 0.8);
             n.horde.grump[i] = n.horde.full[i] = 999;
           }
-          const trail = scene.children.list.find(
-            (o) =>
-              o.type === "ParticleEmitter" &&
-              (o as Phaser.GameObjects.Particles.ParticleEmitter).texture.key === "puff" &&
-              (o as Phaser.GameObjects.Particles.ParticleEmitter).depth === 1e5 - 5,
-          ) as Phaser.GameObjects.Particles.ParticleEmitter;
+          const { trail } = scene.shine;
           const from = n.clock;
           const { x } = n.wichtel;
           const look = () => {

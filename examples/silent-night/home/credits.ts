@@ -1,3 +1,4 @@
+import { t } from "../lang";
 import Phaser from "phaser";
 import { DEAF, STYLE, endCard } from "../night/sleepy";
 import { MAX_VIEW } from "../view";
@@ -17,7 +18,7 @@ const MADE_WITH = [
   "",
   "Engine: Phaser, by Phaser Studio, MIT",
   "Font: Press Start 2P, SIL Open Font License",
-].join("\n");
+];
 
 /** Who made what the game is made with; a key or a tap goes back to the hut. */
 export class CreditsScene extends Phaser.Scene {
@@ -35,7 +36,7 @@ export class CreditsScene extends Phaser.Scene {
       [
         ["Credits", "#fde68a"],
         ["A key or a tap: back", "#6d84a8"],
-        [MADE_WITH, "#eef4f8"],
+        [MADE_WITH.map((line) => t(line)).join("\n"), "#eef4f8"],
       ],
       DEAF,
       {}, // back to the hut, with no night to count
@@ -43,7 +44,7 @@ export class CreditsScene extends Phaser.Scene {
     const list = text.list[2] as Phaser.GameObjects.Text;
     list.setAlign("center").setLineSpacing(4);
     this.link = this.add
-      .text(0, list.y + list.height + 4, "Full licence texts", {
+      .text(0, list.y + list.height + 4, t("Full licence texts"), {
         ...STYLE,
         color: "#fde68a",
         padding: { x: 16, y: 8 }, // room for a thumb
