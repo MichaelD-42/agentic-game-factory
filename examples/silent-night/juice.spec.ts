@@ -202,6 +202,7 @@ test("the boss's last hit plays in slow motion, then the grumps smile from him o
           );
         }) as Phaser.GameObjects.Image[];
         const smiles = new Set<Phaser.GameObjects.Image>();
+        horde.least = 0; // past his shortest fight
         horde.hit(g.slot, horde.grump[g.slot]);
         const look = () => {
           for (const grump of grumps)

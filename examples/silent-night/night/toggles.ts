@@ -6,6 +6,22 @@ const EDGE = 6; // px from the view's top right corner
 const SIZE = 16; // px: the icon
 export const THUMB = 44; // CSS px: the tap target a thumb needs
 
+/** Makes `text` a tap target `tall` art px high around its middle, a thumb's by default; again after its words change. */
+export function reachOut(
+  text: Phaser.GameObjects.Text,
+  tall = Math.max(text.height, THUMB / text.scene.scale.zoom),
+) {
+  const area = new Phaser.Geom.Rectangle(0, (text.height - tall) / 2, text.width, tall);
+  if (text.input) text.input.hitArea = area;
+  else
+    text.setInteractive({
+      hitArea: area,
+      hitAreaCallback: (a: Phaser.Geom.Rectangle, x: number, y: number) => a.contains(x, y),
+      useHandCursor: true,
+    });
+  return text;
+}
+
 const ON = [
   "................",
   "......kk........",

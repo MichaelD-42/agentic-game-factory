@@ -11,7 +11,10 @@ import { NIGHTS, first, open } from "./nights";
 import { SIGN_TOP } from "./signs";
 import { kept, toggleFrost } from "./stash";
 
-const GAP = 72; // px between two signs' middles, one painted place wide: five fit an upright phone's 390 px view
+const WIDE = 72; // px between two signs' middles, one painted place wide: five fit an upright phone's 375 px view
+const ENDS = 72; // px of the view the outer two signs and he beside the first need past their middles
+/** px between two signs' middles in a view `width` px wide: closer on the narrowest phones. */
+const spacing = (width: number) => Math.min(WIDE, Math.floor((width - ENDS) / (NIGHTS.length - 1)));
 const TOP = 34; // px below the title's centre: the signs' top edge
 const SIGN = 24; // px: the sign's texture, square
 const BOARD = TOP + SIGN_TOP + 5; // the board's middle row, where its number or padlock sits
@@ -24,9 +27,6 @@ const FROSTY: [string, string] = ["F or tap the snowflake for Frost", "#cfdded"]
 const FROSTED: [string, string] = ["Frost: tougher grumps, crumbs x1.5", "#fde68a"]; // and on
 
 const INK = "#0b1118"; // round the lines, so they read over the painted sky and snow
-
-/** Sign k's middle, px from the title's centre. */
-const signX = (k: number) => (k - (NIGHTS.length - 1) / 2) * GAP;
 
 /** After the hut's door: the road to Santa, a sign per night; left and right choose an open night, Enter, Space or a tap starts it; F or a tap on its snowflake turns Frost on or off. */
 export class MapScene extends Phaser.Scene {
@@ -45,6 +45,7 @@ export class MapScene extends Phaser.Scene {
   private name!: Phaser.GameObjects.Text;
   private wichtel!: Phaser.GameObjects.Image;
   private walking = false;
+  private gap = WIDE;
 
   constructor() {
     super("map");
@@ -55,6 +56,7 @@ export class MapScene extends Phaser.Scene {
     const { nights, frost, frosted } = kept();
     this.bought = bought;
     this.gone = false;
+    this.fit();
     this.open = NIGHTS.map((_, k) => open(k, nights));
     this.frost = NIGHTS.map((_, k) => (frost & (1 << k)) !== 0);
     this.starred = NIGHTS.map((_, k) => (frosted & (1 << k)) !== 0);
@@ -79,14 +81,14 @@ export class MapScene extends Phaser.Scene {
     this.icons = [];
     this.flakes = NIGHTS.map((_, k) => {
       if (!this.open[k]) return undefined; // a locked night has no Frost to turn on
-      this.icons[k] = this.add.image(signX(k), FLAKE, "snowflake-off").setOrigin(0.5, 0);
+      this.icons[k] = this.add.image(this.signX(k), FLAKE, "snowflake-off").setOrigin(0.5, 0);
       const tall = Math.max(16, THUMB / this.scale.zoom); // art px: a thumb's tap target, from under the post down
-      const zone = this.add.zone(signX(k), FEET + 1, GAP - 4, tall).setOrigin(0.5, 0);
+      const zone = this.add.zone(this.signX(k), FEET + 1, this.gap - 4, tall).setOrigin(0.5, 0);
       zone.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.freeze(k));
       text.add([this.icons[k], zone]);
       return zone;
     });
-    this.wichtel = this.add.image(signX(this.chosen) + BESIDE, FEET, "wichtel-idle").setOrigin(0.5, 1);
+    this.wichtel = this.add.image(this.signX(this.chosen) + BESIDE, FEET, "wichtel-idle").setOrigin(0.5, 1);
     text.add(this.wichtel);
     let up = false;
     this.time.addEvent({
@@ -109,6 +111,21 @@ export class MapScene extends Phaser.Scene {
     );
   }
 
+  /** Sets the signs as far apart as the view lets them, and again once a phone is turned. */
+  private fit() {
+    this.gap = spacing(this.scale.width);
+    const turned = () => {
+      if (spacing(this.scale.width) !== this.gap) this.scene.restart({ bought: this.bought });
+    };
+    this.scale.on("resize", turned);
+    this.events.once("shutdown", () => this.scale.off("resize", turned));
+  }
+
+  /** Sign k's middle, px from the title's centre. */
+  private signX(k: number) {
+    return (k - (NIGHTS.length - 1) / 2) * this.gap;
+  }
+
   update() {
     this.pauser.draw();
     this.road.draw(this.time.now);
@@ -117,7 +134,7 @@ export class MapScene extends Phaser.Scene {
   /** The painted road under the lines and signs; a tap on a place does what its sign's does. */
   private paint(card: Phaser.GameObjects.Container) {
     for (const line of card.list as Phaser.GameObjects.Text[]) line.setStroke(INK, 3);
-    const xs = NIGHTS.map((_, k) => signX(k));
+    const xs = NIGHTS.map((_, k) => this.signX(k));
     this.road = new Road(this, card, xs, this.open);
     this.road.places.forEach((place, k) =>
       place.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(k)),
@@ -127,9 +144,9 @@ export class MapScene extends Phaser.Scene {
   /** Sign k on its post, with the trodden path to the next one; its number when open, else a padlock; a star once won. Returns its frame. */
   private sign(map: Phaser.GameObjects.Container, k: number, won: boolean) {
     const { add } = this;
-    const x = signX(k);
+    const x = this.signX(k);
     if (k < NIGHTS.length - 1) {
-      for (let i = 0; x + 8 + 6 * i < signX(k + 1) - 8; i++) {
+      for (let i = 0; x + 8 + 6 * i < this.signX(k + 1) - 8; i++) {
         map.add(add.image(x + 8 + 6 * i, FEET - 2 - (i % 2), "print").setAlpha(this.open[k + 1] ? 1 : 0.4));
       }
     }
@@ -152,11 +169,11 @@ export class MapScene extends Phaser.Scene {
     play("choose");
     this.chosen = k;
     this.walking = true;
-    this.wichtel.setFlipX(signX(k) + BESIDE < this.wichtel.x);
+    this.wichtel.setFlipX(this.signX(k) + BESIDE < this.wichtel.x);
     this.tweens.killTweensOf(this.wichtel);
     this.tweens.add({
       targets: this.wichtel,
-      x: signX(k) + BESIDE,
+      x: this.signX(k) + BESIDE,
       duration: WALK,
       onUpdate: () =>
         this.wichtel.setTexture(Math.floor(this.time.now / STRIDE) % 2 ? "wichtel-stride" : "wichtel-idle"),

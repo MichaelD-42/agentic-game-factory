@@ -27,7 +27,7 @@ test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an
   page,
 }) => {
   await hutWith(page, '{"crumbs":250}');
-  await page.keyboard.press("ArrowRight"); // from the door round to the first card, warmer cocoa
+  await page.keyboard.press("ArrowDown"); // from the door to the first card, warmer cocoa
   await page.keyboard.press("Enter");
   expect(await shown(page)).toBe(40);
   await page.reload(); // the buy is saved
@@ -78,7 +78,7 @@ async function pressFirstCard(page: Page) {
         window.game.events.on("postrender", look);
       }),
   );
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   return seen;
 }
@@ -135,12 +135,11 @@ test("the night after a buy shows the owned perks once, with a pull ring for the
   page,
 }, info) => {
   await hutWith(page, '{"crumbs":140,"perks":{"boots":1}}');
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowRight"); // the magnet
   await page.keyboard.press("Enter");
   expect(await shown(page)).toBe(0);
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft"); // back round to the door
+  await page.keyboard.press("ArrowUp"); // back to the door
   await go(page);
   await page.waitForTimeout(600);
   await shot(page, info, "owned-perks");
@@ -201,6 +200,7 @@ const bubble = (page: Page) =>
 for (const [width, height] of [
   [844, 390],
   [390, 844],
+  [320, 568],
 ]) {
   test.describe(`on a ${width}x${height} phone`, () => {
     test.use({ viewport: { width, height } });

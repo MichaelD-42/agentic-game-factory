@@ -45,7 +45,7 @@ export class NightScene extends Phaser.Scene {
   owned!: Owned; // read by tests
   private staggered = false; // this dizzy spell's first hit has landed
   private tension!: Tension;
-  private controls!: Controls;
+  controls!: Controls; // read by tests
   forest!: Forest; // read by tests
   figure!: Figure; // read by tests
   troupe!: Troupe; // read by tests
@@ -86,7 +86,7 @@ export class NightScene extends Phaser.Scene {
   /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
   create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
-    const { perks, nights, frost: frosty, hung } = kept();
+    const { crumbs, perks, nights, frost: frosty, hung } = kept();
     this.played = played ?? first(nights);
     this.frost = frosty & (1 << this.played) ? this.played : -1;
     this.fresh = this.played === nights; // a won night replays for crumbs only
@@ -115,7 +115,7 @@ export class NightScene extends Phaser.Scene {
     this.shaker = new Toggle(this, SHAKER, 1);
     this.pauser = new Toggle(this, PAUSER, 2);
     this.tension = new Tension();
-    this.controls = new Controls(this);
+    this.controls = new Controls(this, nights + crumbs === 0 && !Object.values(perks).some(Boolean));
     const cam = this.cameras.main;
     this.eye = new Eye(cam, w.x, w.y);
     this.owned = new Owned(this, perks, this.night.pull, bought);
@@ -209,7 +209,7 @@ export class NightScene extends Phaser.Scene {
   /** Runs the fixed steps this frame's time owes, none during hit-stop. */
   private run(delta: number) {
     const { night: n, controls } = this;
-    controls.read();
+    if (!controls.read()) return; // a new player's night waits for his first step
     n.ring = this.ring();
     this.frozen = Math.max(0, this.frozen - delta / 1000);
     if (this.frozen === 0) this.lag += Math.min(delta, 250) / 1000;

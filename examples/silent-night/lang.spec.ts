@@ -143,7 +143,7 @@ test("a German hut fits the smallest view, its start button and prices included"
   await page.addInitScript(() => localStorage.setItem("silent-night-lang", "de"));
   await page.setViewportSize({ width: 1920, height: 1080 });
   await hutWith(page, '{"crumbs":500,"nights":5,"met":4}');
-  for (const key of ["ArrowDown", ...Array<string>(6).fill("ArrowRight")]) {
+  for (const key of ["ArrowRight", "ArrowDown", ...Array<string>(5).fill("ArrowRight")]) {
     await page.keyboard.press(key);
     const ok = await page.evaluate(() => {
       const { tell, start, scale, shop } = window.game.scene.getScene("home") as HomeScene;

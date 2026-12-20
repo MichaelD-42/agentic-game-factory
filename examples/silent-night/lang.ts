@@ -23,7 +23,7 @@ const filled = new Map<string, [string, (string | number)[]]>(); // each filled-
 /** On a screen without a mouse, a phone or a tablet, a hint says only the tap: "B: Banish" is "Banish", "Enter, or tap" is "Tap". */
 const TOUCH = typeof matchMedia !== "undefined" && !matchMedia("(any-hover: hover)").matches;
 const KEYS =
-  /^(?:[A-Z]: |(?:Arrows \+ )?Enter, or |A key or a |F or |(?:Pfeile \+ )?Enter oder |Taste oder |F oder )(.)/;
+  /^(?:[A-Z]: |Arrows or WASD, or |Pfeile oder WASD, oder |(?:Arrows \+ )?Enter, or |A key or a |F or |(?:Pfeile \+ )?Enter oder |Taste oder |F oder )(.)/;
 export const hint = (text: string) =>
   TOUCH ? text.replace(KEYS, (_, first: string) => first.toUpperCase()) : text;
 

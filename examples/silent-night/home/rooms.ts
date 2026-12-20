@@ -122,6 +122,24 @@ const CLIMB = 26; // px a puff of smoke rises
 const FLIGHT = 16000; // ms Santa's sleigh takes across the sky
 const PAUSE = 9000; // ms before it comes again
 
+/** The painted sky, its northern lights, returned to move, and the snowy land from `horizon` px below `card`'s centre, under
+ * everything on it. */
+export function outdoors({ add }: Phaser.Scene, card: Card, horizon: number) {
+  const aurora = add
+    .tileSprite(-EDGE, horizon - 170, 2 * EDGE, 120, "aurora")
+    .setOrigin(0)
+    .setBlendMode(ADD);
+  const far = add.image(-EDGE, horizon - 526, "title-far").setOrigin(0);
+  const land = add.image(-EDGE, horizon - 14, "room-land").setOrigin(0);
+  card.addAt([far, aurora, land], 0);
+  return aurora;
+}
+
+/** The northern lights drift and breathe. */
+export function waver(aurora: Phaser.GameObjects.TileSprite, now: number) {
+  aurora.setTilePosition(Math.round(now / 80), 0).setAlpha(0.4 + 0.15 * Math.sin(now / 1900));
+}
+
 /** The road to Santa, under everything on `card`: the sky with the northern lights and Santa's sleigh, the snowy land, each
  * night's place under its sign at `xs`, dark until its night is open, and the chosen one lit. */
 export class Road {
@@ -137,10 +155,6 @@ export class Road {
     const { add } = scene;
     this.scene = scene;
     this.xs = xs;
-    this.aurora = add
-      .tileSprite(-EDGE, HORIZON - 170, 2 * EDGE, 120, "aurora")
-      .setOrigin(0)
-      .setBlendMode(ADD);
     const sleigh = add.image(-EDGE, HORIZON - 100, "title-sleigh").setScale(0.5);
     scene.tweens.add({
       targets: sleigh,
@@ -162,18 +176,8 @@ export class Road {
         .setTint(open[k] ? 0xffffff : DARK),
     );
     this.smoke = open[3] ? Array.from({ length: PUFFS * STACKS.length }, () => add.image(0, 0, "smoke")) : [];
-    card.addAt(
-      [
-        add.image(-EDGE, HORIZON - 526, "title-far").setOrigin(0),
-        this.aurora,
-        sleigh,
-        add.image(-EDGE, HORIZON - 14, "room-land").setOrigin(0),
-        this.light,
-        ...this.places,
-        ...this.smoke,
-      ],
-      0,
-    );
+    card.addAt([sleigh, this.light, ...this.places, ...this.smoke], 0);
+    this.aurora = outdoors(scene, card, HORIZON);
     this.snow = new Snowfall(scene);
   }
 
@@ -192,7 +196,7 @@ export class Road {
   }
 
   draw(now: number) {
-    this.aurora.setTilePosition(Math.round(now / 80), 0).setAlpha(0.4 + 0.15 * Math.sin(now / 1900));
+    waver(this.aurora, now);
     this.light.setAlpha(0.42 + 0.06 * Math.sin(now / 260));
     this.smoke.forEach((puff, i) => {
       const [x, y] = STACKS[i % STACKS.length];

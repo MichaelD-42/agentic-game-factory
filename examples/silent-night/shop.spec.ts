@@ -70,8 +70,7 @@ for (const [width, height] of [
       await shot(page, info, `shop-${width}x${height}`);
       await tap(page, "buy");
       expect(await shown(page)).toBe(250 - PERKS.cocoa[0]);
-      await page.keyboard.press("ArrowDown");
-      await page.keyboard.press("ArrowRight");
+      for (let i = 0; i < KEYS.indexOf("baubles"); i++) await page.keyboard.press("ArrowRight"); // past the last perk
       await shot(page, info, `workshop-${width}x${height}`);
       expect(await fits(page)).toBe(true);
       await tap(page, "start");

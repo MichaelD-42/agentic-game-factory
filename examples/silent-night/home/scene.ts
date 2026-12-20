@@ -15,7 +15,7 @@ import { ELVES } from "./elves";
 import { music } from "../night/music";
 import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
-import { SPEAKER, Toggle } from "../night/toggles";
+import { SPEAKER, THUMB, Toggle } from "../night/toggles";
 
 const COUNT = 500; // ms tonight's crumbs count up onto the total, done before the hut takes input
 const DOOR_X = -4; // px from the title's centre: the middle of the painted door, its sill at 99
@@ -28,8 +28,8 @@ const STEP = 300; // ms the Wichtel walks from beside the hut to its door
 const GONE = 150; // ms he fades into the doorway, then the night starts
 const ENDING = 5; // nights won before the hut replays the ending
 
-/** Between nights: the Wichtel's hut shows the crumbs kept and sells perks and Workshop unlocks on two shelves; up and down
- * switch shelves; left and right or a tap choose a card, which says what it does; Enter, Space or the Buy button buys it; the
+/** Between nights: the Wichtel's hut shows the crumbs kept and sells perks and Workshop unlocks on two shelves; the arrows
+ * move as it is drawn, the door over the cards, and past a row's end to the other shelf; a tap chooses too, and a card says what it does; Enter, Space or the Buy button buys it; the
  * Start button or the hut starts the night. */
 export class HomeScene extends Phaser.Scene {
   stash!: Stash; // read by tests
@@ -78,6 +78,7 @@ export class HomeScene extends Phaser.Scene {
       DEAF,
     );
     [, this.tonight, this.count] = text.list as Phaser.GameObjects.Text[];
+    this.tonight.setY(-9); // clear of the count under it
     this.count.setY(3); // its outline clear of the Start button
     this.inside(text);
     this.trimmings = new Trimmings(this, text, this.stash, Math.min(this.stash.nights, ELVES.length));
@@ -115,9 +116,9 @@ export class HomeScene extends Phaser.Scene {
       if (this.ending) this.input.keyboard?.on("keydown-E", () => this.away("ending"));
       pickKeys(
         this,
-        (by) => this.choose((this.chosen + by + this.frames.length) % this.frames.length),
+        (by) => this.across(by),
         () => this.take(this.chosen),
-        (by) => this.turn((this.shop.shelf + by + SHELVES.length) % SHELVES.length),
+        (by) => this.choose(this.shop.down(this.chosen, by)),
       );
     });
   }
@@ -131,8 +132,9 @@ export class HomeScene extends Phaser.Scene {
 
   /** Top left, a tap doing what its key does. */
   private link(label: string, scene: string, y = 0) {
+    const y0 = Math.max(12, Math.ceil((THUMB / this.scale.zoom - 8) / 2)); // room for a thumb
     return this.add
-      .text(0, y, label, { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: 12 } }) // room for a thumb
+      .text(0, y, label, { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: y0 } })
       .setInteractive()
       .on("pointerdown", () => this.away(scene));
   }
@@ -219,11 +221,20 @@ export class HomeScene extends Phaser.Scene {
   private turn(s: number, keep = false) {
     const door = !keep && (this.frames.length === 0 || this.chosen === this.frames.length - 1);
     if (s !== this.shop.shelf) play("choose");
-    this.shop.place(s, this.scale.width);
+    this.shop.place(s);
     this.tell.place(this.shop.bottom, this.scale.width);
     this.frames = [...this.shop.keys.map((k) => this.shop.frames[KEYS.indexOf(k)]), this.door];
     if (!keep) this.chosen = door ? this.frames.length - 1 : 0;
     this.show();
+  }
+
+  /** Left and right go from card to card, and at a shelf's end, or at the door, to the other shelf. */
+  private across(by: number) {
+    const door = this.frames.length - 1;
+    const next = this.chosen + by;
+    if (this.chosen !== door && next >= 0 && next < door) return this.choose(next);
+    this.turn((this.shop.shelf + by + SHELVES.length) % SHELVES.length);
+    if (this.chosen !== this.frames.length - 1) this.choose(by > 0 ? 0 : this.frames.length - 2);
   }
 
   private choose(i: number) {

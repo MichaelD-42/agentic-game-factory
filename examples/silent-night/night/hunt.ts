@@ -58,7 +58,7 @@ export class Hunt {
     this.juice.burst(x, y - 6, 40);
     this.news
       .setText(t("An ornament for your tree! {0}/{1}", count, PLACES.length))
-      .setWordWrapWidth(130)
+      .setWordWrapWidth(130, true)
       .setPosition(Math.round(x), Math.round(y) - OVER)
       .setVisible(true);
     this.news.scene.tweens.add({

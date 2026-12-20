@@ -98,6 +98,7 @@ export const GERMAN: Record<string, string> = {
   "Left behind you, pop on grumps": "Liegen im Schnee und platzen",
   "Its beam sweeps round you": "Sein Strahl kreist um dich",
   "Gallops through the crowd": "Galoppiert durch die Menge",
+  "Arrows or WASD, or drag to walk": "Pfeile oder WASD, oder ziehen und laufen",
   "+8 % walk speed": "Du läufst 8 % schneller",
   "Gifts reach farther": "Gaben reichen weiter",
   "Grumps may drop 2 crumbs": "Manchmal 2 Krümel pro Grummel",

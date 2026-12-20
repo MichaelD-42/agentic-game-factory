@@ -66,12 +66,26 @@ describe("a skilled player", () => {
 // A weak gift is a trap card: it takes the place of a cookie upgrade and loses the night.
 describe("a skilled player who takes new gifts first", () => {
   const nights: Night[] = [];
+  const fights: number[] = []; // s from the General waking to his smile
   test.each(RINGS.flatMap((ring) => Array.from({ length: 20 }, (_, i) => [ring, i + 1])))(
     "on ring %i, seed %i, plays the night",
     (ring, seed) => {
-      nights.push(play(night(seed, ring), skilled(), LONG, GIFTS));
+      const bot = skilled();
+      let woke = 0;
+      const watch = (m: Night) => {
+        if (m.general.slot >= 0) woke ||= m.clock;
+        return bot(m);
+      };
+      const n = play(night(seed, ring), watch, LONG, GIFTS);
+      nights.push(n);
+      if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
     },
   );
+  // Gift cards melted the General in a median 10 s before his bar had a shortest time (2026-12-20).
+  test("calms the General in 20 to 40 s", () => {
+    expect(median(fights)).toBeGreaterThanOrEqual(20);
+    expect(median(fights)).toBeLessThanOrEqual(40);
+  });
   test("falls asleep on at most half the nights", () => {
     expect(nights).toHaveLength(40);
     expect(nights.filter((n) => n.asleep).length).toBeLessThanOrEqual(20);

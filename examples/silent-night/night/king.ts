@@ -21,10 +21,10 @@ export class King extends General {
   override readonly width = 48;
   override readonly height = 64;
   protected override readonly pace = PACE;
+  protected override readonly fight = FIGHT;
   override readonly lobs = new Lobs(BOSS_BALLS, AIR, BIG);
   override readonly notes = new Notes(NOTES);
   phase = 1; // 1 to PHASES, by how much of his bar is left
-  private awake = 0; // s since he woke
 
   override step(w: Wichtel, horde: Horde, dt: number) {
     this.lobs.step(dt);
@@ -32,9 +32,6 @@ export class King extends General {
     this.rage(horde); // before he would telegraph on this step's march
     super.step(w, horde, dt);
     this.rage(horde); // as his dizzy spell ends: no step marching between
-    if (this.slot < 0) return;
-    this.awake += dt;
-    horde.least = Math.max(0, Math.ceil(horde.full[this.slot] * (1 - this.awake / FIGHT)));
   }
 
   /** Back on his march after an attack, so nothing he sent is still in the air: a bar down past the next third starts the

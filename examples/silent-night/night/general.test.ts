@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { DELIVERIES } from "./chimneys";
-import { CHARGE, DASH, FLAT, NEAR, OPEN, TELEGRAPH } from "./general";
+import { CHARGE, DASH, FIGHT, FLAT, NEAR, OPEN, TELEGRAPH } from "./general";
 import { COCOA, night, stepNight, type Night } from "./night";
 
 const STEP = 1 / 60;
@@ -113,6 +113,7 @@ test("touching him costs cocoa only while he charges", () => {
 test("pacifying him wins the night, and the night stops", () => {
   const n = awake();
   const { general: g, horde } = n;
+  horde.least = 0; // past his shortest fight
   horde.hit(g.slot, horde.grump[g.slot]);
   stepNight(n, 0, 0, STEP);
   expect(n.won).toBe(true);
@@ -127,6 +128,7 @@ test("the step that pacifies him neither bumps the last mug away nor opens the c
   n.cocoa = 1;
   n.joy = 1e9; // a full joy bar
   horde.spawnAt(w.x, w.y); // a Humbug on him
+  horde.least = 0; // past his shortest fight
   horde.hit(g.slot, horde.grump[g.slot]);
   stepNight(n, 0, 0, STEP);
   expect(n.won).toBe(true);
@@ -188,6 +190,7 @@ test("a win brings him every crumb still in the snow, however far, and counts it
   n.dropped.drop(n.wichtel.x + 2000, n.wichtel.y);
   n.dropped.drop(n.wichtel.x, n.wichtel.y - 60);
   const { crumbs } = n;
+  n.horde.least = 0; // past his shortest fight
   n.horde.hit(n.general.slot, n.horde.grump[n.general.slot]);
   stepNight(n, 0, 0, STEP);
   expect(n.won).toBe(true);
@@ -219,6 +222,7 @@ test("the night knows whether the General or a Humbug cost the last mug", () => 
 test("a win right after a bump leaves the Wichtel whole, not stuck mid-blink", () => {
   const n = awake();
   n.safe = 0.9;
+  n.horde.least = 0; // past his shortest fight
   n.horde.hit(n.general.slot, n.horde.grump[n.general.slot]);
   stepNight(n, 0, 0, STEP);
   expect(n.won).toBe(true);
@@ -243,9 +247,23 @@ test("his charge counts as the General's hit even with a Humbug on the Wichtel t
 test("a win calms every grump, and none drops a crumb for it", () => {
   const n = awake();
   for (let k = 0; k < 5; k++) n.horde.spawnAt(n.wichtel.x + 60 + k * 14, n.wichtel.y);
+  n.horde.least = 0; // past his shortest fight
   n.horde.hit(n.general.slot, n.horde.grump[n.general.slot]);
   stepNight(n, 0, 0, STEP);
   expect(n.won).toBe(true);
   expect([...n.horde.alive.keys()].filter((i) => n.horde.grumpy(i))).toEqual([]);
   expect(n.dropped.lying).toBe(0);
+});
+
+test("a hit however hard empties his bar no faster than evenly over 20 s, so gift cards cannot melt him", () => {
+  const n = awake();
+  n.safe = Infinity;
+  const woke = n.clock;
+  while (!n.won && n.clock - woke < 60) {
+    n.horde.hit(n.general.slot, 1000);
+    stepNight(n, 0, 0, STEP);
+  }
+  expect(FIGHT).toBe(20);
+  expect(n.clock - woke).toBeGreaterThanOrEqual(FIGHT - 2 * STEP);
+  expect(n.clock - woke).toBeLessThan(FIGHT + 1);
 });

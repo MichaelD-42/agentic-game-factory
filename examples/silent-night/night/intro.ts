@@ -4,15 +4,16 @@ import { music } from "./music";
 import { PLACES } from "./places";
 
 const GROUND = 34; // px below the stage's centre: where everyone stands
-const KING_X = 90;
-const GLOBE_X = 54; // the globe floats just above the King's right glove
+const HOME_X = -34; // the Wichtel, beside his hut
+const KING_X = 45; // near enough that all fit a 320 px phone at the stage's double size
+const GLOBE_X = 9; // the globe floats just above the King's right glove
 const GLOBE_Y = 6; // its base
 const JOY_Y = GLOBE_Y - 34; // the trapped star, in the middle of the glass
 // The King's grumps: [x, y, look], each waddling in behind him.
 const GRUMPS: [number, number, string][] = [
-  [30, GROUND + 6, "1-2"],
-  [140, GROUND + 10, "3-2"],
-  [150, GROUND - 14, "5-1"],
+  [4, GROUND + 6, "1-2"],
+  [68, GROUND + 10, "3-2"],
+  [70, GROUND - 14, "5-1"],
 ];
 const LEAVE = 1600; // ms the King stands in beat 4 before he strides off: two bobs
 const BEATS = ["home", "arrive", "trap", "elves", "calm"] as const; // each beat's method, in order
@@ -47,9 +48,11 @@ export class IntroScene extends Story {
       stage.add(actor);
       return actor;
     };
-    at("fir-snowy").setPosition(-118, GROUND - 6);
-    at("fir-mid-dusted").setPosition(-30, GROUND - 10);
-    at("hut-lit").setPosition(-74, GROUND);
+    const firs = [
+      at("fir-snowy").setPosition(-84, GROUND - 6),
+      at("fir-mid-dusted").setPosition(-30, GROUND - 10),
+    ];
+    const hut = at("hut-lit").setPosition(-62, GROUND);
     this.joy = at("star").setOrigin(0.5);
     this.aino = at("aino");
     this.globe = at("globe");
@@ -57,6 +60,9 @@ export class IntroScene extends Story {
     this.king = at("king");
     this.wichtel = at("wichtel-idle");
     this.cookies = GRUMPS.map(() => at("cookie").setOrigin(0.5));
+    for (const actor of [hut, this.king, this.wichtel]) this.shade(stage, actor, GROUND);
+    for (const fir of firs) this.shade(stage, fir, fir.y);
+    this.grumps.forEach((grump, k) => this.shade(stage, grump, GRUMPS[k][1]));
   }
 
   protected end() {
@@ -78,7 +84,7 @@ export class IntroScene extends Story {
     this.wichtel.setPosition(-250, GROUND).setFlipX(false).setTexture("wichtel-idle");
     this.tweens.add({
       targets: this.wichtel,
-      x: -46,
+      x: HOME_X,
       duration: 2200,
       onUpdate: this.stepping(this.wichtel, "wichtel-idle", "wichtel-stride"),
       onComplete: () => this.wichtel.setTexture("wichtel-idle"),
@@ -87,7 +93,7 @@ export class IntroScene extends Story {
 
   /** Beat 2: the King marches in from the right, his grumps waddling behind; the Wichtel jumps. */
   private arrive() {
-    this.wichtel.setPosition(-46, GROUND).setTexture("wichtel-idle");
+    this.wichtel.setPosition(HOME_X, GROUND).setTexture("wichtel-idle");
     this.placeKing(KING_X + 220);
     this.tweens.add({
       targets: this.king,
@@ -173,13 +179,13 @@ export class IntroScene extends Story {
 
   /** Beat 5: the Wichtel throws a cookie at each grump, and each turns pink and smiles. */
   private calm() {
-    this.wichtel.setPosition(-46, GROUND).setTexture("wichtel-idle");
+    this.wichtel.setPosition(HOME_X, GROUND).setTexture("wichtel-idle");
     this.grumps.forEach((grump, k) => {
       const [x, y, look] = GRUMPS[k];
       grump.setVisible(true).setPosition(x, y).setTexture(`humbug-${look}-0`);
       this.cookies[k]
         .setVisible(true)
-        .setPosition(-40, GROUND - 8)
+        .setPosition(HOME_X + 6, GROUND - 8)
         .setAlpha(0);
       this.tweens.add({
         targets: this.cookies[k],
@@ -198,7 +204,7 @@ export class IntroScene extends Story {
 
   /** The Wichtel and the King face each other, the grumps around him: where beats 3 and 4 start. */
   private standoff() {
-    this.wichtel.setPosition(-46, GROUND).setTexture("wichtel-idle");
+    this.wichtel.setPosition(HOME_X, GROUND).setTexture("wichtel-idle");
     this.placeKing(KING_X);
     this.grumps.forEach((grump, k) => grump.setVisible(true).setPosition(GRUMPS[k][0], GRUMPS[k][1]));
   }

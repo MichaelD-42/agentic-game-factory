@@ -1,0 +1,163 @@
+import { expect, test, type Page } from "@playwright/test";
+import "../../tests/game";
+import { hutWith, open, shot } from "./steps";
+import type { HomeScene } from "./home/scene";
+import type { MapScene } from "./home/map";
+import type { CardsScene } from "./night/cards";
+import type { NightScene } from "./night/scene";
+import { CARDS } from "./night/faces";
+import type { Upgrade } from "./night/gifts";
+
+const THUMB = 44; // CSS px
+const ALL = Object.keys(CARDS) as Upgrade[];
+
+/** Opens the cards with `offer`, past their deaf moment and their turn. */
+async function deal(page: Page, offer: Upgrade[]) {
+  await page.evaluate((offer) => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.offer = offer;
+  }, offer);
+  await page.waitForFunction(() => window.game.scene.isActive("cards"));
+  await page.waitForTimeout(700);
+}
+
+/** Every card text and icon, with the card it is on; the cards themselves, the Banish button's tap target and count. */
+const laid = (page: Page) =>
+  page.evaluate(() => {
+    const scene = window.game.scene.getScene("cards") as CardsScene;
+    const { width, height } = scene.scale;
+    type Part = Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Rectangle;
+    const { cards } = scene as unknown as { cards: Phaser.GameObjects.Container[] };
+    const inside = (b: Phaser.Geom.Rectangle) =>
+      b.left >= 0 && b.right <= width && b.top >= 0 && b.bottom <= height;
+    const clashes: string[] = [];
+    for (const card of cards) {
+      const [, frame, ...parts] = card.list as Part[];
+      const f = frame.getBounds();
+      const boxes = parts
+        .filter((p) => p.type !== "Text" || (p as Phaser.GameObjects.Text).text)
+        .map(
+          (p) => [p.type === "Text" ? (p as Phaser.GameObjects.Text).text : "icon", p.getBounds()] as const,
+        );
+      boxes.forEach(([a, x], i) => {
+        if (x.left < f.left || x.right > f.right || x.top < f.top || x.bottom > f.bottom)
+          clashes.push(`${a} leaves its card`);
+        for (const [b, y] of boxes.slice(i + 1))
+          if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1)
+            clashes.push(`${a} / ${b}`);
+      });
+    }
+    return {
+      clashes,
+      whole: [
+        ...cards.map((c) => (c.list[1] as Part).getBounds()),
+        scene.count.getBounds(),
+        scene.button.getBounds(),
+      ].every(inside),
+      thumb: (scene.button.input!.hitArea as Phaser.Geom.Rectangle).height * scene.scale.zoom,
+    };
+  });
+
+for (const locale of ["en", "de"])
+  test.describe(`cards in ${locale}`, () => {
+    test.use({ locale });
+    test("no card's words, icon and pair touch each other, whatever it offers", async ({ page }, info) => {
+      await open(page);
+      for (let k = 0; k < ALL.length; k += 4) {
+        await deal(page, ALL.slice(k, k + 4));
+        expect((await laid(page)).clashes).toEqual([]);
+        if (k === 4) await shot(page, info, `cards-${locale}`);
+        await page.evaluate(() => {
+          (window.game.scene.getScene("night") as NightScene).night.offer = [];
+          window.game.scene.getScene("cards").scene.stop();
+          window.game.scene.getScene("night").scene.resume();
+        });
+        await page.waitForFunction(() => !window.game.scene.isActive("cards"));
+      }
+    });
+  });
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 667],
+  [667, 375],
+])
+  test.describe(`on a ${width}x${height} phone`, () => {
+    test.use({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+
+    test("three and four cards and Banish lie whole in the view, and Banish fits a thumb", async ({
+      page,
+    }, info) => {
+      await open(page);
+      await deal(page, ["cane", "hug", "bells", "toy"]);
+      expect(await laid(page)).toMatchObject({ whole: true, clashes: [] });
+      await shot(page, info, "four");
+      await page.evaluate(() => {
+        (window.game.scene.getScene("night") as NightScene).night.offer = ["cane", "hug", "bells"];
+        window.game.scene.getScene("cards").scene.restart();
+      });
+      await page.waitForTimeout(700);
+      const three = await laid(page);
+      expect(three.whole).toBe(true);
+      expect(three.thumb).toBeGreaterThanOrEqual(THUMB);
+      await shot(page, info, "three");
+    });
+
+    test("the hut's shelf names fit a thumb and cover no card, and the map's signs lie whole in the view", async ({
+      page,
+    }, info) => {
+      await hutWith(page, '{"crumbs":301,"nights":4,"met":3}');
+      await shot(page, info, "hut");
+      const { tall, covered } = await page.evaluate(() => {
+        const { shop, scale } = window.game.scene.getScene("home") as HomeScene;
+        const [tab] = shop.tabs;
+        const area = tab.input!.hitArea as Phaser.Geom.Rectangle;
+        const bottom = tab.getBounds().top + area.y + area.height;
+        const tops = shop.frames.filter((f) => f.parentContainer.visible).map((f) => f.getBounds().top);
+        return { tall: area.height * scale.zoom, covered: tops.some((top) => top < bottom) };
+      });
+      expect(tall).toBeGreaterThanOrEqual(THUMB - 1);
+      expect(covered).toBe(false);
+      await page.evaluate(() => {
+        window.game.scene.getScene("home").scene.start("map", {});
+      });
+      await page.waitForFunction(() => window.game.scene.isActive("map"));
+      await page.waitForTimeout(400);
+      await shot(page, info, "map");
+      const ends = await page.evaluate(() => {
+        const { frames, scale } = window.game.scene.getScene("map") as MapScene;
+        return [frames[0].getBounds().left, scale.width - frames.at(-1)!.getBounds().right];
+      });
+      expect(Math.min(...ends)).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+test.describe("a new player's first night", () => {
+  test.use({ viewport: { width: 667, height: 375 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+
+  test("waits and says how to walk until a thumb drags, on the right half too", async ({ page }, info) => {
+    await open(page);
+    const state = () =>
+      page.evaluate(() => {
+        const { night, controls } = window.game.scene.getScene("night") as NightScene;
+        return { clock: night.clock, x: night.wichtel.x, waiting: controls.waiting };
+      });
+    await page.evaluate(() => {
+      window.game.scene.getScene("night").scene.restart({}); // as a new player meets it: `open` walks on at once
+    });
+    await page.waitForTimeout(1000);
+    const before = await state();
+    expect(before).toMatchObject({ clock: 0, waiting: true });
+    await shot(page, info, "lesson");
+    const thumb = await page.context().newCDPSession(page);
+    const at = (x: number) => [{ x, y: 250 }];
+    await thumb.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(500) });
+    await thumb.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(540) });
+    await page.waitForTimeout(500);
+    const after = await state();
+    await thumb.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect(after.waiting).toBe(false);
+    expect(after.clock).toBeGreaterThan(0);
+    expect(after.x).toBeGreaterThan(before.x + 10);
+  });
+});

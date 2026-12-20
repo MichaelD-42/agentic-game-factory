@@ -3,7 +3,7 @@ import { STYLE } from "../night/sleepy";
 
 const INNER = 62; // px from the title's centre: the yard-side edge of her lines, on the side of the yard she stands
 const MIDDLE = 71; // and their middle, under the hint and above the cards
-const WRAP = 120; // px: 15 characters, so the bubble keeps 9 px inside an upright phone's 390 px view
+const WRAP = 120; // px: 15 characters, fewer where the view is narrower than an upright phone's 390 px
 const PAD = 4; // px between the bubble's edge and her lines
 const MOUTH = [-9, -10]; // px from her feet: the tail's tip, at her face
 
@@ -15,7 +15,7 @@ export function bubble(scene: Phaser.Scene, head: string, lines: string[], home:
       ...STYLE,
       color: "#eef4f8",
       lineSpacing: 0, // set solid, as the 8x8 font is drawn: eight lines fit between the hint and the cards
-      wordWrap: { width: WRAP },
+      wordWrap: { width: Math.min(WRAP, scene.scale.width / 2 - INNER - 2 * PAD) },
     })
     .setOrigin(side < 0 ? 1 : 0, 0.5);
   const inner = side * (INNER - PAD);

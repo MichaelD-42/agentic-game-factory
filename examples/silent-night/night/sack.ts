@@ -55,7 +55,9 @@ export class SackScene extends Phaser.Scene {
     this.tweens.add({ targets: sack, angle: { from: -6, to: 6 }, duration: 80, yoyo: true, repeat: -1 });
     this.icons = prizes.map(() => this.add.image(0, 0, "cookie"));
     this.names = prizes.map(() =>
-      this.add.text(0, 0, "", { ...STYLE, color: "#eef4f8", wordWrap: { width: W - 4 } }).setOrigin(0.5, 0),
+      this.add
+        .text(0, 0, "", { ...STYLE, color: "#eef4f8", wordWrap: { width: W - 4, useAdvancedWrap: true } })
+        .setOrigin(0.5, 0),
     );
     this.tiers = prizes.map(() => this.add.text(0, 0, "", { ...STYLE, color: "#f472b6" }).setOrigin(0.5, 0));
     this.hint = this.add

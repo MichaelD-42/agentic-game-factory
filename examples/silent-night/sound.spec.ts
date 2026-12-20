@@ -114,12 +114,11 @@ test("the hut clicks on a choice, a buy, a refused buy and its door", async ({ p
   await page.goto("/examples/silent-night/");
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
-  await hears(page, "choose", () => page.keyboard.press("ArrowRight")); // cocoa, 210 crumbs
+  await hears(page, "choose", () => page.keyboard.press("ArrowDown")); // cocoa, 210 crumbs
   await hears(page, "refuse", () => page.keyboard.press("Enter"));
   await page.keyboard.press("ArrowRight"); // the magnet, 140
   await hears(page, "take", () => page.keyboard.press("Enter"));
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp"); // back to the door
   await hears(page, "door", () => page.keyboard.press("Enter"));
 });
 

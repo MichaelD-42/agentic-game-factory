@@ -1,6 +1,7 @@
 import { t } from "../lang";
 import Phaser from "phaser";
 import { STYLE } from "../night/sleepy";
+import { THUMB, reachOut } from "../night/toggles";
 import { PERKS, SHOP, WORKSHOP, price, type Perk, type Perks } from "./perks";
 
 export const KEYS = Object.keys(PERKS) as Perk[];
@@ -11,8 +12,9 @@ export const SHELVES: [string, readonly Perk[]][] = [
 const W = 72; // px: a perk card, 9 characters
 const H = 48;
 const GAP = 8;
-const TABS = 110; // px below the title's centre: the shelves' names, under the yard
-const TOP = 122; // the cards' top edge, under the names; the last row ends clear of the credits link on a 270 px view
+const TOP = 122; // px below the title's centre: the cards' top edge, under the shelves' names, where the view has no room for a thumb between
+const NAMES = 19; // px the names' tap targets are tall there
+const UNDER = 28; // px the card's line and the Buy button need under the cards
 const POP = 90; // ms a bought card grows, and as long back
 const FLASH = 300; // ms its candle-yellow flash fades
 const SPENT = 5; // crumbs that fly from the counter to a bought card
@@ -23,6 +25,7 @@ const NUDGE = 3; // px a refused card shakes to each side
  * its card, a refusal shakes it. */
 export class Shop {
   bottom = 0; // px below the title's centre: where the cards of the shelf shown end
+  perRow = 1; // cards side by side on the shelf shown
   shelf = 0; // the shelf shown, read by tests
   readonly tabs: Phaser.GameObjects.Text[]; // each shelf's name, read by tests
   readonly cards: Phaser.GameObjects.Container[] = []; // each perk's card, which pops or shakes, read by tests
@@ -46,9 +49,8 @@ export class Shop {
     KEYS.forEach((k) => yard.add(this.card(k)));
     this.tabs = SHELVES.map(([name], s) =>
       scene.add
-        .text(0, TABS, t(name), { ...STYLE, padding: { x: 4, y: 4 } }) // room for a thumb
+        .text(0, 0, t(name), { ...STYLE, padding: { x: 4, y: 4 } })
         .setOrigin(0.5)
-        .setInteractive({ useHandCursor: true })
         .on("pointerdown", () => turn(s)),
     );
     const [a, b] = this.tabs;
@@ -66,24 +68,42 @@ export class Shop {
     return SHELVES[this.shelf][1];
   }
 
-  /** Shows shelf s alone, its cards in one row where they fit the view's `width`, else in two. */
-  place(s: number, width: number) {
+  /** Shows shelf s alone, its cards in one row where they fit the view's `width`, else in two, as far down as a thumb needs to
+   * hit the names above them, where the view is tall enough. */
+  place(s: number) {
+    const { width, height, zoom } = this.scene.scale;
     this.shelf = s;
     const keys = this.keys;
-    const perRow = keys.length * (W + GAP) - GAP <= width ? keys.length : Math.ceil(keys.length / 2);
+    this.perRow = keys.length * (W + GAP) - GAP <= width ? keys.length : Math.ceil(keys.length / 2);
+    const rows = Math.ceil(keys.length / this.perRow) * (H + GAP) - GAP;
+    const spare = Math.max(0, height * 0.75 - TOP - rows - UNDER); // the title's centre is a quarter down
+    const names = Math.round(Phaser.Math.Clamp(THUMB / zoom, NAMES, NAMES + spare));
+    const top = TOP + names - NAMES;
     KEYS.forEach((k, i) => {
       const at = keys.indexOf(k);
       this.cards[i].setVisible(at >= 0);
       if (at < 0) return;
-      const row = Math.floor(at / perRow);
-      const inRow = Math.min(perRow, keys.length - row * perRow);
-      this.rest[i] = [(at - row * perRow - (inRow - 1) / 2) * (W + GAP), TOP + H / 2 + row * (H + GAP)];
+      const row = Math.floor(at / this.perRow);
+      const inRow = Math.min(this.perRow, keys.length - row * this.perRow);
+      this.rest[i] = [(at - row * this.perRow - (inRow - 1) / 2) * (W + GAP), top + H / 2 + row * (H + GAP)];
       this.settle(i);
     });
     this.tabs.forEach((tab, t) =>
-      tab.setColor(t === s ? "#fde68a" : "#a9bcd6").setBackgroundColor(t === s ? "#4a3a1c" : "#232f45"),
+      reachOut(tab.setY(Math.round(top - 2 - names / 2)), names)
+        .setColor(t === s ? "#fde68a" : "#a9bcd6")
+        .setBackgroundColor(t === s ? "#4a3a1c" : "#232f45"),
     ); // both plates, so neither looks switched off
-    this.bottom = TOP + Math.ceil(keys.length / perRow) * (H + GAP) - GAP + 4;
+    this.bottom = top + rows + 4;
+  }
+
+  /** The choice a row up or down from `chosen`: over the top row is the door, the choice after the last card. */
+  down(chosen: number, by: number) {
+    const door = this.keys.length;
+    if (chosen === door) return by > 0 ? 0 : door;
+    const next = chosen + by * this.perRow;
+    if (next < 0) return door;
+    const row = Math.floor(next / this.perRow) * this.perRow;
+    return row < door ? Math.min(next, door - 1) : chosen;
   }
 
   /** Perk k's card, around its middle so it pops in place. */
@@ -94,7 +114,11 @@ export class Shop {
     const frame = add.rectangle(0, top, W, H, 0x232f45).setOrigin(0.5, 0);
     const flash = add.rectangle(0, top, W, H, 0xfde68a).setOrigin(0.5, 0).setAlpha(0);
     const tier = add
-      .text(0, top + 29, "", { ...STYLE, color: "#f472b6", wordWrap: { width: W - 2 } }) // "In the pool" takes two lines
+      .text(0, top + 29, "", {
+        ...STYLE,
+        color: "#f472b6",
+        wordWrap: { width: W - 2, useAdvancedWrap: true },
+      }) // "In the pool" takes two lines
       .setOrigin(0.5, 0);
     const cost = add.text(0, top + 38, "", STYLE).setOrigin(0.5, 0);
     const card = add.container(0, 0, [

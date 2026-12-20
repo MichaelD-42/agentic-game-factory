@@ -50,7 +50,7 @@ export class Horde {
   count = 0;
   private readonly way: Way = { ux: 0, uy: 0, d: 0 }; // reused each step
   big = 14; // px: the boss's body, half his width, set as he wakes
-  least = 0; // grump points the boss keeps through any hit: the King's bar falls only so fast
+  least = 0; // grump points the boss keeps through any hit: a bar falls only so fast
   dizzy = -1; // the General's slot while he stands dizzy: a throw aims at him first
   wound = false; // new soldiers are wind-up ones: they march WOUND s, stand KEY s while their keys turn, and march again
   crowned = false; // new grumps are in the King's colours

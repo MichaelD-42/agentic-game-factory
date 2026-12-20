@@ -8,6 +8,7 @@ export const FLAT = 1.3; // how much more a px up or down counts towards NEAR: t
 export const TELEGRAPH = 1; // s he stands, flashing, his aim on the Wichtel
 export const CHARGE = 0.6; // s he dashes along that aim: 96 px, so he ends within cookie range (roast)
 export const DASH = 160; // px/s: faster than the Wichtel walks, so the telegraph is the warning to step aside
+export const FIGHT = 20; // s a boss's bar takes to empty at the fastest, evenly: gift cards melted the General in a median 10 s
 export const OPEN = 2; // s he stands dizzy after a charge, harmless to touch
 
 /** Notes in flight: a fixed pool in typed arrays, so a step allocates nothing. */
@@ -67,6 +68,8 @@ export class General {
   readonly height: number = 44;
   protected readonly pace: number = MARCH; // px/s he marches in
   protected readonly near: number = NEAR; // px from the Wichtel he telegraphs
+  protected readonly fight: number = FIGHT; // s his bar lasts at the least
+  protected awake = 0; // s since he woke
   readonly dash: number = DASH; // px/s his charge moves him
   slot = -1; // his horde slot once awake
   state: Stance = "asleep";
@@ -120,6 +123,8 @@ export class General {
     const i = this.slot;
     horde.dizzy = this.state === "open" ? i : -1;
     if (this.state === "asleep" || !horde.grumpy(i)) return;
+    this.awake += dt;
+    horde.least = Math.max(0, Math.ceil(horde.full[i] * (1 - this.awake / this.fight)));
     const dx = w.x - horde.x[i];
     const dy = w.y - horde.y[i];
     const d = Math.hypot(dx, dy) || 1;

@@ -17,6 +17,9 @@ export async function open(page: Page) {
       { intervals: [200] }, // the default slows to a press a second, too few for five beats
     )
     .toBe(true);
+  await page.evaluate(() => {
+    (window.game.scene.getScene("night") as NightScene).controls.waiting = false; // a new player's night waits for a first step
+  });
 }
 
 /** From the menu a saved game opens on, Continue opens the hut. */
@@ -59,6 +62,7 @@ export async function win(page: Page) {
   await wake(page);
   await page.evaluate(() => {
     const { horde, general } = (window.game.scene.getScene("night") as NightScene).night;
+    horde.least = 0; // past his shortest fight
     horde.hit(general.slot, horde.grump[general.slot]); // a crowd would keep every cookie off him
   });
   await page.waitForFunction(() => window.game.scene.isActive("won"));

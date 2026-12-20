@@ -45,6 +45,8 @@ export class WonScene extends Phaser.Scene {
     this.tally = this.add.text(8, 34, "", { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
     (text.first as Phaser.GameObjects.Text).setFontSize(16).setY(-30);
     text.add([this.add.image(-18, 38, "crumb"), this.tally]);
+    for (const line of text.list as Phaser.GameObjects.Text[])
+      if (line.type === "Text") line.setStroke("#0b1118", 3); // read over the grumps behind
     this.count(tonight);
     this.dance(free);
   }

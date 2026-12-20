@@ -3,10 +3,10 @@ import { IDLE, Story } from "./story";
 import { music } from "./music";
 
 const GROUND = 34; // px below the stage's centre: where everyone stands
-const KING_X = 60;
+const KING_X = 40;
 const HAND: [number, number] = [KING_X - 21, GROUND - 16]; // his right glove, where the globe sits
-const HUT_X = -60;
-const FLY_Y = -70; // the sleigh's height over the hut
+const HUT_X = -44;
+const FLY_Y = -10; // the sleigh's height over the hut
 const SEATS = [-4, 4, 12, 20]; // px from the sleigh's middle: where each elf sits, Santa in front at -16
 const ELVES = ["aino", "eetu", "lumi", "tahti"];
 const BEATS = ["crack", "freed", "aboard", "present", "home"] as const; // each beat's method, in order
@@ -44,7 +44,7 @@ export class EndingScene extends Story {
       into.add(actor);
       return actor;
     };
-    at("fir-snowy").setPosition(-118, GROUND - 6);
+    const fir = at("fir-snowy").setPosition(-80, GROUND - 6);
     this.hut = at("hut-lit");
     this.gift = at("gift");
     this.king = at("king");
@@ -56,6 +56,9 @@ export class EndingScene extends Story {
     this.elves = ELVES.map((elf) => at(elf, this.ride)); // behind the sleigh's side, so they sit in it
     this.santa = at("santa");
     at("sleigh-flying", this.ride).setPosition(0, 0);
+    for (const actor of [this.hut, this.gift, this.king, this.wichtel, this.santa])
+      this.shade(stage, actor, GROUND);
+    this.shade(stage, fir, fir.y);
     this.actors = [this.hut, this.gift, this.king, this.globe, this.wichtel, this.santa, ...this.sparks];
   }
 
@@ -134,7 +137,7 @@ export class EndingScene extends Story {
     this.tweens.add({ targets: this.santa, scale: 1, duration: 500, ease: "Back.easeOut" });
     this.tweens.add({
       targets: this.santa,
-      x: -30,
+      x: -20,
       y: GROUND,
       delay: 600,
       duration: 600,
@@ -149,19 +152,19 @@ export class EndingScene extends Story {
     this.santa.setVisible(true).setPosition(-16, -6).setTexture("santa");
     this.idle(this.santa, "santa", "santa-laugh");
     this.elves.forEach((elf, k) => {
-      elf.setVisible(true).setPosition(-160 - k * 20, 0);
-      this.tweens.add({ targets: elf, x: SEATS[k], delay: 200 + k * 400, duration: 400 });
+      elf.setVisible(true).setPosition(-250, 0);
+      this.tweens.add({ targets: elf, x: SEATS[k], delay: 200 + k * 400, duration: 700 });
       this.tweens.add({
         targets: elf,
         y: { from: 0, to: -24 },
-        delay: 200 + k * 400,
+        delay: 500 + k * 400,
         duration: 200,
         yoyo: true,
         ease: "Quad.easeOut",
         onComplete: () => elf.setY(-6),
       });
     });
-    this.tweens.add({ targets: this.ride, y: GROUND - 90, delay: 2000, duration: 1100, ease: "Quad.easeIn" });
+    this.tweens.add({ targets: this.ride, y: GROUND - 50, delay: 2200, duration: 950, ease: "Quad.easeIn" });
   }
 
   /** Beat 4: the sleigh flies over the Wichtel's hut and a present drops to his door. */
@@ -171,7 +174,7 @@ export class EndingScene extends Story {
     this.santa.setVisible(true).setPosition(-16, -6);
     this.elves.forEach((elf, k) => elf.setVisible(true).setPosition(SEATS[k], -6));
     this.ride.setVisible(true).setPosition(300, FLY_Y);
-    this.tweens.add({ targets: this.ride, x: -300, duration: 2400 }); // over the hut at 1440 ms
+    this.tweens.add({ targets: this.ride, x: -300, duration: 2400 }); // over the hut at 1380 ms
     this.gift
       .setVisible(true)
       .setPosition(HUT_X, FLY_Y - 4)
@@ -180,7 +183,7 @@ export class EndingScene extends Story {
       targets: this.gift,
       y: GROUND,
       x: HUT_X + 10,
-      delay: 1440,
+      delay: 1380,
       duration: 700,
       ease: "Bounce.easeOut",
       onStart: () => this.gift.setAlpha(1),
@@ -191,7 +194,7 @@ export class EndingScene extends Story {
   private home() {
     this.hut.setVisible(true).setPosition(HUT_X, GROUND);
     this.gift.setVisible(true).setPosition(HUT_X + 10, GROUND);
-    this.wichtel.setVisible(true).setPosition(180, GROUND).setFlipX(true).setTexture("wichtel-idle");
+    this.wichtel.setVisible(true).setPosition(250, GROUND).setFlipX(true).setTexture("wichtel-idle");
     this.tweens.add({
       targets: this.wichtel,
       x: HUT_X + 24,

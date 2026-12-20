@@ -14,12 +14,13 @@ const home = (page: Page) =>
     return { crumbs: stash.crumbs, perks: { ...stash.perks }, shelf: shop.shelf };
   });
 
-/** From the hut's door, Down to the Workshop shelf, right to its k-th card, Enter, and left back round to the door. */
+/** From the hut's door, right to the Workshop shelf, down and right to its k-th card, Enter, and up to the door. */
 async function buyInWorkshop(page: Page, k: number) {
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowDown");
-  for (let i = 0; i <= k; i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < k; i++) await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
-  for (let i = 0; i <= k; i++) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
 }
 
 /** Fills the joy bar until a level-up offers `u`, taking the first card of every other offer, then takes `u` with the arrows. */
@@ -224,7 +225,7 @@ test.describe("on a 390x844 phone", () => {
     const perks = await cards();
     await shot(page, info, "perks-shelf-390");
     expect(perks.map(({ k }) => k)).toEqual(["cocoa", "magnet", "boots", "cards", "banish"]);
-    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowRight");
     await shot(page, info, "workshop-shelf-390");
     const workshop = await cards();
     expect(workshop.map(({ k }) => k)).toEqual([...WORKSHOP]);
@@ -240,7 +241,7 @@ test.describe("on a 390x844 phone", () => {
     expect(baubles).toEqual(expect.arrayContaining(["Baubles", String(PERKS.baubles[0])]));
     const lantern = workshop.find(({ k }) => k === "lantern")?.lines.join(" ") ?? "";
     expect(lantern).toContain("In the pool");
-    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowLeft");
     expect((await home(page)).shelf).toBe(0);
     const [x, y] = await page.evaluate(() => {
       const { shop } = window.game.scene.getScene("home") as HomeScene;

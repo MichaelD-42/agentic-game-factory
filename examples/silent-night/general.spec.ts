@@ -33,6 +33,7 @@ test("after the last delivery the General telegraphs, charges and stands open, a
     const { horde, general } = night;
     night.dropped.drop(night.wichtel.x + 400, night.wichtel.y); // left in the snow: the win brings it home
     night.crumbs += 11; // so the kept crumbs below can't pass as 0 = 0
+    horde.least = 0; // past his shortest fight
     horde.hit(general.slot, horde.grump[general.slot]); // a crowd would keep every cookie off him
   });
   await page.waitForFunction(() => (window.game.scene.getScene("night") as NightScene).night.won);

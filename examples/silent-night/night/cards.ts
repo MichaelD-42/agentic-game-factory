@@ -5,10 +5,12 @@ import { banish, isEvolution, type Tiers } from "./gifts";
 import { pick } from "./night";
 import type { NightScene } from "./scene";
 import { music } from "./music";
+import { bakeRays } from "./rays";
 import { play, sound } from "./sound";
+import { reachOut } from "./toggles";
 
 const W = 104; // px: a card, 12 characters with a margin; four fit the 480 px view
-const H = 156; // an evolution's effect and its pair on three lines fit under its name
+const H = 168; // an effect on four lines and its pair on three fit under its name
 const GAP = 8;
 const PLUM = 0x4a1f3d; // an evolution's card; its frame stays free to mark the chosen one
 const LIFT = 4; // px the chosen card rises
@@ -17,7 +19,6 @@ const FADE = 150; // ms the cards fade in over the night
 const DEAF = 300; // ms the cards ignore input, so a key or tap meant for the night can't pick blind
 const FLIP = 90; // ms each half of a card's turn takes
 const STAGGER = 60; // ms between two cards' turns
-const RAYS = 12;
 const SPIN = 14000; // ms the rays behind an evolution take round
 const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px", align: "center", lineSpacing: 2 };
 
@@ -54,24 +55,6 @@ export function pickKeys(
   });
 }
 
-/** Golden rays from one middle, baked once, fading out in steps. */
-function bakeRays(scene: Phaser.Scene) {
-  if (scene.textures.exists("rays")) return;
-  const size = 2 * H;
-  const texture = scene.textures.createCanvas("rays", size, size)!;
-  const ctx = texture.getContext();
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const [dx, dy] = [x - H + 0.5, y - H + 0.5];
-      const far = Math.hypot(dx, dy) / H;
-      const turn = ((Math.atan2(dy, dx) / (2 * Math.PI) + 1) * RAYS) % 1;
-      if (far > 1 || turn > 0.5) continue;
-      ctx.fillStyle = `rgba(253, 200, 90, ${Math.ceil((1 - far) * 6) / 12})`;
-      ctx.fillRect(x, y, 1, 1);
-    }
-  texture.refresh();
-}
-
 /** Over the paused night: the open offer as cards; left and right choose, Enter or Space takes, a tap takes that card;
  * B banishes the chosen card; a tap on the button under them arms it, and the next tap on a card banishes that card, as
  * touch has no hover to choose with; the Banishes left show in the row's top right corner. */
@@ -81,7 +64,8 @@ export class CardsScene extends Phaser.Scene {
   button!: Phaser.GameObjects.Text; // "B: Banish", read by tests
   private armed = false; // the button was tapped: the next card tapped is banished, not taken
   private chosen = 0;
-  private top = 0; // px: the card row's top edge
+  private perRow = 1; // cards side by side: all, or fewer where the view is narrower
+  private tops: number[] = []; // px: each card's top edge
   private cards: Phaser.GameObjects.Container[] = [];
   private shakes: Phaser.Tweens.Tween[] = []; // each refused card's last shake, by card
   private frames: Phaser.GameObjects.Rectangle[] = [];
@@ -112,25 +96,21 @@ export class CardsScene extends Phaser.Scene {
     this.count = this.add.text(0, 0, "", { ...STYLE, color: "#eef4f8" }).setOrigin(1, 0);
     this.button = this.add
       .text(0, 0, t("B: Banish"), { ...STYLE, backgroundColor: "#232f45", padding: { x: 4, y: 4 } }) // room for a thumb
-      .setOrigin(0.5, 0)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", () => this.arm());
+      .setOrigin(0.5, 0);
+    reachOut(this.button).on("pointerdown", () => this.arm());
     offer.forEach((_, k) => this.card(k, tiers));
     this.counted();
     const layout = () => {
       const { width, height } = this.scale;
       dim.setSize(width, height);
-      this.top = Math.round(height / 2 - H / 2);
-      title.setPosition(Math.round(width / 2), this.top - 20);
-      hint.setPosition(Math.round(width / 2), this.top + H + 12);
-      this.button.setPosition(Math.round(width / 2), this.top + H + 24);
-      const right = Math.round(width / 2 + (Math.max(this.cards.length, 3) * (W + GAP) - GAP) / 2); // clear of the title with one card
-      this.count.setPosition(right, this.top - 20);
-      badge.setPosition(right - this.count.width - 2, this.top - 16);
-      this.shakes.forEach((shake) => shake.stop()); // or it carries its card back to the old x
-      this.cards.forEach(
-        (card, k) => (card.x = Math.round(width / 2 + (k - (this.cards.length - 1) / 2) * (W + GAP))),
-      );
+      const [top, tall] = this.place(width, height);
+      title.setPosition(Math.round(width / 2), top - 20);
+      hint.setPosition(Math.round(width / 2), top + tall + 12);
+      this.button.setPosition(Math.round(width / 2), top + tall + 24);
+      const wide = Math.min(Math.max(this.perRow, 3) * (W + GAP) - GAP, width - 2 * GAP); // clear of the title with one card
+      const right = Math.round((width + wide) / 2);
+      this.count.setPosition(right, top - 20);
+      badge.setPosition(right - this.count.width - 2, top - 16);
       this.choose(this.chosen);
     };
     layout();
@@ -146,16 +126,32 @@ export class CardsScene extends Phaser.Scene {
         this,
         (by) => this.choose((this.chosen + by + this.cards.length) % this.cards.length),
         () => this.take(this.chosen),
-        undefined,
+        (by) => this.choose((this.chosen + by * this.perRow + this.cards.length) % this.cards.length),
         { KeyB: () => this.banish() },
       );
     });
   }
 
+  /** The cards side by side, or in two rows where the view is too narrow; the top edge and height of them all. */
+  private place(width: number, height: number) {
+    const { length } = this.cards;
+    this.perRow = length <= Math.floor((width + GAP) / (W + GAP)) ? length : Math.ceil(length / 2);
+    const tall = Math.ceil(length / this.perRow) * (H + GAP) - GAP;
+    const top = Math.round((height - tall) / 2);
+    this.shakes.forEach((shake) => shake.stop()); // or it carries its card back to the old x
+    this.cards.forEach((card, k) => {
+      const row = Math.floor(k / this.perRow);
+      const inRow = Math.min(this.perRow, length - row * this.perRow);
+      card.x = Math.round(width / 2 + ((k % this.perRow) - (inRow - 1) / 2) * (W + GAP));
+      this.tops[k] = top + row * (H + GAP);
+    });
+    return [top, tall];
+  }
+
   /** Card k, its face dealt from the offer; a hover chooses it, a tap takes it. */
   private card(k: number, tiers: Tiers) {
     const frame = this.add.rectangle(0, 0, W, H, 0x232f45).setOrigin(0.5, 0).setStrokeStyle(1, 0x6d84a8);
-    const wrap = { width: W - 2 }; // 12 characters of 8 px fit on a line
+    const wrap = { width: W - 2, useAdvancedWrap: true }; // 12 characters of 8 px fit on a line; the plain wrap leaves a space at its end, off centre
     const face: Face = [
       this.add.image(0, 26, "card"),
       this.add.text(0, 64, "", { ...STYLE, color: "#f472b6" }).setOrigin(0.5, 0),
@@ -163,7 +159,7 @@ export class CardsScene extends Phaser.Scene {
       this.add.text(0, H - 4, "", { ...STYLE, color: "#f9a8d4", wordWrap: wrap }).setOrigin(0.5, 1),
     ];
     const name = this.add.text(0, 60, "", { ...STYLE, color: "#eef4f8", wordWrap: wrap }).setOrigin(0.5, 1); // a two-line name grows up, clear of its tier
-    bakeRays(this);
+    bakeRays(this, H);
     const rays = this.add.image(0, H / 2, "rays").setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: rays, angle: 360, duration: SPIN, repeat: -1 });
     this.rays.push(rays);
@@ -204,7 +200,7 @@ export class CardsScene extends Phaser.Scene {
     if (k !== this.chosen) play("choose");
     this.chosen = k;
     this.frames.forEach((frame, j) => frame.setStrokeStyle(1, j === k ? 0xfde68a : 0x6d84a8));
-    this.cards.forEach((card, j) => (card.y = this.top - (j === k ? LIFT : 0)));
+    this.cards.forEach((card, j) => (card.y = this.tops[j] - (j === k ? LIFT : 0)));
     this.counted();
   }
 
@@ -218,6 +214,7 @@ export class CardsScene extends Phaser.Scene {
     this.frames[k].setFillStyle(isEvolution(u) ? PLUM : 0x232f45);
     image.setTexture(icon).setScale(scale);
     this.names[k].setText(t(name));
+    image.setY(this.names[k].height > 10 ? 20 : 26); // clear of a two-line name
     tier.setText(label(u, tiers));
     line.setText(t(effect));
     pair.setText(hint(u, night));
@@ -228,7 +225,7 @@ export class CardsScene extends Phaser.Scene {
     const { night } = this.scene.get("night") as NightScene;
     this.count.setText(String(night.banishes));
     this.button.setText(t(this.armed ? "Tap a card" : "B: Banish"));
-    this.button.setColor(night.banishes > 0 ? "#fde68a" : "#6d84a8");
+    reachOut(this.button).setColor(night.banishes > 0 ? "#fde68a" : "#6d84a8");
   }
 
   /** A tap on the button arms a Banish for the next card tapped, or a second tap disarms it. */
