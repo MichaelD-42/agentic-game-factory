@@ -1,5 +1,6 @@
 // The nights' own grumps as character grids (palette in art.ts), drawn over the Humbug's body: the jumper in a hare hood,
 // the charger on a sledge, the tin soldier with his popgun, and the ice guard. Each comes in every step of toughness.
+import { PINK, coated } from "./fur";
 import { BODY, SMILE, TOUGH, WADDLE } from "./humbugs";
 
 type Rows = Record<number, string>;
@@ -49,8 +50,6 @@ const RAISED = ["........kkk.", ".......kSwwk", ".......kSSwk", "........kkk."];
 
 const over = (rows: string[], ...layers: Rows[]) =>
   rows.map((row, y) => layers.find((layer) => layer[y] !== undefined)?.[y] ?? row);
-const fur = (rows: string[], a: string, b: string) =>
-  rows.map((row) => row.replace(/h/g, a).replace(/H/g, b));
 /** The calmed face inside the outline of the body's rows. */
 const smile: Rows = Object.fromEntries(
   BODY.flatMap((row, y): [number, string][] => (SMILE[y] ? [[y, row[0] + SMILE[y] + row[11]]] : [])),
@@ -61,9 +60,9 @@ const onSledge = (rows: string[]) => [...rows.slice(0, -1).map((row) => `...${ro
  * the air. */
 export function newcomers(): Sprites {
   const sprites: Sprites = [];
-  TOUGH.forEach(([a, b, scowl], step) => {
+  TOUGH.forEach(([coat, scowl], step) => {
     const add = (name: string, frame: string, rows: string[], calm = false) =>
-      sprites.push([`${name}-${step}-${frame}`, calm ? fur(rows, "z", "Z") : fur(rows, a, b)]);
+      sprites.push([`${name}-${step}-${frame}`, coated(rows, calm ? PINK : coat)]);
     const tin = over(TIN, POPGUN);
     WADDLE.forEach((feet, f) => {
       add("jumper", `${f}`, [...EARS, ...over(BODY, HOOD, scowl), ...feet]);

@@ -50,7 +50,7 @@ export class NightScene extends Phaser.Scene {
   figure!: Figure; // read by tests
   troupe!: Troupe; // read by tests
   crowd!: Crowd; // read by tests
-  private treats!: Treats;
+  treats!: Treats; // read by tests
   hud!: Hud; // read by tests
   chain!: Chain; // read by tests
   private smiles!: Smiles;
@@ -86,13 +86,14 @@ export class NightScene extends Phaser.Scene {
   /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
   create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
-    const { perks, nights, frost: frosty } = kept();
+    const { perks, nights, frost: frosty, hung } = kept();
     this.played = played ?? first(nights);
     this.frost = frosty & (1 << this.played) ? this.played : -1;
     this.fresh = this.played === nights; // a won night replays for crumbs only
     this.freed = undefined;
     this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights, this.played); // a restarted night starts fresh
     if (this.frost >= 0) frost(this.night);
+    this.night.treasure.sought = !(hung & (1 << this.played));
     const w = this.night.wichtel;
     this.lag = this.frozen = 0;
     this.dozing = this.cheering = false;
@@ -141,7 +142,7 @@ export class NightScene extends Phaser.Scene {
     this.troupe.draw(n, t, Math.round(x), Math.round(y));
     this.crowd.draw(n, x, time / 1000, cam.scrollY);
     this.boss.draw(n, time / 1000, cam.scrollY);
-    this.treats.draw(n, cam, time / 1000);
+    this.treats.draw(n, Math.round(x), Math.round(y), cam, time / 1000);
     this.shine.draw(n, x, y, time / 1000, cam.scrollY);
     this.gleam.draw(n, x, y, time / 1000, cam.scrollY);
     this.hut.draw(n, Math.round(x), Math.round(y), cam, time / 1000);
@@ -164,7 +165,7 @@ export class NightScene extends Phaser.Scene {
   /** Steps the night through this frame's time, and plays and shows what the steps changed. */
   private advance(delta: number) {
     const { night: n } = this;
-    const { cocoa, pacified } = n;
+    const { cocoa, wichtel: w } = n;
     const { delivered, carrying, x: hutX, y: hutY } = n.chimney;
     const { thrown } = n.cookies;
     const stance = n.general.state;
@@ -172,11 +173,10 @@ export class NightScene extends Phaser.Scene {
     this.run(delta);
     this.stagger(grump);
     if (n.cookies.thrown > thrown) play("throw");
-    if (n.pacified > pacified && !n.won) play("pacify"); // the win's jingle plays alone
     if (n.cocoa < cocoa) this.bumped();
     else if (n.cocoa > cocoa) this.hud.show(n.cocoa); // Tähti's mug
     if (n.general.state !== stance) this.frozen += warn(n, stance === "asleep", this.juice);
-    if (n.chimney.x !== hutX) play("lit"); // a frame can deliver and light the next, so `lit` may not change
+    if (n.chimney.x !== hutX) play("lit", 0, n.chimney.goalX - w.x); // a frame can deliver and light the next, so `lit` may not change
     if (n.chimney.delivered > delivered) {
       play("deliver");
       this.juice.burst(hutX + CHIMNEY_X, hutY - CHIMNEY_Y, 24);

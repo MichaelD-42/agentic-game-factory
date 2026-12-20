@@ -87,6 +87,28 @@ test("the General's waking, telegraph, charge and calming each play their sound"
   await hears(page, "win", () => win(page));
 });
 
+test("a hit crunches, a grump near him mutters, and the music steps back for a boss and returns", async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.safe = 1e9;
+    night.joy = -Infinity;
+    night.horde.spawnAt(night.wichtel.x + 60, night.wichtel.y);
+    night.horde.grump.fill(1e4); // every grump takes hits and stays grumpy
+  });
+  await expect.poll(() => played(page, "hit")).toBeGreaterThan(0);
+  await expect.poll(() => played(page, "grumble"), { timeout: 15000 }).toBeGreaterThan(0);
+  const bed = () => page.evaluate(() => window.sound.bed);
+  expect(await bed()).toBe(1);
+  await page.evaluate((delivered) => {
+    (window.game.scene.getScene("night") as NightScene).night.chimney.delivered = delivered;
+  }, DELIVERIES);
+  await expect.poll(bed).toBeLessThan(0.5);
+  await expect.poll(bed).toBeGreaterThan(0.95);
+});
+
 test("the hut clicks on a choice, a buy, a refused buy and its door", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":150}'));
   await page.goto("/examples/silent-night/");

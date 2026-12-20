@@ -1,4 +1,5 @@
 import { t } from "../lang";
+import { ground } from "../night/grounds";
 import Phaser from "phaser";
 import { DEAF, STYLE, endCard } from "../night/sleepy";
 import { MAX_VIEW } from "../view";
@@ -29,7 +30,7 @@ export class CreditsScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
+    this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, ground(this)).setOrigin(0);
     const { text } = endCard(
       this,
       0.85,

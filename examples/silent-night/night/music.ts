@@ -1,5 +1,5 @@
 import { Sampler, Sequencer } from "smplr";
-import { audio, master, sound } from "./sound";
+import { audio, bed, sound } from "./sound";
 import * as score from "./score";
 import { NOTCHES } from "./tension";
 import { TUNES } from "./tunes";
@@ -9,7 +9,7 @@ const FILES = import.meta.glob<string>("../assets/*.mp3", { eager: true, query: 
 
 const bus = audio.createGain();
 bus.gain.value = VOLUME;
-bus.connect(master);
+bus.connect(bed);
 
 /** The instrument whose samples are `<name>-<note>.mp3`. */
 function instrument(name: keyof typeof sound.notes) {

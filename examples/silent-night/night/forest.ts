@@ -1,5 +1,4 @@
 import Phaser from "phaser";
-import type { Chimney } from "./chimneys";
 import type { Night } from "./night";
 import type { Place } from "./places";
 import { LONERS, PROPS, SCATTERED, SMALL, TREES, grove } from "./woods";
@@ -7,15 +6,19 @@ import { LANE, LANES } from "./snow";
 import { SHORE, TILE, offIce, onIce } from "./ice";
 import { BELT } from "./belts";
 import { FLOORS } from "./floor";
+import { ground as tile } from "./grounds";
 import { Fairy } from "./fairy";
 import { Robin } from "./robin";
-import { Light } from "./light";
+import { Light, REACH, shines } from "./light";
+import { Alive } from "./alive";
+import { Party } from "./party";
 import { flat, furnish, high } from "./furnish";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
 const PERIOD = 1280; // square: a portrait phone's view is taller than wide
 const MARGIN = 48; // px beyond the view's edge where a tree wraps, more than the biggest fir
+const SWAY = 20; // px outside the view a prop still draws: its smoke, hop and snow
 const SEE_THROUGH = 0.45; // alpha of a tree standing in front of the Wichtel, so he never vanishes
 const CLEAR = 36; // px beside and behind a hut no tree stands
 const TALL = 52; // px in front of it: the tallest fir and a little snow
@@ -23,7 +26,6 @@ const ROOM = 46; // px around the General every tree fades within, so none hides
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
 const COTTAGE = 28; // px a cottage stands tall
-const GROUNDS = { woods: "snow", village: "lanes", lake: "lake", factory: FLOORS[0], castle: "castle" }; // each ground's tile
 const PILLARS = ["pillar", "pillar-short"]; // the castle's ice pillars, standing where the woods' trees do
 const STREET = 96; // px between two cottages along a lane, give or take a third
 
@@ -33,11 +35,14 @@ export class Forest {
   private readonly trees: Phaser.GameObjects.Image[] = [];
   private readonly flat: boolean[] = []; // lies on the ground, under everyone
   private readonly tall: boolean[] = []; // firs and saplings, not the bushes, logs and stumps that hide no one
+  private readonly beyond: number[] = []; // px outside the view each still counts: one that shines lights what is in it
   private readonly baseX: number[] = [];
   private readonly baseY: number[] = [];
   readonly fairy: Fairy; // read by tests
   readonly light: Light; // read by tests
+  readonly party: Party; // read by tests
   readonly robin?: Robin; // under an open sky, read by tests
+  private readonly alive: Alive;
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
@@ -48,7 +53,7 @@ export class Forest {
     this.factory = ground === "factory";
     this.period = ground === "woods" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
     this.snow = scene.add
-      .tileSprite(0, 0, 1, 1, GROUNDS[ground])
+      .tileSprite(0, 0, 1, 1, tile(scene, ground))
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(-1e6);
@@ -57,6 +62,7 @@ export class Forest {
       if (Math.hypot(x - startX, y - startY) < CLEARING) return;
       this.tall.push([...TREES, ...PILLARS, "cottage"].includes(key) || high(key));
       this.flat.push(flat(key));
+      this.beyond.push(shines(key) ? REACH : SWAY);
       this.baseX.push(x);
       this.baseY.push(y);
       this.trees.push(
@@ -81,7 +87,9 @@ export class Forest {
     furnish(ground, this.period, random, stand, (x, y, w, h) => this.free(x, y, w, h));
     this.fairy = new Fairy(scene);
     if (!this.factory && ground !== "castle") this.robin = new Robin(scene, startX, startY);
-    this.light = new Light(scene, this.trees);
+    this.party = new Party(scene);
+    this.light = new Light(scene, [...this.trees, this.party.tree]);
+    this.alive = new Alive(scene, this.trees);
     this.scene = scene;
   }
 
@@ -93,6 +101,13 @@ export class Forest {
         this.baseY[i] < y - h - 2 ||
         this.baseY[i] - tree.height > y + 2,
     );
+  }
+
+  /** How much of prop `i` at (x, y) shows: see-through while it stands before the Wichtel at (wx, wy). */
+  private seen(i: number, x: number, y: number, wx: number, wy: number) {
+    const { width, height } = this.trees[i];
+    const covers = y > wy && y - height < wy - 4 && Math.abs(x - wx) < width * 0.35 + 4;
+    return covers && !this.flat[i] ? SEE_THROUGH : 1;
   }
 
   /** Cottages along both banks of every lane, firs and props in the yards between. */
@@ -122,19 +137,23 @@ export class Forest {
     this.robin?.draw(wx, wy, cam.scrollY, time);
     const left = cam.scrollX - MARGIN;
     const top = cam.scrollY - MARGIN;
+    const { alive } = this;
+    alive.begin(time);
     for (let i = 0; i < this.trees.length; i++) {
-      const x = left + wrap(this.baseX[i] - left, this.period);
-      const y = top + wrap(this.baseY[i] - top, this.period);
+      const x = left + wrap(this.baseX[i] + alive.dx[i] - left, this.period);
+      const y = top + wrap(this.baseY[i] + alive.dy[i] - top, this.period);
       const tree = this.trees[i];
-      const covers = y > wy && y - tree.height < wy - 4 && Math.abs(x - wx) < tree.width * 0.35 + 4;
-      tree
-        .setPosition(Math.round(x), Math.round(y))
-        .setDepth(this.flat[i] ? -1e5 : y - cam.scrollY)
-        .setVisible(!inTheWay(n.chimney, x, y))
-        .setAlpha((covers && !this.flat[i] ? SEE_THROUGH : 1) * (this.tall[i] ? room(n, x, y) : 1));
+      // out of view it is neither placed nor sorted: most of a period is
+      tree.setVisible(!inTheWay(n, x, y) && within(cam, x, y, tree, this.beyond[i]));
+      if (!tree.visible) continue;
+      tree.setPosition(Math.round(x), Math.round(y)).setDepth(this.flat[i] ? -1e5 : y - cam.scrollY);
+      tree.setAlpha(this.seen(i, x, y, wx, wy) * (this.tall[i] ? room(n, x, y) : 1));
+      alive.stir(i, tree, wx, wy, time);
       this.fairy.hang(tree, wx, wy, time);
     }
+    alive.done();
     this.fairy.done();
+    this.party.draw(n, cam.scrollY, time);
     this.light.draw(n, wx, wy, cam, time);
   }
 }
@@ -157,8 +176,26 @@ function street(
   }
 }
 
-/** Whether a tree at (x, y) would hide a hut or the lit one's sleigh: it steps aside, so neither stands in a thicket. */
-function inTheWay(c: Chimney, x: number, y: number) {
+/** Whether a prop standing at (x, y) shows in the view or up to `beyond` px outside it. */
+function within(
+  { scrollX, scrollY, width, height }: Phaser.Cameras.Scene2D.Camera,
+  x: number,
+  y: number,
+  prop: Phaser.GameObjects.Image,
+  beyond: number,
+) {
+  const aside = prop.width / 2 + beyond;
+  return (
+    x > scrollX - aside &&
+    x < scrollX + width + aside &&
+    y > scrollY - beyond &&
+    y < scrollY + height + prop.height + beyond
+  );
+}
+
+/** Whether a tree at (x, y) would hide a hut, the sauna or the lit one's sleigh: it steps aside, so neither stands in a thicket. */
+function inTheWay({ chimney: c, sauna: s }: Night, x: number, y: number) {
+  if (s.stands && near(x - s.x, y - s.y)) return true;
   for (let k = 0; k < c.delivered; k++) if (near(x - c.doneX[k], y - c.doneY[k])) return true;
   return c.lit && (near(x - c.x, y - c.y) || near(x - c.sleighX, y - c.sleighY));
 }

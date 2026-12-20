@@ -4,16 +4,20 @@ import { SAFE } from "./bump";
 import type { Night } from "./night";
 import { Idler, naps } from "./idler";
 
-const STRIDE = 0.14; // s per walk frame
-const BOB = 1; // px he lifts on a stride
+const STRIDE = 0.11; // s per walk frame
+const BOB = 1; // px he lifts as his feet pass
+const THROW = 0.16; // s his arm stays up after a cookie
+const WINK = [3.1, 0.12]; // s between two blinks as he stands, and s one lasts
 export const NOD = 0.45; // s per head position while he stands: up, down, up
 const BLINK = 0.1; // s per blink while a bump keeps him safe
 const HIT = 0.15; // s he flashes red after a bump: only him, never the whole screen
 export const BACK_X = 8; // px behind his middle the carried gift sits
 export const BACK_Y = 4; // px above his feet
+const HIGH = 7; // seen from the front or the back, it sits higher, peeking over his shoulders
 const TAKE = 0.6; // s a taken card's icon pops over his head, then drops onto him
 const OVER = 40; // px above his feet it pops up
 const CAP = 24; // px above his feet it lands: his cap's tip, not his face
+const FLUSH = 0xff9aa8; // his colour fresh from the sauna
 const TURN = 0.7; // how narrow he squashes as he turns
 
 /** Draws the Wichtel: his walk and nod, the gift on his back, his shadow and his footprints. */
@@ -22,12 +26,17 @@ export class Figure {
   private readonly prints: Prints;
   private readonly shadow: Phaser.GameObjects.Image;
   private readonly gift: Phaser.GameObjects.Image;
-  private readonly sprite: Phaser.GameObjects.Image;
+  readonly sprite: Phaser.GameObjects.Image; // read by tests
   private readonly icon: Phaser.GameObjects.Image; // the card just taken
   private taking = 0; // s left of its drop
   readonly idler: Idler; // read by tests
   private walked = 0;
   private idle = 0;
+  private bathing = false;
+  private view = SIDE;
+  private step = 0; // of his walk
+  private thrown = 0; // cookies thrown so far
+  private arm = 0; // s his arm stays up
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -74,11 +83,15 @@ export class Figure {
   /** (x, y) is where his feet are drawn this frame. */
   draw(n: Night, x: number, y: number, moving: boolean, delta: number) {
     const { safe } = n;
+    this.bathe(n);
+    if (this.bathing) this.idle = 0; // no nap in there
     const depth = y - this.scene.cameras.main.scrollY;
-    const left = n.wichtel.facing < 0;
+    const view = moving ? this.look(n) : SIDE;
+    this.view = view;
+    const left = view === SIDE && n.wichtel.facing < 0;
     if (this.sprite.flipX !== left && !this.scene.tweens.isTweening(this.sprite)) this.squash(TURN, 1.1);
-    const pose = this.pose(moving, delta / 1000);
-    const lift = pose === "wichtel-stride" ? BOB : 0;
+    const pose = this.pose(n, moving, delta / 1000);
+    const lift = moving && this.step % 2 === 1 ? BOB : 0;
     this.sprite
       .setPosition(x, y - lift)
       .setTexture(pose)
@@ -87,6 +100,7 @@ export class Figure {
       .setDepth(depth + (safe > 0 ? 1000 : 0)); // safe, he stays in sight above the crowd
     const hit = safe > SAFE - HIT;
     if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
+    else if (n.sauna.pink > 0) this.sprite.setTint(FLUSH).setTintMode(Phaser.TintModes.MULTIPLY);
     else this.sprite.clearTint();
     this.carry(n, x, y - lift, hit);
     this.idler.draw(this.idle, x, y, n.wichtel.facing, y - depth);
@@ -97,22 +111,60 @@ export class Figure {
     this.prints.follow(x, y, depth, delta);
   }
 
+  /** In the sauna nobody sees him; he comes out with a mug. */
+  private bathe({ sauna }: Night) {
+    const inside = sauna.inside > 0;
+    if (this.bathing && !inside) {
+      this.take("mug");
+      this.squash(0.75, 1.3);
+    }
+    this.bathing = inside;
+    this.sprite.setVisible(!inside);
+    this.shadow.setVisible(!inside);
+  }
+
   /** The gift on his back while he carries one: it blinks and flashes with him. */
   private carry(n: Night, x: number, y: number, hit: boolean) {
     this.gift
-      .setVisible(n.chimney.carrying && n.chimney.tossed === 0)
-      .setPosition(x - n.wichtel.facing * BACK_X, y - BACK_Y)
-      .setDepth(this.sprite.depth - 0.5) // behind him
+      .setVisible(n.chimney.carrying && n.chimney.tossed === 0 && !this.bathing)
+      .setPosition(
+        this.view === SIDE ? x - n.wichtel.facing * BACK_X : x,
+        y - (this.view === SIDE ? BACK_Y : HIGH),
+      )
+      .setDepth(this.sprite.depth + (this.view === BACK ? 0.5 : -0.5)) // on his back: before him only as he walks away
       .setAlpha(this.sprite.alpha);
     if (hit) this.gift.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
     else this.gift.clearTint();
   }
 
-  /** His texture this frame: striding, or standing with a nodding head. */
-  private pose(moving: boolean, dt: number) {
+  /** Whether he is seen from the side, the front or the back: as he walks. */
+  private look({ wichtel: w }: Night) {
+    if (Math.abs(w.vy) <= Math.abs(w.vx) * STEEP) return SIDE;
+    return w.vy > 0 ? FRONT : BACK;
+  }
+
+  /** His texture this frame: walking, bent under the present or throwing, or standing with a nodding head. */
+  private pose({ cookies, chimney }: Night, moving: boolean, dt: number) {
     this.walked = moving ? this.walked + dt : 0;
     this.idle = moving ? 0 : this.idle + dt;
-    if (moving) return Math.floor(this.walked / STRIDE) % 2 === 0 ? "wichtel-stride" : "wichtel-idle";
-    return !naps(this.idle) && Math.floor(this.idle / NOD) % 2 === 1 ? "wichtel-bob" : "wichtel-idle";
+    this.arm = cookies.thrown > this.thrown ? THROW : Math.max(0, this.arm - dt);
+    this.thrown = cookies.thrown;
+    this.step = Math.floor(this.walked / STRIDE) % STEPS;
+    if (moving) return WALKS[this.view][this.arm > 0 ? THROWING : chimney.carrying ? CARRYING : 0][this.step];
+    if (this.arm > 0) return "wichtel-throw";
+    if (naps(this.idle)) return "wichtel-idle";
+    if (this.idle % WINK[0] > WINK[0] - WINK[1]) return "wichtel-blink";
+    return Math.floor(this.idle / NOD) % 2 === 1 ? "wichtel-bob" : "wichtel-idle";
   }
 }
+
+const STEPS = 4;
+const STEEP = 1.2; // how much steeper than across he walks before he turns his face or back to us: diagonals stay sideways
+const [SIDE, FRONT, BACK] = [0, 1, 2];
+const [THROWING, CARRYING] = [1, 2];
+/** His walk's textures by view, what he does, and step: made once. */
+const WALKS = ["side", "front", "back"].map((view) =>
+  ["", "-throw", "-carry"].map((act) =>
+    Array.from({ length: STEPS }, (_, k) => `wichtel-${view}-${k}${act}`),
+  ),
+);

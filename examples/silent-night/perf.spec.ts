@@ -87,3 +87,19 @@ test("the probe sees slow frames", async ({ page }) => {
   test.setTimeout(60_000);
   expect((await probe(page, 22)).work).toBeGreaterThan(16.7);
 });
+
+test("every sprite shares one texture, and a prop out of view is not drawn", async ({ page }) => {
+  await open(page);
+  const { sheets, away } = await page.evaluate(() => {
+    const scene = window.game.scene.getScene("night") as NightScene;
+    const { x, right } = scene.cameras.main.worldView;
+    const { trees } = scene.forest as unknown as { trees: Phaser.GameObjects.Image[] };
+    const sheet = (key: string) => scene.textures.get(key).source[0].glTexture;
+    return {
+      sheets: new Set(["sprites", "humbug-0-0-0", "wichtel-idle", "fir-snowy", "crumb"].map(sheet)).size,
+      away: trees.filter((t) => t.visible && (t.x < x - 200 || t.x > right + 200)).length,
+    };
+  });
+  expect(sheets).toBe(1);
+  expect(away).toBe(0);
+});

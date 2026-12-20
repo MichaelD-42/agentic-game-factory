@@ -17,8 +17,11 @@ export function onIce(x: number, y: number) {
   for (const [cx, cy, rx, ry] of PATCHES) {
     const dx = wrap(x - cx) / rx;
     const dy = wrap(y - cy) / ry;
+    const d = dx * dx + dy * dy;
+    if (d < 1 - WOBBLE) return true;
+    if (d > 1 + WOBBLE) continue; // the angle is needed only near the shore
     const a = Math.atan2(dy, dx);
-    if (dx * dx + dy * dy < 1 + WOBBLE * Math.sin(5 * a + cx) * Math.cos(3 * a + cy)) return true;
+    if (d < 1 + WOBBLE * Math.sin(5 * a + cx) * Math.cos(3 * a + cy)) return true;
   }
   return false;
 }

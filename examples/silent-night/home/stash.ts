@@ -1,14 +1,14 @@
 import { NIGHTS } from "./nights";
 import { PERKS, perks, type Perk, type Stash } from "./perks";
 
-const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted }
+const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted, hung }
 
 const whole = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const bits = (v: unknown) => (whole(v) && v < 1 << NIGHTS.length ? v : 0); // a bit per night, 1 for night 1
 
 /** A saved stash; anything missing, corrupt or impossible reads as 0 crumbs or nights, a perk not bought, or Frost off. */
 export function parse(raw: string | null): Stash {
-  const stash = { crumbs: 0, perks: perks(), nights: 0, met: 0, frost: 0, frosted: 0 };
+  const stash = { crumbs: 0, perks: perks(), nights: 0, met: 0, frost: 0, frosted: 0, hung: 0 };
   try {
     const saved = JSON.parse(raw ?? "") as {
       crumbs?: unknown;
@@ -17,12 +17,14 @@ export function parse(raw: string | null): Stash {
       met?: unknown;
       frost?: unknown;
       frosted?: unknown;
+      hung?: unknown;
     };
     if (whole(saved.crumbs)) stash.crumbs = saved.crumbs;
     if (whole(saved.nights)) stash.nights = saved.nights;
     if (whole(saved.met)) stash.met = saved.met;
     stash.frost = bits(saved.frost);
     stash.frosted = bits(saved.frosted);
+    stash.hung = bits(saved.hung);
     for (const k of Object.keys(PERKS) as Perk[]) {
       const tier = saved.perks?.[k];
       if (whole(tier) && tier <= PERKS[k].length) stash.perks[k] = tier;
@@ -76,6 +78,21 @@ export function toggleFrost(k: number) {
   } catch {
     return false; // blocked storage: the night reads the save, so Frost stays as it was
   }
+}
+
+/** Hangs night k's hidden ornament (0 for night 1) on the hut's tree at once, however the night ends; returns how many hang there. */
+export function hang(k: number) {
+  const { hung } = kept();
+  let count = 0;
+  for (let bits = hung | (1 << k); bits > 0; bits >>= 1) count += bits & 1;
+  try {
+    const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
+    stash.hung |= 1 << k;
+    save(stash);
+  } catch {
+    // blocked storage: the hut's tree stays as it was
+  }
+  return count;
 }
 
 /** Adds a night's crumbs to the hut's stash, a won night to the nights won, and night `frosted` (0 for night 1), won on

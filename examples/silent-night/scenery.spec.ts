@@ -34,8 +34,10 @@ for (const [night, ground] of GROUNDS.entries())
           views.push(
             scene.children.list
               .map((o) => o as Phaser.GameObjects.Image)
-              .filter((o) => o.visible && keys.includes(o.texture?.key) && worldView.contains(o.x, o.y - 4))
-              .map((o) => o.texture.key),
+              // a moving prop's frames are `<key>~1` and on
+              .filter((o) => o.visible && worldView.contains(o.x, o.y - 4))
+              .map((o) => (o.texture?.key ?? "").split("~")[0])
+              .filter((key) => keys.includes(key)),
           );
         }
       return views;

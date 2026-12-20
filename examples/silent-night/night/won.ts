@@ -11,6 +11,9 @@ const APART = 44; // px between two dancers
 const HOP = 260; // ms up, and down
 const HIGH = 14; // px
 
+/** The dancers' textures, arms down and up: his, then each elf's in the order they are freed. */
+const UP = [["wichtel-idle", "wichtel-throw"], ...ELVES.map(({ sprite }) => [sprite, `${sprite}-up`])];
+
 /** Over the paused night: the night's boss smiles, the night is won and an elf is freed; fireworks, the free elves dance and
  * the crumbs count up; a new key or a tap opens the hut. */
 export class WonScene extends Phaser.Scene {
@@ -65,8 +68,8 @@ export class WonScene extends Phaser.Scene {
 
   /** The Wichtel and every free elf hop in a row along the foot of the view, one after the other. */
   private dance(free: number) {
-    const row = ["wichtel-idle", ...ELVES.slice(0, free).map((elf) => elf.sprite)];
-    this.dancers = row.map((key) => this.add.image(0, 0, key).setOrigin(0.5, 1).setScale(2));
+    const row = UP.slice(0, free + 1);
+    this.dancers = row.map(([key]) => this.add.image(0, 0, key).setOrigin(0.5, 1).setScale(2));
     const layout = () => {
       const { width, height } = this.scale;
       this.dancers.forEach((dancer, k) =>
@@ -85,7 +88,8 @@ export class WonScene extends Phaser.Scene {
         .setY(
           (dancer.getData("foot") as number) - Math.round(Math.abs(Math.sin(beat * (Math.PI / 2))) * HIGH),
         )
-        .setFlipX(Math.floor(beat / 4) % 2 === 1);
+        .setFlipX(Math.floor(beat / 4) % 2 === 1)
+        .setTexture(UP[k][Math.floor(beat) % 2]);
     });
   }
 }

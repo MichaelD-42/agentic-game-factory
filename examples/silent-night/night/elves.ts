@@ -1,6 +1,7 @@
 // The story's pixel art as character grids (palette in art.ts): the freed elves, the snowball Aino gives,
 // and the Humbug King's snow globe from the intro.
 // An elf faces out of the screen under a pointed green cap, so she never reads as the Wichtel's side view.
+import { moves } from "./steps";
 import { trinkets } from "./trinkets";
 
 const AINO = [
@@ -218,6 +219,10 @@ export function elves(): [string, string[]][] {
     ["globe", globe()],
     ["globe-elf", trap()],
     ["globe-santa", trap(SANTA)],
+    ...moves("aino", AINO, "r"),
+    ...moves("eetu", EETU, "f", "y"),
+    ...moves("lumi", LUMI, "S"),
+    ...moves("tahti", TAHTI, "r"),
     ...trinkets(), // the Workshop's gifts beside the elves'
   ];
 }

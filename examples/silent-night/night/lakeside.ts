@@ -1,4 +1,5 @@
 // Night 3's background props: on and beside the frozen lake (variants.ts draws the outlines).
+import { SEALS } from "./seals";
 import { variants } from "./variants";
 
 const IGLOO = [
@@ -31,18 +32,6 @@ const PENGUIN = [
   "..wwwwww",
   "..XwwwwX",
   "..yy..yy",
-];
-const SEAL = [
-  "...............SSSS",
-  "..............SSSSSS",
-  "..............SkSSkS",
-  ".............SSSkkSSw",
-  "...........SSSSSSSSS",
-  "l.l.....SSSSSSSSSS",
-  "lll..SSSSSSSSSSSSl",
-  ".llSSSSSSSSSSSSSSl",
-  "..lllSSSSSSSSlSSSl",
-  "....lllllllll.lll.l",
 ];
 const STOOL = [
   "..................W",
@@ -126,7 +115,8 @@ const CANOE = [
 export const LAKESIDE = {
   ...variants("igloo", IGLOO),
   ...variants("penguin", PENGUIN, { r: "f" }, { r: "y" }),
-  ...variants("seal", SEAL, { S: "q", l: "Q" }),
+  "seal-0": SEALS["seal-0"],
+  "seal-1": SEALS["seal-1"],
   ...variants("stool", STOOL, { r: "f" }),
   ...variants("crystals", CRYSTALS),
   ...variants("iceblocks", ICEBLOCKS),

@@ -7,7 +7,7 @@ import type { Wichtel } from "./walk";
 type Sender = { strike: (w: Wichtel, body: number) => boolean; hitX: number; hitY: number };
 
 /** The part of a night a bump reads and changes: `Night` itself would import night.ts back, a cycle. */
-type Night = {
+export type Bumped = {
   horde: Horde;
   wichtel: Wichtel;
   company: Company;
@@ -29,7 +29,7 @@ const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it 
 
 /** The first touch while not safe costs cocoa, shoves the Wichtel and clears the crowd; while safe, Humbugs just overlap him.
  * A grump's touch comes first, then what the boss sent, then what a grump threw or fired. */
-export function bump(n: Night) {
+export function bump(n: Bumped) {
   if (n.safe > 0) return;
   const { horde, wichtel: w, general: g } = n;
   const i = hitter(n);
@@ -44,7 +44,7 @@ export function bump(n: Night) {
 }
 
 /** A mug lost, unless Lumi's shield holds, to what reached him from (x, y), sent by slot `by` (-1 for what a grump threw or fired): he is shoved away from it. */
-function hit(n: Night, x: number, y: number, by: number) {
+function hit(n: Bumped, x: number, y: number, by: number) {
   const w = n.wichtel;
   const d = Math.hypot(x - w.x, y - w.y);
   n.shoveX = d > 0 ? ((w.x - x) / d) * SHOVE : -SHOVE;
@@ -60,13 +60,13 @@ function hit(n: Night, x: number, y: number, by: number) {
 }
 
 /** The slot that bumps the Wichtel, the charging General before any Humbug beside him; -1 for none. */
-function hitter(n: Night) {
+function hitter(n: Bumped) {
   if (touches(n, n.general.slot)) return n.general.slot;
   for (let i = 0; i < n.horde.x.length; i++) if (touches(n, i)) return i;
   return -1;
 }
 
-function touches(n: Night, i: number) {
+function touches(n: Bumped, i: number) {
   return (
     n.horde.grumpy(i) && !n.horde.aloft(i) && dist(n, i) < BODY + n.horde.radius(i) && n.general.bumps(i)
   );
@@ -74,7 +74,7 @@ function touches(n: Night, i: number) {
 
 /** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring. The General keeps his pattern and a
  * nutcracker row its line: it marches on and he is shoved through it, so one row costs one mug. */
-function clearCrowd(n: Night) {
+export function clearCrowd(n: Bumped) {
   const { horde } = n;
   for (let j = 0; j < horde.x.length; j++) {
     if (!horde.grumpy(j) || j === n.general.slot || horde.aloft(j) || dist(n, j) >= CROWD) continue;
@@ -85,12 +85,12 @@ function clearCrowd(n: Night) {
   }
 }
 
-function dist(n: Night, i: number) {
+function dist(n: Bumped, i: number) {
   return Math.hypot(n.horde.x[i] - n.wichtel.x, n.horde.y[i] - n.wichtel.y);
 }
 
 /** Pushes Humbug i out from the Wichtel to beyond the cleared ring. */
-function knock(n: Night, i: number) {
+function knock(n: Bumped, i: number) {
   const { wichtel: w, horde } = n;
   const d = dist(n, i);
   const nx = d > 0 ? (horde.x[i] - w.x) / d : 1;

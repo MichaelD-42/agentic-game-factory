@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { perks } from "./perks";
-import { forget, keep, parse, saved, toggleFrost } from "./stash";
+import { forget, hang, keep, parse, saved, toggleFrost } from "./stash";
 
 test("a saved stash reads back its crumbs, perks and nights won", () => {
   expect(parse('{"crumbs":7}')).toEqual({
@@ -10,6 +10,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     met: 0,
     frost: 0,
     frosted: 0,
+    hung: 0,
   });
   expect(parse('{"crumbs":7,"perks":{"cocoa":2,"boots":1}}')).toEqual({
     crumbs: 7,
@@ -18,6 +19,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     met: 0,
     frost: 0,
     frosted: 0,
+    hung: 0,
   });
   expect(parse('{"crumbs":7,"nights":1}').nights).toBe(1);
   expect(parse('{"nights":1,"met":1}').met).toBe(1); // the elves the hut has welcomed
@@ -25,7 +27,15 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
 
 test("a missing, corrupt or impossible save starts from 0", () => {
   for (const raw of [null, "", "{", "7", "null", '{"crumbs":-1}', '{"crumbs":1.5}', '{"crumbs":"7"}'])
-    expect(parse(raw)).toEqual({ crumbs: 0, perks: perks(), nights: 0, met: 0, frost: 0, frosted: 0 });
+    expect(parse(raw)).toEqual({
+      crumbs: 0,
+      perks: perks(),
+      nights: 0,
+      met: 0,
+      frost: 0,
+      frosted: 0,
+      hung: 0,
+    });
   for (const nights of ["-1", "1.5", '"1"', "null"]) expect(parse(`{"nights":${nights}}`).nights).toBe(0);
 });
 
@@ -45,6 +55,17 @@ test("keeping a night won on Frost marks its frost star", () => {
   keep(15, false, 1); // night 2 replayed and won on Frost
   keep(3, false); // a night lost or played without Frost marks nothing
   expect(parse(store.get("silent-night") ?? null)).toMatchObject({ crumbs: 23, frost: 2, frosted: 2 });
+  vi.unstubAllGlobals();
+});
+
+test("a found ornament is hung at once, counted, and kept beside the rest of the save", () => {
+  const store = new Map([["silent-night", '{"crumbs":5,"nights":2,"hung":1}']]);
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+  });
+  expect(hang(3)).toBe(2);
+  expect(parse(store.get("silent-night") ?? null)).toMatchObject({ crumbs: 5, nights: 2, hung: 9 });
   vi.unstubAllGlobals();
 });
 
@@ -85,6 +106,7 @@ test("keeping a night returns the nights won it saved, or nothing when storage i
     met: 0,
     frost: 0,
     frosted: 0,
+    hung: 0,
   });
   vi.unstubAllGlobals();
 });

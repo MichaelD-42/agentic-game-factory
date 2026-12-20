@@ -77,6 +77,11 @@ test("on a 120 Hz display his charge kicks up as many snow puffs as at 60 Hz", a
 test("the edge arrow points to the General while he is off screen", async ({ page }) => {
   await open(page);
   await wake(page);
+  await page.evaluate(() => {
+    const { wichtel: w, horde, general, ring } = (window.game.scene.getScene("night") as NightScene).night;
+    horde.x[general.slot] = w.x + ring; // beside him: from a corner he is in view after 1.6 s
+    horde.y[general.slot] = w.y;
+  });
   const pointing = () =>
     page.evaluate(() =>
       window.game.scene.getScene("night").children.list.some((o) => {

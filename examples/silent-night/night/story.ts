@@ -1,4 +1,5 @@
 import { t } from "../lang";
+import { ground } from "./grounds";
 import Phaser from "phaser";
 import { bake } from "./art";
 import { STYLE } from "./sleepy";
@@ -38,7 +39,7 @@ export abstract class Story extends Phaser.Scene {
     bake(this, RADIUS); // a story can open the game, before any night baked the art
     this.beat = 0;
     this.gone = false;
-    this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
+    this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, ground(this)).setOrigin(0);
     const title = this.add.text(0, 0, t("Silent Night"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
     this.caption = this.add.text(0, 0, "", { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0);
     this.hint = this.add.text(0, 0, t(this.last), { ...STYLE, color: "#6d84a8" }).setOrigin(0.5, 0);

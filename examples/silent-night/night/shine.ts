@@ -4,6 +4,7 @@ import { FLIGHT, LOB } from "./snowball";
 import { CHIMES, SLEIGH } from "./bells";
 import { PARADE } from "./toy";
 import { VOLLEY } from "./icicle";
+import { play } from "./sound";
 import type { Night } from "./night";
 
 const OUTER = 18; // sparkles on the aura's edge, where it calms
@@ -166,7 +167,9 @@ export class Shine {
     const { icicle } = n;
     for (let k = 0; k < VOLLEY; k++) {
       const flying = icicle.out[k] >= 0 && !n.asleep && !n.won; // as the cane
-      const image = this.icicles[k].setVisible(flying);
+      const image = this.icicles[k];
+      if (flying && !image.visible) play("icicle");
+      image.setVisible(flying);
       if (!flying) continue;
       const iy = Math.round(y + icicle.y[k] - n.wichtel.y);
       image

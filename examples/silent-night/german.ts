@@ -27,6 +27,8 @@ export const GERMAN: Record<string, string> = {
   "Christmas Eve in Lapland. Silent night.": "Heiligabend in Lappland. Stille Nacht.",
   "A key or a tap: credits": "Taste oder Tippen: Abspann",
   // the night
+  "Sauna: +1 mug": "Sauna: +1 Becher",
+  "An ornament for your tree! {0}/{1}": "Schmuck für deinen Baum! {0}/{1}",
   "Stand in\nthe ring": "Stell dich\nin den Ring",
   "Fetch the\nsleigh's gift": "Hol das\nGeschenk",
   "{0} smiles": "{0} Lächeln",

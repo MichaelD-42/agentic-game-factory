@@ -1,6 +1,7 @@
 import { CROUCH } from "./acts";
 import type { General } from "./general";
 import {
+  CALM,
   CAROLER,
   CHARGER,
   GENERAL,
@@ -18,6 +19,14 @@ import type { Night } from "./night";
 // Which picture each grump shows: its kind, how tough it is, its step, its warning and its smile.
 
 const looks = (key: string) => [`${key}-0`, `${key}-1`, `${key}-0-calm`, `${key}-1-calm`]; // two grumpy frames, then two calm
+const faces = (key: string) => [
+  ...looks(key),
+  `${key}-0-blink`,
+  `${key}-1-blink`,
+  `${key}-0-shout`,
+  `${key}-1-shout`,
+  `${key}-gape`,
+];
 const SOLDIERS = ["nut", "nut-side", "guard", "guard-side"];
 const NUTS = SOLDIERS.map(looks);
 const WINDS = SOLDIERS.map((key) => [...looks(`wind-${key}`), `wind-${key}-turn-0`, `wind-${key}-turn-1`]); // and the key turning
@@ -29,9 +38,13 @@ const ROYALS = ["royal", "royal-side"].map((key) => [
 const ICE = Array.from({ length: STEPS }, (_, step) => looks(`ice-humbug-${step}`));
 const TURN = 0.12; // s per quarter turn of a standing wind-up soldier's key
 const GUARD = 27; // grump points from which a nutcracker is of the black guard: minute three on
+const WINK = 2.7; // s between two blinks of a Humbug
+const SHUT = 0.14; // s one lasts
+const NEAR = 52; // px from the Wichtel it shouts at him
+const GAPES = 0.22; // s it gapes before it smiles
 const STEP = 9; // grump points per step of a Humbug's toughness: a minute or two each
 const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
-  Array.from({ length: STEPS }, (_, step) => looks(`humbug-${look}-${step}`)),
+  Array.from({ length: STEPS }, (_, step) => faces(`humbug-${look}-${step}`)),
 );
 const GOLD = looks("golden");
 const CAROLERS = Array.from({ length: STEPS }, (_, step) => looks(`caroler-${step}`));
@@ -67,9 +80,16 @@ export function texture(n: Night, i: number, frame: number, calm: boolean, time:
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
   if (horde.kind[i] === GOLDEN) return GOLD[frame + (calm ? 2 : 0)];
   if (horde.kind[i] in OWN) return own(n, i, frame, calm);
-  if (horde.kind[i] === NUTCRACKER && !calm && horde.turning(i))
-    return soldier(horde, i)[4 + cycle(KEY, time, TURN)];
-  return (horde.kind[i] === NUTCRACKER ? soldier(horde, i) : humbug(horde, i))[frame + (calm ? 2 : 0)];
+  if (horde.kind[i] === NUTCRACKER) return trooper(horde, i, frame, calm, time);
+  return humbug(horde, i)[horde.royal[i] ? frame + (calm ? 2 : 0) : face(n, i, frame, calm, time)];
+}
+
+/** Which of a Humbug's `faces` shows: a gape as it is calmed, then its smile; a blink, a shout close to the Wichtel, or its scowl. */
+function face({ horde, wichtel: w, won }: Night, i: number, frame: number, calm: boolean, time: number) {
+  if (calm) return !won && horde.calm[i] > CALM - GAPES ? 8 : frame + 2; // a win stops the clock the gape runs on
+  if ((time + i * 0.37) % WINK < SHUT) return 4 + frame;
+  const shouts = Math.floor(time * 3 + i) % 3 === 0 && Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) < NEAR;
+  return shouts ? 6 + frame : frame;
 }
 
 /** A night's own grump's look: its waddle, its warning before it attacks, a jumper's leap, or calm. */
@@ -95,6 +115,12 @@ function key(art: string, frame: string) {
   let k = frames.get(frame);
   if (!k) frames.set(frame, (k = `${art}-${frame}`));
   return k;
+}
+
+/** A nutcracker's march, its key turning as a wind-up one stands, or calm. */
+function trooper(horde: Horde, i: number, frame: number, calm: boolean, time: number) {
+  const turns = !calm && horde.turning(i);
+  return soldier(horde, i)[turns ? 4 + cycle(KEY, time, TURN) : frame + (calm ? 2 : 0)];
 }
 
 function soldier(horde: Horde, i: number) {

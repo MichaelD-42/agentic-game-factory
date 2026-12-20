@@ -11,6 +11,9 @@ const ICONS = ["crumb", "bell", "shield", "mug"]; // by elf: over her head while
 const ICON_Y = 24; // px above her feet it floats
 const BOB = 1.5; // px it bobs
 const STEP = 0.15; // s per bob of a walking elf
+const WAVE = 0.6; // s her arms stay up as she helps
+const WINK = 3.4; // s between two blinks of a standing elf
+const BLINK = 0.12; // s one lasts
 const JIG = 5; // px they hop as they dance at a delivery
 const REST = 1.5; // s the row stands before a snowball flies
 const LOB = 0.6; // s it flies
@@ -27,6 +30,7 @@ export class Troupe {
   private readonly scene: Phaser.Scene;
   private readonly figure: Figure;
   private readonly juice: Juice;
+  private readonly waving = new Float64Array(ALL); // s until when each has her arms up
   private readonly helped = new Uint16Array(ALL); // helps shown so far
   readonly ball: Phaser.GameObjects.Image; // their snowball fight's, read by tests
   private to = 1; // who it flies at
@@ -60,7 +64,9 @@ export class Troupe {
       const ey = Math.round(Phaser.Math.Linear(c.prevY[k], c.y[k], t));
       const walks = c.prevX[k] !== c.x[k] || c.prevY[k] !== c.y[k];
       const dances = n.cheer > 0;
-      this.elves[k].setFlipX(dances && Math.floor(time * 6 + k) % 2 === 1);
+      this.elves[k]
+        .setTexture(this.pose(k, time, walks, dances))
+        .setFlipX(dances && Math.floor(time * 6 + k) % 2 === 1);
       const lift = dances
         ? Math.round(Math.abs(Math.sin(time * 12 + k)) * JIG)
         : walks
@@ -79,6 +85,14 @@ export class Troupe {
     fade(this.ice, (time - this.broke) / RING, x, y - MIDDLE);
   }
 
+  /** Elf k's texture: her arms up as she helps, throws or dances, else stepping, or standing with a blink now and then. */
+  private pose(k: number, time: number, walks: boolean, dances: boolean) {
+    const frames = FRAMES[k];
+    if (time < this.waving[k] || (dances && Math.floor(time * 6) % 2 === 0)) return frames.up;
+    if (walks) return frames.steps[(Math.floor(time / STEP) + k) % 2];
+    return (time + k * 0.7) % WINK < BLINK ? frames.blink : frames.still;
+  }
+
   /** While the row stands, one elf lobs a snowball at the next, who shakes it off. */
   private play(n: Night, time: number) {
     const { company: c } = n;
@@ -93,7 +107,9 @@ export class Troupe {
       this.thrown = time;
     }
     if (!on) return;
-    const a = this.elves[(this.to + this.elves.length - 1) % this.elves.length];
+    const from = (this.to + this.elves.length - 1) % this.elves.length;
+    const a = this.elves[from];
+    if (t < 0.4) this.waving[from] = time + 0.05;
     const b = this.elves[this.to];
     this.ball
       .setPosition(
@@ -105,6 +121,7 @@ export class Troupe {
 
   /** Elf k's help, heard and seen; a fetched crumb already sounds as any crumb does. */
   private show(k: number, x: number, y: number, time: number) {
+    this.waving[k] = time + WAVE;
     if (k === EETU) play("hush");
     if (k === TAHTI) {
       play("cocoa");
@@ -117,6 +134,14 @@ export class Troupe {
     this.juice.shake(0.15, 3);
   }
 }
+
+/** Each elf's textures, made once. */
+const FRAMES = ELVES.map(({ sprite }) => ({
+  still: sprite,
+  steps: [`${sprite}-step-0`, `${sprite}-step-1`],
+  blink: `${sprite}-blink`,
+  up: `${sprite}-up`,
+}));
 
 /** A ring that widens and fades as `t` goes from 0 to 1. */
 function fade(ring: Phaser.GameObjects.Image, t: number, x: number, y: number) {

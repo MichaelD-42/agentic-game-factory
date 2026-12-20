@@ -1,6 +1,8 @@
 // The deliveries' pixel art as character grids (palette in art.ts): the hut, its smoke, the arrow to it,
 // the HUD's house, and the crashed sleigh with the gift he carries from it.
 
+import { BARREL } from "./barrel";
+
 // A snowed-in hut whose chimney the Wichtel delivers to: a candle in the window while it is lit.
 const HUT = [
   ".....................kkkkk......",
@@ -212,6 +214,7 @@ export function huts(): [string, string[]][] {
       "cottage",
       HUT.map((row, y) => (y < 15 ? row : row.replace(/t/g, "r").replace(/T/g, "R").replace(/y/g, "p"))),
     ],
+    ["sauna", BARREL],
     ["house", HOUSE],
     ["sleigh", SLEIGH],
     ["sleigh-empty", SLEIGH.map((row) => row.slice(0, 17) + ".......")], // the wreck once its gift is taken

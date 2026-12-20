@@ -5,6 +5,7 @@ import type { Night } from "./night";
 import { NOTES } from "./choirmaster";
 import { STYLE } from "./sleepy";
 import type { Juice } from "./juice";
+import { PLACES } from "./places";
 import { play } from "./sound";
 
 const BAR = 80; // px: the General's grump bar at full, bottom centre
@@ -182,15 +183,20 @@ export class Boss {
 
 /** A boss's new stance sounds where it asks something of the player; `woke`: he has just arrived. Returns the seconds the
  * night holds still for it. */
-export function warn({ general: { state } }: Night, woke: boolean, juice: Juice) {
+export function warn(
+  { general: { state, slot }, place, horde, wichtel }: Night,
+  woke: boolean,
+  juice: Juice,
+) {
+  const voice = PLACES.indexOf(place);
   if (woke) {
-    play("boss");
+    play("boss", voice);
     juice.shake(0.5, 8);
     return ENTRANCE;
   }
   if (state === "shout") {
-    play("boss");
+    play("boss", voice);
     juice.shake(0.3, 6); // the King stomps between his phases
-  } else if (state === "telegraph" || state === "charge") play(state);
+  } else if (state === "telegraph" || state === "charge") play(state, 0, horde.x[slot] - wichtel.x);
   return 0;
 }

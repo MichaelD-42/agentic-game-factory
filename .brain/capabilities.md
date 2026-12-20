@@ -2,8 +2,13 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-20: Silent Night's artwork moves and has depth: the Wichtel walks with swinging arms in three views and throws, elves step and wave, grumps are shaded, squat or tall, blink, shout and gape before they smile; firs sway and drop snow, flames flicker, hares hop off, seals dive, cottages smoke; snow has drifts, paths and tracks, ice has depth and cracks, floors show wear.
 - 2026-12-20: Silent Night's hut is a painted room with a fire, a cat and snow past the window, and the map a painted road where every night has its place.
 - 2026-12-20: In Silent Night bosses come in with a painted portrait and their name, level-up cards turn over, evolutions shine, and a win has fireworks and dancing elves.
+- 2026-12-20: Silent Night has a sauna once a night: the Wichtel comes out pink and steaming, with one mug back.
+- 2026-12-20: Every night of Silent Night hides one ornament in the snow, five in all; a found one hangs on the hut's tree for good.
+- 2026-12-20: Silent Night's calmed grumps gather round a Christmas tree in red and green Wichtel hats and dance.
+- 2026-12-20: Silent Night sounds like winter: crunching hits, giggling and muttering grumps, a voice for every boss, sounds from the side they happen on with a short echo, and music that steps back for big moments.
 - 2026-12-20: Silent Night's nights are dark, with warm light from the Wichtel's lantern, houses, lamps and fires, and a red glow round a boss about to strike.
 - 2026-12-20: In Silent Night a cookie visibly hits: the grump squashes and bounces, crumbs fly, and a calmed one pops pink with a heart rising.
 - 2026-12-20: Silent Night opens on an animated pixel-art title in English or German that fits any window, and a shared link carries its cover.

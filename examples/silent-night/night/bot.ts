@@ -29,6 +29,7 @@ const REACT = 15; // steps between decisions: 0.25 s, a person's reaction
 const EASE = REACT * STEP; // s: he slows to land on a goal within one decision
 const AHEAD = [0.15, 0.35, 0.6, 0.9]; // s ahead he checks for a bump
 const SIGHT = 180; // px within which he heeds a grump
+const SEES = 220; // px within which he heads for the sauna
 const CIRCLE = 90; // px he keeps from the General, near enough to draw the charge
 const WAYS = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)]);
 
@@ -130,8 +131,10 @@ function decide(n: Night): [number, number] {
   return way;
 }
 
-/** Where he wants to be: circling the General, at a sack or a great bell, at the lit hut's errand, else at the nearest crumb. */
-function goal({ wichtel: w, horde, general: g, chimney: c, dropped, finds: f }: Night): [number, number] {
+/** Where he wants to be: in a sauna he sees and needs, circling the General, at a sack or a great bell, at the lit hut's errand, else at the nearest crumb. */
+function goal(n: Night): [number, number] {
+  const { wichtel: w, horde, general: g, chimney: c, dropped, finds: f, sauna: s } = n;
+  if (s.open(n) && Math.hypot(s.x - w.x, s.y - w.y) < SEES) return [s.x, s.y];
   if (g.slot >= 0) {
     const dx = w.x - horde.x[g.slot];
     const dy = w.y - horde.y[g.slot];

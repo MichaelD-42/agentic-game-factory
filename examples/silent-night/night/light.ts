@@ -8,7 +8,7 @@ const RINGS = 9; // steps its light falls off in, dithered between, so it stays 
 const NIGHT = [0xa2, 0xac, 0xd2]; // what the dark leaves of red, green and blue: every grump in it still shows
 const DAWN = 0.8; // per second the dark lifts once the night is won
 const POOLS = 48; // lights drawn at once
-const MARGIN = 110; // px outside the view a light still reaches in
+export const REACH = 110; // px outside the view a light still reaches in
 const LANTERN = 2.5; // the Wichtel's light, in texture sizes
 const WARM = 0xff8420;
 const GOLD = 0xffa820;
@@ -32,6 +32,9 @@ const SHINE: Record<string, [number, number, number]> = {
   igloo: [0xff9838, 0.7, 6],
   cottage: [0xff7c18, 0.75, 6],
 };
+
+/** Whether the prop `key` shines. */
+export const shines = (key: string) => (key.startsWith("cottage") ? "cottage" : kindOf(key)) in SHINE;
 
 /** One colour of the dark, the `dawn` so far lifted from it. */
 const lift = (c: number, dawn: number) => Math.round(NIGHT[c] + (255 - NIGHT[c]) * dawn);
@@ -117,11 +120,12 @@ export class Light {
     for (let k = this.pools; k < POOLS; k++) this.ground[k].setVisible(false);
   }
 
-  private goals({ chimney: c, finds: f, general: g, horde }: Night, flicker: number) {
+  private goals({ chimney: c, finds: f, general: g, horde, sauna: s }: Night, flicker: number) {
     if (g.slot >= 0 && horde.grumpy(g.slot) && (g.state === "telegraph" || g.state === "charge"))
       this.pool(horde.x[g.slot], horde.y[g.slot] - g.height / 2, 1.6, ALARM);
     if (f.bellFor > 0) this.pool(f.bellX, f.bellY - 8, 1.2 * flicker, GOLD);
     if (f.sack) this.pool(f.sackX, f.sackY - 8, 1.2 * flicker, GOLD);
+    if (s.stands) this.pool(s.x, s.y - CHIMNEY_Y / 3, 1.3 * flicker, WARM);
     if (c.lit) {
       this.pool(c.x, c.y - CHIMNEY_Y / 3, 1.7 * flicker, WARM);
       if (!c.carrying) this.pool(c.sleighX, c.sleighY - 6, 1.2, GOLD);
@@ -136,10 +140,10 @@ export class Light {
     const { mask, stamp } = this;
     if (
       this.pools === POOLS ||
-      vx < -MARGIN ||
-      vy < -MARGIN ||
-      vx > mask.width + MARGIN ||
-      vy > mask.height + MARGIN
+      vx < -REACH ||
+      vy < -REACH ||
+      vx > mask.width + REACH ||
+      vy > mask.height + REACH
     )
       return;
     this.ground[this.pools++]

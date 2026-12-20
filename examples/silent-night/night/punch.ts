@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { GENERAL, MAX, type Horde } from "./horde";
+import { play } from "./sound";
 
 const SPRING = 0.28; // s a hit grump wobbles
 const SQUASH = 0.34; // how far it squashes at first; a boss a quarter of that
@@ -72,6 +73,7 @@ export class Punch {
       this.hit[i] = SPRING;
       this.side[i] = horde.x[i] < wx ? -1 : 1;
       this.chips.explode(CHIPS, horde.x[i] - this.side[i] * 4, horde.y[i] - 8);
+      play("hit", 0, horde.x[i] - wx);
     }
     this.flash[i] = horde.flash[i];
     const wasMoving = this.hit[i] > 0 || this.pop[i] > 0;

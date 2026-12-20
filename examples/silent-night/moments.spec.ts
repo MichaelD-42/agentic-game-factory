@@ -65,5 +65,5 @@ test("the win counts the night's crumbs up while the Wichtel and the freed elf d
       return { dancers: dancers.map(({ texture }) => texture.key), crumbs: Number(tally.text) };
     });
   await expect.poll(async () => (await won()).crumbs).toBeGreaterThanOrEqual(321);
-  expect((await won()).dancers).toEqual(["wichtel-idle", "aino"]);
+  expect((await won()).dancers.map((key) => key.split("-")[0])).toEqual(["wichtel", "aino"]); // their arms go up and down
 });

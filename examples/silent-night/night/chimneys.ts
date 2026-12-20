@@ -54,11 +54,12 @@ export class Chimney {
     this.carrying = false;
   }
 
-  /** Whether a delivered house stands within APART of (x, y). */
-  private built(x: number, y: number) {
+  /** px from (x, y) to the nearest delivered house. */
+  clearance(x: number, y: number) {
+    let d = Infinity;
     for (let k = 0; k < this.delivered; k++)
-      if (Math.hypot(x - this.doneX[k], y - this.doneY[k]) < APART) return true;
-    return false;
+      d = Math.min(d, Math.hypot(x - this.doneX[k], y - this.doneY[k]));
+    return d;
   }
 
   private light(w: Wichtel, ring: number, rand: Random) {
@@ -70,7 +71,8 @@ export class Chimney {
       this.y = w.y + Math.sin(angle) * d;
       this.sleighX = w.x - Math.cos(angle) * far;
       this.sleighY = w.y - Math.sin(angle) * far;
-      if (!this.built(this.x, this.y) && !this.built(this.sleighX, this.sleighY)) break;
+      if (Math.min(this.clearance(this.x, this.y), this.clearance(this.sleighX, this.sleighY)) >= APART)
+        break;
     }
     this.lit = true;
     this.held = 0;

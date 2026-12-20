@@ -1,6 +1,8 @@
 import Phaser from "phaser";
 import type { Juice } from "./juice";
 import type { Night } from "./night";
+import { Bath } from "./bath";
+import { Hunt } from "./hunt";
 import { Wonders } from "./wonders";
 import { CHIMNEY_X, CHIMNEY_Y } from "./hut";
 import { ARC, CRUMBS, FLYING } from "./cookies";
@@ -14,17 +16,24 @@ export class Treats {
   private readonly cookies: Phaser.GameObjects.Image[] = [];
   private readonly crumbs: Phaser.GameObjects.Image[] = [];
   private readonly wonders: Wonders;
+  readonly bath: Bath; // read by tests
+  readonly hunt: Hunt; // read by tests
 
   constructor(scene: Phaser.Scene, juice: Juice) {
     this.wonders = new Wonders(scene, juice);
+    this.hunt = new Hunt(scene, juice);
+    this.bath = new Bath(scene);
     for (let i = 0; i < FLYING; i++) this.cookies.push(scene.add.image(0, 0, "cookie").setVisible(false));
     for (let i = 0; i < CRUMBS; i++) this.crumbs.push(scene.add.image(0, 0, "crumb").setVisible(false));
   }
 
-  draw(n: Night, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
+  /** (x, y) is where the Wichtel is drawn this frame. */
+  draw(n: Night, x: number, y: number, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
     const { cookies, dropped: crumbs } = n;
     const top = cam.scrollY;
     this.wonders.draw(n, cam, time);
+    this.hunt.draw(n, top, time);
+    this.bath.draw(n, x, y, top, time);
     for (let i = 0; i < FLYING; i++) {
       const live = cookies.life[i] > 0;
       const image = this.cookies[i].setVisible(live);

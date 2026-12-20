@@ -79,11 +79,70 @@ function bulbs(w: number, h: number, blink: number) {
   return grid.map((row) => row.join(""));
 }
 
+// The hidden ornaments, one a night: a straw goat, a gingerbread heart, an ice star, a tin drum, a golden crown.
+const TREASURES = [
+  [
+    ".k...k...",
+    "kuk.kyk..",
+    "kuykyuk..",
+    ".kyyuykk.",
+    "..kyyyyuk",
+    "..krrrryk",
+    "..kykkkyk",
+    "..kuk.kuk",
+    "..kkk.kkk",
+  ],
+  [
+    "..kk.kk..",
+    ".kuukuuk.",
+    "kuwuuuwuk",
+    "kuuwuwuuk",
+    "kuuuwuuuk",
+    ".kuuuuuk.",
+    "..kuruk..",
+    "...kuk...",
+    "....k....",
+  ],
+  [
+    "....k....",
+    "...kwk...",
+    ".kkkSkkk.",
+    ".kwSwSwk.",
+    "kwSwzwSwk",
+    ".kwSwSwk.",
+    ".kkkSkkk.",
+    "...kwk...",
+    "....k....",
+  ],
+  [
+    ".k.....k.",
+    "kuk...kuk",
+    ".kukkkuk.",
+    "..kuuuk..",
+    ".kkkkkkk.",
+    "kyyyyyyyk",
+    "krwrwrwrk",
+    "kyyyyyyyk",
+    ".kkkkkkk.",
+  ],
+  [
+    "....k....",
+    "...krk...",
+    "k..kyk..k",
+    "yk.kyk.ky",
+    "kykyyykyk",
+    "kyyyuyyyk",
+    "kyryzyryk",
+    "kuuuuuuuk",
+    ".kkkkkkk.",
+  ],
+];
 export const GINGER = GINGERBREAD;
 export const trims = (): [string, string[]][] => [
   ["robin", ROBIN],
   ["robin-hop", ROBIN_HOP],
   ...SNOWMEN.map((rows, k): [string, string[]] => [`tiny-snowman-${k}`, rows]),
+  ...TREASURES.map((rows, k): [string, string[]] => [`treasure-${k}`, rows]),
   ["tangle", TANGLE],
   ["flight", FLIGHT],
   ["stocking", STOCKING],

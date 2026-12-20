@@ -5,6 +5,7 @@ import { Aura, Cane } from "./glitter";
 import { Chimney, DELIVERIES, offBelts } from "./chimneys";
 import type { General } from "./general";
 import { PLACES, type Place } from "./places";
+import { asides, stepAsides, type Asides } from "./asides";
 import { WAVES, type Aim } from "./waves";
 import { spawn } from "./spawn";
 import { joyFor, levelUp, passives, tiers, type Tiers, type Upgrade } from "./gifts";
@@ -53,7 +54,7 @@ const THROWN = [
 const BANISHES = 2; // Banishes a night before the hut's perk
 
 /** One night's state: the simulation Phaser draws. */
-export type Night = {
+export type Night = Asides & {
   wichtel: Wichtel;
   company: Company; // the freed elves who come along
   horde: Horde;
@@ -148,6 +149,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     star: new Star(),
     reindeer: new Reindeer(ring),
     finds: new Finds(seed),
+    ...asides(seed),
     pool: offered(perks, nights),
     banishes: BANISHES + perks.banish,
     tiers: tiers(),
@@ -204,6 +206,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
     n.safe = 0; // or he stands half-blinked through the win
     return; // the win ends the night on this step: no bump, delivery or cards after it
   }
+  stepAsides(n, dt);
   bump(n);
   if (n.asleep) return; // or a delivery lands unseen
   deliver(n, dt);

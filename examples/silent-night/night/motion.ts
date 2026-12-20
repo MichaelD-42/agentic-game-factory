@@ -1,0 +1,46 @@
+// The background props' extra frames, made from their own grids: `<key>~1` and `<key>~2` beside the still one (alive.ts plays them).
+import { SPRITES, kindOf } from "./scenery";
+import { SEALS } from "./seals";
+import { TREES, woods } from "./woods";
+
+/** Each row moved `by(y)` px along; what leaves the grid is cut off. */
+const shifted = (rows: string[], by: (y: number) => number) =>
+  rows.map((row, y) => {
+    const d = by(y);
+    return d < 0 ? row.slice(-d) + ".".repeat(-d) : ".".repeat(d) + row.slice(0, row.length - d);
+  });
+
+const LICKS = [0, 1, 0, -1]; // px a flame's rows waver, one after the other
+/** How row `y` of a prop moves in its frame to one side (1) or the other (-1). */
+const MOVES: Record<string, (y: number, side: number) => number> = {
+  campfire: (y, side) => (y < 8 ? side * LICKS[y % 4] : 0),
+  brazier: (y, side) => (y < 6 ? side * LICKS[y % 4] : 0),
+  candles: (y, side) => (y < 4 ? side : 0),
+  banner: (y, side) => (y > 7 && y < 16 ? side : 0), // the cloth, not its pole
+  lamp: (y, side) => (y > 2 && y < 12 ? side : 0), // the lantern on its hook
+  penguin: (y, side) => (y < 12 ? side : 0), // it rocks over its feet
+};
+
+/** A fir's top leans, the more the higher up. */
+const lean = (rows: string[], side: number) =>
+  shifted(rows, (y) => side * (y < rows.length * 0.25 ? 2 : y < rows.length * 0.6 ? 1 : 0));
+
+const firs = new Set(TREES);
+
+/** Whether a prop has the frames to move. */
+export const moves = (key: string) => firs.has(key) || kindOf(key) in MOVES || kindOf(key) === "seal";
+
+export function motion(): [string, string[]][] {
+  const both = (key: string, frame: (side: number) => string[]): [string, string[]][] => [
+    [`${key}~1`, frame(1)],
+    [`${key}~2`, frame(-1)],
+  ];
+  return [
+    ...woods().flatMap(([key, rows]) => (firs.has(key) ? both(key, (side) => lean(rows, side)) : [])),
+    ...Object.entries(SPRITES).flatMap(([key, rows]) => {
+      const move = MOVES[kindOf(key)] as (typeof MOVES)[string] | undefined;
+      return move ? both(key, (side) => shifted(rows, (y) => move(y, side))) : [];
+    }),
+    ...Object.entries(SEALS).filter(([key]) => key.includes("~")),
+  ];
+}

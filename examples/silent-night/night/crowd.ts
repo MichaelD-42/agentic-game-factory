@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { CAROLER, CHARGER, GENERAL, GOLDEN, JUMPER, MAX, NUTCRACKER, STOP, type Horde } from "./horde";
+import { CAROLER, CHARGER, GENERAL, JUMPER, MAX, NUTCRACKER, STOP, type Horde } from "./horde";
 import { AIM } from "./acts";
 import { Stunts, lift } from "./stunts";
 import type { Juice } from "./juice";
@@ -9,11 +9,12 @@ import type { Night } from "./night";
 import { Flights } from "./flights";
 import { texture } from "./looks";
 import { Quirks } from "./quirks";
+import { Murmur } from "./murmur";
 import { Punch } from "./punch";
+import { play } from "./sound";
 
 const WADDLE = 0.2; // s per waddle frame
-const BAR_Y = 15; // px above the feet the grump bar floats, just over the head
-const TALL = 8; // px higher over a golden grump
+const OVER = 3; // px over its head a grump's bar floats
 const BARS = Array.from({ length: 8 }, (_, fill) => `bar-${fill}`); // texture keys by eighths filled, made once
 const SING_Y = 22; // px above a singer's feet its note floats
 const BOB = 3; // px the note bobs
@@ -34,6 +35,7 @@ export class Crowd {
   private readonly stunts: Stunts;
   readonly quirks: Quirks; // read by tests
   readonly punch: Punch; // read by tests
+  private readonly murmur = new Murmur();
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
 
   constructor(scene: Phaser.Scene, juice: Juice, smiles: Smiles) {
@@ -100,15 +102,16 @@ export class Crowd {
         horde.flash[i] > 0,
         this.punch.pink,
       );
-      this.smile(i, calm, boss);
+      this.smile(n, i, calm, boss);
       if (hurt)
         bar
-          .setPosition(x, y - up - head(horde, i))
+          .setPosition(x, y - up - image.height - OVER)
           .setTexture(BARS[Math.min(7, Math.max(1, Math.round((8 * horde.grump[i]) / horde.full[i])))])
           .setDepth(y - top + 0.5);
       this.shadows[i].setPosition(x, y).setTexture(boss ? "shadow-big" : "shadow");
     }
     this.quirks.draw(n, time);
+    this.murmur.step(n, time);
   }
 
   /** A singing caroler's song ring round its feet, and a note bobbing over its head and over a grump Eetu's bells hold. */
@@ -126,20 +129,16 @@ export class Crowd {
       .setDepth(y - top + 0.5);
   }
 
-  /** Glitter from slot i's middle, once as it calms. */
-  private smile(i: number, calm: boolean, boss: boolean) {
+  /** Glitter from slot i's middle and a giggle from its side, once as it calms; the win's jingle plays alone. */
+  private smile(n: Night, i: number, calm: boolean, boss: boolean) {
     const image = this.images[i];
     if (calm && !this.smiled[i]) {
       this.juice.burst(image.x, image.y - image.height / 2, boss ? BOSS_GLITTER : GLITTER);
       this.punch.smile(i, image.x, image.y);
+      if (!n.won) play("pacify", 0, image.x - n.wichtel.x);
     }
     this.smiled[i] = calm ? 1 : 0;
   }
-}
-
-/** px above slot i's feet its grump bar floats. */
-function head({ kind }: Horde, i: number) {
-  return kind[i] === GOLDEN ? BAR_Y + TALL : BAR_Y;
 }
 
 /** Slot i's waddle frame: neighbours out of step, so a crowd shuffles; one Eetu's bells hold stands. */

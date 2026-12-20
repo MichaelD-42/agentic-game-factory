@@ -5,9 +5,10 @@ const PASSES = 130; // px from him a tree's fairy lights come on
 const LIT = 48; // trees lit at once
 const BLINK = 2; // blinks a second
 const STRINGS = new Map(
-  TREES.map((key) => {
+  TREES.flatMap((key) => {
     const size = key.slice(0, key.lastIndexOf("-"));
-    return [key, [`bulbs-${size}-0`, `bulbs-${size}-1`]];
+    const string = [`bulbs-${size}-0`, `bulbs-${size}-1`];
+    return [key, `${key}~1`, `${key}~2`].map((frame): [string, string[]] => [frame, string]);
   }),
 );
 
