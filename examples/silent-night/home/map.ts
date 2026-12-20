@@ -6,12 +6,12 @@ import { DARK, FADE, STYLE, endCard } from "../night/sleepy";
 import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
 import { THUMB, Toggle } from "../night/toggles";
-import { MAX_VIEW } from "../view";
+import { Road } from "./rooms";
 import { NIGHTS, first, open } from "./nights";
 import { SIGN_TOP } from "./signs";
 import { kept, toggleFrost } from "./stash";
 
-const GAP = 56; // px between two signs' middles: five fit an upright phone's 390 px view
+const GAP = 72; // px between two signs' middles, one painted place wide: five fit an upright phone's 390 px view
 const TOP = 34; // px below the title's centre: the signs' top edge
 const SIGN = 24; // px: the sign's texture, square
 const BOARD = TOP + SIGN_TOP + 5; // the board's middle row, where its number or padlock sits
@@ -20,8 +20,10 @@ const BESIDE = -26; // px from a sign's middle where he stands, left of its fram
 const WALK = 220; // ms he walks to a newly chosen sign
 const STRIDE = 140; // ms per walk frame, as in the night
 const FLAKE = FEET + 4; // the snowflake's top, under the sign's post
-const FROSTY: [string, string] = ["F or tap the snowflake for Frost", "#6d84a8"]; // the Frost line, off
-const FROSTED: [string, string] = ["Frost: tougher grumps, crumbs x1.5", "#a9bcd6"]; // and on
+const FROSTY: [string, string] = ["F or tap the snowflake for Frost", "#cfdded"]; // the Frost line, off
+const FROSTED: [string, string] = ["Frost: tougher grumps, crumbs x1.5", "#fde68a"]; // and on
+
+const INK = "#0b1118"; // round the lines, so they read over the painted sky and snow
 
 /** Sign k's middle, px from the title's centre. */
 const signX = (k: number) => (k - (NIGHTS.length - 1) / 2) * GAP;
@@ -39,6 +41,7 @@ export class MapScene extends Phaser.Scene {
   private gone!: boolean; // the map starts one night: a key and a tap can share a frame
   frames!: Phaser.GameObjects.Rectangle[]; // read by tests
   pauser!: Toggle; // read by tests
+  road!: Road; // read by tests
   private name!: Phaser.GameObjects.Text;
   private wichtel!: Phaser.GameObjects.Image;
   private walking = false;
@@ -49,7 +52,6 @@ export class MapScene extends Phaser.Scene {
 
   /** `bought`: handed on to the night, which shows the perks owned after a buy. */
   create({ bought = false }: { bought?: boolean }) {
-    this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
     const { nights, frost, frosted } = kept();
     this.bought = bought;
     this.gone = false;
@@ -63,12 +65,15 @@ export class MapScene extends Phaser.Scene {
       [
         ["The road to Santa", "#fde68a"],
         ["", "#eef4f8"],
-        ["Arrows + Enter, or tap a sign", "#a9bcd6"],
+        ["Arrows + Enter, or tap a sign", "#cfdded"],
       ],
       0,
     );
     this.name = text.list[1] as Phaser.GameObjects.Text;
-    this.frosty = this.add.text(0, FLAKE + 12, "", STYLE).setOrigin(0.5, 0); // under the snowflakes, clear of the signs
+    this.paint(text);
+    this.frosty = this.add
+      .text(0, FLAKE + 12, "", { ...STYLE, stroke: INK, strokeThickness: 3 })
+      .setOrigin(0.5, 0); // under the snowflakes, clear of the signs
     text.add(this.frosty);
     this.frames = NIGHTS.map((_, k) => this.sign(text, k, k < nights));
     this.icons = [];
@@ -106,6 +111,17 @@ export class MapScene extends Phaser.Scene {
 
   update() {
     this.pauser.draw();
+    this.road.draw(this.time.now);
+  }
+
+  /** The painted road under the lines and signs; a tap on a place does what its sign's does. */
+  private paint(card: Phaser.GameObjects.Container) {
+    for (const line of card.list as Phaser.GameObjects.Text[]) line.setStroke(INK, 3);
+    const xs = NIGHTS.map((_, k) => signX(k));
+    this.road = new Road(this, card, xs, this.open);
+    this.road.places.forEach((place, k) =>
+      place.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(k)),
+    );
   }
 
   /** Sign k on its post, with the trodden path to the next one; its number when open, else a padlock; a star once won. Returns its frame. */
@@ -181,6 +197,7 @@ export class MapScene extends Phaser.Scene {
     const [number, where] = NIGHTS[this.chosen];
     this.name.setText(`${t(number)}: ${t(where)}`);
     this.frames.forEach((frame, k) => frame.setStrokeStyle(1, k === this.chosen ? 0xfde68a : 0x6d84a8));
+    this.road.choose(this.chosen);
     this.icons.forEach((icon, k) => icon?.setTexture(this.frost[k] ? "snowflake" : "snowflake-off"));
     const [line, color] = this.frost[this.chosen] ? FROSTED : FROSTY;
     this.frosty.setText(t(line)).setColor(color);

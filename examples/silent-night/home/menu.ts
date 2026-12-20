@@ -10,6 +10,7 @@ import { THUMB } from "../night/toggles";
 import { ELVES } from "./elves";
 import { forget, kept, saved } from "./stash";
 import { Title, loadTitle } from "./title";
+import { loadRooms } from "./rooms";
 import { loadBosses } from "../night/entrance";
 
 const W = 136; // px: an entry, 17 characters
@@ -41,6 +42,7 @@ export class MenuScene extends Phaser.Scene {
   preload() {
     loadTitle(this);
     loadBosses(this);
+    loadRooms(this);
   }
 
   create({ over = [] }: { over?: string[] }) {

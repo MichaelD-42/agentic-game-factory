@@ -4,7 +4,7 @@ import { bake } from "../night/art";
 import { pickKeys } from "../night/cards";
 import { DARK, DEAF, FADE, STYLE, endCard } from "../night/sleepy";
 import { RADIUS } from "../night/stick";
-import { MAX_VIEW } from "../view";
+import { Room } from "./rooms";
 import { SHOP, buy, price, type Stash } from "./perks";
 import { Tell, button } from "./tell";
 import { KEYS, SHELVES, Shop } from "./shop";
@@ -17,16 +17,11 @@ import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
 import { SPEAKER, Toggle } from "../night/toggles";
 
-// [texture, x, y] from the title's centre down to each sprite's base, drawn in this order, at 1x on the art grid
-export const YARD: [string, number, number][] = [
-  ["fir-snowy", -46, 96],
-  ["fir-mid-dusted", 44, 92],
-  ["hut-lit", 0, 100],
-  ["wichtel-idle", 16, 101],
-];
 const COUNT = 500; // ms tonight's crumbs count up onto the total, done before the hut takes input
-const DOOR_X = 0; // px from the title's centre: the middle of the hut's door, 4 by 9 px above its sill at 99
+const DOOR_X = -4; // px from the title's centre: the middle of the painted door, its sill at 99
+const BESIDE: [number, number] = [16, 101]; // where the Wichtel stands, right of it
 const SILL = 99;
+const INK = "#0b1118"; // round the lines, so they read over the painted wall
 const STRIDE = 140; // ms per walk frame, as in the night
 const LIGHT = 200; // ms the door lights up before he walks, or he covers it before it shows
 const STEP = 300; // ms the Wichtel walks from beside the hut to its door
@@ -57,6 +52,7 @@ export class HomeScene extends Phaser.Scene {
   private halo!: Phaser.GameObjects.Rectangle; // the candlelight spilling round the door, behind him as he steps in
   tell!: Tell; // read by tests
   start!: ReturnType<typeof button>; // read by tests
+  private room!: Room;
   private door!: Phaser.GameObjects.Rectangle;
   private frames!: Phaser.GameObjects.Rectangle[]; // each card's of the shelf shown, then the door's
 
@@ -67,7 +63,6 @@ export class HomeScene extends Phaser.Scene {
   /** `tonight`: the crumbs the night just played kept, 0 or missing when the hut opens from the menu. */
   create({ tonight = 0 }: { tonight?: number }) {
     bake(this, RADIUS); // the game can open here, before any night baked the art
-    this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
     this.stash = kept();
     this.gone = false;
     this.bought = false;
@@ -83,13 +78,13 @@ export class HomeScene extends Phaser.Scene {
       DEAF,
     );
     [, this.tonight, this.count] = text.list as Phaser.GameObjects.Text[];
-    this.count.setY(6);
-    this.yard(text);
+    this.count.setY(3); // its outline clear of the Start button
+    this.inside(text);
     this.trimmings = new Trimmings(this, text, this.stash, Math.min(this.stash.nights, ELVES.length));
     this.welcome(text);
     this.tell = new Tell(this, text, () => this.take(this.chosen));
     this.shop = new Shop(this, text, this.count, (s) => this.turn(s));
-    this.door = this.add.rectangle(4, 82, 48, 40); // around the hut and the Wichtel beside it, unfilled
+    this.door = this.add.rectangle(1, 74, 50, 58); // around the door and the Wichtel beside it, unfilled
     text.add(this.door);
     // a resting mouse must not move the keys' choice off the door, or Enter never starts the night
     this.door
@@ -130,6 +125,7 @@ export class HomeScene extends Phaser.Scene {
   update() {
     this.speaker.draw();
     this.pauser.draw();
+    this.room.draw(this.time.now);
     this.trimmings.draw(this.time.now / 1000);
   }
 
@@ -145,23 +141,18 @@ export class HomeScene extends Phaser.Scene {
     if (!this.gone) this.scene.start(scene); // once he walks to the door, only the night comes next
   }
 
-  /** The hut, its trees and the Wichtel, with the door's light, dark until he leaves, between the hut and him. */
-  private yard(yard: Phaser.GameObjects.Container) {
+  /** The painted room, the Wichtel beside its door, and the door's light, dark until he leaves, between it and him. */
+  private inside(card: Phaser.GameObjects.Container) {
+    for (const line of card.list as Phaser.GameObjects.Text[]) line.setStroke(INK, 3);
+    this.room = new Room(this, card);
     this.start = button(this, 112, t("Start night"), () => this.take(this.frames.length - 1));
-    this.start.box.setPosition(0, 25); // under the crumbs kept, over the elf's bubble and the firs
-    yard.add(this.start.box);
-    for (const [key, x, y] of YARD) {
-      const image = this.add.image(x, y, key).setOrigin(0.5, 1);
-      yard.add(image);
-      if (key === "wichtel-idle") this.wichtel = image;
-      if (key !== "hut-lit") continue;
-      this.halo = this.add
-        .rectangle(DOOR_X, SILL + 1, 10, 13, 0xfde68a)
-        .setOrigin(0.5, 1)
-        .setAlpha(0);
-      this.glow = this.add.rectangle(DOOR_X, SILL, 4, 9, 0xfde68a).setOrigin(0.5, 1).setAlpha(0);
-      yard.add([this.halo, this.glow]);
-    }
+    this.start.box.setPosition(0, 25); // under the crumbs kept, over the door
+    const light = (w: number, h: number) =>
+      this.add.rectangle(DOOR_X, SILL, w, h, 0xfde68a).setOrigin(0.5, 1).setAlpha(0);
+    this.halo = light(40, 58);
+    this.glow = light(28, 48);
+    this.wichtel = this.add.image(...BESIDE, "wichtel-idle").setOrigin(0.5, 1);
+    card.add([this.start.box, this.halo, this.glow, this.wichtel]);
   }
 
   /** The total counts up from `from` to the crumbs kept; done before input, so a buy never races it. */

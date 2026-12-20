@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-20: Silent Night's hut is a painted room with a fire, a cat and snow past the window, and the map a painted road where every night has its place.
 - 2026-12-20: In Silent Night bosses come in with a painted portrait and their name, level-up cards turn over, evolutions shine, and a win has fireworks and dancing elves.
 - 2026-12-20: Silent Night's nights are dark, with warm light from the Wichtel's lantern, houses, lamps and fires, and a red glow round a boss about to strike.
 - 2026-12-20: In Silent Night a cookie visibly hits: the grump squashes and bounces, crumbs fly, and a calmed one pops pink with a heart rising.

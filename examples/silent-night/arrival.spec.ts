@@ -77,7 +77,7 @@ test("the hut's door glows candle yellow and the Wichtel steps through it to the
   await shot(page, info, "door-glow");
   const seen = await leaving;
   expect(Math.max(...seen.map(([glow]) => glow))).toBe(1);
-  expect(Math.min(...seen.map(([, x]) => x))).toBe(0); // the door's middle
+  expect(Math.min(...seen.map(([, x]) => x))).toBe(-4); // the door's middle
   expect(seen.at(-1)?.[2]).toBe(0); // through it
   await page.waitForFunction(() => window.game.scene.isActive("map"));
   expect(await page.evaluate(() => window.game.scene.isActive("credits"))).toBe(false);
