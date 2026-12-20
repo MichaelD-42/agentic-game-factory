@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-20: Silent Night's Humbug King fight lasts at least 45 s whatever gifts and evolutions the player holds: his bar falls no faster than evenly over 45 s, and he has 440 grump points instead of 520.
 - 2026-12-19: Silent Night's level-up cards say which gift and partner evolve together before the pair is ready, and an evolution's plum card says what it does. Taking one has its own sound, a bigger burst and a shake, and each evolution looks its part: Northern lights as a green and pink curtain, baubles in three colours, pink rings on Toy parade's pops, a trail on both canes, and no crowd flashing white.
 - 2026-12-19: Silent Night: nine gift evolutions; a gift at tier 5 with its partner upgrade taken offers its evolution at every level-up (Icicle and Quick hands become Blizzard, three icicles a throw), 1.5x to 2.5x as strong, in the gift's own slot.
 - 2026-12-19: Silent Night's nights start busy: over twice as many Humbugs from the first second and each night's own march from 1:00, with tougher grumps from 2:00 on. The hut's prices are 3.5x what they were, so buying everything takes about 21 good nights; kept crumbs and bought perks stay.

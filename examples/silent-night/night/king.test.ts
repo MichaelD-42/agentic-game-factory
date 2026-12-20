@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { DELIVERIES } from "./chimneys";
 import { FAN } from "./choirmaster";
-import { King, PACE, SHOUT } from "./king";
+import { FIGHT, King, PACE, SHOUT } from "./king";
 import { night, stepNight, type Night } from "./night";
 import { NEAR } from "./general";
 import { perks } from "../home/perks";
@@ -149,4 +149,20 @@ test("a hit past a third while he stands dizzy leaves his dizzy spell its full 2
     open += STEP;
   }
   expect(open).toBeCloseTo(2, 1);
+});
+
+test("however hard he is hit, his bar empties evenly over 45 s at the fastest, and then he smiles", () => {
+  const n = awake();
+  const i = n.general.slot;
+  const woke = n.clock;
+  let half = 0; // s until half his bar was gone
+  while (!n.won && n.clock - woke < 60) {
+    n.horde.hit(i, 1000);
+    stepNight(n, 0, 0, STEP);
+    if (n.horde.grump[i] <= n.horde.full[i] / 2) half ||= n.clock - woke;
+  }
+  expect(FIGHT).toBe(45);
+  expect(half).toBeCloseTo(22.5, 0);
+  expect(n.clock - woke).toBeGreaterThanOrEqual(45 - STEP);
+  expect(n.clock - woke).toBeLessThan(46);
 });

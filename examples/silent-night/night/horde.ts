@@ -40,6 +40,7 @@ export class Horde {
   readonly royal = new Uint8Array(MAX); // in the King's colours: an Ice Humbug that slides on ice, a Guard who turns to the Wichtel
   count = 0;
   big = 14; // px: the boss's body, half his width, set as he wakes
+  least = 0; // grump points the boss keeps through any hit: the King's bar falls only so fast
   dizzy = -1; // the General's slot while he stands dizzy: a throw aims at him first
   wound = false; // new soldiers are wind-up ones: they march WOUND s, stand KEY s while their keys turn, and march again
   crowned = false; // new grumps are in the King's colours
@@ -98,7 +99,8 @@ export class Horde {
   /** A hit of `points` on grumpy Humbug i; true when that hit calmed it. */
   hit(i: number, points = 1) {
     this.flash[i] = FLASH;
-    this.grump[i] = Math.max(0, this.grump[i] - points);
+    const least = this.kind[i] === GENERAL ? Math.min(this.least, this.grump[i]) : 0;
+    this.grump[i] = Math.max(least, this.grump[i] - points);
     if (this.grump[i] > 0) return false;
     this.calm[i] = CALM;
     return true;

@@ -19,10 +19,11 @@ async function castle(page: Page, nights: number) {
   });
 }
 
-/** Pacifies the awake King at once. */
+/** Pacifies the awake King at once, whatever his bar must still keep. */
 const pacify = (page: Page) =>
   page.evaluate(() => {
     const { horde, general } = (window.game.scene.getScene("night") as NightScene).night;
+    horde.least = 0;
     horde.hit(general.slot, horde.grump[general.slot]);
   });
 

@@ -127,10 +127,6 @@ Once the balance bot walked round song rings and let a singing caroler stand, it
 
 The first two minutes held about one grump on screen, so the person asked for pace, not only difficulty. More grumps drop more crumbs and cards, which makes whole nights easier; tougher grumps from 2:00 on win that back. Gift-first nights may then be lost as often as ordinary ones, half at most. Lost: dearer cards, which slow the rewards too; looser sleep bars; stronger gifts.
 
-## 2026-12-19: The Humbug King has 520 grump points
-
-Replaces: The Humbug King has 420 grump points. The busy opening brings more cards, which shorten his fight; at 520 it lasts a median 53.6 s, phases 13.1, 12.0 and 12.3 s, clear of the 45 s and 10 s bars in `balance.test.ts`. Lost: 420 to 500, where some settings left a phase near or under 10 s.
-
 ## 2026-12-19: A gift evolves with its partner taken at any tier
 
 The spec asked for both at tier 5: 10 cards of the 13 to 17 a night deals. A simulated skilled player chasing one pair evolved on 0 of 108 nights with the Workshop bought and on 16 of 108 night-5 nights with every perk; at any tier, 6 cards, on 15 and 43. The person chose it. Lost: a pair built up in full; a partner at tier 3, which reached 4 and 37.
@@ -138,3 +134,7 @@ The spec asked for both at tier 5: 10 cards of the 13 to 17 a night deals. A sim
 ## 2026-12-19: The Reindeer herd's first reindeer keeps the full 36 points, the two beside it take 11
 
 At an equal 14 each a lone boss lost 14 a gallop instead of the plain Reindeer's 36, so evolving weakened boss fights. This way the herd calms about 2.3x the Reindeer on a crowd, inside the 1.5x to 2.5x bar. The person chose it. Lost: three equal reindeer.
+
+## 2026-12-20: The Humbug King's bar takes at least 45 s to empty, and he has 440 grump points
+
+Replaces: The Humbug King has 520 grump points. Evolved builds calmed him in 17 to 26 s, and 33 of 47 wins without perks took under 45 s: the old median counted lost fights as endless. Only a cap held the floor; 440 points keep a skilled player without perks asleep on 39 of 80 nights, under the bar of 40. The person chose it. Lost: evolutions that shorten his fight further; 2.5x points against an evolved player, which punished evolving; more points alone.

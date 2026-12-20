@@ -9,7 +9,8 @@ import type { Wichtel } from "./walk";
 export const PACE = 25; // px/s he walks in
 export const SHOUT = 2; // s he stops and shouts between two phases
 export const PHASES = 3; // a third of his grump bar each
-const KING_GRUMP = 520; // grump points
+export const FIGHT = 45; // s his bar takes to empty at the fastest, evenly: evolutions melted him in 17 to 26 s
+const KING_GRUMP = 440; // grump points
 
 /** Night 5's boss, the Humbug King: the General's charge, joined in phase 2 by the Frost Grump's three big snowballs and in
  * phase 3 by the Choirmaster's fan of notes; between phases he stops and shouts. */
@@ -23,6 +24,7 @@ export class King extends General {
   override readonly lobs = new Lobs(BOSS_BALLS, AIR, BIG);
   override readonly notes = new Notes(NOTES);
   phase = 1; // 1 to PHASES, by how much of his bar is left
+  private awake = 0; // s since he woke
 
   override step(w: Wichtel, horde: Horde, dt: number) {
     this.lobs.step(dt);
@@ -30,6 +32,9 @@ export class King extends General {
     this.rage(horde); // before he would telegraph on this step's march
     super.step(w, horde, dt);
     this.rage(horde); // as his dizzy spell ends: no step marching between
+    if (this.slot < 0) return;
+    this.awake += dt;
+    horde.least = Math.max(0, Math.ceil(horde.full[this.slot] * (1 - this.awake / FIGHT)));
   }
 
   /** Back on his march after an attack, so nothing he sent is still in the air: a bar down past the next third starts the
