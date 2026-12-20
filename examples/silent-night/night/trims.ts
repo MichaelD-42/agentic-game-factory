@@ -99,4 +99,5 @@ export const trims = (): [string, string[]][] => [
 ];
 
 /** These and the golden finds. */
-export const festive = () => [...golden(), ...trims()];
+const HEART = [".kk.kk.", "kzwkzzk", "kzzzzzk", ".kzzzk.", "..kzk..", "...k..."]; // up from a grump as it smiles
+export const festive = (): [string, string[]][] => [...golden(), ...trims(), ["heart", HEART]];
