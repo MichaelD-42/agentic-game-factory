@@ -190,6 +190,19 @@ function trap(trapped = TRAPPED) {
   );
 }
 
+// The ice shield Lumi holds ready, over her head.
+const SHIELD = [
+  "kkkkkkkkk",
+  "kwSSSSSlk",
+  "kSwSSSSlk",
+  "kSSwSSllk",
+  "kSSSwSllk",
+  ".kSSSllk.",
+  "..kSllk..",
+  "...klk...",
+  "....k....",
+];
+
 export function elves(): [string, string[]][] {
   return [
     ["aino", AINO],
@@ -201,6 +214,7 @@ export function elves(): [string, string[]][] {
     ["cork", CORK],
     ["bell", BELL],
     ["snowball", SNOWBALL],
+    ["shield", SHIELD],
     ["globe", globe()],
     ["globe-elf", trap()],
     ["globe-santa", trap(SANTA)],

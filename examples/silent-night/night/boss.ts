@@ -2,6 +2,8 @@ import Phaser from "phaser";
 import type { Night } from "./night";
 import { NOTES } from "./choirmaster";
 import { STYLE } from "./sleepy";
+import type { Juice } from "./juice";
+import { play } from "./sound";
 
 const BAR = 80; // px: the General's grump bar at full, bottom centre
 const UP = 19; // px from the bottom of the screen to his bar: at the top it hid him as he telegraphed from above (roast, 2026-12-04)
@@ -167,4 +169,15 @@ export class Boss {
     this.mark.setVisible(false);
     for (let i = 0; i < STARS; i++) this.stars[i].setVisible(false);
   }
+}
+
+/** A boss's new stance sounds where it asks something of the player; `woke`: he has just arrived. */
+export function warn({ general: { state } }: Night, woke: boolean, juice: Juice) {
+  if (woke) {
+    play("boss");
+    juice.shake(0.4, 8);
+  } else if (state === "shout") {
+    play("boss");
+    juice.shake(0.3, 6); // the King stomps between his phases
+  } else if (state === "telegraph" || state === "charge") play(state);
 }

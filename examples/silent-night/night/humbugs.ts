@@ -1,7 +1,7 @@
 // The Humbugs' pixel art as character grids (palette in art.ts): one round fuzzy grump facing right,
 // varied by face and accessory, so a crowd reads as many characters, its fur and scowl by how tough it is. Original, not a Grinch.
 
-const BODY = [
+export const BODY = [
   "...k.kk.k...",
   "..khkhhkhk..",
   ".khhhhhhhhk.",
@@ -13,14 +13,14 @@ const BODY = [
   ".khhhhhhhHk.",
   "..kHHHHHHk..",
 ];
-const WADDLE = [
+export const WADDLE = [
   ["..kk...kk...", "..kk...kk..."],
   ["...kk...kk..", "...kk...kk.."],
 ];
 
 const BROWS = ".kkkkkhkkkk."; // row 3: one thick scowl
 /** From the mildest to the toughest: the fur the body's h and H are swapped for, and the rows that replace the face's. */
-const TOUGH: [string, string, Record<number, string>][] = [
+export const TOUGH: [string, string, Record<number, string>][] = [
   ["h", "H", {}], // moss green
   ["q", "Q", {}], // muddy brown
   ["j", "J", { 3: BROWS }], // grumpy lavender
@@ -42,7 +42,12 @@ const WEAR: Record<number, string>[] = [
 ];
 
 /** A calmed Humbug's face, inside the outline: eyebrows gone, eyes closed in two happy arcs, the frown turned up. */
-const SMILE: Record<number, string> = { 3: "khhkhhhkhk", 4: "hhkhkhkhkh", 6: "hhhkhhhhkH", 7: "hhhhkkkkhH" };
+export const SMILE: Record<number, string> = {
+  3: "khhkhhhkhk",
+  4: "hhkhkhkhkh",
+  6: "hhhkhhhhkH",
+  7: "hhhhkkkkhH",
+};
 
 export const LOOKS = FACES.length * WEAR.length;
 

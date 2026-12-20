@@ -8,7 +8,7 @@ import { King } from "./king";
 import { onIce } from "./ice";
 import { onBelt } from "./belts";
 import { pair } from "./throwers";
-import type { Horde } from "./horde";
+import { CHARGER, ICER, JUMPER, SHOOTER, type Horde } from "./horde";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
@@ -32,6 +32,8 @@ export type Place = {
   belt: (x: number, y: number) => number; // px/s along x a conveyor belt carries what stands at (x, y)
   wound: boolean; // its soldiers are wind-up ones, who stop while their keys turn
   icy: number; // the share of its Humbugs that are Ice Humbugs
+  own: readonly number[]; // the kinds some of its Humbugs are instead, from 1:00 on (own.ts); night 3's own come in its marches
+  share: number; // how many of its Humbugs those are, tuned in balance.test.ts
   late: number; // percent of their grump points its grumps have from 2:00 on, tuned in balance.test.ts: a busy opening brings more cards
 };
 
@@ -65,7 +67,9 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0,
-    late: 150,
+    own: [JUMPER],
+    share: 0.2,
+    late: 160,
   },
   {
     boss: () => new Choirmaster(),
@@ -75,7 +79,9 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0,
-    late: 145,
+    own: [CHARGER],
+    share: 0.2,
+    late: 140,
   },
   {
     boss: () => new FrostGrump(),
@@ -85,6 +91,8 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0,
+    own: [],
+    share: 0,
     late: 135,
   },
   {
@@ -95,7 +103,9 @@ export const PLACES: readonly Place[] = [
     belt: onBelt,
     wound: true,
     icy: 0,
-    late: 145,
+    own: [SHOOTER],
+    share: 0.2,
+    late: 125,
   },
   {
     boss: () => new King(),
@@ -105,6 +115,8 @@ export const PLACES: readonly Place[] = [
     belt: () => 0,
     wound: false,
     icy: 0.3,
-    late: 115,
+    own: [JUMPER, CHARGER, SHOOTER, ICER],
+    share: 0.16,
+    late: 110,
   },
 ];

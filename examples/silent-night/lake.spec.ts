@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { go, hutWith, shot, wake } from "./steps";
+import { go, hutWith, near, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import { SNOWBALLER, THROW } from "./night/horde";
 
@@ -76,6 +76,7 @@ test("no tree on night 3's lake hangs any of its image over the ice", async ({ p
     const { trees, baseX, baseY } = (scene as unknown as { forest: Trees }).forest;
     const wet: string[] = [];
     trees.forEach(({ width, height, texture }, i) => {
+      if (["hole", "boat"].includes(texture.key)) return; // these lie on the ice: night/scenery.test.ts holds them there
       const [x, y] = [baseX[i], baseY[i]];
       for (let dy = 0; dy < height; dy++)
         for (let dx = 0; dx < width; dx++)
@@ -119,6 +120,7 @@ test("after the 4th delivery the Frost Grump wakes and passes through telegraph,
 }, info) => {
   await lake(page);
   await wake(page);
+  await near(page);
   expect(
     await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.general.name),
   ).toBe("Frost Grump");

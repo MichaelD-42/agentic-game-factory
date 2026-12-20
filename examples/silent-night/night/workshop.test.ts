@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { night, pick, stepNight, type Night } from "./night";
 import { EVOLUTIONS, GIFTS, TOP, levelUp, type Evolution, type Tiers } from "./gifts";
 import { random } from "./random";
@@ -231,20 +231,19 @@ test("each new gift's tier 1 calms within 25 % of the other gifts' median grump 
   }
 });
 
-test.each([1, TOP])(
-  "each evolution calms 1.5x to 2.5x its tier-5 gift's grump points a second on a still crowd, its partner at %i both times",
-  (partner) => {
-    const ratios = (Object.keys(EVOLUTIONS) as Evolution[]).map((e) => {
+// One evolution a test: all nine under one timeout ran past it on a busy machine.
+describe.each([1, TOP])("with its partner at %i both times", (partner) => {
+  test.each(Object.keys(EVOLUTIONS) as Evolution[])(
+    "%s calms 1.5x to 2.5x its tier-5 gift's grump points a second on a still crowd",
+    (e) => {
       const [g, half] = EVOLUTIONS[e];
       const plain = pointsPerSecond(g, TOP, 120, { [half]: partner });
-      return [e, pointsPerSecond(g, TOP, 120, { [half]: partner, [e]: 1 }) / plain] as const;
-    });
-    for (const [e, r] of ratios) {
-      expect(r, e).toBeGreaterThanOrEqual(1.5);
-      expect(r, e).toBeLessThanOrEqual(2.5);
-    }
-  },
-);
+      const ratio = pointsPerSecond(g, TOP, 120, { [half]: partner, [e]: 1 }) / plain;
+      expect(ratio).toBeGreaterThanOrEqual(1.5);
+      expect(ratio).toBeLessThanOrEqual(2.5);
+    },
+  );
+});
 
 test("each Reindeer tier calms at least 10 % more grump points a second than the tier before, over 120 s on the still crowd", () => {
   const reindeer = [1, 2, 3, 4, 5].map((tier) => pointsPerSecond("reindeer", tier, 120));

@@ -2,6 +2,12 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-20: Silent Night counts the grumps calmed in a row under the clock, bursting at 25, 50 and 100 until a lost mug or 3 s without one, and crumbs picked up quickly play a rising scale.
+- 2026-12-20: Silent Night's last hit on a boss plays in slow motion, then a wave of smiles runs outward from him through the crowd.
+- 2026-12-20: Silent Night's freed elves come along at night, walking behind the Wichtel: Aino fetches crumbs he left lying, Eetu's bells stop a crowd near him, Lumi's ice shield takes a bump and Tähti brings a mug back; nights 4 and 5 are retuned so all stay about as hard.
+- 2026-12-20: Silent Night plays a tune of its own every night, each round a different public-domain carol, and every boss has his own variation of the General's march.
+- 2026-12-20: Silent Night's nights 2 to 5 have background props of their own, none of which blocks anyone: snowmen, street lamps, fences and wells in the village; reeds, fishing holes and frozen boats on the lake; crates, gears and toy piles in the factory; ice statues, banners and braziers in the castle.
+- 2026-12-20: Every night of Silent Night has an enemy of its own, each showing what it will do first: a jumper in a hare hood (night 1), a sledge charger (night 2), snowball grumps as before (night 3), a tin soldier who fires corks (night 4), and an ice guard whose throw leaves a slippery patch (night 5, which mixes in the others).
 - 2026-12-20: The site's root address opens Silent Night's title screen instead of a list of games.
 - 2026-12-20: Silent Night shows the way with a round badge at the screen's edge (a present, then a house, and in red the boss) and a marker bobbing over the sleigh or the lit hut once it is in view.
 - 2026-12-20: Every house the Wichtel delivers to in Silent Night stays for the rest of the night, decorated: candles lit, blinking lights on the roof, a wreath and two Christmas trees.

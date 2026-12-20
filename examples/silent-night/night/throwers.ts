@@ -12,7 +12,18 @@ export const BALLS = 24; // snowballs in the air at once
 /** Night 3's snowball grumps: each that stands THROW px from the Wichtel winds up and lobs a snowball at where he stands. */
 export class Throwers {
   readonly lobs = new Lobs(BALLS, AIR, SIZE);
-  private readonly wait = new Float32Array(MAX).fill(WINDUP); // s to each standing snowball grump's next throw
+  hitX = 0; // where what `strike` spent on him came from
+  hitY = 0;
+  private readonly wait = new Float32Array(MAX).fill(WINDUP); // s to each standing one's next throw
+  private readonly kind: number;
+  private readonly stop: number; // px from the Wichtel they stand
+  private readonly every: number; // s between two throws of one
+
+  constructor(kind = SNOWBALLER, stop = THROW, every = EVERY) {
+    this.kind = kind;
+    this.stop = stop;
+    this.every = every;
+  }
 
   step(w: Wichtel, horde: Horde, dt: number) {
     this.lobs.step(dt);
@@ -23,9 +34,21 @@ export class Throwers {
       }
       this.wait[i] -= dt;
       if (this.wait[i] > 1e-6) continue;
-      this.wait[i] += EVERY;
-      this.lobs.lob(horde.x[i], horde.y[i], w.x, w.y, 0);
+      this.wait[i] += this.every;
+      this.send(w, horde, i);
     }
+  }
+
+  protected send(w: Wichtel, horde: Horde, i: number) {
+    this.lobs.lob(horde.x[i], horde.y[i], w.x, w.y, 0);
+  }
+
+  /** Whether what one of them sent reached the Wichtel this step: spent on him. */
+  strike(w: Wichtel, body: number) {
+    if (!this.lobs.strike(w, body)) return false;
+    this.hitX = this.lobs.hitX;
+    this.hitY = this.lobs.hitY;
+    return true;
   }
 
   /** Whether slot i holds a snowball up, about to throw it. */
@@ -35,9 +58,9 @@ export class Throwers {
 
   private standing(w: Wichtel, horde: Horde, i: number) {
     return (
-      horde.kind[i] === SNOWBALLER &&
+      horde.kind[i] === this.kind &&
       horde.grumpy(i) &&
-      Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) <= THROW + 1
+      Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) <= this.stop + 1
     );
   }
 }

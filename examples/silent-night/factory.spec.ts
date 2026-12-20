@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { go, hutWith, shot, wake } from "./steps";
+import { go, hutWith, near, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import { KEY, MARCH, NUTCRACKER } from "./night/horde";
 
@@ -81,6 +81,7 @@ test("after the 4th delivery the Clockwork Colonel wakes and passes through tele
 }, info) => {
   await factory(page);
   await wake(page);
+  await near(page);
   expect(
     await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.general.name),
   ).toBe("Clockwork Colonel");

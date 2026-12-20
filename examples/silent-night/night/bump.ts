@@ -1,14 +1,18 @@
 import { MARCH, NUTCRACKER, RADIUS, SPEED, type Horde } from "./horde";
 import type { General } from "./general";
-import type { Lobs } from "./lobs";
+import { SHIELDED, type Company } from "./company";
 import type { Wichtel } from "./walk";
+
+/** Grumps who send something at the Wichtel from afar, as `Throwers`. */
+type Sender = { strike: (w: Wichtel, body: number) => boolean; hitX: number; hitY: number };
 
 /** The part of a night a bump reads and changes: `Night` itself would import night.ts back, a cycle. */
 type Night = {
   horde: Horde;
   wichtel: Wichtel;
+  company: Company;
   general: General;
-  throwers: { lobs: Lobs };
+  senders: readonly Sender[];
   safe: number;
   cocoa: number;
   bumper: number;
@@ -24,27 +28,34 @@ const CROWD = 24; // px around the Wichtel a costly bump clears, so a surroundin
 const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it walks the whole safe second back
 
 /** The first touch while not safe costs cocoa, shoves the Wichtel and clears the crowd; while safe, Humbugs just overlap him.
- * A grump's touch comes first, then what the boss sent, then a snowball grump's snowball. */
+ * A grump's touch comes first, then what the boss sent, then what a grump threw or fired. */
 export function bump(n: Night) {
   if (n.safe > 0) return;
   const { horde, wichtel: w, general: g } = n;
-  const { lobs } = n.throwers;
   const i = hitter(n);
   if (i >= 0) hit(n, horde.x[i], horde.y[i], i);
   else if (g.strike(w, BODY)) hit(n, g.hitX, g.hitY, g.slot);
-  else if (lobs.strike(w, BODY)) hit(n, lobs.hitX, lobs.hitY, -1);
+  else
+    for (const s of n.senders)
+      if (s.strike(w, BODY)) {
+        hit(n, s.hitX, s.hitY, -1);
+        return;
+      }
 }
 
-/** A mug lost to what reached him from (x, y), sent by slot `by` (-1 for a grump's snowball): he is shoved away from it. */
+/** A mug lost, unless Lumi's shield holds, to what reached him from (x, y), sent by slot `by` (-1 for what a grump threw or fired): he is shoved away from it. */
 function hit(n: Night, x: number, y: number, by: number) {
   const w = n.wichtel;
   const d = Math.hypot(x - w.x, y - w.y);
   n.shoveX = d > 0 ? ((w.x - x) / d) * SHOVE : -SHOVE;
   n.shoveY = d > 0 ? ((w.y - y) / d) * SHOVE : 0;
-  n.cocoa--;
-  n.bumper = by;
-  n.safe = SAFE;
-  if (n.cocoa === 0) n.asleep = true;
+  if (n.company.block()) n.safe = SHIELDED;
+  else {
+    n.cocoa--;
+    n.bumper = by;
+    n.safe = SAFE;
+    if (n.cocoa === 0) n.asleep = true;
+  }
   clearCrowd(n);
 }
 
@@ -56,7 +67,9 @@ function hitter(n: Night) {
 }
 
 function touches(n: Night, i: number) {
-  return n.horde.grumpy(i) && dist(n, i) < BODY + n.horde.radius(i) && n.general.bumps(i);
+  return (
+    n.horde.grumpy(i) && !n.horde.aloft(i) && dist(n, i) < BODY + n.horde.radius(i) && n.general.bumps(i)
+  );
 }
 
 /** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring. The General keeps his pattern and a
@@ -64,7 +77,7 @@ function touches(n: Night, i: number) {
 function clearCrowd(n: Night) {
   const { horde } = n;
   for (let j = 0; j < horde.x.length; j++) {
-    if (!horde.grumpy(j) || j === n.general.slot || dist(n, j) >= CROWD) continue;
+    if (!horde.grumpy(j) || j === n.general.slot || horde.aloft(j) || dist(n, j) >= CROWD) continue;
     if (horde.kind[j] === NUTCRACKER) {
       n.shoveX = (-horde.vx[j] / MARCH) * SHOVE;
       n.shoveY = (-horde.vy[j] / MARCH) * SHOVE;
@@ -84,4 +97,5 @@ function knock(n: Night, i: number) {
   const ny = d > 0 ? (horde.y[i] - w.y) / d : 0;
   horde.x[i] = w.x + nx * CLEAR;
   horde.y[i] = w.y + ny * CLEAR;
+  horde.act[i] = 0; // a jumper crouches and a charger aims again, so the warning shows its new line
 }

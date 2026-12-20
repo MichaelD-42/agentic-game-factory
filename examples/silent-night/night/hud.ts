@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 import { DELIVERIES } from "./chimneys";
+import { joyFor } from "./gifts";
+import type { Night } from "./night";
 
 const BAR = 51; // px: the joy bar's fill at full
 export const PLATE_BOTTOM = 2 + 45; // px: the HUD plate's bottom edge on screen
@@ -70,8 +72,15 @@ export class Hud {
       .setDepth(1e5);
   }
 
+  draw(n: Night) {
+    this.crumbs(n.crumbs);
+    this.clock(n.clock);
+    this.deliveries(n.chimney.delivered);
+    this.joy(n.joy, joyFor(n.level));
+  }
+
   /** The night clock top centre as m:ss, rewritten and recentred only when the second changes. */
-  clock(seconds: number) {
+  private clock(seconds: number) {
     const second = Math.floor(seconds);
     if (second === this.second) return;
     this.second = second;
@@ -94,14 +103,14 @@ export class Hud {
   }
 
   /** The crumb count, rewritten only when it changes, so a frame builds no string. */
-  crumbs(crumbs: number) {
+  private crumbs(crumbs: number) {
     if (crumbs === this.shown) return;
     this.shown = crumbs;
     this.count.setText(String(crumbs));
   }
 
   /** Deliveries as "1/4", rewritten only when one lands. */
-  deliveries(delivered: number) {
+  private deliveries(delivered: number) {
     if (delivered === this.delivered) return;
     if (delivered > 0)
       this.scene.tweens.add({

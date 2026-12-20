@@ -46,6 +46,14 @@ export async function wake(page: Page) {
   );
 }
 
+/** Sets the woken boss 130 px beside the Wichtel: his walk in from off screen alone takes most of a test's time. */
+export const near = (page: Page) =>
+  page.evaluate(() => {
+    const { horde, general, wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
+    horde.x[general.slot] = w.x + 130;
+    horde.y[general.slot] = w.y;
+  });
+
 /** Wins the running night: the last delivery wakes the General, and one hit calms him; waits for the won screen. */
 export async function win(page: Page) {
   await wake(page);

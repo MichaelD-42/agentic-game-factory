@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import type { Night } from "./night";
 
 const SETTLE = 700; // ms the Wichtel lies in the snow before the screen dims and the text shows
 export const DEAF = 600; // ms an end screen ignores input, so a tap or key meant for the night can't skip it
@@ -10,6 +11,16 @@ export const DARK = [11, 17, 24] as const; // the dim's 0x0b1118, as a fade's re
 export const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px" };
 
 type Sleeper = { x: number; y: number; facing: number; general: number; boss: string; tonight: number };
+
+/** What the sleepy screen tells of a lost night `n`: he lies at (x, y) on the screen, and how much of the boss's grump bar was left. */
+export function sleeper(
+  { wichtel, general: g, horde }: Night,
+  [x, y]: readonly [number, number],
+  tonight: number,
+): Sleeper {
+  const general = g.slot < 0 ? 0 : Math.ceil((100 * horde.grump[g.slot]) / horde.full[g.slot]);
+  return { x, y, facing: wichtel.facing, general, boss: g.called, tonight };
+}
 
 /** A screen's dim and its three or four lines, [text, colour]; with `home`, after `deaf` ms a fresh key or a tap fades the screen out, stops the night under it and starts the hut with `home` as its data. */
 export function endCard(

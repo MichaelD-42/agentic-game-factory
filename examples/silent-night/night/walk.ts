@@ -4,6 +4,8 @@ const TURN = 0.2; // sideways input below this keeps facing, so a wobbling thumb
 export const SPEED = 90; // px/s: crosses the 480 px screen in about 5 s, room to dodge a horde
 export const SLIDE = 0.8; // s his velocity takes on ice to go from full speed to the keys' new aim
 
+export const START = [240, 135] as const; // where he stands when a night begins
+
 export type Wichtel = {
   x: number;
   y: number;

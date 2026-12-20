@@ -71,7 +71,7 @@ export class CardsScene extends Phaser.Scene {
   create() {
     const scene = this.scene.get("night") as NightScene;
     const { offer, tiers } = scene.night;
-    music(sound.mood); // the choice is a breather
+    music(sound.mood, 0, false, sound.night); // the choice is a breather
     this.chosen = 0;
     this.cards = [];
     this.shakes = [];

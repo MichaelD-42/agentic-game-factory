@@ -1,12 +1,21 @@
 import { expect, test } from "vitest";
-import { GENERAL, NIGHT, mood, tune } from "./score";
+import { accompany, mood, tune } from "./score";
+import { PLACES } from "./places";
+import { TUNES } from "./tunes";
 import { DELIVERIES } from "./chimneys";
 import { night } from "./night";
 
-test.each([
-  ["night", NIGHT],
-  ["General", GENERAL],
-])("the %s piece: every melody bar is full, and every bar has a chord", (_, piece) => {
+const pieces = TUNES.flatMap(({ night, boss }, i) => [
+  [`night ${i + 1}`, night] as const,
+  [`night ${i + 1} boss`, boss] as const,
+]);
+
+test("every night has a tune and a march that no other night has", () => {
+  expect(TUNES).toHaveLength(PLACES.length);
+  expect(new Set(pieces.map(([, { melody }]) => melody)).size).toBe(2 * PLACES.length);
+});
+
+test.each(pieces)("the %s piece: every melody bar is full, and every bar has a chord", (_, piece) => {
   const bars = piece.melody.split("|").map((bar) => bar.trim().split(/\s+/));
   expect(bars).toHaveLength(piece.chords.length);
   for (const bar of bars)
@@ -14,6 +23,8 @@ test.each([
       bar.reduce((sum, note) => sum + Number(note.split(":")[1]), 0),
       bar.join(" "),
     ).toBe(piece.bar);
+  expect(() => accompany(piece, piece.figure)).not.toThrow(); // a chord without its notes
+  for (const [eighth] of piece.figure) expect(eighth).toBeLessThan(piece.bar);
 });
 
 test("a tune's notes follow each other, and a rest only takes time", () => {

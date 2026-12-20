@@ -1,5 +1,6 @@
 import type { Random } from "./random";
 import { SLIDE } from "./walk";
+import { aloft, dash, dashing, hop, type Way } from "./acts";
 
 export const MAX = 200; // Humbugs alive at once: the pool, made once
 export const SPEED = 40; // px/s: under half the Wichtel's 90, so he can always walk away
@@ -17,12 +18,17 @@ export const CAROLER = 3; // a Humbug in a scarf who stops short of the Wichtel 
 export const STOP = 60; // px from the Wichtel a caroler stands to sing
 export const SNOWBALLER = 4; // a Humbug in a bobble toque who stops short of the Wichtel and lobs snowballs: night 3's grump
 export const THROW = 100; // px from the Wichtel a snowball grump stands to throw
+export const JUMPER = 5; // a Humbug in a hare hood that hops at the Wichtel: night 1's own (acts.ts)
+export const CHARGER = 6; // a Humbug on a sledge that takes aim and dashes past him: night 2's own (acts.ts)
+export const SHOOTER = 7; // a tin soldier who stops short of him and fires corks: night 4's own (poppers.ts)
+export const POP = 120; // px from the Wichtel he stands to fire
+export const ICER = 8; // a guard who stops THROW px short of him and lobs ice: night 5's own (icers.ts)
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
 const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
 const FLASH = 0.1; // s a Humbug flashes white after a hit
-const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP, GRUMP]; // by kind
-const RADII = [RADIUS, RADIUS, 0, RADIUS, RADIUS]; // by kind; the boss's is `big`
-const STOPS = [0, 0, 0, STOP, THROW]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
+const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP]; // by kind
+const RADII = [RADIUS, RADIUS, 0, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS]; // by kind; the boss's is `big`
+const STOPS = [0, 0, 0, STOP, THROW, 0, 0, POP, THROW]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
 
 /** The Humbugs, pure TypeScript: a fixed pool in typed arrays, so a step allocates nothing. */
 export class Horde {
@@ -33,12 +39,15 @@ export class Horde {
   readonly calm = new Float32Array(MAX); // s left waddling off; 0 while grumpy
   readonly full = new Uint16Array(MAX); // grump points it started with
   readonly flash = new Float32Array(MAX); // s left of its hit flash
-  readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER, GENERAL, CAROLER or SNOWBALLER
+  readonly kind = new Uint8Array(MAX); // HUMBUG, NUTCRACKER and so on
   readonly vx = new Float32Array(MAX); // px/s a nutcracker marches; 0 for a Humbug
   readonly vy = new Float32Array(MAX);
   readonly wind = new Float32Array(MAX); // s into a wind-up soldier's march and stop; -1 for one that never stops
+  readonly held = new Float32Array(MAX); // s left standing still: Eetu's bells stopped it
   readonly royal = new Uint8Array(MAX); // in the King's colours: an Ice Humbug that slides on ice, a Guard who turns to the Wichtel
+  readonly act = new Float32Array(MAX); // s into a jumper's or a charger's act; 0 before it
   count = 0;
+  private readonly way: Way = { ux: 0, uy: 0, d: 0 }; // reused each step
   big = 14; // px: the boss's body, half his width, set as he wakes
   least = 0; // grump points the boss keeps through any hit: the King's bar falls only so fast
   dizzy = -1; // the General's slot while he stands dizzy: a throw aims at him first
@@ -69,6 +78,8 @@ export class Horde {
     this.full[i] = this.points(kind);
     this.grump[i] = this.full[i];
     this.calm[i] = 0;
+    this.act[i] = 0;
+    this.held[i] = 0;
     this.flash[i] = 0;
     this.count++;
     return i;
@@ -89,6 +100,32 @@ export class Horde {
   /** Slot i's body for hits and bumps. */
   radius(i: number) {
     return this.kind[i] === GENERAL ? this.big : RADII[this.kind[i]];
+  }
+
+  /** Whether jumper i is in the air: it bumps no one until it lands. */
+  aloft(i: number) {
+    return this.kind[i] === JUMPER && this.calm[i] === 0 && aloft(this.act[i]);
+  }
+
+  /** Whether slot i keeps its line through a crowd: the boss, a jumper in the air and a dashing charger. */
+  private steady(i: number) {
+    if (this.kind[i] === GENERAL) return true;
+    return this.calm[i] === 0 && (this.aloft(i) || (this.kind[i] === CHARGER && dashing(this.act[i])));
+  }
+
+  /** Whether slot i stands still this step; one in the middle of its leap or dash ends that first. */
+  private holds(i: number, dt: number) {
+    if (this.held[i] === 0 || this.steady(i)) return false;
+    this.held[i] = Math.max(0, this.held[i] - dt);
+    return true;
+  }
+
+  /** Jumper's or charger's step; false for every other grump, and for a charger still walking in. */
+  private acts(i: number, dt: number) {
+    if (this.kind[i] === CHARGER) return dash(this, i, this.way, dt);
+    if (this.kind[i] !== JUMPER) return false;
+    hop(this, i, this.way, dt);
+    return true;
   }
 
   /** A grumpy Humbug alive at i: the one cookies aim at and bumps come from. */
@@ -117,10 +154,15 @@ export class Horde {
       const dx = tx - x[i];
       const dy = ty - y[i];
       const d = Math.hypot(dx, dy) || 1;
+      this.way.ux = dx / d;
+      this.way.uy = dy / d;
+      this.way.d = d;
       if (calm[i] > 0) this.waddleOff(i, dx / d, dy / d, dt);
+      else if (this.holds(i, dt)) continue;
       else if (this.kind[i] === NUTCRACKER) this.march(i, dx / d, dy / d, dt);
       else if (this.kind[i] === GENERAL || d <= STOPS[this.kind[i]])
-        continue; // he sings or throws where he stands
+        continue; // he sings, throws or fires where he stands
+      else if (this.acts(i, dt)) continue;
       else if (this.royal[i]) this.slide(i, (dx / d) * SPEED, (dy / d) * SPEED, dt);
       else {
         x[i] += (dx / d) * SPEED * dt;
@@ -153,7 +195,7 @@ export class Horde {
     const angle = rand() * Math.PI * 2;
     this.x[i] = tx + Math.cos(angle) * ring;
     this.y[i] = ty + Math.sin(angle) * ring;
-    this.vx[i] = this.vy[i] = 0; // an Ice Humbug starts afresh
+    this.vx[i] = this.vy[i] = this.act[i] = 0; // an Ice Humbug, a jumper and a charger start afresh
   }
 
   /** An Ice Humbug's step at (wx, wy) px/s: on ice its velocity eases there over SLIDE s, as the Wichtel's does, so it
@@ -203,17 +245,15 @@ export class Horde {
     }
   }
 
-  private part(i: number, j: number) {
+  /** Slots i and j, (dx, dy) from i to j, overlap: both give way by half, or one for both. */
+  private push(i: number, j: number, dx: number, dy: number) {
     const { x, y } = this;
-    const dx = x[j] - x[i];
-    const dy = y[j] - y[i];
-    const apart = this.radius(i) + this.radius(j);
-    if (Math.abs(dx) >= apart || Math.abs(dy) >= apart) return; // most pairs: hypot on each took half the step
     const d = Math.hypot(dx, dy);
-    if (d >= apart) return;
-    // The General is not pushed: his charge keeps the line the telegraph showed, and the grump gives way for both.
-    const gi = this.kind[i] === GENERAL;
-    const gj = this.kind[j] === GENERAL;
+    const apart = this.radius(i) + this.radius(j);
+    // The General and a dashing charger are not pushed: they keep the line their warning showed, and the grump gives way for both.
+    const gi = this.steady(i);
+    const gj = this.steady(j);
+    if ((gi && gj) || this.aloft(i) || this.aloft(j)) return; // a jumper passes over them
     const push = apart - d;
     const pi = gi ? 0 : gj ? push : push / 2;
     const pj = gj ? 0 : gi ? push : push / 2;
@@ -223,5 +263,14 @@ export class Horde {
     y[i] -= ny * pi;
     x[j] += nx * pj;
     y[j] += ny * pj;
+  }
+
+  private part(i: number, j: number) {
+    const { x, y } = this;
+    const dx = x[j] - x[i];
+    const dy = y[j] - y[i];
+    const apart = this.radius(i) + this.radius(j);
+    if (Math.abs(dx) >= apart || Math.abs(dy) >= apart) return; // most pairs: hypot on each took half the step
+    if (Math.hypot(dx, dy) < apart) this.push(i, j, dx, dy);
   }
 }

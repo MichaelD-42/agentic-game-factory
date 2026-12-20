@@ -44,7 +44,7 @@ export class MenuScene extends Phaser.Scene {
       bake(this, RADIUS); // the game opens here, before any night baked the art
       this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "snow").setOrigin(0);
     }
-    music(paused ? sound.mood : "calm");
+    music(paused ? sound.mood : "calm", 0, false, paused ? sound.night : 0);
     const lines: [string, string][] = [
       [paused ? "Paused" : "Silent Night", "#fde68a"],
       ["", "#eef4f8"],

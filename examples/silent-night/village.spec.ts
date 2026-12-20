@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { door, go, hutWith, shot, wake, win } from "./steps";
+import { door, go, hutWith, near, shot, wake, win } from "./steps";
 import type { NightScene } from "./night/scene";
 import { CAROLER, STOP } from "./night/horde";
 
@@ -107,6 +107,7 @@ test("after the 4th delivery the Choirmaster wakes and passes through telegraph,
   await village(page);
   await shot(page, info, "village");
   await wake(page);
+  await near(page);
   expect(
     await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.general.name),
   ).toBe("Choirmaster");

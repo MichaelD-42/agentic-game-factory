@@ -1,9 +1,24 @@
 // The balance sim's players, test code only: one stands still, one only dodges, and the skilled one sees grumps coming, walks round song rings, delivers, collects crumbs and fights the General.
-import { CHARGE, type General } from "./general";
+import { CHARGE, type Notes } from "./general";
 import type { Lobs } from "./lobs";
 import { NOTE_SIZE } from "./choirmaster";
 import type { Upgrade } from "./gifts";
-import { CAROLER, MAX, NUTCRACKER, SPEED, STOP } from "./horde";
+import {
+  CAROLER,
+  CHARGER,
+  ICER,
+  JUMPER,
+  MAX,
+  NUTCRACKER,
+  POP,
+  SHOOTER,
+  SPEED,
+  STOP,
+  THROW,
+  type Horde,
+} from "./horde";
+import { CROUCH, DASH, airLeft, aloft, dashLeft } from "./acts";
+import { CORK } from "./poppers";
 import { pace } from "./carolers";
 import { BODY } from "./bump";
 import { pick, stepNight, type Night } from "./night";
@@ -19,6 +34,8 @@ const WAYS = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), 
 
 const REACH = 90; // px within which the dodging bot heeds a grump
 const SHADOW = 30; // px within which it heeds a snowball's landing shadow
+
+const HALTS: Record<number, number> = { [CAROLER]: STOP, [SHOOTER]: POP, [ICER]: THROW }; // px from him each kind stands
 
 export type Bot = (n: Night) => [number, number];
 
@@ -44,7 +61,7 @@ export const still: Bot = () => [0, 0];
 
 /** Walks away from every grumpy slot within REACH and every snowball shadow within SHADOW, each weighted by inverse squared
  * distance; stands when none is near. */
-export const dodge: Bot = ({ wichtel: w, horde, throwers, general }) => {
+export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, general }) => {
   let mx = 0;
   let my = 0;
   const away = (x: number, y: number, reach: number) => {
@@ -56,11 +73,29 @@ export const dodge: Bot = ({ wichtel: w, horde, throwers, general }) => {
     my += dy / d2;
   };
   for (let i = 0; i < MAX; i++) if (horde.grumpy(i)) away(horde.x[i], horde.y[i], REACH);
-  for (const { land, toX, toY } of [throwers.lobs, general.lobs])
+  warned(horde, w, away);
+  const { x, y, life } = poppers.corks;
+  for (let k = 0; k < life.length; k++) if (life[k] > 0) away(x[k], y[k], SHADOW);
+  for (const { land, toX, toY } of [throwers.lobs, icers.lobs, general.lobs])
     for (let k = 0; k < land.length; k++) if (land[k] > 0) away(toX[k], toY[k], SHADOW);
   const len = Math.hypot(mx, my) || 1; // full speed: walk() clamps input down, never up
   return [mx / len, my / len];
 };
+
+/** Heeds every jumper's landing ring and every charger's line. */
+function warned(horde: Horde, w: Night["wichtel"], away: (x: number, y: number, reach: number) => void) {
+  for (let i = 0; i < MAX; i++) {
+    if (!horde.grumpy(i) || !acting(horde, i)) continue;
+    const at = horde.kind[i] === JUMPER ? airLeft(horde.act[i]) : nearest(horde, i, w);
+    if (at > 0) away(horde.x[i] + horde.vx[i] * at, horde.y[i] + horde.vy[i] * at, SHADOW);
+  }
+}
+
+/** s into its dash charger i passes nearest the Wichtel; 0 if it does not come nearer. */
+function nearest({ x, y, vx, vy, act }: Horde, i: number, w: { x: number; y: number }) {
+  const s = ((w.x - x[i]) * vx[i] + (w.y - y[i]) * vy[i]) / (DASH * DASH);
+  return Math.max(0, Math.min(dashLeft(act[i]), s));
+}
 
 /** A skilled player for one night: every REACT steps he takes the way that best trades danger against his goal. */
 export function skilled(): Bot {
@@ -129,8 +164,8 @@ function danger(n: Night, mx: number, my: number) {
       sum += weigh(gapTo(n, i, w.x + ox, w.y + oy, t) - BODY - horde.radius(i), t);
     }
   }
-  sum += notes(n, g, mx, my);
-  sum += lobs(n, g.lobs, mx, my) + lobs(n, n.throwers.lobs, mx, my);
+  sum += notes(n, g.notes, NOTE_SIZE, [mx, my]) + notes(n, n.poppers.corks, CORK, [mx, my]);
+  for (const balls of [g.lobs, n.throwers.lobs, n.icers.lobs]) sum += lobs(n, balls, mx, my);
   return sum;
 }
 
@@ -154,10 +189,10 @@ function weigh(gap: number, t: number) {
   return gap < 30 ? (30 - gap) / 6 : 0;
 }
 
-/** The danger of the boss's notes in flight, each on its straight line. */
-function notes(n: Night, g: General, mx: number, my: number) {
+/** The danger of a boss's notes or the tin soldiers' corks in flight, each `size` px on its straight line. */
+function notes(n: Night, flying: Notes, size: number, [mx, my]: [number, number]) {
   const { wichtel: w } = n;
-  const { x, y, vx, vy, life } = g.notes;
+  const { x, y, vx, vy, life } = flying;
   let sum = 0;
   for (let k = 0; k < life.length; k++) {
     if (life[k] <= 0) continue;
@@ -165,7 +200,7 @@ function notes(n: Night, g: General, mx: number, my: number) {
       if (t > life[k]) break;
       const [ox, oy] = ahead(n, mx, my, t);
       const gap = Math.hypot(w.x + ox - x[k] - vx[k] * t, w.y + oy - y[k] - vy[k] * t);
-      sum += weigh(gap - BODY - NOTE_SIZE, t);
+      sum += weigh(gap - BODY - size, t);
     }
   }
   return sum;
@@ -188,13 +223,33 @@ export function gapTo(
     );
     return Math.hypot(px - x - g.aimX * along, py - y - g.aimY * along);
   }
+  if (acting(horde, i)) return actGap(horde, i, [px, py], t);
   const soldier = horde.kind[i] === NUTCRACKER;
   const still = soldier && horde.turning(i) ? 0 : 1; // a wind-up soldier stands while its key turns
   const d = Math.hypot(w.x - x, w.y - y) || 1;
-  const walks = horde.kind[i] === CAROLER && d <= STOP ? 0 : SPEED / d; // a caroler at its stop sings where it stands
+  const walks = d <= (HALTS[horde.kind[i]] ?? 0) ? 0 : SPEED / d; // at its stop it sings, throws or fires where it stands
   const vx = (soldier ? horde.vx[i] * still : (w.x - x) * walks) + place.belt(x, y); // a belt carries it on
   const vy = soldier ? horde.vy[i] * still : (w.y - y) * walks;
   return Math.hypot(px - x - vx * t, py - y - vy * t);
+}
+
+/** Whether slot i is a jumper, or a charger past walking in. */
+function acting({ kind, act }: Horde, i: number) {
+  return kind[i] === JUMPER || (kind[i] === CHARGER && act[i] > 0);
+}
+
+/** As gapTo, for a jumper, a gap too wide to heed while it is in the air, and for a charger to the line of its dash. */
+function actGap({ kind, act, x, y, vx, vy }: Horde, i: number, [px, py]: [number, number], t: number) {
+  const left = kind[i] === JUMPER ? airLeft(act[i]) : dashLeft(act[i]);
+  if (kind[i] === JUMPER) {
+    if (aloft(act[i] + t)) return SIGHT;
+    const on = act[i] + t < CROUCH ? 0 : left; // crouching still, or landed
+    return Math.hypot(px - x[i] - vx[i] * on, py - y[i] - vy[i] * on);
+  }
+  const ux = vx[i] / DASH;
+  const uy = vy[i] / DASH;
+  const along = Math.max(0, Math.min(left * DASH, (px - x[i]) * ux + (py - y[i]) * uy));
+  return Math.hypot(px - x[i] - ux * along, py - y[i] - uy * along);
 }
 
 /** How far he will have gone in `t` s walking by (mx, my): there at once on snow; on the lake's ice his velocity eases to it over SLIDE;

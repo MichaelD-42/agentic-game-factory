@@ -7,6 +7,7 @@ import { LANE, LANES } from "./snow";
 import { SHORE, TILE, offIce, onIce } from "./ice";
 import { BELT } from "./belts";
 import { FLOORS } from "./floor";
+import { FLAT, HIGH, furnish } from "./furnish";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
@@ -26,6 +27,7 @@ const STREET = 96; // px between two cottages along a lane, give or take a third
 export class Forest {
   private readonly snow: Phaser.GameObjects.TileSprite;
   private readonly trees: Phaser.GameObjects.Image[] = [];
+  private readonly flat: boolean[] = []; // lies on the ground, under everyone
   private readonly tall: boolean[] = []; // firs and saplings, not the bushes, logs and stumps that hide no one
   private readonly baseX: number[] = [];
   private readonly baseY: number[] = [];
@@ -44,16 +46,10 @@ export class Forest {
       .setScrollFactor(0)
       .setDepth(-1e6);
     const random = new Phaser.Math.RandomDataGenerator(["forest"]);
-    const plant = (x: number, y: number, key: string) => {
+    const stand = (x: number, y: number, key: string) => {
       if (Math.hypot(x - startX, y - startY) < CLEARING) return;
-      if (ground === "castle") {
-        if (!TREES.includes(key)) return; // a bare floor between the pillars
-        key = PILLARS[Number(SMALL.includes(key))];
-      }
-      const { width, height } = scene.textures.getFrame(key);
-      if (ground === "lake" && !offIce(x, y, width, height)) return; // nothing stands on the ice
-      if (ground === "castle" && (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))) return;
-      this.tall.push(TREES.includes(key) || PILLARS.includes(key) || key === "cottage");
+      this.tall.push([...TREES, ...PILLARS, ...HIGH, "cottage"].includes(key));
+      this.flat.push(FLAT.includes(key));
       this.baseX.push(x);
       this.baseY.push(y);
       this.trees.push(
@@ -63,8 +59,19 @@ export class Forest {
           .setFlipX(random.frac() < 0.5),
       );
     };
+    const plant = (x: number, y: number, key: string) => {
+      if (ground === "castle") {
+        if (!TREES.includes(key)) return; // a bare floor between the pillars
+        key = PILLARS[Number(SMALL.includes(key))];
+      }
+      const { width, height } = scene.textures.getFrame(key);
+      if (ground === "lake" && !offIce(x, y, width, height)) return; // nothing stands on the ice
+      if (ground === "castle" && (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))) return;
+      stand(x, y, key);
+    };
     if (ground === "village") this.village(plant, random);
     else if (!this.factory) grove(this.period, random, plant);
+    furnish(ground, this.period, random, stand);
   }
 
   /** Cottages along both banks of every lane, firs and props in the yards between. */
@@ -99,9 +106,9 @@ export class Forest {
       const covers = y > wy && y - tree.height < wy - 4 && Math.abs(x - wx) < tree.width * 0.35 + 4;
       tree
         .setPosition(Math.round(x), Math.round(y))
-        .setDepth(y - cam.scrollY)
+        .setDepth(this.flat[i] ? -1e5 : y - cam.scrollY)
         .setVisible(!inTheWay(n.chimney, x, y))
-        .setAlpha((covers ? SEE_THROUGH : 1) * (this.tall[i] ? room(n, x, y) : 1));
+        .setAlpha((covers && !this.flat[i] ? SEE_THROUGH : 1) * (this.tall[i] ? room(n, x, y) : 1));
     }
   }
 }

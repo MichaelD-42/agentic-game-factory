@@ -1,6 +1,10 @@
+import { RIPPLE } from "./smiles";
 import Phaser from "phaser";
 import { REACH } from "./chimneys";
 import { carolers, humbugs, throwers } from "./humbugs";
+import { newcomers } from "./newcomers";
+import { scenery } from "./scenery";
+import { SLICK_X, SLICK_Y } from "./icers";
 import { huts } from "./huts";
 import { signs } from "../home/signs";
 import { general } from "./generals";
@@ -161,18 +165,31 @@ function ring(scene: Phaser.Scene, key: string, radius: number, filled: boolean)
 }
 
 // Where he stands to deliver: a candle-yellow ellipse on the snow, as wide as the chimney's reach.
-function spot(scene: Phaser.Scene, rx: number) {
-  const ry = Math.round(rx / 2);
-  const texture = scene.textures.createCanvas("spot", 2 * rx + 3, 2 * ry + 3)!;
+function spot(scene: Phaser.Scene, key: string, [rx, ry]: [number, number], colour: string) {
+  const texture = scene.textures.createCanvas(key, 2 * rx + 3, 2 * ry + 3)!;
   const ctx = texture.getContext();
   for (let y = 0; y <= 2 * ry + 2; y++) {
     for (let x = 0; x <= 2 * rx + 2; x++) {
       const d = Math.hypot((x - rx - 1) / rx, (y - ry - 1) / ry);
       if (Math.abs(d - 1) > 0.12) continue;
-      ctx.fillStyle = PALETTE.y;
+      ctx.fillStyle = PALETTE[colour];
       ctx.fillRect(x, y, 1, 1);
     }
   }
+  texture.refresh();
+}
+
+// A patch of ice an ice guard's throw leaves, as wide as he slides on it: pale, with a few glints.
+function slick(scene: Phaser.Scene) {
+  const texture = scene.textures.createCanvas("slick", 2 * SLICK_X + 1, 2 * SLICK_Y + 1)!;
+  const ctx = texture.getContext();
+  for (let y = 0; y <= 2 * SLICK_Y; y++)
+    for (let x = 0; x <= 2 * SLICK_X; x++) {
+      const d = Math.hypot((x - SLICK_X) / SLICK_X, (y - SLICK_Y) / SLICK_Y);
+      if (d > 1) continue;
+      ctx.fillStyle = d > 0.9 ? PALETTE.w : (x + 2 * y) % 23 < 2 ? PALETTE.w : PALETTE.S;
+      ctx.fillRect(x, y, 1, 1);
+    }
   texture.refresh();
 }
 
@@ -180,9 +197,11 @@ function spot(scene: Phaser.Scene, rx: number) {
 function sets(): [string, string[]][] {
   return [
     ...woods(),
+    ...scenery(),
     ...humbugs(),
     ...carolers(),
     ...throwers(),
+    ...newcomers(),
     ...nutcrackers(),
     ...general(),
     ...choir(),
@@ -227,7 +246,9 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   ); // the more-cookies card: two side by side
   for (const [key, rows] of [...bars("bar", "r"), ...bars("warm", "y")]) draw(scene, key, rows);
   for (const [key, rows] of [...huts(), ...signs()]) draw(scene, key, rows);
-  spot(scene, REACH);
+  spot(scene, "spot", [REACH, REACH / 2], "y");
+  spot(scene, "landing", [9, 5], "r"); // where a jumper will land
+  slick(scene);
   draw(scene, "puff", PUFF);
   draw(scene, "flake", FLAKE);
   draw(scene, "snowball-small", SMALL_BALL);
@@ -235,6 +256,7 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   ring(scene, "knob", 4, true);
   ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
   [7, 12, 16].forEach((radius, k) => ring(scene, `pop-${k}`, radius, false)); // a Toy parade's pop, growing
+  ring(scene, "ripple", RIPPLE, false); // the finale's wave of smiles
   ring(scene, "song", SONG, false); // a singing caroler's song ring, where the Wichtel wades
   CHIMES.forEach((key, tier) => ring(scene, key, bellsReach(tier + 1), false)); // the jingle bells' ring, as wide as it reaches at each tier
   draw(scene, "shadow", SHADOW);

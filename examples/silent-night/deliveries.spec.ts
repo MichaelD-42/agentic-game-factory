@@ -137,7 +137,7 @@ test("a badge at the edge shows the present, then the house; in view, a marker b
     await page.evaluate(() => {
       const { chimney: c, wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
       c.carrying = true;
-      w.x = w.prevX = c.x - 320;
+      w.x = w.prevX = c.x - 420; // outside a 640 px view, even level with it
     });
   }
 });

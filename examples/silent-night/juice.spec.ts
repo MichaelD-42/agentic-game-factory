@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { open } from "./steps";
+import { open, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import { DELIVERIES } from "./night/chimneys";
 
@@ -134,4 +134,86 @@ test("a hot cocoa card fills a mug in the HUD at once", async ({ page }) => {
       }).length,
   );
   expect(full).toBe(3);
+});
+
+test("25 grumps calmed in a row show under the clock and burst once", async ({ page }, info) => {
+  await open(page);
+  const run = await page.evaluate(
+    () =>
+      new Promise<{ text: string; played: number; crumbs: number }>((resolve) => {
+        const scene = window.game.scene.getScene("night") as NightScene;
+        const { night: n } = scene;
+        n.safe = 1e9;
+        n.joy = -Infinity;
+        n.cookies.wait = 1e9;
+        let k = 0;
+        const calm = () => {
+          if (++k <= 26) {
+            const i = n.horde.spawnAt(n.wichtel.x + Math.cos(k) * 70, n.wichtel.y + Math.sin(k) * 50);
+            n.horde.hit(i, n.horde.grump[i]);
+            n.dropped.drop(n.wichtel.x + 30, n.wichtel.y);
+            n.pacified++;
+          }
+          if (k < 30) return;
+          window.game.events.off("poststep", calm);
+          resolve({ text: scene.chain.text.text, played: window.sound.played.chain, crumbs: n.crumbs });
+        };
+        window.game.events.on("poststep", calm);
+      }),
+  );
+  await shot(page, info, "chain");
+  expect(run.text).toBe("26 smiles");
+  expect(run.played).toBe(1);
+});
+
+test("the boss's last hit plays in slow motion, then the grumps smile from him outward", async ({
+  page,
+}, info) => {
+  await open(page);
+  await wake(page);
+  await page.evaluate(() => {
+    const { night: n } = window.game.scene.getScene("night") as NightScene;
+    const { horde, general: g } = n;
+    n.cookies.wait = 1e9;
+    n.cookies.life.fill(0); // only the hit below calms anyone
+    horde.x[g.slot] = n.wichtel.x + 40;
+    horde.y[g.slot] = n.wichtel.y;
+    for (let k = 0; k < 60; k++)
+      horde.spawnAt(
+        n.wichtel.x + 40 + Math.cos(k * 2.4) * (40 + k * 3),
+        n.wichtel.y + Math.sin(k * 2.4) * (40 + k * 2),
+      );
+  });
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{ first: number; last: number }>((resolve) => {
+        const scene = window.game.scene.getScene("night") as NightScene;
+        const { horde, general: g } = scene.night;
+        const at: number[] = []; // ms after the hit each grump's smile showed
+        const start = performance.now();
+        const grumps = scene.children.list.filter((o) => {
+          const { key } = (o as Phaser.GameObjects.Image).texture ?? {};
+          return (
+            key?.startsWith("humbug") && !key.endsWith("calm") && (o as Phaser.GameObjects.Image).visible
+          );
+        }) as Phaser.GameObjects.Image[];
+        const smiles = new Set<Phaser.GameObjects.Image>();
+        horde.hit(g.slot, horde.grump[g.slot]);
+        const look = () => {
+          for (const grump of grumps)
+            if (!smiles.has(grump) && grump.texture.key.endsWith("calm")) {
+              smiles.add(grump);
+              at.push(performance.now() - start);
+            }
+          if (smiles.size < grumps.length) return;
+          window.game.events.off("postrender", look);
+          resolve({ first: at[0], last: at.at(-1)! });
+        };
+        window.game.events.on("postrender", look);
+      }),
+  );
+  await shot(page, info, "finale");
+  expect(seen.first).toBeGreaterThan(700); // the slow motion first
+  expect(seen.last - seen.first).toBeGreaterThan(200);
+  await page.waitForFunction(() => window.game.scene.isActive("won"));
 });

@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { IDLE, Story } from "./story";
 import { music } from "./music";
+import { PLACES } from "./places";
 
 const GROUND = 34; // px below the stage's centre: where everyone stands
 const KING_X = 90;
@@ -67,7 +68,8 @@ export class IntroScene extends Story {
       actor.setVisible(false).setAlpha(1).setScale(1);
     this.king.setTexture("king"); // a beat skipped mid-stride leaves him standing
     const name = BEATS[beat];
-    music(name === "home" || name === "calm" ? "calm" : "boss"); // the King marches in
+    if (name === "home" || name === "calm") music("calm");
+    else music("boss", 0, false, PLACES.length - 1); // the King marches in
     this[name]();
   }
 

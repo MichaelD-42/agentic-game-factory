@@ -2,14 +2,16 @@ import Phaser from "phaser";
 import { bake } from "./art";
 import { Forest } from "./forest";
 import { Figure } from "./figure";
+import { Troupe } from "./troupe";
 import { Crowd } from "./crowd";
 import { Treats } from "./treats";
 import { Hud } from "./hud";
 import { CHIMNEY_X, CHIMNEY_Y, Hut } from "./hut";
-import { Boss } from "./boss";
+import { Boss, warn } from "./boss";
 import { Shine } from "./shine";
 import { Gleam } from "./gleam";
-import { joyFor } from "./gifts";
+import { Chain } from "./chain";
+import { Smiles } from "./smiles";
 import { byBoss, night, stepNight, type Night } from "./night";
 import { PLACES } from "./places";
 import { Controls, RADIUS } from "./stick";
@@ -23,6 +25,7 @@ import { mood } from "./score";
 import { play } from "./sound";
 import { SHAKER, SPEAKER, Toggle } from "./toggles";
 import { finale } from "./finale";
+import { sleeper } from "./sleepy";
 import { frost, haul } from "./frost";
 import { Juice } from "./juice";
 import { Tension } from "./tension";
@@ -44,9 +47,12 @@ export class NightScene extends Phaser.Scene {
   private controls!: Controls;
   private forest!: Forest;
   private figure!: Figure;
+  troupe!: Troupe; // read by tests
   private crowd!: Crowd;
   private treats!: Treats;
   private hud!: Hud;
+  chain!: Chain; // read by tests
+  private smiles!: Smiles;
   private shine!: Shine;
   private gleam!: Gleam;
   private hut!: Hut;
@@ -92,12 +98,15 @@ export class NightScene extends Phaser.Scene {
     this.hut = new Hut(this, nights === 0);
     this.figure = new Figure(this);
     this.juice = new Juice(this);
-    this.crowd = new Crowd(this, this.juice);
+    this.troupe = new Troupe(this, this.figure, this.juice, this.night.company.count);
+    this.smiles = new Smiles(this, this.juice);
+    this.crowd = new Crowd(this, this.juice, this.smiles);
     this.treats = new Treats(this);
     this.shine = new Shine(this);
     this.gleam = new Gleam(this);
     this.boss = new Boss(this);
     this.hud = new Hud(this, this.night.mugs);
+    this.chain = new Chain(this, this.juice);
     this.speaker = new Toggle(this, SPEAKER);
     this.shaker = new Toggle(this, SHAKER, 1);
     this.pauser = new Toggle(this, { look: () => "pause", flip: () => openMenu(this.game) }, 2);
@@ -108,8 +117,10 @@ export class NightScene extends Phaser.Scene {
     this.owned = new Owned(this, perks, this.night.pull, bought);
   }
 
-  update(time: number, delta: number) {
+  update(_: number, real: number) {
     const { night: n } = this;
+    const delta = this.smiles.slow(n, real);
+    const { time } = this.smiles;
     const w = n.wichtel;
     this.advance(delta);
     const t = this.lag / STEP;
@@ -124,6 +135,7 @@ export class NightScene extends Phaser.Scene {
     this.forest.follow(cam, x, y, n);
     if (!this.dozing)
       this.figure.draw(n, Math.round(x), Math.round(y), this.controls.move.lengthSq() > 0, delta);
+    this.troupe.draw(n, t, Math.round(x), Math.round(y));
     this.crowd.draw(n, x, time / 1000, cam.scrollY);
     this.boss.draw(n, time / 1000, cam.scrollY);
     this.treats.draw(n.cookies, n.dropped, time / 1000, cam.scrollY);
@@ -136,11 +148,10 @@ export class NightScene extends Phaser.Scene {
     this.pauser.draw();
     this.juice.draw(cam, time / 1000);
     this.tension.step(n, delta / 1000);
-    music(mood(n), this.tension.notch, this.tension.relieved);
-    this.hud.crumbs(n.crumbs);
-    this.hud.clock(n.clock);
-    this.hud.deliveries(n.chimney.delivered);
-    this.hud.joy(n.joy, joyFor(n.level));
+    music(mood(n), this.tension.notch, this.tension.relieved, this.played);
+    this.hud.draw(n);
+    this.chain.draw(n, x, y - AIM_Y, delta / 1000);
+    this.smiles.draw();
     if (!this.dozing && !this.cheering) this.end(x, y);
     if (n.offer.length > 0) this.cards();
   }
@@ -148,7 +159,7 @@ export class NightScene extends Phaser.Scene {
   /** Steps the night through this frame's time, and plays and shows what the steps changed. */
   private advance(delta: number) {
     const { night: n } = this;
-    const { cocoa, pacified, crumbs } = n;
+    const { cocoa, pacified } = n;
     const { delivered, carrying, x: hutX, y: hutY } = n.chimney;
     const { thrown } = n.cookies;
     const stance = n.general.state;
@@ -157,9 +168,9 @@ export class NightScene extends Phaser.Scene {
     this.stagger(grump);
     if (n.cookies.thrown > thrown) play("throw");
     if (n.pacified > pacified && !n.won) play("pacify"); // the win's jingle plays alone
-    if (n.crumbs > crumbs) play("crumb");
     if (n.cocoa < cocoa) this.bumped();
-    if (n.general.state !== stance) this.warn(stance === "asleep");
+    else if (n.cocoa > cocoa) this.hud.show(n.cocoa); // Tähti's mug
+    if (n.general.state !== stance) warn(n, stance === "asleep", this.juice);
     if (n.chimney.x !== hutX) play("lit"); // a frame can deliver and light the next, so `lit` may not change
     if (n.chimney.delivered > delivered) {
       play("deliver");
@@ -190,18 +201,6 @@ export class NightScene extends Phaser.Scene {
     if (evolved) this.juice.shake(0.3, 5);
   }
 
-  /** The General's new stance sounds where it asks something of the player. */
-  private warn(woke: boolean) {
-    const { state } = this.night.general;
-    if (woke) {
-      play("boss");
-      this.juice.shake(0.4, 8);
-    } else if (state === "shout") {
-      play("boss");
-      this.juice.shake(0.3, 6); // the King stomps between his phases
-    } else if (state === "telegraph" || state === "charge") play(state);
-  }
-
   /** Runs the fixed steps this frame's time owes, none during hit-stop. */
   private run(delta: number) {
     const { night: n, controls } = this;
@@ -229,19 +228,11 @@ export class NightScene extends Phaser.Scene {
 
   /** The last bump lays him in the snow; the sleepy screen follows once its shake has played. */
   private doze(x: number, y: number) {
-    const { general, horde } = this.night;
     this.dozing = true;
     play("sleep");
     this.figure.hide(); // the sleepy scene draws him asleep, above its dim
-    // The sleepy scene runs from now, so the Zzz keeps floating once the night pauses.
-    this.scene.launch("sleepy", {
-      x: x - Math.round(this.eye.x), // where he lies once the shake ends
-      y: y - Math.round(this.eye.y),
-      facing: this.night.wichtel.facing,
-      general: general.slot < 0 ? 0 : Math.ceil((100 * horde.grump[general.slot]) / horde.full[general.slot]),
-      boss: general.called,
-      tonight: this.tonight,
-    });
+    const lies = [x - Math.round(this.eye.x), y - Math.round(this.eye.y)] as const; // once the shake ends
+    this.scene.launch("sleepy", sleeper(this.night, lies, this.tonight)); // it runs from now, so the Zzz keeps floating once the night pauses
     this.time.delayedCall(DOZE, () => this.scene.pause());
   }
 

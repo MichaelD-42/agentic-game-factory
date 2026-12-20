@@ -58,6 +58,11 @@ export class Juice {
     );
   }
 
+  /** How fast the glitter flies, 1 at full speed. */
+  pace(pace: number) {
+    this.glitter.timeScale = pace;
+  }
+
   burst(x: number, y: number, count: number) {
     this.glitter.explode(count, x, y);
   }

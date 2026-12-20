@@ -2,6 +2,14 @@
 
 <!-- Append `## YYYY-MM-DD: choice`, then one paragraph of at most ~80 words: why, then `Lost:`. A decision that replaces another deletes it and says `Replaces: <old heading>`; git history keeps the old one. -->
 
+## 2026-12-20: Silent Night gets juice and festive fun, no new modes
+
+The person turned down an Advent calendar of goals, an endless night and playing as an elf: the game is seasonal fun for the agentic-game-factory challenge, not a product. Juice, festive props and idle animations go in instead. Lost: reasons to replay a won night beyond crumbs.
+
+## 2026-12-20: Silent Night's freed elves come along and help, they do not fight
+
+The person chose that every freed elf follows the Wichtel at night, each with a help of their own, over picking one on the night map and over elves who throw their gifts, which the level-up cards already do; and that the nights stay as hard as before. Aino brings a crumb every 10 s at most, Eetu holds a crowd every 25 s, Lumi takes a bump every 110 s, Tähti brings a mug every 160 s; at the first guess of 20, 45 and 90 s, and Aino without a rest, a skilled bot slept on 5 of 80 of nights 4 and 5. Lost: easier later nights as the reward for a rescue.
+
 ## 2026-11-29: Superpowers owns planning and execution
 
 The person stepped back to rediscuss the game idea and moved planning and execution to superpowers. Lost: the repo's own skills (`game-wizard`, `quest`) for planning and execution.

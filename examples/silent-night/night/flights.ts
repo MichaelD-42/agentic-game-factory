@@ -8,7 +8,7 @@ const LOB = 36; // px a snowball rises at the top of its arc
 const MIDDLE = 8; // px above the snow it leaves the thrower's hand and lands
 const SNOW = 12; // flakes a landing throws up
 
-/** Draws every lobbed snowball, the snowball grumps' and the boss's: its shadow where it will land, and the ball in its arc. */
+/** Draws every lobbed snowball, the snowball grumps', the ice guards' and the boss's: its shadow where it will land, and the ball in its arc. */
 export class Flights {
   private readonly balls: Phaser.GameObjects.Image[][];
   private readonly shadows: Phaser.GameObjects.Image[][];
@@ -18,6 +18,7 @@ export class Flights {
   constructor(scene: Phaser.Scene) {
     const pools: [number, string, string][] = [
       [BALLS, "snowball-small", "shadow"],
+      [BALLS, "iceball", "shadow"],
       [BOSS_BALLS, "snowball", "shadow-big"], // the boss's: the big shadow is as wide as the ball's reach
     ];
     this.balls = pools.map(([size, ball]) =>
@@ -46,7 +47,8 @@ export class Flights {
 
   draw(n: Night, top: number) {
     this.pool(n, n.throwers.lobs, 0, top);
-    this.pool(n, n.general.lobs, 1, top);
+    this.pool(n, n.icers.lobs, 1, top);
+    this.pool(n, n.general.lobs, 2, top);
   }
 
   /** Pool `p`'s snowballs: a shadow for each that is coming, a burst of snow for each that just landed. */

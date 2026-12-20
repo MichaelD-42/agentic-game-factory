@@ -3,14 +3,16 @@ import "../../tests/game";
 import { open } from "./steps";
 import type { NightScene } from "./night/scene";
 import { TOP } from "./night/gifts";
-import { MAX } from "./night/horde";
+import { CAROLER, CHARGER, HUMBUG, ICER, JUMPER, MAX, NUTCRACKER, SHOOTER, SNOWBALLER } from "./night/horde";
 
-// Frame-time probe, from `tests/perf.spec.ts` (its header says how it measures): a full horde, refilled as it is
+const KINDS = [HUMBUG, NUTCRACKER, CAROLER, SNOWBALLER, JUMPER, CHARGER, SHOOTER, ICER];
+
+// Frame-time probe, from `tests/perf.spec.ts` (its header says how it measures): a full horde of every kind, refilled as it is
 // calmed, against every gift at its top tier. `busy` ms of extra work a frame is the control.
 async function probe(page: Page, busy: number) {
   await open(page);
   return page.evaluate(
-    ([top, busy]) =>
+    ([top, busy, kinds]) =>
       new Promise<{ work: number; gap: number; pacified: number; grumps: number; gpu: boolean }>(
         (resolve) => {
           const { night: n } = window.game.scene.getScene("night") as NightScene;
@@ -24,7 +26,11 @@ async function probe(page: Page, busy: number) {
           const fill = () => {
             begin = performance.now();
             for (let a = n.horde.count; n.horde.count < n.horde.x.length; a++)
-              n.horde.spawnAt(n.wichtel.x + Math.cos(a) * (60 + (a % 160)), n.wichtel.y + Math.sin(a) * 110);
+              n.horde.spawnAt(
+                n.wichtel.x + Math.cos(a) * (60 + (a % 160)),
+                n.wichtel.y + Math.sin(a) * 110,
+                kinds[a % kinds.length],
+              );
             while (performance.now() - begin < busy);
           };
           const done = () => {
@@ -49,7 +55,7 @@ async function probe(page: Page, busy: number) {
           window.game.events.on("prestep", fill).on("postrender", done);
         },
       ),
-    [TOP, busy] as const,
+    [TOP, busy, KINDS] as const,
   );
 }
 

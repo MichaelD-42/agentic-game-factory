@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { open, win } from "./steps";
+import { go, hutWith, open, wake, win } from "./steps";
 import type { NightScene } from "./night/scene";
 import { DELIVERIES } from "./night/chimneys";
 
@@ -78,4 +78,18 @@ test("the music waits for the first input, then plays", async ({ page }) => {
   expect(warnings).toEqual([]);
   await page.keyboard.press("Space");
   expect(await band(page)).toContain("kantele");
+});
+
+test("night 4 plays its own music box, its Colonel his own march, and the hut its waltz", async ({
+  page,
+}) => {
+  const playing = () => page.evaluate(() => [window.sound.night, window.sound.mood]);
+  await hutWith(page, '{"crumbs":5,"nights":3,"met":3}');
+  expect(await playing()).toEqual([0, "calm"]);
+  await go(page);
+  await expect.poll(playing).toEqual([3, "calm"]);
+  expect(await band(page)).toEqual(["harp", "glock"]); // the waltz's kantele has stopped
+  await wake(page);
+  await expect.poll(playing).toEqual([3, "boss"]);
+  expect(await band(page)).toEqual(["harp", "glock", "kit"]);
 });
