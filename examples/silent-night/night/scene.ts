@@ -39,7 +39,7 @@ const HIT_STOP = 0.07; // s the night freezes on a bump, so the hit lands
 export class NightScene extends Phaser.Scene {
   night!: Night;
   speaker!: Toggle; // read by tests
-  private shaker!: Toggle;
+  shaker!: Toggle; // read by tests
   pauser!: Toggle; // read by tests
   juice!: Juice; // read by tests
   owned!: Owned; // read by tests
@@ -58,7 +58,7 @@ export class NightScene extends Phaser.Scene {
   private gleam!: Gleam;
   sky!: Sky; // read by tests
   private hut!: Hut;
-  private boss!: Boss;
+  boss!: Boss; // read by tests
   private dozing = false;
   private cheering = false; // the night is won and the win screen is on its way
   private lag = 0;

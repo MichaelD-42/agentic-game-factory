@@ -20,7 +20,7 @@ const PLAIN: Record<Exclude<Upgrade, Evolution>, Card> = {
   scarf: ["scarf", 3, "Warm scarf", "+8 % walk speed"],
   lantern: ["lantern", 3, "Lantern", "Gifts reach farther"],
   sock: ["sock", 3, "Lucky sock", "Grumps may drop 2 crumbs"],
-  cocoa: ["mug", 3, "Hot cocoa", "+1 mug, one more bump"],
+  cocoa: ["mug-big", 2, "Hot cocoa", "+1 mug, one more bump"],
 };
 
 /** Each evolution's name and effect; its icon is its gift's. */

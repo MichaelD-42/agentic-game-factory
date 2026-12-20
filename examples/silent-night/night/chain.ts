@@ -1,5 +1,6 @@
 import { t } from "../lang";
 import type Phaser from "phaser";
+import { plateBottom } from "./hud";
 import type { Juice } from "./juice";
 import type { Night } from "./night";
 import { STYLE } from "./sleepy";
@@ -8,9 +9,9 @@ import { MARKS, Streak } from "./streak";
 
 const SHOWN = 10; // smiles before the counter shows
 const POP = 0.35; // s the counter swells on a mark
-const TOP = 19; // px from the top: under the clock
+const UNDER = 4; // px under the HUD's strip
 
-/** Shows the chain under the clock, bursts on its marks and plays the crumbs' rising notes. */
+/** Shows the chain under the HUD, bursts on its marks and plays the crumbs' rising notes. */
 export class Chain {
   readonly streak = new Streak();
   readonly text: Phaser.GameObjects.Text; // read by tests
@@ -24,7 +25,7 @@ export class Chain {
     this.scene = scene;
     this.juice = juice;
     this.text = scene.add
-      .text(0, TOP, "", { ...STYLE, backgroundColor: "#0b1118", padding: { x: 3, y: 2 } })
+      .text(0, 0, "", { ...STYLE, backgroundColor: "#0b1118", padding: { x: 3, y: 2 } })
       .setOrigin(0.5, 0)
       .setScrollFactor(0)
       .setDepth(1e5)
@@ -40,7 +41,8 @@ export class Chain {
     this.swell = Math.max(0, this.swell - dt);
     const on = streak.count >= SHOWN;
     text.setAlpha(on ? 1 : Math.max(0, text.alpha - dt * 2)).setScale(this.swell > POP / 2 ? 2 : 1);
-    text.setX(Math.round(this.scene.scale.width / 2));
+    const { width } = this.scene.scale;
+    text.setPosition(Math.round(width / 2), plateBottom(width) + UNDER);
     if (!on || streak.count === this.shown) return;
     this.shown = streak.count;
     text.setText(t("{0} smiles", streak.count)).setColor(streak.count >= MARKS[0] ? "#fde68a" : "#f9a8d4");

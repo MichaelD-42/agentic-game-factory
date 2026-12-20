@@ -3,9 +3,10 @@ import Phaser from "phaser";
 import { Arrow, OVER, ROUND } from "./arrow";
 import { DELIVERIES, HOLD, type Chimney } from "./chimneys";
 import { BACK_X, BACK_Y } from "./figure";
-import { PLATE_BOTTOM } from "./hud";
+import { plateBottom } from "./hud";
 import { CHEER, type Night } from "./night";
 import { STYLE } from "./sleepy";
+import { Wreck } from "./wreck";
 
 const PUFFS = 4;
 const RISE = 18; // px a puff of smoke climbs before it fades
@@ -13,8 +14,8 @@ const PUFF_RATE = 0.5; // puff cycles a second
 export const CHIMNEY_X = 7; // px from the door to the chimney's middle
 export const CHIMNEY_Y = 32; // px from the spot up to the chimney top
 const HALF = 16; // px: half the hut's width
-const SLEIGH_UP = 7; // px from the sleigh's foot up to its middle, where the arrow aims
-const SLEIGH_HALF = 12; // px: half the sleigh's width
+const SLEIGH_UP = 10; // px from the present's foot up to its middle, where the arrow aims
+const SLEIGH_HALF = 10; // px: half its width
 const STEP = 4; // px from the spot up to the door: he stands in front of the hut, not on it
 const BELOW = 14; // px under his feet the warm bar's middle sits, just below the ring: above his cap it sat on the roof
 const BAR_W = 44; // px the full warm bar is wide, wider than the hut, or nobody saw it fill
@@ -39,17 +40,12 @@ export class Hut {
   private readonly bar: Phaser.GameObjects.Container;
   private readonly fill: Phaser.GameObjects.Image;
   private readonly arrow: Arrow;
-  private readonly sleigh: Phaser.GameObjects.Image;
-  private readonly sleighSpot: Phaser.GameObjects.Image;
+  readonly wreck: Wreck; // read by tests
   private readonly tell?: Phaser.GameObjects.Text; // what to do there, over the first sleigh, then its hut
 
   /** `teach`: before the first won night, the first sleigh and hut say what to do there. */
   constructor(scene: Phaser.Scene, teach: boolean) {
-    this.sleighSpot = scene.add
-      .image(0, 0, "spot")
-      .setDepth(-1e5 + 2)
-      .setVisible(false); // the hut's glow, so the wreck reads as a goal
-    this.sleigh = scene.add.image(0, 0, "sleigh").setOrigin(0.5, 1).setVisible(false);
+    this.wreck = new Wreck(scene);
     this.hut = scene.add.image(0, 0, "hut-lit").setOrigin(0.5, 1).setVisible(false);
     const light = () =>
       scene.add
@@ -80,7 +76,7 @@ export class Hut {
         strip(BAR_W + 4, BAR_H + 4, 0xeef4f8),
         strip(BAR_W + 2, BAR_H + 2, 0x10141c),
         this.fill,
-        scene.add.image(-BAR_W / 2 - 5, 0, "gift"),
+        scene.add.image(-BAR_W / 2 - 8, 0, "gift"),
       ])
       .setDepth(1e5 - 2)
       .setVisible(false);
@@ -114,14 +110,7 @@ export class Hut {
     this.deck(n, top, time);
     this.deliver(n, x, y, top);
     this.spot.setVisible(c.lit).setPosition(hx, hy);
-    const sx = Math.round(c.sleighX);
-    const sy = Math.round(c.sleighY);
-    this.sleigh
-      .setVisible(c.lit)
-      .setTexture(c.carrying ? "sleigh-empty" : "sleigh")
-      .setPosition(sx, sy)
-      .setDepth(sy - top);
-    this.sleighSpot.setVisible(c.lit && !c.carrying).setPosition(sx, sy);
+    this.wreck.draw(c, top, time);
     for (let i = 0; i < PUFFS; i++) {
       const rise = (time * PUFF_RATE + i / PUFFS) % 1;
       this.puffs[i]
@@ -159,7 +148,7 @@ export class Hut {
     const side = width / 2 + INSET;
     this.tell.setPosition(
       Math.round(cam.scrollX + Phaser.Math.Clamp(x, side, cam.width - side)),
-      Math.round(cam.scrollY + Phaser.Math.Clamp(y, PLATE_BOTTOM + height, cam.height - INSET)),
+      Math.round(cam.scrollY + Phaser.Math.Clamp(y, plateBottom(cam.width) + height, cam.height - INSET)),
     );
   }
 

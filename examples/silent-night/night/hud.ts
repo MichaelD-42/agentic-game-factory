@@ -3,103 +3,124 @@ import { DELIVERIES } from "./chimneys";
 import { joyFor } from "./gifts";
 import type { Night } from "./night";
 import { Drowsy } from "./drowsy";
+import { Mugs } from "./mugs";
+import { STYLE } from "./sleepy";
 
-const BAR = 51; // px: the joy bar's fill at full
-export const PLATE_BOTTOM = 2 + 45; // px: the HUD plate's bottom edge on screen
+const JOY = 5; // px the joy bar is high, along the view's whole top edge
+const ROW = 20; // px high
+const ONE = 480; // px: from this width on the strip is one row; on a narrower view it is two, under the icons
+const TOP = JOY + 2; // px: its top edge
+const UNDER = 32; // px: its top edge under the icons
+const GAP = 8; // px between two counts
+const THIN = 0.45; // its alpha while the boss stands behind it
+const CRUMBS = 43; // px: the crumb, and four digits
+const CLOCK = 40; // px: "12:34"
+const HOUSES = 39; // px: the house, and "1/4"
+const COUNTS = CRUMBS + CLOCK + HOUSES + 2 * GAP;
 
-/** Cocoa mugs top left, fixed to the screen, the night's crumbs under them, the joy bar and the deliveries under those. */
+/** px: the strip's bottom edge on a view `width` px wide. */
+export const plateBottom = (width: number) => (width < ONE ? UNDER + 2 * ROW : TOP + ROW);
+
+/** Top centre, where he looks: the mugs, the night's crumbs, its clock and the deliveries; the joy bar along the top edge. */
 export class Hud {
-  private readonly mugs: Phaser.GameObjects.Image[] = [];
-  private readonly count: Phaser.GameObjects.Text;
-  private shown = 0;
-  private readonly fill: Phaser.GameObjects.Rectangle;
-  private filled = 0;
-  private readonly flare: Phaser.GameObjects.Rectangle; // over the joy bar as a level-up lands
-  private readonly time: Phaser.GameObjects.Text;
+  readonly mugs: Mugs; // read by tests
+  readonly strip: Phaser.GameObjects.Container; // read by tests
   private readonly plate: Phaser.GameObjects.Rectangle;
-  private second = -1;
+  private readonly counts: Phaser.GameObjects.Container;
+  private readonly count: Phaser.GameObjects.Text;
+  private readonly time: Phaser.GameObjects.Text;
   private readonly houses: Phaser.GameObjects.Text;
+  private readonly bed: Phaser.GameObjects.Rectangle; // under the joy bar
+  private readonly fill: Phaser.GameObjects.Rectangle;
+  private readonly flare: Phaser.GameObjects.Rectangle; // over the joy bar as a level-up lands
+  private width = 0; // the view's, as last laid out
+  private shown = 0;
+  private filled = 0;
+  private second = -1;
   private delivered = -1;
   private readonly scene: Phaser.Scene;
   readonly drowsy: Drowsy; // read by tests
 
-  /** `mugs`: cocoa at most, so the plate fits every mug. */
+  /** `mugs`: cocoa at most. */
   constructor(scene: Phaser.Scene, mugs: number) {
     this.scene = scene;
     this.drowsy = new Drowsy(scene);
-    // A plate under the mugs and the crumbs, so they read over dark firs at the screen's edge.
-    scene.add
-      .rectangle(2, 2, mugs * 11 + 6, PLATE_BOTTOM - 2, 0x0b1118, 0.8)
-      .setOrigin(0)
-      .setStrokeStyle(1, 0x6d84a8)
-      .setScrollFactor(0)
-      .setDepth(1e5 - 1);
-    for (let i = 0; i < mugs; i++) {
-      this.mugs.push(
-        scene.add
-          .image(6 + i * 11, 6, "mug")
-          .setOrigin(0)
-          .setScrollFactor(0)
-          .setDepth(1e5),
-      );
-    }
-    scene.add.image(6, 18, "crumb").setOrigin(0).setScrollFactor(0).setDepth(1e5);
-    this.count = scene.add
-      .text(16, 18, "0", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
-      .setScrollFactor(0)
-      .setDepth(1e5);
-    scene.add.rectangle(6, 29, BAR, 3, 0x232f45).setOrigin(0).setScrollFactor(0).setDepth(1e5);
-    this.fill = scene.add.rectangle(6, 29, 0, 3, 0xf472b6).setOrigin(0).setScrollFactor(0).setDepth(1e5);
-    this.flare = scene.add
-      .rectangle(5, 28, BAR + 2, 5, 0xeef4f8)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setDepth(1e5)
-      .setAlpha(0);
-    scene.add.image(6, 35, "house").setOrigin(0).setScrollFactor(0).setDepth(1e5);
-    this.houses = scene.add
-      .text(17, 39, "", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
-      .setOrigin(0, 0.5) // the pop grows right from the house, within the plate
-      .setScrollFactor(0)
-      .setDepth(1e5);
+    const bar = (color: number) =>
+      scene.add.rectangle(0, 0, 1, JOY, color).setOrigin(0).setScrollFactor(0).setDepth(1e5);
+    this.bed = bar(0x232f45);
+    this.fill = bar(0xf472b6);
+    this.flare = bar(0xeef4f8).setAlpha(0);
+    const text = (x: number, y: number) => scene.add.text(x, y, "", { ...STYLE, color: "#fde68a" });
+    this.count = text(11, 6);
+    this.time = text(CRUMBS + GAP + CLOCK / 2, 6).setOrigin(0.5, 0);
+    this.houses = text(COUNTS - HOUSES + 16, 10).setOrigin(0, 0.5); // the pop grows right from the house
+    this.counts = scene.add.container(0, 0, [
+      scene.add.image(0, 7, "crumb").setOrigin(0),
+      this.count,
+      this.time,
+      scene.add.image(COUNTS - HOUSES, 3, "badge-house").setOrigin(0),
+      this.houses,
+    ]);
+    this.mugs = new Mugs(scene, mugs);
     this.plate = scene.add
-      .rectangle(0, 2, 48, 13, 0x0b1118, 0.8)
+      .rectangle(0, 0, 1, 1, 0x0b1118, 0.92)
       .setOrigin(0.5, 0)
-      .setStrokeStyle(1, 0x6d84a8)
-      .setScrollFactor(0)
-      .setDepth(1e5 - 1); // so a Humbug under the clock does not blur its digits
-    this.time = scene.add
-      .text(0, 6, "0:00", { fontFamily: '"Press Start 2P"', fontSize: "8px", color: "#fde68a" })
-      .setOrigin(0.5, 0)
-      .setScrollFactor(0)
+      .setStrokeStyle(1, 0x6d84a8);
+    this.strip = scene.add
+      .container(0, 0, [this.plate, this.mugs.row, this.counts])
+      .setScrollFactor(0, 0, true)
       .setDepth(1e5);
   }
 
   draw(n: Night, dt: number) {
     this.drowsy.draw(n, dt);
+    this.layout(this.scene.scale.width);
+    this.mugs.draw(n.wichtel, dt);
+    this.strip.setAlpha(this.hides(n) ? THIN : 1);
     this.crumbs(n.crumbs);
     this.clock(n.clock);
     this.deliveries(n.chimney.delivered);
     this.joy(n.joy, joyFor(n.level));
   }
 
-  /** The night clock top centre as m:ss, rewritten and recentred only when the second changes. */
+  /** Whether the boss stands behind the strip: then he shows through it. */
+  private hides({ general: g, horde }: Night) {
+    if (g.slot < 0 || !horde.grumpy(g.slot)) return false;
+    const { scrollX, scrollY } = this.scene.cameras.main;
+    const aside = Math.abs(horde.x[g.slot] - scrollX - this.strip.x);
+    const head = horde.y[g.slot] - g.height - scrollY;
+    return aside < (this.plate.width + g.width) / 2 && head < this.strip.y + this.plate.height;
+  }
+
+  /** Puts the strip together again only when the view's width changes. */
+  private layout(width: number) {
+    if (width === this.width) return;
+    this.width = width;
+    this.filled = -1;
+    this.bed.setSize(width, JOY);
+    this.flare.setSize(width, JOY);
+    const two = width < ONE;
+    const wide = two ? Math.max(this.mugs.width, COUNTS) : this.mugs.width + GAP + COUNTS;
+    this.plate.setSize(wide + 10, two ? 2 * ROW : ROW);
+    this.strip.setPosition(Math.round(width / 2), two ? UNDER : TOP);
+    this.mugs.row.setPosition(Math.round(two ? -this.mugs.width / 2 : -wide / 2), 2);
+    this.counts.setPosition(Math.round(two ? -COUNTS / 2 : wide / 2 - COUNTS), two ? ROW : 0);
+  }
+
+  /** The night clock as m:ss, rewritten only when the second changes. */
   private clock(seconds: number) {
     const second = Math.floor(seconds);
     if (second === this.second) return;
     this.second = second;
-    this.time
-      .setText(`${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`)
-      .setX(Math.round(this.scene.scale.width / 2));
-    this.plate.setX(this.time.x);
+    this.time.setText(`${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`);
   }
 
   /** The joy bar, resized only when its width in pixels changes. */
   joy(joy: number, need: number) {
-    const width = Math.round((BAR * Math.min(joy, need)) / need);
+    const width = Math.round((this.width * Math.min(joy, need)) / need);
     if (width === this.filled) return;
     this.filled = width;
-    this.fill.setSize(width, 3);
+    this.fill.setSize(width, JOY);
   }
 
   flash() {
@@ -108,7 +129,7 @@ export class Hud {
 
   /** The crumb count, rewritten only when it changes, so a frame builds no string. */
   private crumbs(crumbs: number) {
-    if (crumbs === this.shown) return;
+    if (crumbs === this.shown && this.count.text) return;
     this.shown = crumbs;
     this.count.setText(String(crumbs));
   }
@@ -128,8 +149,6 @@ export class Hud {
   }
 
   show(cocoa: number) {
-    for (let i = 0; i < this.mugs.length; i++) {
-      this.mugs[i].setTexture(i < cocoa ? "mug" : "mug-empty");
-    }
+    this.mugs.show(cocoa);
   }
 }

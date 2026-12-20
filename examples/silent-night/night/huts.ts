@@ -1,5 +1,5 @@
 // The deliveries' pixel art as character grids (palette in art.ts): the hut, its smoke, the arrow to it,
-// the HUD's house, and the crashed sleigh with the gift he carries from it.
+// and the HUD's house.
 
 import { BARREL } from "./barrel";
 
@@ -135,25 +135,6 @@ const HOUSE = [
   ".ktyytk.",
   ".kkkkkk.",
 ]; // the HUD's deliveries
-// A crashed sleigh tipped into a drift, its runners' curl in the air, a present spilled beside it.
-const SLEIGH = [
-  ".kk.....................",
-  "k..k.....kkkkkk.........",
-  "k...kkkkkwwwwwSk........",
-  ".k..kRRkkkkkkkkk........",
-  "..k.krrrRRRkkRRk........",
-  "..k.krrrrrrrRRRk........",
-  "..k.kkkkrrrrrrRk........",
-  "..k..k.kkkkkrrRk..k...k.",
-  "...kkkkk...kkkkk.krk.krk",
-  ".......kkkkkk....kkrrrkk",
-  "...kkkkkwwwkkkkk.kyyryyk",
-  "..kwwwwwwwwwwwSk.krrrrrk",
-  ".kwwwwwwwwwwSSSk.kyyryyk",
-  ".kkkkkkkkkkkkkkk.kkkkkkk",
-];
-const GIFT = SLEIGH.slice(7).map((row) => row.slice(17)); // the sleigh's present, on his back
-
 const BULBS = ["r", "y", "a", "z"]; // a string of lights' colours along the roof
 const WREATH = [".ffff.", "ffyfff", "ff..ff", "ffffyf", ".frrf.", "..rr.."]; // on the door
 const WREATH_AT = [13, 17]; // its left column and top row on HUT
@@ -216,8 +197,5 @@ export function huts(): [string, string[]][] {
     ],
     ["sauna", BARREL],
     ["house", HOUSE],
-    ["sleigh", SLEIGH],
-    ["sleigh-empty", SLEIGH.map((row) => row.slice(0, 17) + ".......")], // the wreck once its gift is taken
-    ["gift", GIFT],
   ];
 }

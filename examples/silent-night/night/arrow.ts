@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { PLATE_TOP } from "./boss";
-import { PLATE_BOTTOM } from "./hud";
+import { plateBottom } from "./hud";
 
 const DISC = 13; // px: the badge's radius
 const HEAD = 19; // px from the badge's middle to its head's
@@ -13,7 +13,7 @@ const NUDGE_RATE = 6; // rad a second
 export type Icon = "gift" | "house" | "boss";
 
 /** px above a goal's foot its marker bobs: over the sleigh, over the hut's chimney, and none on the boss. */
-export const OVER: Record<Icon, number> = { gift: 20, house: 46, boss: 0 };
+export const OVER: Record<Icon, number> = { gift: 28, house: 46, boss: 0 };
 
 /** Shows the way to a goal: outside the view, a badge at the screen's edge with the goal's icon and a head pointing there, in
  * eight steps so the pixels stay square; in view, a marker bobbing over it. */
@@ -55,7 +55,7 @@ export class Arrow {
     if (!off) return;
     const dx = sx - cam.width / 2;
     const dy = sy - cam.height / 2;
-    const top = PLATE_BOTTOM + ROUND; // the HUD owns the band above: the badge clears the mugs and the clock
+    const top = plateBottom(cam.width) + ROUND; // the HUD owns the band above
     const t = Math.min(
       (cam.width / 2 - ROUND) / Math.abs(dx),
       (dy < 0 ? cam.height / 2 - top : cam.height / 2 - FOOT) / Math.abs(dy),

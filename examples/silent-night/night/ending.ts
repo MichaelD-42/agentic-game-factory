@@ -46,7 +46,7 @@ export class EndingScene extends Story {
     };
     const fir = at("fir-snowy").setPosition(-80, GROUND - 6);
     this.hut = at("hut-lit");
-    this.gift = at("gift");
+    this.gift = at("gift-big");
     this.king = at("king");
     this.globe = at("globe-santa");
     this.sparks = Array.from({ length: 8 }, () => at("spark").setOrigin(0.5));
@@ -182,7 +182,7 @@ export class EndingScene extends Story {
     this.tweens.add({
       targets: this.gift,
       y: GROUND,
-      x: HUT_X + 10,
+      x: HUT_X + 26,
       delay: 1380,
       duration: 700,
       ease: "Bounce.easeOut",
@@ -193,11 +193,11 @@ export class EndingScene extends Story {
   /** Beat 5: as the intro began, the Wichtel walks home, finds the present at his door and hops for joy. */
   private home() {
     this.hut.setVisible(true).setPosition(HUT_X, GROUND);
-    this.gift.setVisible(true).setPosition(HUT_X + 10, GROUND);
+    this.gift.setVisible(true).setPosition(HUT_X + 26, GROUND);
     this.wichtel.setVisible(true).setPosition(250, GROUND).setFlipX(true).setTexture("wichtel-idle");
     this.tweens.add({
       targets: this.wichtel,
-      x: HUT_X + 24,
+      x: HUT_X + 48,
       duration: 2000,
       onUpdate: this.stepping(this.wichtel, "wichtel-idle", "wichtel-stride"),
       onComplete: () => {

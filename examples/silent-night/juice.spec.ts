@@ -120,7 +120,8 @@ test("a calmed grump bursts into glitter, once", async ({ page }) => {
 test("a hot cocoa card fills a mug in the HUD at once", async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
-    const { night: n } = window.game.scene.getScene("night") as NightScene;
+    const { night: n, hud } = window.game.scene.getScene("night") as NightScene;
+    hud.show(2);
     n.safe = 1e9;
     n.cocoa = 2;
     n.offer = ["cocoa"];
@@ -129,17 +130,17 @@ test("a hot cocoa card fills a mug in the HUD at once", async ({ page }) => {
   await page.waitForTimeout(500); // the cards ignore input for a moment
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => !window.game.scene.isActive("cards"));
-  const full = await page.evaluate(
-    () =>
-      window.game.scene.getScene("night").children.list.filter((o) => {
-        const image = o as Phaser.GameObjects.Image;
-        return image.texture?.key === "mug" && image.scrollFactorX === 0; // the HUD's, not the card's icon on him
-      }).length,
-  );
-  expect(full).toBe(3);
+  const full = () =>
+    page.evaluate(() => {
+      const { mugs } = (window.game.scene.getScene("night") as NightScene).hud;
+      return (mugs.row.list as Phaser.GameObjects.Image[]).filter((m) => m.texture.key === "mug-big").length;
+    });
+  await expect.poll(full, { timeout: 2000 }).toBe(3);
+  await page.waitForTimeout(1000); // the won mug flickers for a moment
+  expect(await full()).toBe(3);
 });
 
-test("25 grumps calmed in a row show under the clock and burst once", async ({ page }, info) => {
+test("25 grumps calmed in a row show under the HUD and burst once", async ({ page }, info) => {
   await open(page);
   const run = await page.evaluate(
     () =>
@@ -165,6 +166,11 @@ test("25 grumps calmed in a row show under the clock and burst once", async ({ p
       }),
   );
   await shot(page, info, "chain");
+  const gap = await page.evaluate(() => {
+    const { chain, hud } = window.game.scene.getScene("night") as NightScene;
+    return chain.text.getBounds().top - hud.strip.getBounds().bottom;
+  });
+  expect(gap).toBeGreaterThan(0);
   expect(run.text).toBe("26 smiles");
   expect(run.played).toBe(1);
 });

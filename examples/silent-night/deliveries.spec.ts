@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
 import { open, shot } from "./steps";
+import type { Hut } from "./night/hut";
 import type { NightScene } from "./night/scene";
 import { HOLD } from "./night/chimneys";
 import { SCATTER, SHOWER } from "./night/night";
@@ -168,4 +169,43 @@ test("a house delivered to is decorated, and stays so as the next ones light", a
   });
   await page.waitForTimeout(700);
   await shot(page, info, "house-decked");
+});
+
+test("the present waits as big as he is beside the sleigh, and once fetched he carries it", async ({
+  page,
+}, info) => {
+  await open(page);
+  await page.evaluate(() => {
+    const { night } = window.game.scene.getScene("night") as NightScene;
+    night.safe = 1e9;
+    night.joy = -Infinity;
+    night.clock = 14.9;
+  });
+  await page.waitForFunction(() => (window.game.scene.getScene("night") as NightScene).night.chimney.lit);
+  const look = () =>
+    page.evaluate(() => {
+      const scene = window.game.scene.getScene("night") as NightScene;
+      const { hut, figure } = scene as unknown as {
+        hut: Hut;
+        figure: { sprite: Phaser.GameObjects.Image; gift: Phaser.GameObjects.Image };
+      };
+      const { present } = hut.wreck;
+      return {
+        waits: present.visible,
+        size: present.width / figure.sprite.width,
+        carried: figure.gift.visible,
+      };
+    });
+  await beside(page, 40);
+  await page.waitForTimeout(700);
+  await shot(page, info, "present-waits");
+  const before = await look();
+  expect(before).toMatchObject({ waits: true, carried: false });
+  expect(before.size).toBeGreaterThanOrEqual(0.9);
+  await beside(page, 0);
+  await expect.poll(look).toMatchObject({ waits: false, carried: true });
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(300);
+  await shot(page, info, "present-carried");
+  await page.keyboard.up("ArrowRight");
 });

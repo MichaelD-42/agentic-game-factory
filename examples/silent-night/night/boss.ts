@@ -1,6 +1,7 @@
 import { t } from "../lang";
 import Phaser from "phaser";
 import { ENTRANCE, enter } from "./entrance";
+import { plateBottom } from "./hud";
 import type { Night } from "./night";
 import { NOTES } from "./choirmaster";
 import { STYLE } from "./sleepy";
@@ -30,7 +31,7 @@ export class Boss {
   private readonly fill: Phaser.GameObjects.Rectangle;
   private readonly plate: Phaser.GameObjects.Rectangle;
   private readonly name: Phaser.GameObjects.Text;
-  private readonly mark: Phaser.GameObjects.Text;
+  readonly mark: Phaser.GameObjects.Text;
   private readonly stars: Phaser.GameObjects.Image[] = [];
   private readonly notes: Phaser.GameObjects.Image[] = [];
   private lastX = 0; // where he stood last frame: snow kicks up only while he moves
@@ -107,7 +108,10 @@ export class Boss {
     this.bar.setVisible(true).setPosition(Math.round(across / 2), height - UP);
     const width = Math.max(1, Math.round((BAR * horde.grump[g.slot]) / horde.full[g.slot]));
     if (width !== this.filled) this.fill.setSize((this.filled = width), 3);
-    this.mark.setVisible(g.state === "telegraph").setPosition(x + g.width / 2 + BESIDE, y - g.height + HAT);
+    const clear = top + plateBottom(across) + this.mark.height + 2; // never behind the HUD's strip
+    this.mark
+      .setVisible(g.state === "telegraph")
+      .setPosition(x + g.width / 2 + BESIDE, Math.max(y - g.height + HAT, clear));
     this.kick(n, x, y, time);
     for (let i = 0; i < STARS; i++) {
       const a = time * SPIN + (i * Math.PI * 2) / STARS;

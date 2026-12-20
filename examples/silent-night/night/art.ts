@@ -21,7 +21,9 @@ import { PALETTE } from "./palette";
 import { tonttu } from "./tonttu";
 import { woods } from "./woods";
 import { elves } from "./elves";
+import { cups } from "./cups";
 import { kings } from "./kings";
+import { presents } from "./presents";
 import { BURST } from "./snowball";
 import { CHIMES, bellsReach } from "./bells";
 import { flakes, glow } from "./snow";
@@ -132,6 +134,8 @@ function sets(): [string, string[]][] {
     ...colonel(),
     ...elves(),
     ...kings(),
+    ...presents(),
+    ...cups(),
     ...toggles(),
   ];
 }
@@ -154,7 +158,6 @@ function things(): [string, string[]][] {
     ["snowball-small", SMALL_BALL],
     ["shadow", SHADOW],
     ["shadow-big", BIG_SHADOW],
-    ["mug-empty", MUG.map((row) => row.replace(/[Cmw]/g, ".").replace(/k/g, "l"))],
     ["spark", GLINT.map((row) => row.replace(/z/g, "w"))], // white, so a burst tints it
     ["cookies", COOKIE.map((row) => `${row}.${row}`)], // the more-cookies card: two side by side
     ...bars("bar", "r"),

@@ -3,7 +3,7 @@
 import { lean, over, whole } from "./choirs";
 
 /** Every filled pixel next to an empty one, or the grid's edge, becomes outline. */
-function outlined(rows: string[]) {
+export function outlined(rows: string[]) {
   const empty = (x: number, y: number) => (rows[y]?.[x] ?? ".") === ".";
   return rows.map((row, y) =>
     Array.from(row, (char, x) =>
@@ -12,7 +12,7 @@ function outlined(rows: string[]) {
   );
 }
 
-const grid = (w: number, h: number, at: (x: number, y: number) => string) =>
+export const grid = (w: number, h: number, at: (x: number, y: number) => string) =>
   Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => at(x, y)).join(""));
 
 const KING_W = 48;
@@ -212,7 +212,7 @@ const hull = (x: number, y: number) =>
   y >= 6 && y <= 15 && x >= 8 + 2 * Math.max(0, y - 11) && x <= 60 - Math.max(0, y - 13);
 
 /** The sleigh, facing left: a red body with gold trim, a high back, a gold scroll at the front and runners. */
-function sleighAt(x: number, y: number) {
+export function sleighAt(x: number, y: number) {
   const scroll = Math.hypot(x - 5, y - 5);
   if (y <= 7 && scroll > 2 && scroll < 4.5) return "y";
   const at = part(SLEIGH, x, y);
