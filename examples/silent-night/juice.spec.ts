@@ -140,7 +140,11 @@ test("a hot cocoa card fills a mug in the HUD at once", async ({ page }) => {
   expect(await full()).toBe(3);
 });
 
-test("25 grumps calmed in a row show under the HUD and burst once", async ({ page }, info) => {
+test("25 grumps calmed in a row show under the HUD and burst once, their notes in the range a browser plays", async ({
+  page,
+}, info) => {
+  const clamped: string[] = [];
+  page.on("console", (msg) => msg.text().includes("nominal range") && clamped.push(msg.text()));
   await open(page);
   const run = await page.evaluate(
     () =>
@@ -173,6 +177,7 @@ test("25 grumps calmed in a row show under the HUD and burst once", async ({ pag
   expect(gap).toBeGreaterThan(0);
   expect(run.text).toBe("26 smiles");
   expect(run.played).toBe(1);
+  expect(clamped).toEqual([]);
 });
 
 test("the boss's last hit plays in slow motion, then the grumps smile from him outward", async ({

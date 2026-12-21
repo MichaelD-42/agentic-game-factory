@@ -4,6 +4,7 @@ import { hutWith, shot } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { MapScene } from "./home/map";
 import type { MenuScene } from "./home/menu";
+import { COCOA } from "./night/night";
 import type { NightScene } from "./night/scene";
 
 // An iPad Pro 11 in Chrome, by touch alone: no key and no mouse. Safari itself needs a real iPad.
@@ -118,7 +119,7 @@ for (const [width, height] of SIZES)
       await tap(page, () => (window.game.scene.getScene("map") as MapScene).frames[1].getBounds());
       await active(page, "night");
       expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.cocoa)).toBe(
-        6,
+        COCOA + 1,
       );
     });
   });

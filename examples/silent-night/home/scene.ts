@@ -11,7 +11,7 @@ import { KEYS, SHELVES, Shop } from "./shop";
 import { bubble } from "./bubble";
 import { Trimmings } from "./trimmings";
 import { kept, save } from "./stash";
-import { ELVES } from "./elves";
+import { ELVES, visit } from "./elves";
 import { music } from "../night/music";
 import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
@@ -26,6 +26,7 @@ const STRIDE = 140; // ms per walk frame, as in the night
 const LIGHT = 200; // ms the door lights up before he walks, or he covers it before it shows
 const STEP = 300; // ms the Wichtel walks from beside the hut to its door
 const GONE = 150; // ms he fades into the doorway, then the night starts
+const FREE = ["Santa is free, and so are we!", "Merry Christmas, Wichtel!"]; // the newest elf's, once the King smiles
 const ENDING = 5; // nights won before the hut replays the ending
 
 /** Between nights: the Wichtel's hut shows the crumbs kept and sells perks and Workshop unlocks on two shelves; the arrows
@@ -196,21 +197,22 @@ export class HomeScene extends Phaser.Scene {
 
   /** Each freed elf stands in the yard, and the newest says her lines in a bubble beside it; on her first visit, that she moved in. */
   private welcome(yard: Phaser.GameObjects.Container) {
-    const freed = ELVES.slice(0, this.stash.nights);
+    const freed = ELVES.slice(0, this.stash.nights); // four elves, five nights
     this.elves = freed.map((elf) => elf.name);
     this.bubble = this.says = undefined;
     for (const { sprite, home } of freed) yard.add(this.add.image(...home, sprite).setOrigin(0.5, 1));
+    if (this.stash.nights > ELVES.length) visit(this, yard);
     const newest = freed.at(-1);
     if (!newest) return;
-    const first = this.stash.met < this.stash.nights;
+    const first = this.stash.met < freed.length;
     if (first) {
-      this.stash.met = this.stash.nights;
+      this.stash.met = freed.length;
       save(this.stash);
     }
     const said = bubble(
       this,
       first ? t("{0} moved in!", newest.name) : `${newest.name}:`,
-      newest.lines.map((line) => t(line)),
+      (this.stash.nights > ELVES.length ? FREE : newest.lines).map((line) => t(line)),
       newest.home,
     );
     [this.bubble, this.says] = [said.bubble, said.says];
@@ -222,7 +224,7 @@ export class HomeScene extends Phaser.Scene {
     const door = !keep && (this.frames.length === 0 || this.chosen === this.frames.length - 1);
     if (s !== this.shop.shelf) play("choose");
     this.shop.place(s);
-    this.tell.place(this.shop.bottom, this.scale.width);
+    this.tell.place(this.shop.bottom, this.scale.width, this.scale.height > this.scale.width * 1.4);
     this.frames = [...this.shop.keys.map((k) => this.shop.frames[KEYS.indexOf(k)]), this.door];
     if (!keep) this.chosen = door ? this.frames.length - 1 : 0;
     this.show();

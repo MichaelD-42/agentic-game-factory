@@ -42,12 +42,12 @@ describe("night 5, against the Humbug King", () => {
       if (n.won) starts.forEach((start, k) => phases[k].push((starts[k + 1] ?? n.clock) - start));
     },
   );
-  test("a skilled player loses cocoa on most nights and falls asleep on 20 % to 50 %", () => {
+  test("a skilled player loses cocoa on most nights and falls asleep on 15 % to 40 %", () => {
     expect(nights).toHaveLength(80);
     expect(nights.filter((n) => n.cocoa < COCOA).length).toBeGreaterThan(40);
     const asleep = nights.filter((n) => n.asleep).length;
-    expect(asleep).toBeGreaterThanOrEqual(16);
-    expect(asleep).toBeLessThanOrEqual(40);
+    expect(asleep).toBeGreaterThanOrEqual(12);
+    expect(asleep).toBeLessThanOrEqual(32);
   });
   test("a skilled player has a busy first two minutes", () => busy(opening));
   test("a skilled player calms the King in 45 to 75 s, each phase lasting at least 10 s", () => {

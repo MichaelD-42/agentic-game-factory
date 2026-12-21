@@ -6,14 +6,19 @@ const LAYERS = [
   { alpha: 0.75, fall: 30, sway: 8 },
 ]; // far, then near: `fall` in ms a px
 
-/** Snow over the whole screen. */
+/** Snow over the whole screen; with `card`, inside it at index `at`, so the lines on it stay clear of the flakes. */
 export class Snowfall {
   private readonly layers: Phaser.GameObjects.TileSprite[];
 
-  constructor({ add }: Phaser.Scene) {
+  constructor({ add }: Phaser.Scene, card?: Phaser.GameObjects.Container, at = 0) {
+    const from = card ? -MAX_VIEW : 0; // round the card's middle
     this.layers = LAYERS.map(({ alpha }) =>
-      add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, "flakes").setOrigin(0).setAlpha(alpha),
+      add
+        .tileSprite(from, from, (card ? 2 : 1) * MAX_VIEW, (card ? 2 : 1) * MAX_VIEW, "flakes")
+        .setOrigin(0)
+        .setAlpha(alpha),
     );
+    card?.addAt(this.layers, at);
   }
 
   draw(now: number) {

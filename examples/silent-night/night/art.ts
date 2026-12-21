@@ -115,6 +115,24 @@ function slick(scene: Phaser.Scene) {
   texture.refresh();
 }
 
+/** A grumpy grump gets a pale rim round its outline, so a dark one reads on the night's snow; a calmed one glows already. */
+function rimmed(sprites: [string, string[]][]): [string, string[]][] {
+  return sprites.map(([key, rows]) => {
+    if (key.endsWith("-calm")) return [key, rows];
+    const pad = [".".repeat(rows[0].length + 2)];
+    const grid = [...pad, ...rows.map((row) => `.${row}.`), ...pad];
+    const ink = (x: number, y: number) => grid[y]?.[x] === "k";
+    return [
+      key,
+      grid.map((row, y) =>
+        Array.from(row, (c, x) =>
+          c === "." && (ink(x - 1, y) || ink(x + 1, y) || ink(x, y - 1) || ink(x, y + 1)) ? "l" : c,
+        ).join(""),
+      ),
+    ];
+  });
+}
+
 /** Every sprite set made in its own file: the woods, the grumps, the bosses, the elves and the icons. */
 function sets(): [string, string[]][] {
   return [
@@ -122,10 +140,7 @@ function sets(): [string, string[]][] {
     ...woods(),
     ...scenery(),
     ...motion(),
-    ...humbugs(),
-    ...carolers(),
-    ...throwers(),
-    ...newcomers(),
+    ...rimmed([...humbugs(), ...carolers(), ...throwers(), ...newcomers()]),
     ...festive(),
     ...nutcrackers(),
     ...general(),

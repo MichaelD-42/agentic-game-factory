@@ -11,7 +11,7 @@
 - Tests reach state through `window.game.scene.getScene("night")` (public `night`: Wichtel, horde, cocoa).
 - Trees never block the Wichtel: the field stays open, as in the reference survivors-likes.
 - Humbugs: a 200-slot typed-array pool (`night/horde.ts`), spawned on a ring of half the view's diagonal plus 16 px, back to the ring past twice that, 40 px/s.
-- Cocoa: 5 mugs, more with the hut's perk; a bump costs one, shoves him and clears 24 px, then 1 s safe (the person's choice); at 0 the `sleepy` scene shows; a key opens the hut.
+- Cocoa: 6 mugs (5 until 2026-12-20), more with the hut's perk; a bump costs one, shoves him and clears 24 px, then 1 s safe (the person's choice); at 0 the `sleepy` scene shows; a key opens the hut.
 - Cookies: every 0.7 s at the nearest grump within 160 px, 180 px/s (`night/cookies.ts`); two calm a first-minute Humbug, which waddles off pink and frees its slot after 2.5 s.
 - Crumbs: a calmed grump drops one; within 48 px, more with the hut's magnet, it flies to him and counts (`night.crumbs`); the 200-slot pool drops the oldest when full.
 - Spawns: the table in `night/waves.ts`, one row per minute, the last held; `tough` is the grump points a new Humbug or nutcracker has beyond its kind's, 0 to 32, and from 2:00 on each night multiplies a new grump's points by its `late` (`PLACES`: 2.3, 1.88, 1.83, 1.72, 1.62; a boss aside); rows aim within 40 px of the Wichtel (the night's first 60 to 80 px, a warning) and leave the pool past twice the ring; from minute 3 every fourth row and one Humbug in four come from where he walks.
@@ -23,7 +23,8 @@
 - Tougher grumps make a night hard, more grumps do not: they drop more crumbs, so more cards (sim, 2026-12-04).
 - Deliveries (`night/chimneys.ts`): one hut lit at a time, on the Humbugs' ring plus up to 40 px, so just outside any view; the k-th lights at k minutes plus 0:15, or at once if that has passed; 2 s inside the 10 by 5 px ring in front of its door delivers, stepping out restarts; 4 in all, then the boss (quest 8).
 - Gifts: each lit hut has a crashed sleigh half a turn round the Wichtel from it, as far out; within 10 px he takes its gift on his back (`chimney.carrying`), and only a carried gift delivers.
-- The sleigh stays straight across from the hut and huts light on the minute: the person kept both after quest 7b's roast asked for a random angle and a hut 20 s after each delivery (2026-12-01).
+- The sleigh stays straight across from the hut (the person kept it after quest 7b's roast, 2026-12-01). Huts light 45 to 75 s apart, drawn per house from their own random stream, so the boss wakes at a different time each night (the person's pick after the second blind review, 2026-12-20).
+- Difficulty: the person asked for about 20 % easier with as many grumps, since it is a seasonal casual game (2026-12-20): six mugs, the General at 140 grump points, and every falls-asleep bar in the balance tests a fifth lower.
 - A delivery showers 12 crumbs 0.5 to 1.5 times his pull around the hut (24 to 72 px before the magnet), so half lie beyond it: 12 is the median joy bar at a delivery in the sim. Break-even with dodging would be 3, since the dodger earns 0.11 to 0.13 crumbs a second and a trip takes 12 to 22 s (2026-11-30).
 - A delivery holds back a full joy bar's cards for 1 s (`CHEER` in `night/night.ts`), or they cover the shower (roast, 2026-11-30).
 - A nutcracker row always keeps its line: a bump shoves the Wichtel through it, against its march, so one row costs one mug. Pushing the row back instead made it hit a still Wichtel up to three times (code review, 2026-12-03). Marching sideways, soldiers stand 17 px apart, so each one's legs show.

@@ -28,7 +28,21 @@ const LOCK = [
 ];
 
 // The Frost toggle under a sign: a six-armed snowflake, bright when on, dull when off.
-const SNOWFLAKE = [".k.k.k.", "kSkwkSk", ".kSwSk.", "kwwwwwk", ".kSwSk.", "kSkwkSk", ".k.k.k."];
+const SNOWFLAKE = [
+  "......k......",
+  "...k.kwk.k...",
+  "..kwkkwkkwk..",
+  "...kwkwkwk...",
+  ".k..kwwwk..k.",
+  "kwkkkwSwkkkwk",
+  "kwwwwSSSwwwwk",
+  "kwkkkwSwkkkwk",
+  ".k..kwwwk..k.",
+  "...kwkwkwk...",
+  "..kwkkwkkwk..",
+  "...k.kwk.k...",
+  "......k......",
+];
 const FROST_STAR = ["..k..", ".kSk.", "kSwSk", ".kSk.", "..k.."]; // a night won on Frost: the gold star's shape in ice
 
 export const signs = (): [string, string[]][] => [

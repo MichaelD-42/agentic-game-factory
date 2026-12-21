@@ -3,6 +3,7 @@ import "../../tests/game";
 import { go, hut, hutWith, open, shot, shown, sleepWith } from "./steps";
 import type { HomeScene } from "./home/scene";
 import { ELVES } from "./home/elves";
+import { COCOA } from "./night/night";
 import type { NightScene } from "./night/scene";
 
 const cocoa = (page: Page) =>
@@ -17,10 +18,10 @@ test("the hut keeps a night's crumbs across a reload, and its door starts a fres
   await hut(page);
   expect(await shown(page)).toBe(7);
   await go(page);
-  expect(await cocoa(page)).toBe(5);
+  expect(await cocoa(page)).toBe(COCOA);
   expect(await sleepWith(page, 3)).toBe(10);
   await go(page);
-  expect(await cocoa(page)).toBe(5);
+  expect(await cocoa(page)).toBe(COCOA);
 });
 
 test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an extra mug", async ({
@@ -34,7 +35,7 @@ test("crumbs kept buy warmer cocoa in the hut, and the next night starts with an
   await hut(page);
   expect(await shown(page)).toBe(40);
   await go(page);
-  expect(await cocoa(page)).toBe(6);
+  expect(await cocoa(page)).toBe(COCOA + 1);
 });
 
 test("a mouse resting on a card does not stop Enter from starting the night", async ({ page }) => {

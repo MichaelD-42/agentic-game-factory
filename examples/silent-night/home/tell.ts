@@ -31,10 +31,15 @@ export class Tell {
     yard.add([this.line, this.buy.box]);
   }
 
-  /** Its top edge at `top`, in a view `width` px wide. */
-  place(top: number, width: number) {
+  /** Its top edge at `top`, in a view `width` px wide; an upright phone, `upright`, has room for the line at twice the
+   * size under the button. */
+  place(top: number, width: number, upright = false) {
     const wide = Math.min(WIDE, width - 16);
-    this.line.setPosition(-Math.round(wide / 2), top + 1).setWordWrapWidth(wide - BUY - GAP);
+    const zoom = upright ? 2 : 1;
+    this.line
+      .setScale(zoom)
+      .setPosition(-Math.round(wide / 2), top + 1 + (upright ? TALL + GAP : 0))
+      .setWordWrapWidth(Math.floor((upright ? wide : wide - BUY - GAP) / zoom));
     this.buy.box.setPosition(Math.round(wide / 2 - BUY / 2), top + TALL / 2);
   }
 

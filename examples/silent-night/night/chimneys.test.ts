@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Chimney, DELIVERIES, FIRST, GRAB, HOLD, REACH, SPREAD } from "./chimneys";
+import { Chimney, DELIVERIES, FIRST, GAP, GRAB, HOLD, REACH, SPREAD } from "./chimneys";
 import { random } from "./random";
 import { wichtel, type Wichtel } from "./walk";
 
@@ -95,13 +95,13 @@ test("stepping out of the chimney starts the two seconds again", () => {
   expect(c.delivered).toBe(0);
 });
 
-test("after a delivery the next chimney lights at the next minute's 0:15, or at once if that has passed, with nothing held", () => {
+test("after a delivery the next chimney lights GAP s after the last lit, or at once if that has passed, with nothing held", () => {
   const c = new Chimney();
   let clock = fetch(c, run(c, wichtel(0, 0), 0, FIRST + 0.1));
   clock = run(c, wichtel(c.x, c.y), clock, HOLD + 0.1);
-  run(c, wichtel(0, 0), clock, 60 + FIRST - clock - 0.2);
+  run(c, wichtel(0, 0), clock, FIRST + GAP[0] - clock - 0.2);
   expect(c.lit).toBe(false);
-  run(c, wichtel(0, 0), 60 + FIRST - 0.2, 0.3);
+  run(c, wichtel(0, 0), FIRST + GAP[0] - 0.2, GAP[1] - GAP[0] + 0.4);
   expect(c.lit).toBe(true);
   // Delivered late, past 2:15: the very next step lights the next hut.
   clock = fetch(c, 200);
@@ -144,4 +144,25 @@ test("every house delivered to keeps its place, and no later house or sleigh lig
       expect(done).toEqual(done.map((_, i) => [c.doneX[i], c.doneY[i]]));
     }
   }
+});
+
+test("each next house lights GAP s after the last, a different time each night", () => {
+  const lastLit = (seed: number) => {
+    const c = new Chimney(seed);
+    const rand = random(seed);
+    const lit: number[] = [];
+    for (let clock = 0; lit.length < DELIVERIES; clock += STEP) {
+      const was = c.lit;
+      c.step(wichtel(c.x, c.y), clock, RING, rand, STEP);
+      if (c.lit && !was) lit.push(clock);
+      if (c.lit) c.carrying = true; // he walks straight in with the gift
+    }
+    for (let k = 1; k < DELIVERIES; k++) {
+      expect(lit[k] - lit[k - 1]).toBeGreaterThanOrEqual(GAP[0] - 1);
+      expect(lit[k] - lit[k - 1]).toBeLessThanOrEqual(GAP[1] + 1);
+    }
+    return lit.at(-1) ?? 0;
+  };
+  const last = [1, 2, 3, 4, 5, 6].map(lastLit);
+  expect(Math.max(...last) - Math.min(...last)).toBeGreaterThan(20); // s: the boss wakes at a different time
 });

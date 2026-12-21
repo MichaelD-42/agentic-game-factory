@@ -180,6 +180,7 @@ function walking(
   n.joy = -Infinity;
   n.safe = Infinity;
   n.finds.step = () => 0; // no sack's upgrades, no bell's wave: only the evolution differs
+  Object.assign(n.chimney, { gaps: () => 0.5 }); // houses a minute apart: the same window for every gift it measures
   const { horde, cookies } = n;
   const hit = horde.hit.bind(horde);
   const bake = cookies.step.bind(cookies);

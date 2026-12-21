@@ -29,7 +29,7 @@ import { carry } from "./belts";
 import { Company } from "./company";
 import { Finds } from "./finds";
 
-export const COCOA = 5; // bumps the Wichtel takes before he falls asleep
+export const COCOA = 6; // bumps the Wichtel takes before he falls asleep
 const FIRST = 3; // Humbugs on the ring when the night starts
 export const SHOWER = 12; // crumbs a delivery scatters around the hut; set from the balance sim
 export const CHEER = 1; // s after a delivery before a full joy bar opens the cards, so the shower is seen
@@ -59,7 +59,7 @@ export type Night = Asides & {
   company: Company; // the freed elves who come along
   horde: Horde;
   cocoa: number;
-  mugs: number; // cocoa at most: 5 plus the hut's warmer cocoa
+  mugs: number; // cocoa at most: COCOA plus the hut's warmer cocoa
   pull: number; // px a crumb flies to him from, wider with magnet mittens
   speed: number; // px/s he walks, faster with quick boots
   cards: number; // cards per level-up
@@ -156,7 +156,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     level: 1,
     joy: 0,
     offer: [],
-    chimney: new Chimney(),
+    chimney: new Chimney(seed),
     cheer: 0,
     general: PLACES[played].boss(),
     won: false,

@@ -32,12 +32,24 @@ const LIMBS: Part[] = [
 
 const LIFT = 2; // px a foot rises as he marches
 
-/** His round body, shaded low and on his right, his stubby arms with white gloves, and his feet; `legs` 1 lifts his left
- * foot, 2 his right. */
+const TUFTS = 14; // fur tufts round his edge, as on his title portrait
+const EAR = [16, 19, 4]; // px from his middle, from his top, its radius: round bear ears
+
+/** His ear at `side` px from his middle: its inside, its fur, or nothing. */
+function earAt(side: number, y: number) {
+  const [out, top, ear] = EAR;
+  const d = Math.hypot(side - out, y - top);
+  return d < ear - 2 ? "d" : d < ear ? "H" : "";
+}
+
+/** His round furry body, shaded low and on his right, round ears, his stubby arms with white gloves, and his feet; `legs` 1
+ * lifts his left foot, 2 his right. */
 function kingAt(x: number, y: number, legs = 0) {
   const side = Math.abs(x - MID);
   const lifted = (legs === 1 && x < MID) || (legs === 2 && x > MID);
-  if (Math.hypot(side / 18, (y + 0.5 - 38) / 23) > 1)
+  const tuft = Math.abs(((Math.atan2(y - 38, x - MID) / Math.PI) * TUFTS) % 2) < 1 ? 1.05 : 1;
+  if (earAt(side, y)) return earAt(side, y);
+  if (Math.hypot(side / 18, (y + 0.5 - 38) / 23) > tuft)
     return part(LIMBS, side, y > 52 && lifted ? y + LIFT : y);
   return y > 55 || x > 36 ? "H" : "h";
 }
@@ -57,39 +69,39 @@ const CROWN = whole([
 ]); // ice blue, the King's colours
 
 const BROW = ["kkk.......", "kkkkkk....", ".kkkkkkkk.", "....kkkkkk"]; // heavy, down towards his nose
-const EYE = [".kkkk.", "kwwwwk", "kwkkwk", ".kkkk."];
+const EYE = ["..kkkk..", ".kyyyyk.", "kyykkyyk", "kyukkuyk", ".kuuuuk.", "..kkkk.."]; // big and orange, as on his portrait
 const SHUT = ["......", ".kkkk.", "k....k", "......"]; // a happy arc
 const NOSE = ["..kk..", ".kHHk.", "kHHhHk", "kHHHHk", ".kkkk."];
-const FROWN = ["....kkkkkkkk....", "..kk........kk..", ".k............k."];
+const FROWN = ["....kkkkkkkk....", "..kkwk....kwkk..", ".k..k......k..k."]; // fangs over the frown
 const SMILE = [".k............k.", "..kk........kk..", "....kkkkkkkk...."];
 const CHEEK = ["ccc"];
 
 const mirrored = (rows: string[]) => rows.map((row) => Array.from(row).reverse().join(""));
 
-const BLINK = ["......", "......", "kkkkkk", "......"];
-const CHOMP = ["....kkkkkkkk....", "..kkRRRRRRRRkk..", ".kRRRwRRRRwRRRk.", "..kkkkkkkkkkkk.."]; // a roar, teeth showing
+const BLINK = ["........", "........", "........", "kkkkkkkk", "........", "........"];
+const CHOMP = ["....kkkkkkkk....", "..kkwRRRRRRwkk..", ".kRwwRRRRRRwwRk.", "..kkkkkkkkkkkk.."]; // a roar, fangs showing
 const DIZZY = ["kkkkkk", "k....k", "k.kk.k", "kkk..k"]; // eyes spun round
 const WOBBLE = ["..kk....kk..kk..", ".k..kkkk..kk..k."];
 const FACES = {
   grumpy: [
-    [BROW, 12, 24],
-    [mirrored(BROW), 26, 24],
-    [EYE, 14, 28],
-    [EYE, 28, 28],
+    [BROW, 12, 23],
+    [mirrored(BROW), 26, 23],
+    [EYE, 13, 27],
+    [EYE, 27, 27],
     [FROWN, 16, 38],
   ],
   blink: [
-    [BROW, 12, 24],
-    [mirrored(BROW), 26, 24],
-    [BLINK, 14, 28],
-    [BLINK, 28, 28],
+    [BROW, 12, 23],
+    [mirrored(BROW), 26, 23],
+    [BLINK, 13, 27],
+    [BLINK, 27, 27],
     [FROWN, 16, 38],
   ],
   chomp: [
-    [BROW, 12, 23],
-    [mirrored(BROW), 26, 23],
-    [EYE, 14, 28],
-    [EYE, 28, 28],
+    [BROW, 12, 22],
+    [mirrored(BROW), 26, 22],
+    [EYE, 13, 27],
+    [EYE, 27, 27],
     [CHOMP, 16, 37],
   ],
   dizzy: [

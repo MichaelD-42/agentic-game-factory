@@ -1,9 +1,10 @@
-import type { Random } from "./random";
+import { random, type Random } from "./random";
 import type { Wichtel } from "./walk";
 
 export const DELIVERIES = 4; // the night's deliveries; the boss comes after them
 export const HOLD = 2; // s the Wichtel stands in a lit chimney to deliver
-export const FIRST = 15; // s into the night the first chimney lights; each next a minute later, or at once if that has passed
+export const FIRST = 15; // s into the night the first chimney lights; each next GAP s after the last lit, or at once if that has passed
+export const GAP = [45, 75]; // s, drawn per house, so the boss wakes earlier or later each night, not always at 3:31
 const TOSS = 0.4; // s before the delivery the gift flies from his back into the chimney
 export const SPREAD = 40; // px beyond the Humbugs' ring, just outside the view, a chimney may light
 const APART = 64; // px a new house and its sleigh keep from every delivered house
@@ -22,6 +23,12 @@ export class Chimney {
   carrying = false; // he has the sleigh's gift on his back; only then can he deliver
   lit = false;
   held = 0; // s he has stood in it with the gift without stepping out
+  private next = FIRST; // s into the night the next chimney lights
+  private readonly gaps: Random; // its own stream, so the gaps never change where the night's grumps and houses fall
+
+  constructor(seed = 1) {
+    this.gaps = random(seed ^ 0x9e3779b9);
+  }
 
   /** Where he walks next: the sleigh until he carries its gift, then the chimney. */
   get goalX() {
@@ -40,7 +47,7 @@ export class Chimney {
 
   step(w: Wichtel, clock: number, ring: number, rand: Random, dt: number) {
     if (!this.lit) {
-      if (this.delivered < DELIVERIES && clock >= FIRST + this.delivered * 60) this.light(w, ring, rand);
+      if (this.delivered < DELIVERIES && clock >= this.next) this.light(w, ring, rand);
       return;
     }
     if (!this.carrying) this.carrying = Math.hypot(w.x - this.sleighX, w.y - this.sleighY) < GRAB;
@@ -76,6 +83,7 @@ export class Chimney {
     }
     this.lit = true;
     this.held = 0;
+    this.next += GAP[0] + this.gaps() * (GAP[1] - GAP[0]);
   }
 }
 

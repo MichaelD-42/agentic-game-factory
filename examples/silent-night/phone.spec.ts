@@ -161,3 +161,25 @@ test.describe("a new player's first night", () => {
     expect(after.x).toBeGreaterThan(before.x + 10);
   });
 });
+
+test("an upright phone's hut tells what a card does at twice the size, under its Buy button and inside the screen", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await hutWith(page, '{"crumbs":900,"nights":1,"met":1}');
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await shot(page, info, "hut-tell-320");
+  const told = await page.evaluate(() => {
+    const { tell, scale } = window.game.scene.getScene("home") as HomeScene;
+    const line = tell.line.getBounds();
+    const buy = tell.buy.plate.getBounds();
+    return {
+      big: tell.line.scaleX === 2,
+      text: tell.line.text.length > 0,
+      inside: line.left >= 0 && line.right <= scale.width && line.bottom <= scale.height,
+      under: line.top >= buy.bottom,
+    };
+  });
+  expect(told).toEqual({ big: true, text: true, inside: true, under: true });
+});

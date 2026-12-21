@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
 import { go, hutWith, open, shot } from "./steps";
 import type { HomeScene } from "./home/scene";
+import { COCOA } from "./night/night";
 import type { NightScene } from "./night/scene";
 
 /** No bumps, cards, cookies or grumps: only the looks are left. */
@@ -33,7 +34,7 @@ test("with every mug lost the view's edges close in further, and on the last he 
       return [ring.alpha, ring.displayWidth];
     });
   };
-  const full = await look(5);
+  const full = await look(COCOA);
   const some = await look(3);
   const last = await look(1);
   expect(full[0]).toBeLessThan(0.02);

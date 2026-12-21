@@ -1,4 +1,5 @@
 import { hint, isGerman, switchLanguage, t } from "../lang";
+import { reachOut } from "../night/toggles";
 import Phaser from "phaser";
 import { bake } from "../night/art";
 import { pickKeys } from "../night/cards";
@@ -56,12 +57,15 @@ export class MenuScene extends Phaser.Scene {
     if (paused) this.pausedCard();
     else this.start();
     this.main();
-    this.language = this.add
-      .text(0, 0, "", { ...STYLE, color: "#eef4f8", backgroundColor: "#232f45", padding: { x: 10, y: 14 } }) // room for a thumb
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", () => this.translate());
+    this.language = this.add.text(0, 0, "", {
+      ...STYLE,
+      color: "#eef4f8",
+      backgroundColor: "#232f45",
+      padding: { x: 10, y: 14 },
+    });
     if (!paused) this.language.setBackgroundColor("rgba(0,0,0,0)").setStroke("#0b1118", 4);
     this.tongue();
+    this.language.on("pointerdown", () => this.translate());
     this.input.enabled = false;
     this.time.delayedCall(DEAF / 2, () => {
       this.input.enabled = true;
@@ -110,6 +114,7 @@ export class MenuScene extends Phaser.Scene {
   /** The other language's own name, top left, so a player finds it whatever this one is. */
   private tongue() {
     this.language.setText(hint(isGerman() ? "L: English" : "L: Deutsch"));
+    reachOut(this.language); // a thumb's height
     this.place();
   }
 

@@ -36,7 +36,7 @@ const fits = (page: Page) =>
       inside(text) &&
       inside(buy) &&
       inside(go) &&
-      text.right <= buy.left &&
+      (text.right <= buy.left || text.top >= buy.bottom) && // an upright phone's twice-size line sits under the button
       count.getBounds().bottom <= go.top &&
       (go.right <= plate.left || go.bottom <= plate.top) &&
       label.left > go.left &&

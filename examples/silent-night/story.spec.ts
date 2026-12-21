@@ -3,7 +3,8 @@ import "../../tests/game";
 import { shot } from "./steps";
 import type { Story } from "./night/story";
 
-// The stage is drawn at double size: on the narrowest phone as on a wide one, whoever stands still stands whole in the view.
+// The stage is drawn at double size: on the narrowest phone as on a wide one, whoever stands still stands whole in the view;
+// an upright phone's caption is twice as big and stays clear of the hint under it.
 for (const [width, height] of [
   [960, 540],
   [320, 568],
@@ -27,7 +28,16 @@ for (const [width, height] of [
           const stage = scene.children.list.filter((o) => "list" in o).at(-1) as Phaser.GameObjects.Container;
           const moving = new Set(scene.tweens.getTweens().flatMap((tween) => tween.targets as unknown[]));
           const words = scene.caption.getBounds();
-          const cut = words.left < 0 || words.right > scene.scale.width ? [scene.caption.text] : [];
+          const hint = (scene as unknown as { hint: Phaser.GameObjects.Text }).hint.getBounds();
+          const upright = scene.scale.height > scene.scale.width;
+          const cut =
+            words.left < 0 ||
+            words.right > scene.scale.width ||
+            words.bottom > hint.top ||
+            hint.bottom > scene.scale.height ||
+            scene.caption.scaleX !== (upright ? 2 : 1)
+              ? [scene.caption.text]
+              : [];
           const lost = (stage.list as Phaser.GameObjects.Image[])
             .filter(
               (o) =>

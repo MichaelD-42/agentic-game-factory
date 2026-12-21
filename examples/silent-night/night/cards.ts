@@ -62,6 +62,7 @@ export class CardsScene extends Phaser.Scene {
   count!: Phaser.GameObjects.Text; // the Banishes left, read by tests
   names: Phaser.GameObjects.Text[] = []; // each card's name, read by tests
   button!: Phaser.GameObjects.Text; // "B: Banish", read by tests
+  private hint!: Phaser.GameObjects.Text; // "Arrows + Enter", hidden while a Banish is armed
   private armed = false; // the button was tapped: the next card tapped is banished, not taken
   private chosen = 0;
   private perRow = 1; // cards side by side: all, or fewer where the view is narrower
@@ -89,9 +90,9 @@ export class CardsScene extends Phaser.Scene {
     this.armed = false;
     const dim = this.add.rectangle(0, 0, 1, 1, 0x0b1118, 0.8).setOrigin(0);
     const title = this.add.text(0, 0, t("Joy! Pick one"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
-    const hint = this.add
+    const hint = (this.hint = this.add
       .text(0, 0, t("Arrows + Enter, or tap a card"), { ...STYLE, color: "#6d84a8" })
-      .setOrigin(0.5, 0);
+      .setOrigin(0.5, 0));
     const badge = this.add.image(0, 0, "banish").setOrigin(1, 0.5);
     this.count = this.add.text(0, 0, "", { ...STYLE, color: "#eef4f8" }).setOrigin(1, 0);
     this.button = this.add
@@ -199,7 +200,6 @@ export class CardsScene extends Phaser.Scene {
   private choose(k: number) {
     if (k !== this.chosen) play("choose");
     this.chosen = k;
-    this.frames.forEach((frame, j) => frame.setStrokeStyle(1, j === k ? 0xfde68a : 0x6d84a8));
     this.cards.forEach((card, j) => (card.y = this.tops[j] - (j === k ? LIFT : 0)));
     this.counted();
   }
@@ -224,7 +224,12 @@ export class CardsScene extends Phaser.Scene {
   private counted() {
     const { night } = this.scene.get("night") as NightScene;
     this.count.setText(String(night.banishes));
-    this.button.setText(t(this.armed ? "Tap a card" : "B: Banish"));
+    const { armed, chosen } = this;
+    this.button.setText(t(armed ? "Tap one to banish" : "B: Banish"));
+    this.hint.setVisible(!armed);
+    this.frames.forEach((frame, j) =>
+      frame.setStrokeStyle(armed ? 2 : 1, armed ? 0xff5a4a : j === chosen ? 0xfde68a : 0x6d84a8),
+    ); // red while the next tap throws a card away
     reachOut(this.button).setColor(night.banishes > 0 ? "#fde68a" : "#6d84a8");
   }
 

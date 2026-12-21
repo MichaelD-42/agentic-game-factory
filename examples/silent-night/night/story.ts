@@ -12,6 +12,7 @@ const STRIDE = 140; // ms per walk or waddle frame
 export const IDLE = 400; // ms per idle frame: a laugh, a bob
 
 const SCALE = 2; // the figures', or they are lost in the landscape
+const UPRIGHT = 1.4; // height to width past which a phone stands upright
 const RISE = 28; // px the stage sits above the view's middle, so its captions fit under it
 const HORIZON = 0; // px below the view's middle: everyone stands on the snow in front of it
 const FADE = 70; // px up at which an actor casts no shadow
@@ -60,15 +61,17 @@ export abstract class Story extends Phaser.Scene {
     for (const line of [title, this.caption, this.hint]) line.setStroke(INK, 3);
     this.cast(stage);
     this.snow = new Snowfall(this);
+    for (const line of [title, this.caption, this.hint]) line.setDepth(1); // over the snow, or a flake changes a letter
     const layout = () => {
       const cx = Math.round(this.scale.width / 2);
       const cy = Math.round(this.scale.height / 2);
       land.setPosition(cx, cy);
       stage.setPosition(cx, cy - RISE);
       title.setPosition(cx, cy - 122);
-      this.caption.setPosition(cx, cy + 74);
-      this.caption.setWordWrapWidth(this.scale.width - 16, true); // a phone's takes two lines
-      this.hint.setPosition(cx, cy + 108);
+      const upright = this.scale.height > this.scale.width * UPRIGHT; // room below the stage for twice the size
+      this.caption.setPosition(cx, cy + 74).setScale(upright ? 2 : 1);
+      this.caption.setWordWrapWidth(Math.floor((this.scale.width - 16) / (upright ? 2 : 1)), true);
+      this.hint.setPosition(cx, upright ? this.scale.height - 28 : cy + 108);
     };
     layout();
     this.scale.on("resize", layout);

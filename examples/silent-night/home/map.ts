@@ -22,7 +22,7 @@ const FEET = TOP + SIGN; // the ground: the posts' feet, his and the path's
 const BESIDE = -26; // px from a sign's middle where he stands, left of its frame: under it his hat hit the board
 const WALK = 220; // ms he walks to a newly chosen sign
 const STRIDE = 140; // ms per walk frame, as in the night
-const FLAKE = FEET + 4; // the snowflake's top, under the sign's post
+const FLAKE = FEET + 3; // the snowflake's top, under the sign's post
 const FROSTY: [string, string] = ["F or tap the snowflake for Frost", "#cfdded"]; // the Frost line, off
 const FROSTED: [string, string] = ["Frost: tougher grumps, crumbs x1.5", "#fde68a"]; // and on
 
@@ -74,7 +74,7 @@ export class MapScene extends Phaser.Scene {
     this.name = text.list[1] as Phaser.GameObjects.Text;
     this.paint(text);
     this.frosty = this.add
-      .text(0, FLAKE + 12, "", { ...STYLE, stroke: INK, strokeThickness: 3 })
+      .text(0, FLAKE + 17, "", { ...STYLE, stroke: INK, strokeThickness: 3 })
       .setOrigin(0.5, 0); // under the snowflakes, clear of the signs
     text.add(this.frosty);
     this.frames = NIGHTS.map((_, k) => this.sign(text, k, k < nights));
@@ -216,6 +216,7 @@ export class MapScene extends Phaser.Scene {
     this.frames.forEach((frame, k) => frame.setStrokeStyle(1, k === this.chosen ? 0xfde68a : 0x6d84a8));
     this.road.choose(this.chosen);
     this.icons.forEach((icon, k) => icon?.setTexture(this.frost[k] ? "snowflake" : "snowflake-off"));
+    this.road.frosted(this.frost);
     const [line, color] = this.frost[this.chosen] ? FROSTED : FROSTY;
     this.frosty.setText(t(line)).setColor(color);
   }

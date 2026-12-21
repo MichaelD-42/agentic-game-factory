@@ -37,3 +37,17 @@ export const ELVES: {
     gift: "toy",
   },
 ];
+
+const SANTA_AT: [number, number] = [-13, 104]; // px from the title's centre to his feet, between Aino and the door
+const LAUGH = 450; // ms a frame of his laugh
+
+/** Once the King smiles, Santa stands among the elves in the hut's yard and laughs. */
+export function visit(scene: Phaser.Scene, yard: Phaser.GameObjects.Container) {
+  const santa = scene.add.image(...SANTA_AT, "santa").setOrigin(0.5, 1);
+  yard.add(santa);
+  scene.time.addEvent({
+    delay: LAUGH,
+    loop: true,
+    callback: () => santa.setTexture(santa.texture.key === "santa" ? "santa-laugh" : "santa"),
+  });
+}

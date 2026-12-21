@@ -113,6 +113,7 @@ const CORNER = [
   [1, -1],
 ]; // px each place's picture starts in from its 72 px of road
 const DARK = 0x50628c; // a place not open yet
+const ICED = 0x9fdcff; // one played on Frost
 const STACKS: [number, number][] = [
   [-20, 14],
   [-8, 20],
@@ -150,11 +151,13 @@ export class Road {
   private readonly snow: Snowfall;
   private readonly scene: Phaser.Scene;
   private readonly xs: number[];
+  private readonly open: boolean[];
 
   constructor(scene: Phaser.Scene, card: Card, xs: number[], open: boolean[]) {
     const { add } = scene;
     this.scene = scene;
     this.xs = xs;
+    this.open = open;
     const sleigh = add.image(-EDGE, HORIZON - 100, "title-sleigh").setScale(0.5);
     scene.tweens.add({
       targets: sleigh,
@@ -176,9 +179,17 @@ export class Road {
         .setTint(open[k] ? 0xffffff : DARK),
     );
     this.smoke = open[3] ? Array.from({ length: PUFFS * STACKS.length }, () => add.image(0, 0, "smoke")) : [];
-    card.addAt([sleigh, this.light, ...this.places, ...this.smoke], 0);
+    const painted = [sleigh, this.light, ...this.places, ...this.smoke];
+    card.addAt(painted, 0);
     this.aurora = outdoors(scene, card, HORIZON);
-    this.snow = new Snowfall(scene);
+    this.snow = new Snowfall(scene, card, painted.length + 3); // over the land, under the signs and lines
+  }
+
+  /** Each open night's place iced over while it is played on Frost. */
+  frosted(frost: boolean[]) {
+    this.places.forEach((place, k) => {
+      if (this.open[k]) place.setTint(frost[k] ? ICED : 0xffffff);
+    });
   }
 
   /** Night k's place hops and is lit. */

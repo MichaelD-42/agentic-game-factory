@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
 import { go, hutWith, open, shot, wake } from "./steps";
+import { COCOA } from "./night/night";
 import type { NightScene } from "./night/scene";
 
-// With both cocoa tiers bought, the strip is at its widest: seven mugs.
+// With both cocoa tiers bought, the strip is at its widest: eight mugs.
 for (const [width, height] of [
   [1920, 1080],
   [667, 375],
@@ -34,7 +35,14 @@ for (const [width, height] of [
           over: hud.mugs.over.visible,
         };
       });
-    expect(await look()).toEqual({ middle: true, whole: true, clear: true, cocoa: 7, full: 7, over: false });
+    expect(await look()).toEqual({
+      middle: true,
+      whole: true,
+      clear: true,
+      cocoa: COCOA + 2,
+      full: COCOA + 2,
+      over: false,
+    });
     await page.evaluate(() => {
       const { night } = window.game.scene.getScene("night") as NightScene;
       night.horde.spawnAt(night.wichtel.x, night.wichtel.y);
@@ -45,7 +53,7 @@ for (const [width, height] of [
     });
     await page.waitForTimeout(950);
     await shot(page, info, `hud-${width}x${height}`);
-    expect(await look()).toMatchObject({ cocoa: 6, full: 6, over: true });
+    expect(await look()).toMatchObject({ cocoa: COCOA + 1, full: COCOA + 1, over: true });
     await expect.poll(async () => (await look()).over).toBe(false);
   });
 

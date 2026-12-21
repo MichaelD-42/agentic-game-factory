@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { HUMBUG } from "./horde";
-import { night, stepNight } from "./night";
+import { COCOA, night, stepNight } from "./night";
 import { BATH } from "./sauna";
 
 const DT = 1 / 60;
@@ -50,7 +50,7 @@ test("in it no grump reaches him; he comes out with a mug more, pink, the crowd 
 });
 
 test("with every mug full he walks past it, and it waits", () => {
-  const n = third(5);
+  const n = third(COCOA);
   enter(n);
   expect([n.sauna.inside, n.sauna.used]).toEqual([0, false]);
 });

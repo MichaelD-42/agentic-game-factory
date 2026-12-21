@@ -13,7 +13,7 @@ const PLAIN: Record<Exclude<Upgrade, Evolution>, Card> = {
   hug: ["snowball", 3, "Snowball hug", "Lobbed, calms all near where it lands"],
   bells: ["bell", 3, "Jingle bells", "Ring around you: push grumps back"],
   icicle: ["icicle", 3, "Icicle", "Flies on through every grump"],
-  toy: ["toy", 3, "Wind-up toy", "Walks to a grump, pops, calms all near"],
+  toy: ["toy", 3, "Wind-up toy", "Walks to a grump, pops, calms it a lot"],
   baubles: ["bauble", 3, "Baubles", "Left behind you, pop on grumps"],
   star: ["xmas-star", 3, "Christmas star", "Its beam sweeps round you"],
   reindeer: ["reindeer", 2, "Reindeer", "Gallops through the crowd"],

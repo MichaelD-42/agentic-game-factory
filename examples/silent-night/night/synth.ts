@@ -38,8 +38,14 @@ const METAL = [
 ]; // each tone of a bar: times its note, its share of the length and of the volume
 /** A struck bell: its note and the two overtones of a metal bar, which fade faster. */
 export function chime(o: Out, note: number, { start = 0, seconds, volume }: Shape) {
+  const top = o.to.context.sampleRate / 2; // an overtone past it only clamps, with a console warning
   for (const [overtone, length, share] of METAL)
-    tone(o, [note * overtone, note * overtone], { start, seconds: seconds * length, volume: volume * share });
+    if (note * overtone < top)
+      tone(o, [note * overtone, note * overtone], {
+        start,
+        seconds: seconds * length,
+        volume: volume * share,
+      });
 }
 
 const hisses = new WeakMap<BaseAudioContext, AudioBuffer>();

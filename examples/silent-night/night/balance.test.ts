@@ -17,7 +17,7 @@ describe.each(RINGS)("on ring %i", (ring) => {
   });
 });
 
-// A skilled player's nights, pooled over both rings: fewer seeds would measure luck. The person's pick (2026-12-04): he loses about one in three.
+// A skilled player's nights, pooled over both rings: fewer seeds would measure luck. The person's pick (2026-12-20): about 20 % easier than one in three, so one in four.
 describe("a skilled player", () => {
   const nights: Night[] = [];
   const fights: number[] = []; // s from the General waking to his smile
@@ -39,12 +39,12 @@ describe("a skilled player", () => {
       if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity); // a fight he lost is longer than any he won
     },
   );
-  test("loses cocoa on most nights and falls asleep on about one in three", () => {
+  test("loses cocoa on most nights and falls asleep on about one in four", () => {
     expect(nights).toHaveLength(30); // the nights above ran: a filtered run fails here, not on balance
     expect(nights.filter((n) => n.cocoa < COCOA).length).toBeGreaterThan(15);
     const asleep = nights.filter((n) => n.asleep).length;
-    expect(asleep).toBeGreaterThanOrEqual(7);
-    expect(asleep).toBeLessThanOrEqual(13);
+    expect(asleep).toBeGreaterThanOrEqual(5);
+    expect(asleep).toBeLessThanOrEqual(10);
   });
   test("has a busy first two minutes", () => busy(opening));
   // The person's call (2026-12-04): one night's crumbs bought far too much in the hut.
@@ -123,10 +123,10 @@ describe("a skilled player on night 1 on Frost", () => {
       nights.push(play(n, skilled(), LONG));
     },
   );
-  test("falls asleep on 40 % to 80 %", () => {
+  test("falls asleep on 32 % to 64 %", () => {
     expect(nights).toHaveLength(80);
     const asleep = nights.filter((n) => n.asleep).length;
-    expect(asleep).toBeGreaterThanOrEqual(32);
-    expect(asleep).toBeLessThanOrEqual(64);
+    expect(asleep).toBeGreaterThanOrEqual(26);
+    expect(asleep).toBeLessThanOrEqual(51);
   });
 });
