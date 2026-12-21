@@ -11,6 +11,7 @@ import { Fairy } from "./fairy";
 import { Robin } from "./robin";
 import { Light, REACH, shines } from "./light";
 import { Alive } from "./alive";
+import { Families } from "./families";
 import { Party } from "./party";
 import { flat, furnish, high } from "./furnish";
 
@@ -42,6 +43,7 @@ export class Forest {
   readonly light: Light; // read by tests
   readonly party: Party; // read by tests
   readonly robin?: Robin; // under an open sky, read by tests
+  readonly families: Families; // read by tests
   private readonly alive: Alive;
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
@@ -90,6 +92,7 @@ export class Forest {
     this.party = new Party(scene);
     this.light = new Light(scene, [...this.trees, this.party.tree, this.party.fire]);
     this.alive = new Alive(scene, this.trees);
+    this.families = new Families(scene, this.trees);
     this.scene = scene;
   }
 
@@ -152,6 +155,7 @@ export class Forest {
       this.fairy.hang(tree, wx, wy, time);
     }
     alive.done();
+    this.families.draw(cam.scrollY, time);
     this.fairy.done();
     this.party.draw(n, cam.scrollY, time);
     this.light.draw(n, wx, wy, cam, time);

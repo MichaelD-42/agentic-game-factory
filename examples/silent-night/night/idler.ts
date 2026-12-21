@@ -8,15 +8,22 @@ const DOZE = 19; // and nods off until he moves
 const FACE = 11; // px above his feet: his mouth
 const BESIDE = 15; // px ahead of him the snowman stands
 
-/** What the Wichtel does while he stands still, looks only: cocoa, a snowflake, a tiny snowman that stays, then a nap. */
+/** What the Wichtel does while he stands still, looks only: cocoa, a snowflake, a tiny snowman that stays, then a nap that leaves a snow angel. */
 export class Idler {
   readonly mug: Phaser.GameObjects.Image; // read by tests
   readonly snowman: Phaser.GameObjects.Image; // read by tests
   readonly nap: Phaser.GameObjects.Text; // read by tests
+  readonly angel: Phaser.GameObjects.Image; // left in the snow where he napped, read by tests
   private readonly flake: Phaser.GameObjects.Image;
+  napped = false; // read by tests
 
   constructor(scene: Phaser.Scene) {
     this.mug = scene.add.image(0, 0, "mug").setVisible(false);
+    this.angel = scene.add
+      .image(0, 0, "angel-0")
+      .setOrigin(0.5, 1)
+      .setDepth(-1e5 + 0.5)
+      .setVisible(false);
     this.flake = scene.add.image(0, 0, "flake").setVisible(false);
     this.snowman = scene.add.image(0, 0, "tiny-snowman-0").setOrigin(0.5, 1).setVisible(false);
     this.nap = scene.add.text(0, 0, "z", { ...STYLE, color: "#eef4f8" }).setVisible(false);
@@ -48,6 +55,8 @@ export class Idler {
       .setDepth(depth);
     this.build(Math.floor(idle - BUILD), x + facing * BESIDE, y);
     this.snowman.setDepth(this.snowman.y - top);
+    if (this.napped && idle === 0) this.angel.setVisible(true).setPosition(x, y + 3);
+    this.napped = idle > DOZE;
     const z = (idle / 1.5) % 1;
     this.nap
       .setVisible(idle > DOZE)

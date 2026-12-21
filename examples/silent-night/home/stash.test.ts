@@ -11,6 +11,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     frost: 0,
     frosted: 0,
     hung: 0,
+    wear: 0,
   });
   expect(parse('{"crumbs":7,"perks":{"cocoa":2,"boots":1}}')).toEqual({
     crumbs: 7,
@@ -20,6 +21,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     frost: 0,
     frosted: 0,
     hung: 0,
+    wear: 0,
   });
   expect(parse('{"crumbs":7,"nights":1}').nights).toBe(1);
   expect(parse('{"nights":1,"met":1}').met).toBe(1); // the elves the hut has welcomed
@@ -35,6 +37,7 @@ test("a missing, corrupt or impossible save starts from 0", () => {
       frost: 0,
       frosted: 0,
       hung: 0,
+      wear: 0,
     });
   for (const nights of ["-1", "1.5", '"1"', "null"]) expect(parse(`{"nights":${nights}}`).nights).toBe(0);
 });
@@ -107,6 +110,7 @@ test("keeping a night returns the nights won it saved, or nothing when storage i
     frost: 0,
     frosted: 0,
     hung: 0,
+    wear: 0,
   });
   vi.unstubAllGlobals();
 });
@@ -127,4 +131,9 @@ test("a new game forgets the stash and only that", () => {
   expect(saved()).toBe(false);
   expect([...store.keys()]).toEqual(["silent-night-muted"]);
   vi.unstubAllGlobals();
+});
+
+test("what he wears is kept, and only a thing the hut has", () => {
+  expect(parse('{"crumbs":5,"wear":2}').wear).toBe(2);
+  for (const wear of ["99", "-1", "1.5", '"2"']) expect(parse(`{"crumbs":5,"wear":${wear}}`).wear).toBe(0);
 });

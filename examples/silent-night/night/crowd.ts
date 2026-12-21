@@ -8,6 +8,7 @@ import type { General } from "./general";
 import type { Night } from "./night";
 import { Flights } from "./flights";
 import { texture } from "./looks";
+import { Hugs } from "./hugs";
 import { Quirks } from "./quirks";
 import { Murmur } from "./murmur";
 import { Punch } from "./punch";
@@ -34,6 +35,7 @@ export class Crowd {
   private readonly smiles: Smiles;
   private readonly stunts: Stunts;
   readonly quirks: Quirks; // read by tests
+  readonly hugs: Hugs; // read by tests
   readonly punch: Punch; // read by tests
   private readonly murmur = new Murmur();
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
@@ -63,6 +65,7 @@ export class Crowd {
       this.notes.push(scene.add.image(0, 0, "note").setVisible(false));
     }
     this.quirks = new Quirks(scene, this.images);
+    this.hugs = new Hugs(scene, this.images, this.shadows);
   }
 
   // shortcut: Humbugs draw at the last step's position, not interpolated; fine at 60 Hz, add prev arrays if they judder at 120 Hz.
@@ -111,6 +114,7 @@ export class Crowd {
       this.shadows[i].setPosition(x, y).setTexture(boss ? "shadow-big" : "shadow");
     }
     this.quirks.draw(n, time);
+    this.hugs.draw(n, time);
     this.murmur.step(n, time);
   }
 

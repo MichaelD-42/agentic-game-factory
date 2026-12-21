@@ -1,14 +1,15 @@
+import { WEARS } from "../night/wear";
 import { NIGHTS } from "./nights";
 import { PERKS, perks, type Perk, type Stash } from "./perks";
 
-const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted, hung }
+const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted, hung, wear }
 
 const whole = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const bits = (v: unknown) => (whole(v) && v < 1 << NIGHTS.length ? v : 0); // a bit per night, 1 for night 1
 
 /** A saved stash; anything missing, corrupt or impossible reads as 0 crumbs or nights, a perk not bought, or Frost off. */
 export function parse(raw: string | null): Stash {
-  const stash = { crumbs: 0, perks: perks(), nights: 0, met: 0, frost: 0, frosted: 0, hung: 0 };
+  const stash = { crumbs: 0, perks: perks(), nights: 0, met: 0, frost: 0, frosted: 0, hung: 0, wear: 0 };
   try {
     const saved = JSON.parse(raw ?? "") as {
       crumbs?: unknown;
@@ -18,6 +19,7 @@ export function parse(raw: string | null): Stash {
       frost?: unknown;
       frosted?: unknown;
       hung?: unknown;
+      wear?: unknown;
     };
     if (whole(saved.crumbs)) stash.crumbs = saved.crumbs;
     if (whole(saved.nights)) stash.nights = saved.nights;
@@ -25,6 +27,7 @@ export function parse(raw: string | null): Stash {
     stash.frost = bits(saved.frost);
     stash.frosted = bits(saved.frosted);
     stash.hung = bits(saved.hung);
+    if (whole(saved.wear) && saved.wear < WEARS.length) stash.wear = saved.wear;
     for (const k of Object.keys(PERKS) as Perk[]) {
       const tier = saved.perks?.[k];
       if (whole(tier) && tier <= PERKS[k].length) stash.perks[k] = tier;

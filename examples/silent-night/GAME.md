@@ -242,4 +242,10 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       the title's King in the game, a fuller last picture, phone cards and a phone map that fill the
       screen, nights 3 to 5 each a little harder, five kinds of grump party, a waving child and a
       cat to pet. Done when: their tests pass and screenshots show each.
+- [x] 23. Cuteness, looks only: baby animals, a fox and snowmen that greet, hugs from calmed grumps,
+      yawning and teddy-hugging grumps, a snow angel after a nap, elves and moved-in grumps to tickle in
+      the hut, a scarf, earmuffs or antlers for the Wichtel, a title that answers a tap; and a delivery
+      ring almost as wide as the house's light. Done when: their tests pass and screenshots show each.
+- [x] 24. Rhythm and ease, from watching children play: grumps come in tides with breathers between, night 1
+      is gentle and the others a bit easier. Done when: a test reads the tides and the balance tests pass.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

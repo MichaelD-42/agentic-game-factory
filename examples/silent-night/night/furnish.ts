@@ -18,7 +18,7 @@ export const high = (key: string) => HIGH.includes(kindOf(key));
 
 // Each ground's kinds of props, the ones named twice twice as often.
 export const SETS: Record<Ground, string[]> = {
-  woods: "signpost sled woodpile feeder angel hare hare owl toadstools toadstools campfire snowman".split(
+  woods: "fox signpost sled woodpile feeder angel hare hare owl toadstools toadstools campfire snowman".split(
     " ",
   ),
   village:

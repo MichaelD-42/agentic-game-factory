@@ -2,20 +2,23 @@ import { t } from "../lang";
 import Phaser from "phaser";
 import { bake } from "../night/art";
 import { pickKeys } from "../night/cards";
-import { DARK, DEAF, FADE, STYLE, endCard } from "../night/sleepy";
+import { DARK, DEAF, FADE, endCard } from "../night/sleepy";
 import { RADIUS } from "../night/stick";
 import { Room } from "./rooms";
 import { SHOP, buy, price, type Stash } from "./perks";
 import { Tell, button } from "./tell";
 import { KEYS, SHELVES, Shop } from "./shop";
 import { bubble } from "./bubble";
+import { Corner } from "./corner";
 import { Trimmings } from "./trimmings";
 import { kept, save } from "./stash";
-import { ELVES, visit } from "./elves";
+import { ELVES } from "./elves";
+import { household } from "./household";
 import { music } from "../night/music";
 import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
-import { SPEAKER, THUMB, Toggle, reachOut } from "../night/toggles";
+import { Wear } from "../night/wear";
+import { SPEAKER, Toggle } from "../night/toggles";
 
 const COUNT = 500; // ms tonight's crumbs count up onto the total, done before the hut takes input
 const DOOR_X = -4; // px from the title's centre: the middle of the painted door, its sill at 99
@@ -27,7 +30,6 @@ const LIGHT = 200; // ms the door lights up before he walks, or he covers it bef
 const STEP = 300; // ms the Wichtel walks from beside the hut to its door
 const GONE = 150; // ms he fades into the doorway, then the night starts
 const FREE = ["Santa is free, and so are we!", "Merry Christmas, Wichtel!"]; // the newest elf's, once the King smiles
-const ENDING = 5; // nights won before the hut replays the ending
 
 /** Between nights: the Wichtel's hut shows the crumbs kept and sells perks and Workshop unlocks on two shelves; the arrows
  * move as it is drawn, the door over the cards, and past a row's end to the other shelf; a tap chooses too, and a card says what it does; Enter, Space or the Buy button buys it; the
@@ -45,9 +47,10 @@ export class HomeScene extends Phaser.Scene {
   bubble?: Phaser.GameObjects.Container; // the newest elf's speech bubble, read by tests
   says?: Phaser.GameObjects.Text; // and her lines in it, read by tests
   trimmings!: Trimmings; // read by tests
+  lodgers!: Phaser.GameObjects.Image[]; // the grumps who moved in, read by tests
+  wear!: Wear; // read by tests
+  private corner!: Corner;
   private bought!: boolean; // the night after a buy shows the perks owned
-  private credits!: Phaser.GameObjects.Text;
-  private ending?: Phaser.GameObjects.Text; // once night 5 is won
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
   private halo!: Phaser.GameObjects.Rectangle; // the candlelight spilling round the door, behind him as he steps in
@@ -103,8 +106,7 @@ export class HomeScene extends Phaser.Scene {
     this.events.once("shutdown", () => this.scale.off("resize", place));
     this.speaker = new Toggle(this, SPEAKER);
     this.pauser = new Toggle(this, PAUSER, 1);
-    this.credits = this.link(t("C: credits"), "credits");
-    this.ending = this.stash.nights >= ENDING ? this.link(t("E: ending"), "ending", 1) : undefined;
+    this.corner = new Corner(this, this.stash, this.wear, (scene) => this.away(scene));
     music("calm");
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);
@@ -112,8 +114,7 @@ export class HomeScene extends Phaser.Scene {
     this.input.enabled = false;
     this.time.delayedCall(DEAF, () => {
       this.input.enabled = true;
-      this.input.keyboard?.on("keydown-C", () => this.away("credits"));
-      if (this.ending) this.input.keyboard?.on("keydown-E", () => this.away("ending"));
+      this.corner.listen();
       pickKeys(
         this,
         (by) => this.across(by),
@@ -128,15 +129,7 @@ export class HomeScene extends Phaser.Scene {
     this.pauser.draw();
     this.room.draw(this.time.now);
     this.trimmings.draw(this.time.now / 1000);
-  }
-
-  /** Top left, a tap doing what its key does. */
-  private link(label: string, scene: string, nth = 0) {
-    const plate = { backgroundColor: "#0b1118", padding: { x: 5, y: 5 } }; // or the string of lights crosses its letters
-    const link = this.add.text(4, 0, label, { ...STYLE, color: "#a9bcd6", ...plate });
-    const tall = Math.max(link.height + 6, Math.ceil(THUMB / this.scale.zoom)); // room for a thumb
-    link.setY(Math.round((nth + 0.5) * tall - link.height / 2));
-    return reachOut(link, tall).on("pointerdown", () => this.away(scene));
+    this.wear.draw(this.wichtel);
   }
 
   private away(scene: string) {
@@ -154,7 +147,8 @@ export class HomeScene extends Phaser.Scene {
     this.halo = light(40, 58);
     this.glow = light(28, 48);
     this.wichtel = this.add.image(...BESIDE, "wichtel-idle").setOrigin(0.5, 1);
-    card.add([this.start.box, this.halo, this.glow, this.wichtel]);
+    this.wear = new Wear(this, this.stash.wear);
+    card.add([this.start.box, this.halo, this.glow, this.wichtel, this.wear.image]);
   }
 
   /** The total counts up from `from` to the crumbs kept; done before input, so a buy never races it. */
@@ -199,8 +193,7 @@ export class HomeScene extends Phaser.Scene {
     const freed = ELVES.slice(0, this.stash.nights); // four elves, five nights
     this.elves = freed.map((elf) => elf.name);
     this.bubble = this.says = undefined;
-    for (const { sprite, home } of freed) yard.add(this.add.image(...home, sprite).setOrigin(0.5, 1));
-    if (this.stash.nights > ELVES.length) visit(this, yard);
+    this.lodgers = household(this, yard, this.stash.nights);
     const newest = freed.at(-1);
     if (!newest) return;
     const first = this.stash.met < freed.length;

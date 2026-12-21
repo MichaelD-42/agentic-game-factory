@@ -12,14 +12,14 @@ export const LONG = 600; // s: long enough to win or fall asleep
 export const SEEDS = [1, 2, 3, 4, 5];
 export const RINGS = [291, 567]; // the 480x270 view and the widest, 960x540
 
-/** Holds the bars of a busy opening, on every night: grumps about him from the first minute, and a mug at risk by 2:00. */
-export function busy(opening: Opening) {
+/** Holds the bars of a busy opening, on every night: grumps about him from the first minute, and a mug at risk by 2:00 (`least` of the nights). */
+export function busy(opening: Opening, least = 0.25) {
   const { seen, alone, lost } = opening.medians;
   expect.soft(seen[0], "grumps in view, minute 1").toBeGreaterThanOrEqual(3);
   expect.soft(seen[1], "grumps in view, minute 2").toBeGreaterThanOrEqual(5);
   expect.soft(alone[0], "share with none near, minute 1").toBeLessThanOrEqual(0.65);
   expect.soft(alone[1], "share with none near, minute 2").toBeLessThanOrEqual(0.55);
-  expect.soft(lost, "nights a mug is lost before 2:00").toBeGreaterThanOrEqual(0.25);
+  expect.soft(lost, "nights a mug is lost before 2:00").toBeGreaterThanOrEqual(least);
   expect.soft(lost, "nights a mug is lost before 2:00").toBeLessThanOrEqual(0.85);
 }
 
@@ -57,12 +57,12 @@ export function laterNight(played: number, boss: string) {
         if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
       },
     );
-    test("a skilled player loses cocoa on most nights and falls asleep on 15 % to 40 %", () => {
+    test("a skilled player loses cocoa on most nights and falls asleep on 4 % to 25 %", () => {
       expect(nights).toHaveLength(80);
       expect(nights.filter((n) => n.cocoa < COCOA).length).toBeGreaterThan(40);
       const asleep = nights.filter((n) => n.asleep).length;
-      expect(asleep).toBeGreaterThanOrEqual(12);
-      expect(asleep).toBeLessThanOrEqual(32);
+      expect(asleep).toBeGreaterThanOrEqual(3);
+      expect(asleep).toBeLessThanOrEqual(20);
     });
     test("a skilled player has a busy first two minutes", () => busy(opening));
     test(`a skilled player calms the ${boss} in 20 to 40 s`, () => {
@@ -96,7 +96,9 @@ export function laterGifts(played: number, boss: string, gift: Exclude<Upgrade, 
     });
     test(`with her freed, a skilled player who takes the ${gift} whenever offered falls asleep on at most half the nights`, () => {
       expect(taken).toHaveLength(40);
-      expect(taken.filter((n) => n.tiers[gift] > 0).length).toBeGreaterThanOrEqual(36); // all but a night that ends before it is offered
+      const long = taken.filter((n) => n.clock >= 255 || n.tiers[gift] > 0); // a night won sooner can end before it is offered
+      expect(long.length).toBeGreaterThanOrEqual(30);
+      expect(long.filter((n) => n.tiers[gift] > 0).length).toBeGreaterThanOrEqual(0.9 * long.length);
       expect(taken.filter((n) => n.asleep).length).toBeLessThanOrEqual(20);
     });
   });

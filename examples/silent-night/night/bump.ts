@@ -21,11 +21,11 @@ export type Bumped = {
   asleep: boolean;
 };
 
-export const SAFE = 1; // s after a bump in which no Humbug costs cocoa
+export const SAFE = 1.5; // s after a bump in which no Humbug costs cocoa: at 1 s the person's children lost mug after mug (2026-12-21)
 export const BODY = 6; // px: the Wichtel's body for bumps
 const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const CROWD = 24; // px around the Wichtel a costly bump clears, so a surrounding crowd can't drain every mug at once
-const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it walks the whole safe second back
+const CLEAR = SAFE * SPEED + BODY + RADIUS; // px a bumped Humbug lands out: it walks the whole safe time back
 
 /** The first touch while not safe costs cocoa, shoves the Wichtel and clears the crowd; while safe, Humbugs just overlap him.
  * A grump's touch comes first, then what the boss sent, then what a grump threw or fired. */

@@ -9,7 +9,8 @@ const TOSS = 0.4; // s before the delivery the gift flies from his back into the
 export const SPREAD = 40; // px beyond the Humbugs' ring, just outside the view, a chimney may light
 const APART = 64; // px a new house and its sleigh keep from every delivered house
 const TURN = Math.PI / 4; // rad they swing round him at a time until they do
-export const REACH = 10; // px: the ring in front of the door he stands in, this wide each way and half as tall
+export const REACH = 40; // px: the ring round the door he stands in, this wide each way and half as tall: almost all of the light on the snow
+export const DOOR = 10; // px of it, no belt runs under
 export const GRAB = 10; // px from the crashed sleigh he picks up its gift
 
 /** The night's one lit chimney, the crashed sleigh whose gift goes down it, and how far its delivery got. */
@@ -89,14 +90,14 @@ export class Chimney {
   }
 }
 
-/** A hut just lit steps down off any belt under its delivery ring: a belt carried him out of it, and 72 % of such nights were
+/** A hut just lit steps down off any belt round its door: a belt carried him out of its delivery ring, and 72 % of such nights were
  * lost against 30 % (sim, 2026-12-10). */
 export function offBelts(c: Chimney, belt: (x: number, y: number) => number) {
   while (
-    belt(c.x, c.y - REACH / 2) !== 0 ||
-    belt(c.x, c.y + REACH / 2) !== 0 ||
-    belt(c.x - REACH, c.y) !== 0 ||
-    belt(c.x + REACH, c.y) !== 0
+    belt(c.x, c.y - DOOR / 2) !== 0 ||
+    belt(c.x, c.y + DOOR / 2) !== 0 ||
+    belt(c.x - DOOR, c.y) !== 0 ||
+    belt(c.x + DOOR, c.y) !== 0
   )
-    c.y += REACH / 2;
+    c.y += DOOR / 2;
 }

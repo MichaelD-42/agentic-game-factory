@@ -13,6 +13,7 @@ const RISE = 18; // px a puff of smoke climbs before it fades
 const PUFF_RATE = 0.5; // puff cycles a second
 export const CHIMNEY_X = 7; // px from the door to the chimney's middle
 export const CHIMNEY_Y = 32; // px from the spot up to the chimney top
+const BEHIND = 0.45; // how much of the house shows while he stands behind it, in its ring
 const HALF = 16; // px: half the hut's width
 const SLEIGH_UP = 10; // px from the present's foot up to its middle, where the arrow aims
 const SLEIGH_HALF = 10; // px: half its width
@@ -110,7 +111,8 @@ export class Hut {
     this.hut
       .setVisible(c.lit)
       .setPosition(hx, hy - STEP)
-      .setDepth(hy - STEP - top);
+      .setDepth(hy - STEP - top)
+      .setAlpha(y < hy - STEP && Math.abs(x - hx) < HALF ? BEHIND : 1);
     this.glow.setVisible(c.lit).setPosition(hx, hy);
     this.deck(n, top, time);
     this.deliver(n, x, y, top);

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { AIM, AIM_FROM, CROUCH, DASH, FLY, HOP, RUN } from "./acts";
 import { gapTo } from "./bot";
-import { CHARGER, GRUMP, ICER, JUMPER, NUTCRACKER, POP, SHOOTER, SNOWBALLER, THROW } from "./horde";
+import { CHARGER, GRUMP, ICER, JUMPER, NUTCRACKER, POP, SHOOTER, SNOWBALLER, SPEED, THROW } from "./horde";
 import { MELT, SLICK_X } from "./icers";
 import { COCOA, byBoss, night, stepNight, type Night } from "./night";
 import { CORK_SPEED } from "./poppers";
@@ -58,7 +58,7 @@ describe("a sledge charger", () => {
   test("stops 110 px off, aims, and dashes on past where the Wichtel stood", () => {
     const { n, i } = alone(CHARGER, AIM_FROM + 20, 1);
     n.safe = 1e9;
-    run(n, 20 / 40 + 3 * STEP);
+    run(n, 20 / (SPEED * n.horde.pace) + 3 * STEP);
     const x = n.horde.x[i];
     run(n, AIM - 5 * STEP);
     expect(n.horde.x[i]).toBe(x); // aiming

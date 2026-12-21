@@ -93,7 +93,7 @@ function spot(scene: Phaser.Scene, key: string, [rx, ry]: [number, number], colo
   for (let y = 0; y <= 2 * ry + 2; y++) {
     for (let x = 0; x <= 2 * rx + 2; x++) {
       const d = Math.hypot((x - rx - 1) / rx, (y - ry - 1) / ry);
-      if (Math.abs(d - 1) > 0.12) continue;
+      if (Math.abs(d - 1) * rx > 1.2) continue; // as fine a line whatever its size
       ctx.fillStyle = PALETTE[colour];
       ctx.fillRect(x, y, 1, 1);
     }

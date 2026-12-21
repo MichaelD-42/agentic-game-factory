@@ -44,6 +44,7 @@ export type Stash = {
   frost: number;
   frosted: number;
   hung: number; // a bit per night whose hidden ornament hangs on the hut's tree
+  wear: number; // what he wears beside his cap, of WEARS
 };
 
 export function perks(): Perks {

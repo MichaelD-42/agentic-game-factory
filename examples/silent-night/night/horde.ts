@@ -55,6 +55,7 @@ export class Horde {
   wound = false; // new soldiers are wind-up ones: they march WOUND s, stand KEY s while their keys turn, and march again
   crowned = false; // new grumps are in the King's colours
   ice: (x: number, y: number) => boolean = () => false; // where an Ice Humbug slides: the night's ice
+  pace = 1; // the share of SPEED its Humbugs walk at, by the night's place; what marches, jumps or dashes keeps its own
   late = 100; // percent: new grumps' points from 2:00 on, by the night's place, rounded up; the General's aside
   tough = 0; // grump points new grumps have beyond their kind's, by the spawn table; the General none
   frost = 100; // percent: new grumps' points, rounded up, the General's aside: FROST_POINTS on a night played on Frost
@@ -149,6 +150,7 @@ export class Horde {
    * leaves the pool. */
   step(tx: number, ty: number, dt: number, ring: number, rand: Random) {
     const { x, y, alive, calm } = this;
+    const walk = SPEED * this.pace;
     this.fade(dt);
     for (let i = 0; i < MAX; i++) {
       if (!alive[i]) continue;
@@ -164,10 +166,10 @@ export class Horde {
       else if (this.kind[i] === GENERAL || d <= STOPS[this.kind[i]])
         continue; // he sings, throws or fires where he stands
       else if (this.acts(i, dt)) continue;
-      else if (this.royal[i]) this.slide(i, (dx / d) * SPEED, (dy / d) * SPEED, dt);
+      else if (this.royal[i]) this.slide(i, (dx / d) * walk, (dy / d) * walk, dt);
       else {
-        x[i] += (dx / d) * SPEED * dt;
-        y[i] += (dy / d) * SPEED * dt;
+        x[i] += (dx / d) * walk * dt;
+        y[i] += (dy / d) * walk * dt;
       }
       if (d > 2 * ring) this.away(i, tx, ty, ring, rand);
     }

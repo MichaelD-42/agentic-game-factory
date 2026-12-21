@@ -34,6 +34,7 @@ export type Place = {
   icy: number; // the share of its Humbugs that are Ice Humbugs
   own: readonly number[]; // the kinds some of its Humbugs are instead, from 1:00 on (own.ts); night 3's own come in its marches
   share: number; // how many of its Humbugs those are, tuned in balance.test.ts
+  pace: number; // the share of their speed its Humbugs walk at: slow ones give a new player time without emptying the view
   late: number; // percent of their grump points its grumps have from 2:00 on, tuned in balance.test.ts: a busy opening brings more cards
 };
 
@@ -69,7 +70,8 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [JUMPER],
     share: 0.2,
-    late: 230,
+    pace: 0.7,
+    late: 180,
   },
   {
     boss: () => new Choirmaster(),
@@ -81,7 +83,8 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [CHARGER],
     share: 0.2,
-    late: 188,
+    pace: 0.85,
+    late: 180,
   },
   {
     boss: () => new FrostGrump(),
@@ -93,7 +96,8 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [],
     share: 0,
-    late: 200,
+    pace: 0.85,
+    late: 300,
   },
   {
     boss: () => new Colonel(),
@@ -105,7 +109,8 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [SHOOTER],
     share: 0.2,
-    late: 204,
+    pace: 0.85,
+    late: 220,
   },
   {
     boss: () => new King(),
@@ -117,6 +122,7 @@ export const PLACES: readonly Place[] = [
     icy: 0.3,
     own: [JUMPER, CHARGER, SHOOTER, ICER],
     share: 0.16,
-    late: 206,
+    pace: 0.85,
+    late: 250,
   },
 ];

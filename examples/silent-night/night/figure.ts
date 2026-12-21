@@ -3,6 +3,7 @@ import { Prints } from "./prints";
 import { SAFE } from "./bump";
 import type { Night } from "./night";
 import { Idler, naps } from "./idler";
+import { Wear } from "./wear";
 
 const STRIDE = 0.11; // s per walk frame
 const BOB = 1; // px he lifts as his feet pass
@@ -30,6 +31,7 @@ export class Figure {
   private readonly icon: Phaser.GameObjects.Image; // the card just taken
   private taking = 0; // s left of its drop
   readonly idler: Idler; // read by tests
+  readonly wear: Wear; // read by tests
   private walked = 0;
   private idle = 0;
   private bathing = false;
@@ -38,7 +40,8 @@ export class Figure {
   private thrown = 0; // cookies thrown so far
   private arm = 0; // s his arm stays up
 
-  constructor(scene: Phaser.Scene) {
+  /** `worn`: what the hut dressed him in, of WEARS. */
+  constructor(scene: Phaser.Scene, worn = 0) {
     this.scene = scene;
     this.prints = new Prints(scene);
     this.shadow = scene.add
@@ -47,6 +50,7 @@ export class Figure {
       .setDepth(-1e5 + 1);
     this.gift = scene.add.image(0, 0, "gift").setOrigin(0.5, 1).setVisible(false);
     this.sprite = scene.add.image(0, 0, "wichtel-idle").setOrigin(0.5, 1);
+    this.wear = new Wear(scene, worn);
     this.idler = new Idler(scene);
     this.icon = scene.add
       .image(0, 0, "cookie")
@@ -56,6 +60,7 @@ export class Figure {
 
   hide() {
     this.sprite.setVisible(false);
+    this.wear.image.setVisible(false);
     this.gift.setVisible(false);
     this.icon.setVisible(false);
     this.idler.hide();
@@ -102,6 +107,7 @@ export class Figure {
     if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
     else if (n.sauna.pink > 0) this.sprite.setTint(FLUSH).setTintMode(Phaser.TintModes.MULTIPLY);
     else this.sprite.clearTint();
+    this.wear.draw(this.sprite);
     this.carry(n, x, y - lift, hit);
     this.idler.draw(this.idle, x, y, n.wichtel.facing, y - depth);
     this.shadow.setPosition(x, y);

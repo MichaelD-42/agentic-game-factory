@@ -25,6 +25,9 @@ const HOP = 0.3; // s of a hare's hop
 const LEAP = 110; // px/s it covers: faster than he walks
 const HIGH = 7; // px it rises
 const DIVE = 0.35; // s a seal takes to go under
+const GREETS = 60; // px from him a snowman lifts its hat
+const CHASE = [9, 6]; // s of the fox's day, and how long of it he runs after his tail
+const SPIN = 9; // radians a second
 const PUFFS = 24; // smoke over the cottages in view
 const EACH = 3; // puffs to a chimney
 const FLUE = 7; // px beside a cottage's middle its chimney stands
@@ -89,6 +92,11 @@ export class Alive {
         return this.hop(i, image, wx, wy);
       case "seal":
         return this.dive(i, image, wx, wy);
+      case "fox":
+        return this.chase(i, image, time);
+      case "snowman":
+        this.show(i, image, Number(Math.hypot(image.x - wx, image.y - wy) < GREETS));
+        return void image.setFlipX(wx < image.x); // it looks at him
       case "cottage":
         return this.smoke(i, image, time);
     }
@@ -147,6 +155,16 @@ export class Alive {
     else if (away > BRAVE) this.vx[i] = -1;
     this.busy[i] = Phaser.Math.Clamp(this.busy[i] + (this.vx[i] * this.dt) / DIVE, 0, 1);
     this.show(i, image, Math.round(this.busy[i] * 3));
+  }
+
+  /** The fox runs after his own tail, round and round, then sits down. */
+  private chase(i: number, image: Phaser.GameObjects.Image, time: number) {
+    if ((time + i) % CHASE[0] > CHASE[1]) return this.show(i, image, 2);
+    const turn = time * SPIN;
+    image
+      .setPosition(image.x + Math.round(Math.cos(turn) * 6), image.y + Math.round(Math.sin(turn) * 3))
+      .setFlipX(Math.sin(turn) > 0);
+    this.show(i, image, Math.floor(time * 8) % 2);
   }
 
   private smoke(

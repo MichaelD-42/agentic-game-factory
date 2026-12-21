@@ -206,7 +206,7 @@ describe.each(PAIRS)("%s, round a walking player", (...pair) => {
   const sums = [0, 0]; // plain, evolved
   const nights = [0, 4].flatMap((played) =>
     [291, 567].flatMap((ring) =>
-      [1, 2].flatMap((seed) => [false, true].map((evolved) => [played, ring, seed, evolved] as const)),
+      [1, 2, 3, 4].flatMap((seed) => [false, true].map((evolved) => [played, ring, seed, evolved] as const)),
     ),
   ); // one night a test: two under one timeout could run past it on a busy machine
   test.each(nights)("night %i + 1 on ring %i, seed %i, evolved %s", (played, ring, seed, evolved) => {

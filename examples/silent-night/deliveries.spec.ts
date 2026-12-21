@@ -63,7 +63,7 @@ const loot = (page: Page) =>
 
 test("at 0:15 a chimney and its sleigh light; fetching the gift and standing in the chimney delivers and showers crumbs", async ({
   page,
-}) => {
+}, info) => {
   await open(page);
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
@@ -79,6 +79,7 @@ test("at 0:15 a chimney and its sleigh light; fetching the gift and standing in 
   );
   await near(page);
   await reach(page);
+  await shot(page, info, "ring");
   // Count just before the delivery lands, so crumbs from calmed Humbugs on the walk don't count.
   await page.waitForFunction(
     (hold) => (window.game.scene.getScene("night") as NightScene).night.chimney.held > hold,

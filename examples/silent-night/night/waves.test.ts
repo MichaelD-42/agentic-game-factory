@@ -3,7 +3,7 @@ import { CAROLER, GRUMP, HUMBUG, Horde, MARCH, MAX, NUTCRACKER, SNOWBALLER } fro
 import { night, stepNight } from "./night";
 import { random } from "./random";
 import { wichtel } from "./walk";
-import { WAVES, aimRow, humbug, marchRow, wave, type Aim } from "./waves";
+import { FLOOD, TIDE, WAVES, aimRow, humbug, marchRow, tide, wave, type Aim } from "./waves";
 
 const STEP = 1 / 60;
 const RING = 300;
@@ -74,12 +74,32 @@ test("rows march at the table's interval, each as long as its row says", () => {
   n.safe = 1e9;
   n.cookies.wait = 1e9; // no cookies: a calmed soldier would leave the count
   const { march, soldiers } = WAVES[1];
-  for (; n.clock < 60.5;) stepNight(n, 0, 0, STEP);
+  const from = 2 * TIDE; // a spike begins, in minute 1
+  n.clock = from;
+  const gap = march / tide(from);
+  for (; n.clock < from + 0.5;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(soldiers);
-  for (; n.clock < 60 + march - 1;) stepNight(n, 0, 0, STEP);
+  for (; n.clock < from + gap - 1;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(soldiers);
-  for (; n.clock < 60 + march + 0.5;) stepNight(n, 0, 0, STEP);
+  for (; n.clock < from + gap + 0.5;) stepNight(n, 0, 0, STEP);
   expect(nutcrackers(n.horde)).toHaveLength(2 * soldiers);
+});
+
+test("grumps come in tides: a spike sends three times a breather's a second, no row marches in a breather, and together they are the table's", () => {
+  const came = (from: number, to: number) => {
+    const n = night(1, RING);
+    n.joy = -Infinity;
+    n.safe = n.cookies.wait = 1e9;
+    n.clock = from;
+    n.horde.alive.fill(0);
+    for (; n.clock < to;) stepNight(n, 0, 0, STEP);
+    return [n.horde.alive.filter(Boolean).length - nutcrackers(n.horde).length, nutcrackers(n.horde).length];
+  };
+  const [spike] = came(0, FLOOD);
+  const [breather] = came(FLOOD, TIDE);
+  expect(spike / FLOOD).toBeGreaterThan((3 * breather) / (TIDE - FLOOD));
+  expect(came(TIDE + FLOOD + 0.1, 2 * TIDE - 0.1)[1]).toBe(0);
+  expect((tide(0) * FLOOD + tide(FLOOD) * (TIDE - FLOOD)) / TIDE).toBeCloseTo(1, 5);
 });
 
 test("the first row of the night passes 60 to 80 px beside him, as a warning", () => {

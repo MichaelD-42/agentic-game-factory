@@ -66,7 +66,7 @@ test("Eetu's bells hold a crowd near the Wichtel for HUSH s, but not the boss, a
   run(n, HUSH - 0.1);
   expect(n.horde.x[a]).toBe(at);
   run(n, 0.6);
-  expect(n.horde.x[a]).toBeLessThan(at - 0.4 * SPEED);
+  expect(n.horde.x[a]).toBeLessThan(at - 0.4 * SPEED * n.horde.pace);
 });
 
 test("Lumi's shield takes one bump, then not the next until her wait is over", () => {

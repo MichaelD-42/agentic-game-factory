@@ -86,7 +86,7 @@ export class NightScene extends Phaser.Scene {
   /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
   create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
-    const { crumbs, perks, nights, frost: frosty, hung } = kept();
+    const { crumbs, perks, nights, frost: frosty, hung, wear } = kept();
     this.played = played ?? first(nights);
     this.frost = frosty & (1 << this.played) ? this.played : -1;
     this.fresh = this.played === nights; // a won night replays for crumbs only
@@ -99,7 +99,7 @@ export class NightScene extends Phaser.Scene {
     this.dozing = this.cheering = false;
     this.forest = new Forest(this, w.x, w.y, this.night.place.ground);
     this.hut = new Hut(this, nights === 0);
-    this.figure = new Figure(this);
+    this.figure = new Figure(this, wear);
     this.juice = new Juice(this);
     this.troupe = new Troupe(this, this.figure, this.juice, this.night.company.count);
     this.smiles = new Smiles(this, this.juice);

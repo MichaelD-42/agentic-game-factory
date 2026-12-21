@@ -90,7 +90,7 @@ test("stepping out of the chimney starts the two seconds again", () => {
   const c = new Chimney();
   const clock = fetch(c, run(c, wichtel(0, 0), 0, FIRST + 0.1));
   run(c, wichtel(c.x, c.y), clock, HOLD - 0.2);
-  run(c, wichtel(c.x + 30, c.y), clock + HOLD, 0.1);
+  run(c, wichtel(c.x + REACH + 5, c.y), clock + HOLD, 0.1);
   run(c, wichtel(c.x, c.y), clock + HOLD + 0.1, HOLD - 0.2);
   expect(c.delivered).toBe(0);
 });

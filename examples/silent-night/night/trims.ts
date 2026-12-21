@@ -2,6 +2,9 @@
 
 import { golden } from "./golden";
 
+import { young } from "./animals";
+import { wears } from "./wear";
+
 const ROBIN = [
   "..kkk...",
   ".kbbbk..",
@@ -173,10 +176,40 @@ const CHILD = [
 ]; // who lives in a delivered house, in a bobble hat
 const WAVING = [...CHILD.slice(0, 5), "kkNNNNkk", "kNrrrrNk", ".krrrrk.", ...CHILD.slice(8)]; // both arms up
 
+const TEDDY = [
+  ".kk.kk.",
+  "kuukuuk",
+  "kuuuuuk",
+  "kukukuk",
+  "kuwkwuk",
+  ".kuuuk.",
+  "kuuuuuk",
+  "kuwwwuk",
+  "kuuuuuk",
+  ".kk.kk.",
+];
+const YAWN = ["kkkkkkk", "kwwwwwk", "kkkkwkk", "..kwk..", "kkwkkkk", "kwwwwwk", "kkkkkkk"];
+const PUZZLED = [
+  ".kkkkk.",
+  "kyyyyyk",
+  "kykkkyk",
+  ".k.kkyk",
+  "..kyyk.",
+  "..kykk.",
+  "..kkk..",
+  "..kyk..",
+  "..kkk..",
+];
+
 export const festive = (): [string, string[]][] => [
   ...golden(),
   ...trims(),
   ["heart", HEART],
   ["child-0", CHILD],
   ["child-1", WAVING],
+  ["teddy", TEDDY],
+  ["yawn", YAWN],
+  ["puzzled", PUZZLED],
+  ...young(),
+  ...wears(),
 ];

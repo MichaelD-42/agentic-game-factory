@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { BELT, onBelt } from "./belts";
 import { night, stepNight, type Night } from "./night";
 import { perks } from "../home/perks";
-import { FIRST, REACH } from "./chimneys";
+import { SPEED } from "./horde";
+import { FIRST, DOOR } from "./chimneys";
 import { random } from "./random";
 
 const STEP = 1 / 60;
@@ -56,10 +57,10 @@ test("a belt carries a grump standing on it too", () => {
   const i = n.horde.spawnAt(x, y);
   const way = Math.sign(n.place.belt(x, y));
   stepNight(n, 0, 0, STEP);
-  expect(n.horde.x[i] - x).toBeCloseTo((40 + way * BELT) * STEP, 3); // its 40 px/s walk at him, plus the belt
+  expect(n.horde.x[i] - x).toBeCloseTo((SPEED * n.horde.pace + way * BELT) * STEP, 3); // its walk at him, plus the belt
 });
 
-test("a hut never lights with its delivery ring on a belt, or the belt would carry him out of it", () => {
+test("a hut never lights with its door on a belt, or the belt would carry him out of its ring", () => {
   for (let seed = 1; seed <= 40; seed++) {
     const n = factory();
     n.rand = random(seed);
@@ -69,10 +70,10 @@ test("a hut never lights with its delivery ring on a belt, or the belt would car
     expect(c.lit).toBe(true);
     for (const [dx, dy] of [
       [0, 0],
-      [-REACH, 0],
-      [REACH, 0],
-      [0, -REACH / 2],
-      [0, REACH / 2],
+      [-DOOR, 0],
+      [DOOR, 0],
+      [0, -DOOR / 2],
+      [0, DOOR / 2],
     ])
       expect(n.place.belt(c.x + dx, c.y + dy)).toBe(0);
   }

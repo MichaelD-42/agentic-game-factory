@@ -1,5 +1,6 @@
 // The background props' extra frames, made from their own grids: `<key>~1` and `<key>~2` beside the still one (alive.ts plays them).
 import { SPRITES, kindOf } from "./scenery";
+import { FOX } from "./animals";
 import { SEALS } from "./seals";
 import { TREES, woods } from "./woods";
 
@@ -28,7 +29,17 @@ const lean = (rows: string[], side: number) =>
 const firs = new Set(TREES);
 
 /** Whether a prop has the frames to move. */
-export const moves = (key: string) => firs.has(key) || kindOf(key) in MOVES || kindOf(key) === "seal";
+export const moves = (key: string) =>
+  firs.has(key) || kindOf(key) in MOVES || ["seal", "fox", "snowman"].includes(kindOf(key));
+
+const HAT = 4; // rows of a snowman's hat, the first the empty one round the drawing
+/** A snowman lifts its hat. */
+const tipped = (rows: string[]) => [
+  ...rows.slice(0, HAT),
+  ".".repeat(rows[0].length),
+  ".....kkkkk......",
+  ...rows.slice(HAT),
+];
 
 export function motion(): [string, string[]][] {
   const both = (key: string, frame: (side: number) => string[]): [string, string[]][] => [
@@ -41,6 +52,10 @@ export function motion(): [string, string[]][] {
       const move = MOVES[kindOf(key)] as (typeof MOVES)[string] | undefined;
       return move ? both(key, (side) => shifted(rows, (y) => move(y, side))) : [];
     }),
+    ...Object.entries(SPRITES).flatMap(([key, rows]): [string, string[]][] =>
+      kindOf(key) === "snowman" ? [[`${key}~1`, tipped(rows)]] : [],
+    ),
+    ...Object.entries(FOX).filter(([key]) => key.includes("~")),
     ...Object.entries(SEALS).filter(([key]) => key.includes("~")),
   ];
 }

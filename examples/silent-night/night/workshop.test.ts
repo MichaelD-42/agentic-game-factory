@@ -194,6 +194,7 @@ test("a Workshop skill is never offered until it is bought in the hut, and is in
 function pointsPerSecond(g: (typeof GIFTS)[number], tier = 1, seconds = 30, more: Partial<Tiers> = {}) {
   const n = night(1, 291, { ...perks(), baubles: 1, star: 1, reindeer: 1, scarf: 1, lantern: 1, sock: 1 }, 4);
   n.horde.alive.fill(0); // the night's first Humbugs: out of the crowd
+  n.horde.pace = 1; // whatever the night's: the crowd stands on a grid a step can carry over a gift's edge
   n.tiers[g] = tier;
   Object.assign(n.tiers, more);
   n.safe = Infinity;

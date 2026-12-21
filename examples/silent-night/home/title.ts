@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { isGerman } from "../lang";
+import { greet, peeker } from "./cheer";
 import aurora from "./title/aurora.webp";
 import cookie from "./title/cookie.webp";
 import crowdBack from "./title/crowd-back.webp";
@@ -62,6 +63,8 @@ export class Title {
   world: Phaser.GameObjects.Container; // the sky, the land, the King and his crowd
   friends: Phaser.GameObjects.Container;
   private name: Phaser.GameObjects.Image;
+  readonly wichtel: Phaser.GameObjects.Image; // read by tests
+  readonly peeker: Phaser.GameObjects.Image; // read by tests
 
   private scene: Phaser.Scene;
 
@@ -73,24 +76,24 @@ export class Title {
     const sled = at("sleigh", -300, 60);
     const ruler = at("king", 325, 62);
     const crowd = [at("crowd-back", 345, 184), at("crowd-middle", 354, 192), at("crowd-front", 355, 204)];
+    this.peeker = peeker(scene);
     this.world = scene.add.container(0, 0, [
       at("far", -240, -390),
       lights,
       sled,
       ruler,
+      this.peeker,
       at("near", -240, 58),
       ...crowd,
     ]);
     const pool = at("light", 120, 248);
     const helpers = at("elves", 4, 182);
     const glow = at("halo", 168, 115).setBlendMode(add);
-    this.friends = scene.add.container(0, 0, [
-      pool,
-      helpers,
-      at("wichtel", 108, 107),
-      at("lantern", 215, 153),
-      glow,
-    ]);
+    this.wichtel = at("wichtel", 108, 107);
+    this.wichtel
+      .setInteractive({ useHandCursor: true, pixelPerfect: true })
+      .on("pointerdown", () => greet(scene, this.friends, this.wichtel));
+    this.friends = scene.add.container(0, 0, [pool, helpers, this.wichtel, at("lantern", 215, 153), glow]);
     this.name = at("title", 0, 0);
     this.sway(lights, { alpha: 0.45, x: -222 }, 5200);
     this.sway(glow, { alpha: 0.6 }, 420);

@@ -5,6 +5,7 @@ import { NOD } from "../night/figure";
 import { DARK, FADE, STYLE, endCard } from "../night/sleepy";
 import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
+import { Wear } from "../night/wear";
 import { THUMB, Toggle } from "../night/toggles";
 import { Road } from "./rooms";
 import { route, type Route } from "./route";
@@ -42,6 +43,7 @@ export class MapScene extends Phaser.Scene {
   road!: Road; // read by tests
   private name!: Phaser.GameObjects.Text;
   private wichtel!: Phaser.GameObjects.Image;
+  private wear!: Wear;
   private walking = false;
   private way!: Route;
 
@@ -114,7 +116,8 @@ export class MapScene extends Phaser.Scene {
       .image(this.besideX(this.chosen), this.feet(this.chosen), "wichtel-idle")
       .setOrigin(0.5, 1)
       .setScale(this.way.size);
-    map.add(this.wichtel);
+    this.wear = new Wear(this, kept().wear);
+    map.add([this.wichtel, this.wear.image]);
     let up = false;
     this.time.addEvent({
       delay: NOD * 1000,
@@ -150,6 +153,7 @@ export class MapScene extends Phaser.Scene {
   update() {
     this.pauser.draw();
     this.road.draw(this.time.now);
+    this.wear.draw(this.wichtel);
   }
 
   /** The painted road under the lines and signs; a tap on a place does what its sign's does. */

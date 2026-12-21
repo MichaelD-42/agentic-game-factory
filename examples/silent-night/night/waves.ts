@@ -14,6 +14,13 @@ export const WAVES = [
 ] as const;
 export const LATE = 2; // the table row from which a night's own `late` makes its grumps tougher
 
+export const TIDE = 40; // s from one spike to the next: grumps come in tides, not evenly (the person's call, 2026-12-21)
+export const FLOOD = 24; // s of it they press; then a breather
+const RATES = [1.4, 0.4]; // how fast the table's gaps run in each: together as many grumps as evenly
+
+/** How fast the spawn table's gaps run at a clock time: a spike, then a breather. */
+export const tide = (clock: number) => RATES[clock % TIDE < FLOOD ? 0 : 1];
+
 const APART = 14; // px between soldiers side by side
 const APART_DOWN = 17; // px when they stand one below the other, marching sideways: closer, each hides the next one's legs
 const AIM = 40; // px at most a row's path passes beside the Wichtel

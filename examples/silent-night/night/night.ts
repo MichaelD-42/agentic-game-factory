@@ -166,8 +166,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     waves: 100,
   };
   n.dropped.rand = n.rand;
-  n.horde.wound = n.place.wound;
-  n.horde.ice = n.place.ice;
+  Object.assign(n.horde, { wound: n.place.wound, ice: n.place.ice, pace: n.place.pace });
   for (let i = 0; i < FIRST; i++) n.horde.spawn(n.wichtel.x, n.wichtel.y, ring, n.rand);
   return n;
 }

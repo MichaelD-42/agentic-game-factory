@@ -5,6 +5,7 @@ import { LAKESIDE } from "./lakeside";
 import { PLAYROOM } from "./playroom";
 import { THRONEROOM } from "./throneroom";
 import { GINGER } from "./trims";
+import { FOX } from "./animals";
 import { drawn } from "./variants";
 import { WOODLAND } from "./woodland";
 
@@ -132,6 +133,8 @@ const BOAT = [
   "....wwwwwwwwwwwwwwwwwwwwwwwwww....",
 ];
 export const SPRITES: Record<string, string[]> = {
+  "fox-0": FOX["fox-0"],
+  "fox-1": FOX["fox-1"],
   snowman: SNOWMAN,
   "snowman-1": drawn(SNOWMAN, { r: "f" }),
   "snowman-2": drawn(SNOWMAN, { r: "l", X: "R" }),
