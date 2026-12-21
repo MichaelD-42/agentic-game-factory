@@ -10,6 +10,7 @@ import { Flights } from "./flights";
 import { texture } from "./looks";
 import { Hugs } from "./hugs";
 import { Quirks } from "./quirks";
+import { TUMBLE } from "./sled";
 import { Murmur } from "./murmur";
 import { Punch } from "./punch";
 import { play } from "./sound";
@@ -36,6 +37,7 @@ export class Crowd {
   private readonly stunts: Stunts;
   readonly quirks: Quirks; // read by tests
   readonly hugs: Hugs; // read by tests
+  private readonly tossed = new Uint8Array(MAX); // still turned by the sled
   readonly punch: Punch; // read by tests
   private readonly murmur = new Murmur();
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
@@ -115,7 +117,21 @@ export class Crowd {
     }
     this.quirks.draw(n, time);
     this.hugs.draw(n, time);
+    this.tumble(n);
     this.murmur.step(n, time);
+  }
+
+  /** Whom the sled bowled over somersaults through the air. */
+  private tumble({ sled: { tumbles } }: Night) {
+    for (let i = 0; i < MAX; i++) {
+      if (tumbles[i] === 0 && !this.tossed[i]) continue;
+      const t = 1 - tumbles[i] / TUMBLE;
+      this.tossed[i] = Number(t < 1);
+      const image = this.images[i];
+      image
+        .setAngle(t < 1 ? 720 * t * (image.flipX ? -1 : 1) : 0)
+        .setY(image.y - Math.round(Math.sin(t * Math.PI) * 22));
+    }
   }
 
   /** A singing caroler's song ring round its feet, and a note bobbing over its head and over a grump Eetu's bells hold. */

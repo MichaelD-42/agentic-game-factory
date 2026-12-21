@@ -37,12 +37,19 @@ test("won night 1 replays for crumbs, and its win frees no elf and leaves the ni
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.crumbs = 7;
+    night.clock = 60;
   });
   await win(page);
   const saved = await page.evaluate(
-    () => JSON.parse(localStorage.getItem("silent-night") ?? "{}") as { nights: number; crumbs: number },
+    () =>
+      JSON.parse(localStorage.getItem("silent-night") ?? "{}") as {
+        nights: number;
+        crumbs: number;
+        best: number[];
+      },
   );
   expect(saved.nights).toBe(1);
+  expect(saved.best[0]).toBeGreaterThan(0); // its time is kept for the map
   expect(saved.crumbs).toBeGreaterThanOrEqual(17); // 7 picked up, and any still lying swept to him
   const said = await page.evaluate(() =>
     window.game.scene

@@ -26,3 +26,9 @@ export function frost(n: Waves & { horde: Horde }) {
   for (let i = 0; i < horde.alive.length; i++)
     if (horde.alive[i]) horde.full[i] = horde.grump[i] = horde.points(horde.kind[i]);
 }
+
+/** Sets fresh night n to what the map and the hut chose: Frost, or the cosy mode. */
+export function mode(n: Parameters<typeof frost>[0] & { cosy: boolean }, frosty: boolean, cosy: boolean) {
+  n.cosy = cosy;
+  if (frosty) frost(n);
+}

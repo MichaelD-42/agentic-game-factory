@@ -13,6 +13,7 @@ import { Light, REACH, shines } from "./light";
 import { Alive } from "./alive";
 import { Families } from "./families";
 import { Party } from "./party";
+import { Prank } from "./prank";
 import { flat, furnish, high } from "./furnish";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
@@ -44,6 +45,7 @@ export class Forest {
   readonly party: Party; // read by tests
   readonly robin?: Robin; // under an open sky, read by tests
   readonly families: Families; // read by tests
+  readonly prank: Prank; // read by tests
   private readonly alive: Alive;
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
@@ -92,6 +94,7 @@ export class Forest {
     this.party = new Party(scene);
     this.light = new Light(scene, [...this.trees, this.party.tree, this.party.fire]);
     this.alive = new Alive(scene, this.trees);
+    this.prank = new Prank(scene, this.trees, this.alive);
     this.families = new Families(scene, this.trees);
     this.scene = scene;
   }
@@ -156,6 +159,7 @@ export class Forest {
     }
     alive.done();
     this.families.draw(cam.scrollY, time);
+    this.prank.draw(wx, wy, cam.scrollY, time);
     this.fairy.done();
     this.party.draw(n, cam.scrollY, time);
     this.light.draw(n, wx, wy, cam, time);

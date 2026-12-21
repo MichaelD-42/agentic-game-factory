@@ -2,14 +2,31 @@ import { WEARS } from "../night/wear";
 import { NIGHTS } from "./nights";
 import { PERKS, perks, type Perk, type Stash } from "./perks";
 
-const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted, hung, wear }
+const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted, hung, wear, cosy, best }
 
 const whole = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const bits = (v: unknown) => (whole(v) && v < 1 << NIGHTS.length ? v : 0); // a bit per night, 1 for night 1
 
+const times = (v: unknown) =>
+  NIGHTS.map((_, k) => {
+    const s: unknown = Array.isArray(v) ? v[k] : 0;
+    return whole(s) ? s : 0;
+  });
+
 /** A saved stash; anything missing, corrupt or impossible reads as 0 crumbs or nights, a perk not bought, or Frost off. */
 export function parse(raw: string | null): Stash {
-  const stash = { crumbs: 0, perks: perks(), nights: 0, met: 0, frost: 0, frosted: 0, hung: 0, wear: 0 };
+  const stash = {
+    crumbs: 0,
+    perks: perks(),
+    nights: 0,
+    met: 0,
+    frost: 0,
+    frosted: 0,
+    hung: 0,
+    wear: 0,
+    cosy: false,
+    best: NIGHTS.map(() => 0),
+  };
   try {
     const saved = JSON.parse(raw ?? "") as {
       crumbs?: unknown;
@@ -20,6 +37,8 @@ export function parse(raw: string | null): Stash {
       frosted?: unknown;
       hung?: unknown;
       wear?: unknown;
+      cosy?: unknown;
+      best?: unknown;
     };
     if (whole(saved.crumbs)) stash.crumbs = saved.crumbs;
     if (whole(saved.nights)) stash.nights = saved.nights;
@@ -27,7 +46,9 @@ export function parse(raw: string | null): Stash {
     stash.frost = bits(saved.frost);
     stash.frosted = bits(saved.frosted);
     stash.hung = bits(saved.hung);
+    stash.cosy = saved.cosy === true;
     if (whole(saved.wear) && saved.wear < WEARS.length) stash.wear = saved.wear;
+    stash.best = times(saved.best);
     for (const k of Object.keys(PERKS) as Perk[]) {
       const tier = saved.perks?.[k];
       if (whole(tier) && tier <= PERKS[k].length) stash.perks[k] = tier;
@@ -77,6 +98,7 @@ export function toggleFrost(k: number) {
   try {
     const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
     stash.frost ^= 1 << k;
+    if (stash.frost > 0) stash.cosy = false;
     return save(stash);
   } catch {
     return false; // blocked storage: the night reads the save, so Frost stays as it was
@@ -96,6 +118,19 @@ export function hang(k: number) {
     // blocked storage: the hut's tree stays as it was
   }
   return count;
+}
+
+/** Keeps night k's win (0 for night 1) after `seconds`, if it is its fastest. */
+export function record(k: number, seconds: number) {
+  try {
+    const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
+    const time = Math.floor(seconds);
+    if (stash.best[k] > 0 && stash.best[k] <= time) return;
+    stash.best[k] = time;
+    save(stash);
+  } catch {
+    // blocked storage: the map shows no time
+  }
 }
 
 /** Adds a night's crumbs to the hut's stash, a won night to the nights won, and night `frosted` (0 for night 1), won on

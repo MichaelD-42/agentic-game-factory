@@ -2,6 +2,7 @@ import { t } from "../lang";
 import Phaser from "phaser";
 import { pickKeys } from "../night/cards";
 import { NOD } from "../night/figure";
+import { minutes } from "../night/hud";
 import { DARK, FADE, STYLE, endCard } from "../night/sleepy";
 import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
@@ -35,6 +36,7 @@ export class MapScene extends Phaser.Scene {
   starred!: boolean[]; // each night won on Frost, its frost star, read by tests
   flakes!: (Phaser.GameObjects.Zone | undefined)[]; // each open sign's Frost toggle's tap target, read by tests
   private icons!: (Phaser.GameObjects.Image | undefined)[];
+  times!: Phaser.GameObjects.Text[]; // each won night's fastest win, read by tests
   frosty!: Phaser.GameObjects.Text; // the Frost line, read by tests
   private bought!: boolean;
   private gone!: boolean; // the map starts one night: a key and a tap can share a frame
@@ -81,6 +83,7 @@ export class MapScene extends Phaser.Scene {
     this.frames = NIGHTS.map((_, k) => this.sign(text, k, k < nights));
     this.icons = [];
     this.flakes = NIGHTS.map((_, k) => (this.open[k] ? this.flake(text, k) : undefined)); // a locked night has no Frost to turn on
+    this.times = kept().best.flatMap((s, k) => (s > 0 && this.open[k] ? this.best(text, k, s) : []));
     this.stand(text);
     this.pauser = new Toggle(this, PAUSER);
     this.show();
@@ -108,6 +111,22 @@ export class MapScene extends Phaser.Scene {
     zone.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.freeze(k));
     map.add([this.icons[k], zone]);
     return zone;
+  }
+
+  /** Night k's fastest win: under its place, or on an upright phone under its snowflake. */
+  private best(map: Phaser.GameObjects.Container, k: number, seconds: number) {
+    const { tall, signs, places } = this.way;
+    const [x, y] = tall ? [signs[k].x - ASIDE, signs[k].y + 33] : [places[k].x, places[k].y + 74];
+    const time = this.add
+      .text(x, y, t("best\n{0}", minutes(seconds)), {
+        ...STYLE,
+        stroke: INK,
+        strokeThickness: 3,
+        color: "#fde68a",
+      })
+      .setOrigin(0.5, 0);
+    map.add(time);
+    return time;
   }
 
   /** The Wichtel at the chosen sign, nodding while he waits. */

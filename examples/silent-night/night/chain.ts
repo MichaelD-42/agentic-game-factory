@@ -30,6 +30,9 @@ export class Chain {
       .setScrollFactor(0)
       .setDepth(1e5)
       .setAlpha(0);
+    const hide = () => void this.text.setAlpha(0); // or it shows through the cards
+    scene.events.on("pause", hide);
+    scene.events.once("shutdown", () => scene.events.off("pause", hide));
   }
 
   draw(n: Night, x: number, y: number, dt: number) {

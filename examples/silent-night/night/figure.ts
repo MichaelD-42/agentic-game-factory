@@ -6,6 +6,7 @@ import { Idler, naps } from "./idler";
 import { Wear } from "./wear";
 
 const STRIDE = 0.11; // s per walk frame
+const SEAT = 4; // px up he sits on the sled
 const BOB = 1; // px he lifts as his feet pass
 const THROW = 0.16; // s his arm stays up after a cookie
 const WINK = [3.1, 0.12]; // s between two blinks as he stands, and s one lasts
@@ -88,25 +89,23 @@ export class Figure {
   /** (x, y) is where his feet are drawn this frame. */
   draw(n: Night, x: number, y: number, moving: boolean, delta: number) {
     const { safe } = n;
+    const rides = n.sled.riding > 0;
+    if (rides) moving = false; // he sits
     this.bathe(n);
-    if (this.bathing) this.idle = 0; // no nap in there
+    if (this.bathing || rides) this.idle = 0; // no nap in there or on the sled
     const depth = y - this.scene.cameras.main.scrollY;
     const view = moving ? this.look(n) : SIDE;
     this.view = view;
     const left = view === SIDE && n.wichtel.facing < 0;
     if (this.sprite.flipX !== left && !this.scene.tweens.isTweening(this.sprite)) this.squash(TURN, 1.1);
     const pose = this.pose(n, moving, delta / 1000);
-    const lift = moving && this.step % 2 === 1 ? BOB : 0;
+    const lift = rides ? SEAT : moving && this.step % 2 === 1 ? BOB : 0;
     this.sprite
       .setPosition(x, y - lift)
       .setTexture(pose)
       .setFlipX(left)
-      .setAlpha(Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1)
       .setDepth(depth + (safe > 0 ? 1000 : 0)); // safe, he stays in sight above the crowd
-    const hit = safe > SAFE - HIT;
-    if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
-    else if (n.sauna.pink > 0) this.sprite.setTint(FLUSH).setTintMode(Phaser.TintModes.MULTIPLY);
-    else this.sprite.clearTint();
+    const hit = this.shade(n);
     this.wear.draw(this.sprite);
     this.carry(n, x, y - lift, hit);
     this.idler.draw(this.idle, x, y, n.wichtel.facing, y - depth);
@@ -115,6 +114,16 @@ export class Figure {
     const t = 1 - this.taking / TAKE;
     this.icon.setVisible(this.taking > 0).setPosition(x, Math.round(y - OVER + t ** 4 * (OVER - CAP)));
     this.prints.follow(x, y, depth, delta);
+  }
+
+  /** Red as he is hit, pink from the sauna, blinking while safe but not on the sled; returns whether he is hit. */
+  private shade({ safe, sauna, sled }: Night) {
+    const hit = safe > SAFE - HIT;
+    this.sprite.setAlpha(sled.riding === 0 && Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1);
+    if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
+    else if (sauna.pink > 0) this.sprite.setTint(FLUSH).setTintMode(Phaser.TintModes.MULTIPLY);
+    else this.sprite.clearTint();
+    return hit;
   }
 
   /** In the sauna nobody sees him; he comes out with a mug. */

@@ -61,7 +61,7 @@ export class CardsScene extends Phaser.Scene {
   private shakes: Phaser.Tweens.Tween[] = []; // each refused card's last shake, by card
   private frames: Phaser.GameObjects.Rectangle[] = [];
   private parts: Parts[] = [];
-  private form = form(1, 1); // the cards' size, and whether they are rows, as on an upright phone
+  private form = form(1, 1, 1); // the cards' size, and whether they are rows, as on a phone
   rays: Phaser.GameObjects.Image[] = []; // behind an evolution's card, read by tests
 
   constructor() {
@@ -78,7 +78,7 @@ export class CardsScene extends Phaser.Scene {
     this.frames = [];
     this.names = [];
     [this.parts, this.rays] = [[], []];
-    this.form = form(this.scale.width, this.scale.height);
+    this.form = form(this.scale.width, this.scale.height, this.scale.zoom);
     this.armed = false;
     const dim = this.add.rectangle(0, 0, 1, 1, 0x0b1118, 0.8).setOrigin(0);
     const title = this.add.text(0, 0, t("Joy! Pick one"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
@@ -125,12 +125,12 @@ export class CardsScene extends Phaser.Scene {
     });
   }
 
-  /** The cards side by side, in two rows where the view is too narrow, or one above the other on an upright phone; the top
+  /** The cards side by side, in two rows where the view is too narrow or on a phone, or one above the other on an upright one; the top
    * edge and height of them all. */
   private place(width: number, height: number) {
     const { length } = this.cards;
-    const { rows, w, h } = (this.form = form(width, height));
-    if (rows) this.perRow = 1;
+    const { across, w, h } = (this.form = form(width, height, this.scale.zoom));
+    if (across > 0) this.perRow = across;
     else this.perRow = length <= Math.floor((width + GAP) / (w + GAP)) ? length : Math.ceil(length / 2);
     const tall = Math.ceil(length / this.perRow) * (h + GAP) - GAP;
     const top = Math.round((height - tall) / 2);

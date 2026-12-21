@@ -84,7 +84,7 @@ export const PLACES: readonly Place[] = [
     own: [CHARGER],
     share: 0.2,
     pace: 0.85,
-    late: 180,
+    late: 200,
   },
   {
     boss: () => new FrostGrump(),
@@ -97,7 +97,7 @@ export const PLACES: readonly Place[] = [
     own: [],
     share: 0,
     pace: 0.85,
-    late: 300,
+    late: 230,
   },
   {
     boss: () => new Colonel(),

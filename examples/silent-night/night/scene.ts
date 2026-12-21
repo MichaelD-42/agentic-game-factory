@@ -16,7 +16,7 @@ import { Smiles } from "./smiles";
 import { byBoss, night, stepNight, type Night } from "./night";
 import { PLACES } from "./places";
 import { Controls, RADIUS } from "./stick";
-import { keep, kept } from "../home/stash";
+import { keep, kept, record } from "../home/stash";
 import { Owned } from "./owned";
 import { ELVES } from "../home/elves";
 import { first } from "../home/nights";
@@ -27,7 +27,7 @@ import { play } from "./sound";
 import { SHAKER, SPEAKER, Toggle } from "./toggles";
 import { finale } from "./finale";
 import { sleeper } from "./sleepy";
-import { frost, haul } from "./frost";
+import { haul, mode } from "./frost";
 import { Juice } from "./juice";
 import { Tension } from "./tension";
 import { AIM_Y, Eye } from "./eye";
@@ -86,13 +86,13 @@ export class NightScene extends Phaser.Scene {
   /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
   create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
-    const { crumbs, perks, nights, frost: frosty, hung, wear } = kept();
+    const { crumbs, perks, nights, frost: frosty, hung, wear, cosy } = kept();
     this.played = played ?? first(nights);
     this.frost = frosty & (1 << this.played) ? this.played : -1;
     this.fresh = this.played === nights; // a won night replays for crumbs only
     this.freed = undefined;
     this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights, this.played); // a restarted night starts fresh
-    if (this.frost >= 0) frost(this.night);
+    mode(this.night, this.frost >= 0, cosy);
     this.night.treasure.sought = !(hung & (1 << this.played));
     const w = this.night.wichtel;
     this.lag = this.frozen = 0;
@@ -244,8 +244,8 @@ export class NightScene extends Phaser.Scene {
   /** The General smiles: a moment to see it, then the win screen over the paused night. */
   private cheer() {
     this.cheering = true;
+    record(this.played, this.night.clock);
     play("win");
-    this.juice.shake(0.2, 10);
     this.figure.squash(0.75, 1.3);
     this.time.delayedCall(finale(this, this.night, this.juice, this.freed?.sprite), () => {
       if (this.fresh && this.played === PLACES.length - 1) return this.scene.start("ending"); // the first win of the last night: Santa is free

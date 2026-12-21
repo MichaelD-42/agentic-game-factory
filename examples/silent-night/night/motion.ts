@@ -41,6 +41,13 @@ const tipped = (rows: string[]) => [
   ...rows.slice(HAT),
 ];
 
+/** Its hat knocked off. */
+const bare = (rows: string[]) => {
+  const none = ".".repeat(rows[0].length);
+  return [none, none, none, ".....kkkkk......", ...rows.slice(HAT)];
+};
+const hat = (rows: string[]) => rows.slice(1, HAT).map((row) => row.slice(3, 12));
+
 export function motion(): [string, string[]][] {
   const both = (key: string, frame: (side: number) => string[]): [string, string[]][] => [
     [`${key}~1`, frame(1)],
@@ -53,7 +60,13 @@ export function motion(): [string, string[]][] {
       return move ? both(key, (side) => shifted(rows, (y) => move(y, side))) : [];
     }),
     ...Object.entries(SPRITES).flatMap(([key, rows]): [string, string[]][] =>
-      kindOf(key) === "snowman" ? [[`${key}~1`, tipped(rows)]] : [],
+      kindOf(key) === "snowman"
+        ? [
+            [`${key}~1`, tipped(rows)],
+            [`${key}~2`, bare(rows)],
+            [`${key}~3`, hat(rows)],
+          ]
+        : [],
     ),
     ...Object.entries(FOX).filter(([key]) => key.includes("~")),
     ...Object.entries(SEALS).filter(([key]) => key.includes("~")),

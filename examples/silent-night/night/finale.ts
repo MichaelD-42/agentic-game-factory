@@ -16,7 +16,7 @@ const SMILE = 1800; // ms the win lasts with no elf to free
 const LOOK = 500; // ms she stands free before the win card
 const OVER = 1e5 - 6; // over the crowd round him, under the glitter
 
-/** The win's short scene: a flash, then the General drops a snow globe that pops and lets `elf`, a sprite, out; returns its length in ms. */
+/** The win's short scene: a flash and a shake, then the General drops a snow globe that pops and lets `elf`, a sprite, out; returns its length in ms. */
 export function finale(
   scene: Phaser.Scene,
   { horde, general, wichtel: w }: Night,
@@ -30,6 +30,7 @@ export function finale(
     .setScrollFactor(0)
     .setDepth(1e5 - 2); // the HUD stays readable
   scene.tweens.add({ targets: flash, alpha: 0, duration: FLASH });
+  juice.shake(0.2, 10);
   if (!elf) return SMILE;
   const x = horde.x[general.slot];
   const side = x < w.x ? -1 : 1; // clear of the Wichtel

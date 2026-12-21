@@ -106,7 +106,7 @@ export class HomeScene extends Phaser.Scene {
     this.events.once("shutdown", () => this.scale.off("resize", place));
     this.speaker = new Toggle(this, SPEAKER);
     this.pauser = new Toggle(this, PAUSER, 1);
-    this.corner = new Corner(this, this.stash, this.wear, (scene) => this.away(scene));
+    this.corner = new Corner(this, this.stash, this.wear, this.tell.line, (scene) => this.away(scene));
     music("calm");
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);

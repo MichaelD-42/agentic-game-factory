@@ -135,7 +135,7 @@ const BOAT = [
 export const SPRITES: Record<string, string[]> = {
   "fox-0": FOX["fox-0"],
   "fox-1": FOX["fox-1"],
-  snowman: SNOWMAN,
+  snowman: drawn(SNOWMAN),
   "snowman-1": drawn(SNOWMAN, { r: "f" }),
   "snowman-2": drawn(SNOWMAN, { r: "l", X: "R" }),
   lamp: LAMP,

@@ -199,9 +199,8 @@ test.describe("on a 390x844 phone", () => {
     });
     await page.waitForTimeout(400); // past what was left of the shake
     const { width, x, alpha } = await laid(page);
-    const apart = 112; // px: side by side again
     const middle = Math.round(width / 2);
-    expect(x).toEqual([middle - apart, middle, middle + apart]);
+    expect(x).toEqual([middle - 184, middle + 184, middle]); // two side by side, the third under them
     expect(alpha).toEqual([1, 1, 1]);
   });
 });

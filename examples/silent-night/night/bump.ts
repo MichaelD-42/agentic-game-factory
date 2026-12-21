@@ -19,9 +19,11 @@ export type Bumped = {
   shoveX: number;
   shoveY: number;
   asleep: boolean;
+  cosy: boolean; // he gets sleepy, but never falls asleep
 };
 
 export const SAFE = 1.5; // s after a bump in which no Humbug costs cocoa: at 1 s the person's children lost mug after mug (2026-12-21)
+const DOZY = 2; // mugs a cosy night leaves him: on the last one his eyelids droop over the view
 export const BODY = 6; // px: the Wichtel's body for bumps
 const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const CROWD = 24; // px around the Wichtel a costly bump clears, so a surrounding crowd can't drain every mug at once
@@ -51,7 +53,7 @@ function hit(n: Bumped, x: number, y: number, by: number) {
   n.shoveY = d > 0 ? ((w.y - y) / d) * SHOVE : 0;
   if (n.company.block()) n.safe = SHIELDED;
   else {
-    n.cocoa--;
+    if (!n.cosy || n.cocoa > DOZY) n.cocoa--;
     n.bumper = by;
     n.safe = SAFE;
     if (n.cocoa === 0) n.asleep = true;

@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { t } from "../lang";
+import { hang } from "./hud";
 import type { Night } from "./night";
 import { BATH } from "./sauna";
 import { STYLE } from "./sleepy";
@@ -49,7 +50,8 @@ export class Bath {
       .setVisible(s.stands)
       .setPosition(x, y)
       .setDepth(y - top);
-    this.sign.setVisible(s.open(n)).setPosition(x, y - OVER - Math.round(Math.sin(time * 4) + 1));
+    this.sign.setVisible(s.open(n));
+    hang(this.sign, x, y, OVER + Math.round(Math.sin(time * 4) + 1), top);
     if (s.inside > 0 && this.was === 0) play("hiss");
     if (s.inside === 0 && this.was > 0) play("cocoa");
     this.was = s.inside;

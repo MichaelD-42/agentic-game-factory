@@ -116,6 +116,10 @@ export const SFX = {
       0.06,
     ), // a chain of smiles: higher the longer it is
   levelUp: (o: Out) => bells(o, [C5, E5, G5, C6], 0.07),
+  sled: (o: Out) => {
+    noise(o, [500, 2000], { seconds: 0.9, volume: 0.1, q: 0.8 });
+    bells(o, [E6, G5, E6, G5, E6, G5], 0.12, 0.05);
+  }, // off it whizzes, jingling
   bump: (o: Out) => {
     tone(o, [230, 70], { seconds: 0.22, volume: 0.07, type: "triangle" });
     noise(o, [900, 250], { seconds: 0.2, volume: 0.07, type: "lowpass" });

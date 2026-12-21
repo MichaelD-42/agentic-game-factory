@@ -78,6 +78,22 @@ const road = (page: Page) =>
     };
   });
 
+/** The map's best times, and whether one leaves the view or lies on a sign, on the Frost line or on another. */
+const best = (page: Page) =>
+  page.evaluate(() => {
+    const map = window.game.scene.getScene("map") as MapScene;
+    const { width, height } = map.scale;
+    const boxes = map.times.map((o) => o.getBounds());
+    const others = [map.frosty, ...map.frames].map((o) => o.getBounds());
+    const outside = boxes.some((b) => b.left < 0 || b.right > width || b.bottom > height);
+    const over = boxes.some((b, i) =>
+      [...others, ...boxes.slice(i + 1)].some(
+        (o) => b.left < o.right && o.left < b.right && b.top < o.bottom && o.top < b.bottom,
+      ),
+    );
+    return { times: map.times.map((o) => o.text.split("\n")[1]), clash: outside || over };
+  });
+
 for (const locale of ["en", "de"])
   test.describe(`cards in ${locale}`, () => {
     test.use({ locale });
@@ -96,6 +112,29 @@ for (const locale of ["en", "de"])
       }
     });
   });
+
+for (const locale of ["en", "de"])
+  for (const [width, height] of [
+    [568, 320],
+    [844, 390],
+  ])
+    test.describe(`cards on a ${width}x${height} phone in ${locale}`, () => {
+      test.use({ locale, viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      test("lie two by two, every word inside its card", async ({ page }, info) => {
+        await open(page);
+        for (let k = 0; k < ALL.length; k += 4) {
+          await deal(page, ALL.slice(k, k + 4));
+          expect(await laid(page)).toMatchObject({ clashes: [], whole: true });
+          if (k === 0) await shot(page, info, `phone-cards-${locale}-${width}`);
+          await page.evaluate(() => {
+            (window.game.scene.getScene("night") as NightScene).night.offer = [];
+            window.game.scene.getScene("cards").scene.stop();
+            window.game.scene.getScene("night").scene.resume();
+          });
+          await page.waitForFunction(() => !window.game.scene.isActive("cards"));
+        }
+      });
+    });
 
 for (const [width, height] of [
   [320, 568],
@@ -121,13 +160,17 @@ for (const [width, height] of [
       expect(three.whole).toBe(true);
       expect(three.thumb).toBeGreaterThanOrEqual(THUMB);
       await shot(page, info, "three");
-      if (height > width) expect(await rows(page)).toEqual(Array(3).fill(["16px", true])); // one above the other, their names twice the size
+      const big = await rows(page);
+      expect(big.map(([size]) => size)).toEqual(Array(3).fill("16px")); // names twice the size
+      expect(big.map(([, middle]) => middle)).toEqual(
+        height > width ? [true, true, true] : [false, false, true],
+      ); // one above the other, or two and one
     });
 
     test("the hut's shelf names fit a thumb and cover no card, and the map's signs lie whole in the view", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":301,"nights":4,"met":3}');
+      await hutWith(page, '{"crumbs":301,"nights":4,"met":3,"best":[201,222,243,264,285]}');
       await shot(page, info, "hut");
       const { tall, covered } = await page.evaluate(() => {
         const { shop, scale } = window.game.scene.getScene("home") as HomeScene;
@@ -145,6 +188,9 @@ for (const [width, height] of [
       await page.waitForFunction(() => window.game.scene.isActive("map"));
       await page.waitForTimeout(400);
       await shot(page, info, "map");
+      const { times, clash } = await best(page);
+      expect(times).toEqual(["3:21", "3:42", "4:03", "4:24", "4:45"]);
+      expect(clash).toBe(false);
       const ends = await road(page);
       expect(ends.room).toBeGreaterThanOrEqual(0);
       if (height > width) expect(ends.last).toBeGreaterThan(0.8); // the road winds down the whole screen

@@ -40,6 +40,7 @@ const beat = (t: number) => SWINGS[Math.floor(t) % 4];
 export class Alive {
   readonly dx: Float64Array; // px each prop has gone from where it was planted: the hares' hops
   readonly dy: Float64Array;
+  hatless = -1; // the snowman whose hat a snowball knocked off
   private readonly frames: (string[] | undefined)[]; // each prop's textures, if it moves
   private readonly kind: string[];
   private readonly busy: Float64Array; // s left of a fir's shake or a hare's hop, or how far a seal is under
@@ -95,7 +96,7 @@ export class Alive {
       case "fox":
         return this.chase(i, image, time);
       case "snowman":
-        this.show(i, image, Number(Math.hypot(image.x - wx, image.y - wy) < GREETS));
+        this.show(i, image, i === this.hatless ? 2 : Number(Math.hypot(image.x - wx, image.y - wy) < GREETS));
         return void image.setFlipX(wx < image.x); // it looks at him
       case "cottage":
         return this.smoke(i, image, time);

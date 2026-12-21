@@ -21,6 +21,16 @@ const COUNTS = CRUMBS + CLOCK + HOUSES + 2 * GAP;
 /** px: the strip's bottom edge on a view `width` px wide. */
 export const plateBottom = (width: number) => (width < ONE ? UNDER + 2 * ROW : TOP + ROW);
 
+/** Whole seconds as m:ss. */
+export const minutes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+/** Hangs `sign` `over` px above the foot at (x, foot) of what it tells of, or under the strip where it would slide behind that; `top` is the
+ * view's top edge. */
+export function hang(sign: Phaser.GameObjects.Text, x: number, foot: number, over: number, top: number) {
+  const under = plateBottom(sign.scene.scale.width) + sign.height + 2;
+  sign.setPosition(x, foot > top ? Math.max(foot - over, Math.round(top) + under) : foot - over);
+}
+
 /** Top centre, where he looks: the mugs, the night's crumbs, its clock and the deliveries; the joy bar along the top edge. */
 export class Hud {
   readonly mugs: Mugs; // read by tests
@@ -112,7 +122,7 @@ export class Hud {
     const second = Math.floor(seconds);
     if (second === this.second) return;
     this.second = second;
-    this.time.setText(`${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`);
+    this.time.setText(minutes(second));
   }
 
   /** The joy bar, resized only when its width in pixels changes. */
