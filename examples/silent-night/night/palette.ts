@@ -47,4 +47,8 @@ export const PALETTE: Record<string, string> = {
   O: "#bd6b6e",
   P: "#fba6d2",
   X: "#1c2433", // nutcracker hat, black against the outline
+  U: "#3a5440", // the King's fur, dark as on the title
+  V: "#273a2e", // its shade
+  A: "#587558", // its lit tufts
+  E: "#f2a03a", // his eyes
 };

@@ -43,6 +43,29 @@ test("calmed grumps gather round a tree and dance, at most 8, until the Wichtel 
   await expect.poll(() => party(page)).toEqual({ tree: false, guests: 0 });
 });
 
+for (const [kind, name] of ["fight", "campfire", "conga", "snowman"].entries())
+  test(`the next parties take turns: a ${name}, with no tree`, async ({ page }, info) => {
+    await open(page);
+    await page.evaluate((kind) => {
+      (window.game.scene.getScene("night") as NightScene).forest.party.kind = kind;
+    }, kind + 1);
+    await calm(page, 12);
+    const begun = () =>
+      page.evaluate(() => (window.game.scene.getScene("night") as NightScene).forest.party.on);
+    await expect.poll(begun).toBe(true);
+    await page.waitForTimeout(6000);
+    await shot(page, info, `party-${name}`);
+    expect(await party(page)).toEqual({ tree: false, guests: 8 });
+    await page.evaluate(() => {
+      const { wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
+      w.x = w.prevX = w.x + 2000;
+    });
+    await expect.poll(() => party(page)).toEqual({ tree: false, guests: 0 });
+    expect(
+      await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).forest.party.kind),
+    ).toBe((kind + 2) % 5);
+  });
+
 test("two calmed grumps are no party yet", async ({ page }) => {
   await open(page);
   await calm(page, 2);

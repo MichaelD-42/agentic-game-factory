@@ -58,6 +58,26 @@ const laid = (page: Page) =>
     };
   });
 
+/** Each card's name's size, and whether the card stands in the view's middle. */
+const rows = (page: Page) =>
+  page.evaluate(() => {
+    const { names, scale } = window.game.scene.getScene("cards") as CardsScene;
+    return names.map((name) => [name.style.fontSize, name.parentContainer.x === Math.round(scale.width / 2)]);
+  });
+
+/** px the map's signs and places have to the view's nearest edge, and how far down the last sign reaches. */
+const road = (page: Page) =>
+  page.evaluate(() => {
+    const { frames, road, scale } = window.game.scene.getScene("map") as MapScene;
+    const shown = [...frames, ...road.places].map((o) => o.getBounds());
+    return {
+      room: Math.min(
+        ...shown.flatMap((b) => [b.left, b.top, scale.width - b.right, scale.height - b.bottom]),
+      ),
+      last: frames.at(-1)!.getBounds().bottom / scale.height,
+    };
+  });
+
 for (const locale of ["en", "de"])
   test.describe(`cards in ${locale}`, () => {
     test.use({ locale });
@@ -101,6 +121,7 @@ for (const [width, height] of [
       expect(three.whole).toBe(true);
       expect(three.thumb).toBeGreaterThanOrEqual(THUMB);
       await shot(page, info, "three");
+      if (height > width) expect(await rows(page)).toEqual(Array(3).fill(["16px", true])); // one above the other, their names twice the size
     });
 
     test("the hut's shelf names fit a thumb and cover no card, and the map's signs lie whole in the view", async ({
@@ -124,11 +145,9 @@ for (const [width, height] of [
       await page.waitForFunction(() => window.game.scene.isActive("map"));
       await page.waitForTimeout(400);
       await shot(page, info, "map");
-      const ends = await page.evaluate(() => {
-        const { frames, scale } = window.game.scene.getScene("map") as MapScene;
-        return [frames[0].getBounds().left, scale.width - frames.at(-1)!.getBounds().right];
-      });
-      expect(Math.min(...ends)).toBeGreaterThanOrEqual(0);
+      const ends = await road(page);
+      expect(ends.room).toBeGreaterThanOrEqual(0);
+      if (height > width) expect(ends.last).toBeGreaterThan(0.8); // the road winds down the whole screen
     });
   });
 
@@ -140,14 +159,19 @@ test.describe("a new player's first night", () => {
     const state = () =>
       page.evaluate(() => {
         const { night, controls } = window.game.scene.getScene("night") as NightScene;
-        return { clock: night.clock, x: night.wichtel.x, waiting: controls.waiting };
+        return {
+          clock: night.clock,
+          x: night.wichtel.x,
+          waiting: controls.waiting,
+          first: night.chimney.first,
+        };
       });
     await page.evaluate(() => {
       window.game.scene.getScene("night").scene.restart({}); // as a new player meets it: `open` walks on at once
     });
     await page.waitForTimeout(1000);
     const before = await state();
-    expect(before).toMatchObject({ clock: 0, waiting: true });
+    expect(before).toMatchObject({ clock: 0, waiting: true, first: true }); // no more grumps before the first gift
     await shot(page, info, "lesson");
     const thumb = await page.context().newCDPSession(page);
     const at = (x: number) => [{ x, y: 250 }];

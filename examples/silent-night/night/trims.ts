@@ -159,4 +159,24 @@ export const trims = (): [string, string[]][] => [
 
 /** These and the golden finds. */
 const HEART = [".kk.kk.", "kzwkzzk", "kzzzzzk", ".kzzzk.", "..kzk..", "...k..."]; // up from a grump as it smiles
-export const festive = (): [string, string[]][] => [...golden(), ...trims(), ["heart", HEART]];
+const CHILD = [
+  "...kk...",
+  "..kaak..",
+  ".kaaaak.",
+  ".kwwwwk.",
+  ".kNkNkk.",
+  ".kNNNNk.",
+  ".krrrrk.",
+  "kNrrrrNk",
+  ".krrrrk.",
+  "..kkkk..",
+]; // who lives in a delivered house, in a bobble hat
+const WAVING = [...CHILD.slice(0, 5), "kkNNNNkk", "kNrrrrNk", ".krrrrk.", ...CHILD.slice(8)]; // both arms up
+
+export const festive = (): [string, string[]][] => [
+  ...golden(),
+  ...trims(),
+  ["heart", HEART],
+  ["child-0", CHILD],
+  ["child-1", WAVING],
+];

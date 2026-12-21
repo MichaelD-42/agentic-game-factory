@@ -1,4 +1,6 @@
 import Phaser from "phaser";
+import { play } from "../night/sound";
+import type { Route } from "./route";
 import { Snowfall } from "./snowfall";
 import catUp from "./rooms/cat-1.webp";
 import cat from "./rooms/cat-0.webp";
@@ -55,11 +57,13 @@ export class Room {
   private readonly fire: Phaser.GameObjects.Image;
   private readonly glow: Phaser.GameObjects.Image;
   private readonly cat: Phaser.GameObjects.Image;
+  readonly heart: Phaser.GameObjects.Image; // over the cat once it is petted, read by tests
   private readonly aurora: Phaser.GameObjects.TileSprite;
   private readonly snow: Phaser.GameObjects.TileSprite;
   private readonly bulbs: Phaser.GameObjects.Rectangle[] = [];
 
-  constructor({ add }: Phaser.Scene, card: Card) {
+  constructor(scene: Phaser.Scene, card: Card) {
+    const { add } = scene;
     const at = (key: string, x: number, y: number) => add.image(x, y, `room-${key}`).setOrigin(0);
     this.aurora = add
       .tileSprite(...PANES, "aurora")
@@ -73,6 +77,8 @@ export class Room {
       .setBlendMode(ADD)
       .setTint(0xff7a20);
     this.cat = at("cat-0", -120, 114).setOrigin(0.5, 1);
+    this.heart = add.image(-146, 100, "heart").setAlpha(0);
+    this.cat.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.pet(scene));
     for (let x = -EDGE + BULB / 2; x < EDGE; x += BULB)
       this.bulbs.push(add.rectangle(x, sag(x) + 2, 2, 3, BULBS[this.bulbs.length % BULBS.length]));
     card.addAt(
@@ -84,10 +90,30 @@ export class Room {
         this.fire,
         this.glow,
         this.cat,
+        this.heart,
         ...this.bulbs,
       ],
       0,
     );
+  }
+
+  /** It purrs, arches its back, and a heart rises. */
+  private pet(scene: Phaser.Scene) {
+    play("purr");
+    scene.tweens.killTweensOf([this.cat, this.heart]);
+    scene.tweens.add({
+      targets: this.cat,
+      scaleY: { from: 1.2, to: 1 },
+      duration: 500,
+      ease: "Back.easeOut",
+    });
+    scene.tweens.add({
+      targets: this.heart,
+      x: { from: -146, to: -156 }, // beside an elf's bubble, not over her lines
+      y: { from: 100, to: 76 },
+      alpha: { from: 1, to: 0 },
+      duration: 1400,
+    });
   }
 
   draw(now: number) {
@@ -103,8 +129,6 @@ export class Room {
   }
 }
 
-const HORIZON = 52; // px below the centre: the signs stand just in front of it
-const PLACES_Y = 88; // px below it the places' tops are
 const CORNER = [
   [1, 1],
   [5, 12],
@@ -117,7 +141,7 @@ const ICED = 0x9fdcff; // one played on Frost
 const STACKS: [number, number][] = [
   [-20, 14],
   [-8, 20],
-]; // the factory's chimneys, px from its sign's middle and from PLACES_Y
+]; // the factory's chimneys, px from its place's middle and top
 const PUFFS = 4;
 const CLIMB = 26; // px a puff of smoke rises
 const FLIGHT = 16000; // ms Santa's sleigh takes across the sky
@@ -142,7 +166,7 @@ export function waver(aurora: Phaser.GameObjects.TileSprite, now: number) {
 }
 
 /** The road to Santa, under everything on `card`: the sky with the northern lights and Santa's sleigh, the snowy land, each
- * night's place under its sign at `xs`, dark until its night is open, and the chosen one lit. */
+ * night's place where `way` has it, dark until its night is open, and the chosen one lit. */
 export class Road {
   readonly places: Phaser.GameObjects.Image[]; // read by tests
   private readonly aurora: Phaser.GameObjects.TileSprite;
@@ -150,38 +174,40 @@ export class Road {
   private readonly smoke: Phaser.GameObjects.Image[];
   private readonly snow: Snowfall;
   private readonly scene: Phaser.Scene;
-  private readonly xs: number[];
+  private readonly way: Route;
   private readonly open: boolean[];
 
-  constructor(scene: Phaser.Scene, card: Card, xs: number[], open: boolean[]) {
+  constructor(scene: Phaser.Scene, card: Card, way: Route, open: boolean[]) {
     const { add } = scene;
     this.scene = scene;
-    this.xs = xs;
+    this.way = way;
+    const { horizon, size } = way;
     this.open = open;
-    const sleigh = add.image(-EDGE, HORIZON - 100, "title-sleigh").setScale(0.5);
+    const sleigh = add.image(-EDGE, horizon - 100, "title-sleigh").setScale(0.5);
     scene.tweens.add({
       targets: sleigh,
       x: EDGE,
-      y: { value: HORIZON - 125, ease: "Sine.easeInOut" },
+      y: { value: horizon - 125, ease: "Sine.easeInOut" },
       duration: FLIGHT,
       repeat: -1,
       repeatDelay: PAUSE,
     });
     this.light = add
-      .image(0, PLACES_Y + 48, "pool")
+      .image(0, 0, "pool")
       .setBlendMode(ADD)
       .setTint(0xff9a30)
-      .setScale(1.1, 0.8);
-    this.places = xs.map((x, k) =>
+      .setScale(1.1 * size, 0.8 * size);
+    this.places = way.places.map(({ x, y }, k) =>
       add
-        .image(x - 36 + CORNER[k][0], PLACES_Y + CORNER[k][1], `room-place-${k}`)
+        .image(x + (CORNER[k][0] - 36) * size, y + CORNER[k][1] * size, `room-place-${k}`)
+        .setScale(size)
         .setOrigin(0)
         .setTint(open[k] ? 0xffffff : DARK),
     );
     this.smoke = open[3] ? Array.from({ length: PUFFS * STACKS.length }, () => add.image(0, 0, "smoke")) : [];
     const painted = [sleigh, this.light, ...this.places, ...this.smoke];
     card.addAt(painted, 0);
-    this.aurora = outdoors(scene, card, HORIZON);
+    this.aurora = outdoors(scene, card, horizon);
     this.snow = new Snowfall(scene, card, painted.length + 3); // over the land, under the signs and lines
   }
 
@@ -194,9 +220,10 @@ export class Road {
 
   /** Night k's place hops and is lit. */
   choose(k: number) {
-    this.light.setX(this.xs[k]);
+    const { size, places } = this.way;
+    this.light.setPosition(places[k].x, places[k].y + 48 * size);
     const place = this.places[k];
-    const y = PLACES_Y + CORNER[k][1];
+    const y = places[k].y + CORNER[k][1] * size;
     this.scene.tweens.killTweensOf(place);
     this.scene.tweens.add({
       targets: place,
@@ -209,16 +236,17 @@ export class Road {
   draw(now: number) {
     waver(this.aurora, now);
     this.light.setAlpha(0.42 + 0.06 * Math.sin(now / 260));
+    const { size, places } = this.way;
     this.smoke.forEach((puff, i) => {
       const [x, y] = STACKS[i % STACKS.length];
       const rise = (now / 2600 + i / this.smoke.length) % 1;
       puff
         .setPosition(
-          Math.round(this.xs[3] + x + rise * 8 + Math.sin(now / 500 + i) * 2),
-          Math.round(PLACES_Y + y - rise * CLIMB),
+          Math.round(places[3].x + (x + rise * 8) * size + Math.sin(now / 500 + i) * 2),
+          Math.round(places[3].y + (y - rise * CLIMB) * size),
         )
         .setAlpha(0.9 * (1 - rise))
-        .setScale(1 + rise);
+        .setScale(size + rise);
     });
     this.snow.draw(now);
   }

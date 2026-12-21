@@ -190,7 +190,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   w.y += n.shoveY * dt;
   n.shoveX *= SETTLE;
   n.shoveY *= SETTLE;
-  spawn(n, dt);
+  if (!n.chimney.first) spawn(n, dt);
   foes(n, dt);
   general(n, dt);
   for (const g of THROWN) n.pacified += n[g].step(w, horde, n.dropped, n.tiers, dt);

@@ -126,7 +126,7 @@ const laid = (page: Page) =>
     const { names, scale } = window.game.scene.getScene("cards") as CardsScene;
     return {
       width: scale.width,
-      x: names.map((name) => Math.round(name.getBounds().centerX)),
+      x: names.map((name) => name.parentContainer.x),
       alpha: names.map((name) => name.parentContainer.alpha),
     };
   });
@@ -199,7 +199,7 @@ test.describe("on a 390x844 phone", () => {
     });
     await page.waitForTimeout(400); // past what was left of the shake
     const { width, x, alpha } = await laid(page);
-    const apart = upright.x[1] - upright.x[0];
+    const apart = 112; // px: side by side again
     const middle = Math.round(width / 2);
     expect(x).toEqual([middle - apart, middle, middle + apart]);
     expect(alpha).toEqual([1, 1, 1]);

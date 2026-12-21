@@ -5,6 +5,7 @@ import Phaser from "phaser";
 import { bake } from "./art";
 import { STYLE } from "./sleepy";
 import { RADIUS } from "./stick";
+import { UPRIGHT } from "../view";
 
 const DEAF = 300; // ms a story ignores input, so a tap that opened it can't skip its first beat unseen
 const BEAT = 3200; // ms each beat plays before the next starts on its own
@@ -12,7 +13,6 @@ const STRIDE = 140; // ms per walk or waddle frame
 export const IDLE = 400; // ms per idle frame: a laugh, a bob
 
 const SCALE = 2; // the figures', or they are lost in the landscape
-const UPRIGHT = 1.4; // height to width past which a phone stands upright
 const RISE = 28; // px the stage sits above the view's middle, so its captions fit under it
 const HORIZON = 0; // px below the view's middle: everyone stands on the snow in front of it
 const FADE = 70; // px up at which an actor casts no shadow

@@ -18,7 +18,9 @@ export async function open(page: Page) {
     )
     .toBe(true);
   await page.evaluate(() => {
-    (window.game.scene.getScene("night") as NightScene).controls.waiting = false; // a new player's night waits for a first step
+    const { controls, night } = window.game.scene.getScene("night") as NightScene;
+    controls.waiting = false; // a new player's night waits for a first step
+    night.chimney.first = false; // and its grumps for a first gift
   });
 }
 

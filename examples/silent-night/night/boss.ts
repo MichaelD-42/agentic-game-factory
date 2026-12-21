@@ -49,7 +49,7 @@ export class Boss {
       .rectangle(0, -4, PLATE, 19, 0x0b1118)
       .setOrigin(0.5, 0)
       .setStrokeStyle(1, 0x6d84a8); // or his name and bar fuse with snowy firs
-    const track = scene.add.rectangle(0, 0, BAR + 2, 5, 0x10141c);
+    const track = scene.add.rectangle(0, 0, BAR, 3, 0x5a3a46); // the grumps he has lost, dull red
     this.fill = scene.add.rectangle(-BAR / 2, 0, BAR, 3, 0xc8423b).setOrigin(0, 0.5);
     this.name = scene.add.text(0, 4, "", { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0);
     this.bar = scene.add

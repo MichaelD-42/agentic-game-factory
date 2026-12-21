@@ -23,16 +23,18 @@ type Part = [number, number, number, number, string]; // [from x, to x, from y, 
 const part = (parts: Part[], x: number, y: number) =>
   parts.find(([x0, x1, y0, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)?.[4] ?? ".";
 
-// By distance from his middle: a white glove, an arm, a foot.
+// By distance from his middle: a paw, an arm, a foot.
 const LIMBS: Part[] = [
-  [17, 23, 40, 46, "w"],
+  [17, 23, 40, 46, "H"],
   [16, 21, 36, 41, "h"],
   [3, 11, 58, 63, "H"],
 ];
 
 const LIFT = 2; // px a foot rises as he marches
 
-const TUFTS = 14; // fur tufts round his edge, as on his title portrait
+const SPIKES = 13; // of ragged fur round half his edge, as on his title portrait
+const SHAG = 0.13; // how far a spike stands out, of his radius
+const TUFT = ["i.i", ".i."]; // a tuft of lit fur
 const EAR = [16, 19, 4]; // px from his middle, from his top, its radius: round bear ears
 
 /** His ear at `side` px from his middle: its inside, its fur, or nothing. */
@@ -42,16 +44,23 @@ function earAt(side: number, y: number) {
   return d < ear - 2 ? "d" : d < ear ? "H" : "";
 }
 
-/** His round furry body, shaded low and on his right, round ears, his stubby arms with white gloves, and his feet; `legs` 1
+/** His round furry body, shaded low and on his right, round ears, his stubby arms with dark paws, and his feet; `legs` 1
  * lifts his left foot, 2 his right. */
 function kingAt(x: number, y: number, legs = 0) {
   const side = Math.abs(x - MID);
   const lifted = (legs === 1 && x < MID) || (legs === 2 && x > MID);
-  const tuft = Math.abs(((Math.atan2(y - 38, x - MID) / Math.PI) * TUFTS) % 2) < 1 ? 1.05 : 1;
+  const spike = Math.abs((Math.atan2(y - 38, side) / Math.PI) * SPIKES) % 1; // the same on both sides
   if (earAt(side, y)) return earAt(side, y);
-  if (Math.hypot(side / 18, (y + 0.5 - 38) / 23) > tuft)
+  if (Math.hypot(side / 18, (y + 0.5 - 38) / 23) > 1 + SHAG * spike)
     return part(LIMBS, side, y > 52 && lifted ? y + LIFT : y);
-  return y > 55 || x > 36 ? "H" : "h";
+  return y > 55 || x > 36 ? "H" : furAt(x, y);
+}
+
+/** His fur in the light: tufts in staggered rows. */
+function furAt(x: number, y: number) {
+  const row = Math.floor(y / 6);
+  const lit = TUFT[y % 6]?.[(x + (row % 2) * 5) % 10];
+  return lit === "i" ? "i" : "h";
 }
 
 const CROWN = whole([
@@ -62,47 +71,68 @@ const CROWN = whole([
   "kSSSSSkSSSS",
   "kSSSSSSSSSS",
   "kkkkkkkkkkk",
-  "kwlSwlSwlSw", // ice gems
-  "kSSSSSSSSSS",
+  "kwSrrSSwrrS", // rubies in ice, as on his portrait
+  "kSSRRSSSRRS",
   "kllllllllll",
   "kkkkkkkkkkk",
 ]); // ice blue, the King's colours
 
-const BROW = ["kkk.......", "kkkkkk....", ".kkkkkkkk.", "....kkkkkk"]; // heavy, down towards his nose
-const EYE = ["..kkkk..", ".kyyyyk.", "kyykkyyk", "kyukkuyk", ".kuuuuk.", "..kkkk.."]; // big and orange, as on his portrait
+const BROW = ["kkk.......", "kkkkkk....", "kkkkkkkkk.", ".kkkkkkkkk", "....kkkkkk"]; // heavy, down towards his nose
+const EYE = [
+  "..kkkkkk..",
+  ".kEEEEEEk.",
+  "kEEEEkkEEk",
+  "kEyEEkkEEk",
+  "kEEEEkkEEk",
+  ".kuEEEEuk.",
+  "..kkkkkk..",
+]; // big and orange, as on his portrait
 const SHUT = ["......", ".kkkk.", "k....k", "......"]; // a happy arc
 const NOSE = ["..kk..", ".kHHk.", "kHHhHk", "kHHHHk", ".kkkk."];
-const FROWN = ["....kkkkkkkk....", "..kkwk....kwkk..", ".k..k......k..k."]; // fangs over the frown
+const FROWN = [
+  ".....kkkkkkkk.....",
+  "...kkwRRRRRRwkk...",
+  "..kRRwwRRRRwwRRk..",
+  ".kRkkkkkkkkkkkkRk.",
+  ".kk............kk.",
+]; // fangs over the frown
 const SMILE = [".k............k.", "..kk........kk..", "....kkkkkkkk...."];
 const CHEEK = ["ccc"];
 
 const mirrored = (rows: string[]) => rows.map((row) => Array.from(row).reverse().join(""));
 
-const BLINK = ["........", "........", "........", "kkkkkkkk", "........", "........"];
-const CHOMP = ["....kkkkkkkk....", "..kkwRRRRRRwkk..", ".kRwwRRRRRRwwRk.", "..kkkkkkkkkkkk.."]; // a roar, fangs showing
-const DIZZY = ["kkkkkk", "k....k", "k.kk.k", "kkk..k"]; // eyes spun round
+const BLINK = ["..........", "..........", "..........", "kkkkkkkkkk"];
+const CHOMP = [
+  "...kkkkkkkkkkkk...",
+  ".kkRwwRRRRRRwwRkk.",
+  "kRRRwRRRRRRRRwRRRk",
+  "kRRRRRRRRRRRRRRRRk",
+  ".kkRRwRRRRRRwRRkk.",
+  "...kkkkkkkkkkkk...",
+]; // a roar, fangs showing
+const DIZZY = ["EEEEEE", "E....E", "E.EE.E", "EEE..E"]; // eyes spun round
 const WOBBLE = ["..kk....kk..kk..", ".k..kkkk..kk..k."];
 const FACES = {
   grumpy: [
-    [BROW, 12, 23],
-    [mirrored(BROW), 26, 23],
-    [EYE, 13, 27],
-    [EYE, 27, 27],
-    [FROWN, 16, 38],
+    [BROW, 11, 22],
+    [mirrored(BROW), 27, 22],
+    [EYE, 11, 26],
+    [mirrored(EYE), 27, 26],
+    [FROWN, 15, 37],
   ],
   blink: [
-    [BROW, 12, 23],
-    [mirrored(BROW), 26, 23],
-    [BLINK, 13, 27],
-    [BLINK, 27, 27],
-    [FROWN, 16, 38],
+    [BROW, 11, 22],
+    [mirrored(BROW), 27, 22],
+    [BLINK, 11, 26],
+    [BLINK, 27, 26],
+    [FROWN, 15, 37],
   ],
   chomp: [
-    [BROW, 12, 22],
-    [mirrored(BROW), 26, 22],
-    [EYE, 13, 27],
-    [EYE, 27, 27],
-    [CHOMP, 16, 37],
+    [BROW, 11, 21],
+    [mirrored(BROW), 27, 21],
+    [EYE, 11, 26],
+    [mirrored(EYE), 27, 26],
+    [CHOMP, 15, 37],
   ],
   dizzy: [
     [DIZZY, 14, 28],
@@ -132,8 +162,11 @@ const GLOBE = [
   "kTTTTTTTTTk",
   "kkkkkkkkkkk",
 ];
-const GLOBE_X = 0; // px: on his right glove
+const GLOBE_X = 0; // px: on his right paw
 const GLOBE_Y = 33;
+
+const FUR = { h: "U", H: "V", i: "A", d: "d" }; // grumpy: the title's dark green
+const CALM = { h: "z", H: "Z", i: "P", d: "P" }; // and pink
 
 /** The King's face on his body, brows, eyes, nose and frown, or once calm, shut eyes, rosy cheeks and a smile; `legs` and
  * `globe` as his night 5 frames want them. */
@@ -146,7 +179,9 @@ function king(face: keyof typeof FACES, legs = 0, globe = false) {
   ][])
     rows = over(rows, paint, x, y);
   if (globe) rows = over(rows, GLOBE, GLOBE_X, GLOBE_Y);
-  return face === "calm" ? rows.map((row) => row.replace(/h/g, "z").replace(/H/g, "Z")) : rows;
+  return rows.map((row) =>
+    row.replace(/[hHid]/g, (fur) => (face === "calm" ? CALM : FUR)[fur as keyof typeof FUR]),
+  );
 }
 
 const PAD = 4; // px each side of his night 5 frames, room to lean and reel

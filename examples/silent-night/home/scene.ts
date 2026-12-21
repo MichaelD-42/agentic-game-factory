@@ -15,7 +15,7 @@ import { ELVES, visit } from "./elves";
 import { music } from "../night/music";
 import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
-import { SPEAKER, THUMB, Toggle } from "../night/toggles";
+import { SPEAKER, THUMB, Toggle, reachOut } from "../night/toggles";
 
 const COUNT = 500; // ms tonight's crumbs count up onto the total, done before the hut takes input
 const DOOR_X = -4; // px from the title's centre: the middle of the painted door, its sill at 99
@@ -104,8 +104,7 @@ export class HomeScene extends Phaser.Scene {
     this.speaker = new Toggle(this, SPEAKER);
     this.pauser = new Toggle(this, PAUSER, 1);
     this.credits = this.link(t("C: credits"), "credits");
-    this.ending =
-      this.stash.nights >= ENDING ? this.link(t("E: ending"), "ending", this.credits.height) : undefined;
+    this.ending = this.stash.nights >= ENDING ? this.link(t("E: ending"), "ending", 1) : undefined;
     music("calm");
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);
@@ -132,12 +131,12 @@ export class HomeScene extends Phaser.Scene {
   }
 
   /** Top left, a tap doing what its key does. */
-  private link(label: string, scene: string, y = 0) {
-    const y0 = Math.max(12, Math.ceil((THUMB / this.scale.zoom - 8) / 2)); // room for a thumb
-    return this.add
-      .text(0, y, label, { ...STYLE, color: "#a9bcd6", padding: { x: 8, y: y0 } })
-      .setInteractive()
-      .on("pointerdown", () => this.away(scene));
+  private link(label: string, scene: string, nth = 0) {
+    const plate = { backgroundColor: "#0b1118", padding: { x: 5, y: 5 } }; // or the string of lights crosses its letters
+    const link = this.add.text(4, 0, label, { ...STYLE, color: "#a9bcd6", ...plate });
+    const tall = Math.max(link.height + 6, Math.ceil(THUMB / this.scale.zoom)); // room for a thumb
+    link.setY(Math.round((nth + 0.5) * tall - link.height / 2));
+    return reachOut(link, tall).on("pointerdown", () => this.away(scene));
   }
 
   private away(scene: string) {

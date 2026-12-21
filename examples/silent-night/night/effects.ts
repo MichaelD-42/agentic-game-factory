@@ -172,6 +172,15 @@ export const SFX = {
     noise(o, [5200, 3000], { start: 0.5, seconds: 1.3, volume: 0.06 });
   }, // water on the sauna's hot stones
   ornament: (o: Out) => bells(o, [G5, C6, D5 * 2, G6], 0.11, 0.06), // a hidden ornament for the hut's tree
+  purr: (o: Out) =>
+    speak(
+      o,
+      [
+        ["m", 1, 1.1, 0.5],
+        ["m", 1.1, 0.95, 0.7],
+      ],
+      { pitch: 95, volume: 0.16, size: 0.7, wobble: 0.35, rate: 24 },
+    ), // the hut's cat
   party: (o: Out) => {
     GIGGLES.forEach((giggle, k) =>
       speak({ ...o, at: o.at + k * 0.11 }, giggle, { pitch: 400 + k * 70, volume: 0.06, size: 0.75 }),

@@ -166,3 +166,13 @@ test("each next house lights GAP s after the last, a different time each night",
   const last = [1, 2, 3, 4, 5, 6].map(lastLit);
   expect(Math.max(...last) - Math.min(...last)).toBeGreaterThan(20); // s: the boss wakes at a different time
 });
+
+test("a new player's first gift ends the wait for more grumps, and no later night has one", () => {
+  const c = new Chimney();
+  expect(c.first).toBe(false);
+  c.first = true;
+  const clock = run(c, wichtel(0, 0), 0, FIRST + 5);
+  expect(c.first).toBe(true);
+  fetch(c, clock);
+  expect(c.first).toBe(false);
+});

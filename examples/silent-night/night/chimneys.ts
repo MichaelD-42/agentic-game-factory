@@ -21,6 +21,7 @@ export class Chimney {
   sleighX = 0;
   sleighY = 0;
   carrying = false; // he has the sleigh's gift on his back; only then can he deliver
+  first = false; // a new player's very first gift, still to be picked up: no more grumps come until then
   lit = false;
   held = 0; // s he has stood in it with the gift without stepping out
   private next = FIRST; // s into the night the next chimney lights
@@ -51,6 +52,7 @@ export class Chimney {
       return;
     }
     if (!this.carrying) this.carrying = Math.hypot(w.x - this.sleighX, w.y - this.sleighY) < GRAB;
+    if (this.carrying) this.first = false;
     const inside = this.carrying && Math.hypot((w.x - this.x) / REACH, ((w.y - this.y) * 2) / REACH) <= 1;
     this.held = inside ? this.held + dt : 0;
     if (this.held < HOLD) return;

@@ -1,5 +1,6 @@
 export const ART_W = 480; // the design's art grid: x4 on a 1920x1080 screen
 export const ART_H = 270;
+export const UPRIGHT = 1.4; // height to width past which a phone stands upright
 export const MAX_VIEW = 960; // art px a side at most, so the forest's 1280 px period never shows twice
 
 /**

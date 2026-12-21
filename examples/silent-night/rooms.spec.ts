@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { hutWith } from "./steps";
+import { hutWith, shot } from "./steps";
 import type { MapScene } from "./home/map";
+import type { Room } from "./home/rooms";
 
 test("on the road a place not open yet is dark, the open ones are lit, and a tap on one starts its night", async ({
   page,
@@ -27,4 +28,23 @@ test("on the road a place not open yet is dark, the open ones are lit, and a tap
   expect(
     await page.evaluate(() => (window.game.scene.getScene("night") as unknown as { played: number }).played),
   ).toBe(1);
+});
+
+test("a tap on the hut's cat makes it purr, with a heart over it", async ({ page }, info) => {
+  await hutWith(page, '{"crumbs":0,"nights":1,"met":1}');
+  const cat = await page.evaluate(() => {
+    const scene = window.game.scene.getScene("home");
+    const zoom = scene.game.canvas.getBoundingClientRect().width / scene.scale.width;
+    const { cat } = (scene as unknown as { room: { cat: Phaser.GameObjects.Image } }).room;
+    const { centerX, centerY } = cat.getBounds();
+    return { x: centerX * zoom, y: centerY * zoom };
+  });
+  await page.mouse.click(cat.x, cat.y);
+  await page.waitForTimeout(250);
+  await shot(page, info, "cat");
+  const heart = await page.evaluate(
+    () => (window.game.scene.getScene("home") as unknown as { room: Room }).room.heart.alpha,
+  );
+  expect(heart).toBeGreaterThan(0.3);
+  expect(await page.evaluate(() => window.sound.played.purr)).toBe(1);
 });

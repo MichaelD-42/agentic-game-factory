@@ -205,3 +205,17 @@ test("the factory's marches send wind-up squads; the woods' rows never stop", ()
   expect(woods.length).toBeGreaterThan(0);
   expect(woods.every((s) => s === -1)).toBe(true);
 });
+
+test("on a new player's first night the grumps there at the start stay alone until the first gift is picked up", () => {
+  const n = night(1, RING);
+  n.chimney.first = true;
+  const { count } = n.horde;
+  n.safe = Infinity;
+  n.cookies.wait = Infinity;
+  for (let t = 0; t < 30; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.horde.count).toBe(count);
+  n.wichtel.x = n.chimney.sleighX;
+  n.wichtel.y = n.chimney.sleighY;
+  for (let t = 0; t < 5; t += STEP) stepNight(n, 0, 0, STEP);
+  expect(n.horde.count).toBeGreaterThan(count);
+});

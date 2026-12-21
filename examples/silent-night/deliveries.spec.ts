@@ -168,6 +168,13 @@ test("a house delivered to is decorated, and stays so as the next ones light", a
     w.x = w.prevX = c.doneX[1] + 50; // beside it, so the picture shows the house
   });
   await page.waitForTimeout(700);
+  const waving = await page.evaluate(
+    () =>
+      (
+        window.game.scene.getScene("night") as unknown as { hut: { folk: Phaser.GameObjects.Image[] } }
+      ).hut.folk.filter((child) => child.visible).length,
+  );
+  expect(waving).toBeGreaterThan(0); // who lives there comes out
   await shot(page, info, "house-decked");
 });
 

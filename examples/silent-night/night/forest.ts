@@ -88,7 +88,7 @@ export class Forest {
     this.fairy = new Fairy(scene);
     if (!this.factory && ground !== "castle") this.robin = new Robin(scene, startX, startY);
     this.party = new Party(scene);
-    this.light = new Light(scene, [...this.trees, this.party.tree]);
+    this.light = new Light(scene, [...this.trees, this.party.tree, this.party.fire]);
     this.alive = new Alive(scene, this.trees);
     this.scene = scene;
   }

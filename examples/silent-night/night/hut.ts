@@ -23,15 +23,19 @@ const BAR_H = 6;
 const INSET = 4; // px the first night's line keeps from the view's edges
 const BESIDE = ROUND + 1; // px between it and the badge's middle
 const TELL = 18; // px over the marker's tip the first hut's line sits, clear of its bob
+const ASIDE = -10; // px beside the door the child stands, clear of the ring he delivers in
 const BLINK = 2; // times a second a delivered house's lights change
 const FLASH = 0.12; // s the hut flashes as a gift lands
 const LOB = 16; // px the gift rises over its way into the chimney
+const HAPPY = ["child-0", "child-1"];
+const GREET = 150; // px from him the child comes out and waves
 const DECKED = ["hut-decked-0", "hut-decked-1"]; // its two blinks
 
 /** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, the delivered houses with their lights up, and the way to the sleigh, the hut, then the General. */
 export class Hut {
   private readonly hut: Phaser.GameObjects.Image;
   private readonly decked: Phaser.GameObjects.Image[] = []; // the houses delivered to
+  readonly folk: Phaser.GameObjects.Image[] = []; // the child at each one's door, waving to him, read by tests
   private readonly warmth: Phaser.GameObjects.Image[] = []; // the light round each on the snow
   private readonly spot: Phaser.GameObjects.Image;
   private readonly glow: Phaser.GameObjects.Image;
@@ -57,6 +61,7 @@ export class Hut {
     for (let k = 0; k < DELIVERIES; k++) {
       this.warmth.push(light());
       this.decked.push(scene.add.image(0, 0, DECKED[0]).setOrigin(0.5, 1).setVisible(false));
+      this.folk.push(scene.add.image(0, 0, HAPPY[0]).setOrigin(0.5, 1).setVisible(false));
     }
     this.gift = scene.add.image(0, 0, "gift").setVisible(false);
     this.spot = scene.add
@@ -153,7 +158,7 @@ export class Hut {
   }
 
   /** Every house delivered to stands decorated for the rest of the night; the last flashes as its gift lands. */
-  private deck({ chimney: c, cheer }: Night, top: number, time: number) {
+  private deck({ chimney: c, cheer, wichtel: w }: Night, top: number, time: number) {
     const texture = DECKED[Math.floor(time * BLINK) % DECKED.length];
     for (let k = 0; k < c.delivered; k++) {
       const x = Math.round(c.doneX[k]);
@@ -164,6 +169,12 @@ export class Hut {
       if (k === c.delivered - 1 && cheer > CHEER - FLASH)
         house.setTint(0xfde68a).setTintMode(Phaser.TintModes.FILL);
       else house.clearTint();
+      const beat = Math.floor(time * 5) % 2;
+      this.folk[k]
+        .setVisible(Math.hypot(x - w.x, y - w.y) < GREET)
+        .setTexture(HAPPY[beat])
+        .setPosition(x + ASIDE, y + 1 - beat * 2)
+        .setDepth(y + 1 - top);
     }
   }
 

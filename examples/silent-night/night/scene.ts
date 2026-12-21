@@ -115,9 +115,9 @@ export class NightScene extends Phaser.Scene {
     this.shaker = new Toggle(this, SHAKER, 1);
     this.pauser = new Toggle(this, PAUSER, 2);
     this.tension = new Tension();
-    this.controls = new Controls(this, nights + crumbs === 0 && !Object.values(perks).some(Boolean));
-    const cam = this.cameras.main;
-    this.eye = new Eye(cam, w.x, w.y);
+    this.night.chimney.first = nights + crumbs === 0 && !Object.values(perks).some(Boolean);
+    this.controls = new Controls(this, this.night.chimney.first);
+    this.eye = new Eye(this.cameras.main, w.x, w.y);
     this.owned = new Owned(this, perks, this.night.pull, bought);
   }
 

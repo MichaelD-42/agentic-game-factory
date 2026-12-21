@@ -238,4 +238,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       upgrades a real night has (quest 8's roast); then retune the waves, the General and the gifts
       against it. Built on 2026-12-04; a busy first two minutes and a hut 3.5x as dear followed on
       2026-12-19, from the person's play. Done when: the sim's new asserts pass and the person calls a night a challenge.
+- [x] 22. From the third blind review and the person's wish for more character: a gentler first night,
+      the title's King in the game, a fuller last picture, phone cards and a phone map that fill the
+      screen, nights 3 to 5 each a little harder, five kinds of grump party, a waving child and a
+      cat to pet. Done when: their tests pass and screenshots show each.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

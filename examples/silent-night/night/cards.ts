@@ -1,5 +1,6 @@
 import { t } from "../lang";
 import Phaser from "phaser";
+import { GAP, H, form, lay, type Parts } from "./cardform";
 import { CARDS, hint, label } from "./faces";
 import { banish, isEvolution, type Tiers } from "./gifts";
 import { pick } from "./night";
@@ -9,9 +10,6 @@ import { bakeRays } from "./rays";
 import { play, sound } from "./sound";
 import { reachOut } from "./toggles";
 
-const W = 104; // px: a card, 12 characters with a margin; four fit the 480 px view
-const H = 168; // an effect on four lines and its pair on three fit under its name
-const GAP = 8;
 const PLUM = 0x4a1f3d; // an evolution's card; its frame stays free to mark the chosen one
 const LIFT = 4; // px the chosen card rises
 const NUDGE = 3; // px a refused card shakes to each side, as the hut's
@@ -21,14 +19,6 @@ const FLIP = 90; // ms each half of a card's turn takes
 const STAGGER = 60; // ms between two cards' turns
 const SPIN = 14000; // ms the rays behind an evolution take round
 const STYLE = { fontFamily: '"Press Start 2P"', fontSize: "8px", align: "center", lineSpacing: 2 };
-
-/** A card's icon, tier, effect, and its hint or pair along the bottom. */
-type Face = [
-  Phaser.GameObjects.Image,
-  Phaser.GameObjects.Text,
-  Phaser.GameObjects.Text,
-  Phaser.GameObjects.Text,
-];
 
 const ACROSS: Record<string, number> = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 const DOWN: Record<string, number> = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 };
@@ -70,7 +60,8 @@ export class CardsScene extends Phaser.Scene {
   private cards: Phaser.GameObjects.Container[] = [];
   private shakes: Phaser.Tweens.Tween[] = []; // each refused card's last shake, by card
   private frames: Phaser.GameObjects.Rectangle[] = [];
-  private faces: Face[] = [];
+  private parts: Parts[] = [];
+  private form = form(1, 1); // the cards' size, and whether they are rows, as on an upright phone
   rays: Phaser.GameObjects.Image[] = []; // behind an evolution's card, read by tests
 
   constructor() {
@@ -86,7 +77,8 @@ export class CardsScene extends Phaser.Scene {
     this.shakes = [];
     this.frames = [];
     this.names = [];
-    [this.faces, this.rays] = [[], []];
+    [this.parts, this.rays] = [[], []];
+    this.form = form(this.scale.width, this.scale.height);
     this.armed = false;
     const dim = this.add.rectangle(0, 0, 1, 1, 0x0b1118, 0.8).setOrigin(0);
     const title = this.add.text(0, 0, t("Joy! Pick one"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
@@ -108,7 +100,7 @@ export class CardsScene extends Phaser.Scene {
       title.setPosition(Math.round(width / 2), top - 20);
       hint.setPosition(Math.round(width / 2), top + tall + 12);
       this.button.setPosition(Math.round(width / 2), top + tall + 24);
-      const wide = Math.min(Math.max(this.perRow, 3) * (W + GAP) - GAP, width - 2 * GAP); // clear of the title with one card
+      const wide = Math.min(Math.max(this.perRow, 3) * (this.form.w + GAP) - GAP, width - 2 * GAP); // clear of the title with one card
       const right = Math.round((width + wide) / 2);
       this.count.setPosition(right, top - 20);
       badge.setPosition(right - this.count.width - 2, top - 16);
@@ -133,41 +125,46 @@ export class CardsScene extends Phaser.Scene {
     });
   }
 
-  /** The cards side by side, or in two rows where the view is too narrow; the top edge and height of them all. */
+  /** The cards side by side, in two rows where the view is too narrow, or one above the other on an upright phone; the top
+   * edge and height of them all. */
   private place(width: number, height: number) {
     const { length } = this.cards;
-    this.perRow = length <= Math.floor((width + GAP) / (W + GAP)) ? length : Math.ceil(length / 2);
-    const tall = Math.ceil(length / this.perRow) * (H + GAP) - GAP;
+    const { rows, w, h } = (this.form = form(width, height));
+    if (rows) this.perRow = 1;
+    else this.perRow = length <= Math.floor((width + GAP) / (w + GAP)) ? length : Math.ceil(length / 2);
+    const tall = Math.ceil(length / this.perRow) * (h + GAP) - GAP;
     const top = Math.round((height - tall) / 2);
     this.shakes.forEach((shake) => shake.stop()); // or it carries its card back to the old x
     this.cards.forEach((card, k) => {
+      lay(this.parts[k], this.form);
       const row = Math.floor(k / this.perRow);
       const inRow = Math.min(this.perRow, length - row * this.perRow);
-      card.x = Math.round(width / 2 + ((k % this.perRow) - (inRow - 1) / 2) * (W + GAP));
-      this.tops[k] = top + row * (H + GAP);
+      card.x = Math.round(width / 2 + ((k % this.perRow) - (inRow - 1) / 2) * (w + GAP));
+      this.tops[k] = top + row * (h + GAP);
     });
     return [top, tall];
   }
 
   /** Card k, its face dealt from the offer; a hover chooses it, a tap takes it. */
   private card(k: number, tiers: Tiers) {
-    const frame = this.add.rectangle(0, 0, W, H, 0x232f45).setOrigin(0.5, 0).setStrokeStyle(1, 0x6d84a8);
-    const wrap = { width: W - 2, useAdvancedWrap: true }; // 12 characters of 8 px fit on a line; the plain wrap leaves a space at its end, off centre
-    const face: Face = [
-      this.add.image(0, 26, "card"),
-      this.add.text(0, 64, "", { ...STYLE, color: "#f472b6" }).setOrigin(0.5, 0),
-      this.add.text(0, 80, "", { ...STYLE, color: "#a9bcd6", wordWrap: wrap }).setOrigin(0.5, 0),
-      this.add.text(0, H - 4, "", { ...STYLE, color: "#f9a8d4", wordWrap: wrap }).setOrigin(0.5, 1),
-    ];
-    const name = this.add.text(0, 60, "", { ...STYLE, color: "#eef4f8", wordWrap: wrap }).setOrigin(0.5, 1); // a two-line name grows up, clear of its tier
+    const line = (color: string) => this.add.text(0, 0, "", { ...STYLE, color });
     bakeRays(this, H);
-    const rays = this.add.image(0, H / 2, "rays").setBlendMode(Phaser.BlendModes.ADD);
+    const parts: Parts = {
+      rays: this.add.image(0, 0, "rays").setBlendMode(Phaser.BlendModes.ADD),
+      frame: this.add.rectangle(0, 0, 1, 1, 0x232f45).setStrokeStyle(1, 0x6d84a8),
+      name: line("#eef4f8"),
+      icon: this.add.image(0, 0, "card"),
+      tier: line("#f472b6"),
+      effect: line("#a9bcd6"),
+      pair: line("#f9a8d4"),
+    };
+    const { rays, frame, name } = parts;
     this.tweens.add({ targets: rays, angle: 360, duration: SPIN, repeat: -1 });
     this.rays.push(rays);
     this.frames.push(frame);
-    this.faces.push(face);
     this.names.push(name);
-    this.cards.push(this.add.container(0, 0, [rays, frame, name, ...face]));
+    this.parts.push(parts);
+    this.cards.push(this.add.container(0, 0, Object.values(parts)));
     this.deal(k, tiers);
     this.flip(k, FLIP + k * STAGGER);
     frame.setInteractive().on("pointerover", () => this.choose(k));
@@ -176,12 +173,13 @@ export class CardsScene extends Phaser.Scene {
 
   /** Card k turns over: its back for the first half, then its face. */
   private flip(k: number, wait = 0) {
-    const back = this.add.rectangle(0, 0, W, H, 0x8a3444).setOrigin(0.5, 0).setStrokeStyle(1, 0xfde68a);
+    const { w, h } = this.form;
+    const back = this.add.rectangle(0, 0, w, h, 0x8a3444).setOrigin(0.5, 0).setStrokeStyle(1, 0xfde68a);
     const trim = this.add
-      .rectangle(0, 5, W - 10, H - 10)
+      .rectangle(0, 5, w - 10, h - 10)
       .setOrigin(0.5, 0)
       .setStrokeStyle(1, 0xf59e42);
-    const star = this.add.image(0, H / 2, "xmas-star").setScale(4);
+    const star = this.add.image(0, h / 2, "xmas-star").setScale(4);
     const card = this.cards[k].add([back, trim, star]);
     this.tweens.add({
       targets: card,
@@ -209,15 +207,15 @@ export class CardsScene extends Phaser.Scene {
     const { night } = this.scene.get("night") as NightScene;
     const u = night.offer[k];
     const [icon, scale, name, effect] = CARDS[u];
-    const [image, tier, line, pair] = this.faces[k];
+    const { icon: image, name: title, tier, effect: line, pair } = this.parts[k];
     this.rays[k].setVisible(isEvolution(u));
     this.frames[k].setFillStyle(isEvolution(u) ? PLUM : 0x232f45);
     image.setTexture(icon).setScale(scale);
-    this.names[k].setText(t(name));
-    image.setY(this.names[k].height > 10 ? 20 : 26); // clear of a two-line name
+    title.setText(t(name));
     tier.setText(label(u, tiers));
     line.setText(t(effect));
     pair.setText(hint(u, night));
+    lay(this.parts[k], this.form);
   }
 
   /** The Banishes left; the button asks for a card while armed, dimmed when none is left. */
