@@ -16,6 +16,9 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     frosted: 0,
     hung: 0,
     wear: 0,
+    cookie: 0,
+    parts: 0,
+    snowman: [0, 0, 0, 0],
     cosy: false,
     best: NIGHTS.map(() => 0),
   });
@@ -28,6 +31,9 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     frosted: 0,
     hung: 0,
     wear: 0,
+    cookie: 0,
+    parts: 0,
+    snowman: [0, 0, 0, 0],
     cosy: false,
     best: NIGHTS.map(() => 0),
   });
@@ -55,6 +61,9 @@ test("a missing, corrupt or impossible save starts from 0", () => {
       frosted: 0,
       hung: 0,
       wear: 0,
+      cookie: 0,
+      parts: 0,
+      snowman: [0, 0, 0, 0],
       cosy: false,
       best: NIGHTS.map(() => 0),
     });
@@ -127,6 +136,9 @@ test("keeping a night returns the nights won it saved, or nothing when storage i
     frosted: 0,
     hung: 0,
     wear: 0,
+    cookie: 0,
+    parts: 0,
+    snowman: [0, 0, 0, 0],
     cosy: false,
     best: NIGHTS.map(() => 0),
   });

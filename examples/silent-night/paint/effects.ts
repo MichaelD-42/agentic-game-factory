@@ -4,6 +4,7 @@ import { CRACKS } from "./cracks";
 import { SIGNS } from "./signs";
 import { BALLS, FALLS } from "./slopes";
 import { DOUGHS } from "./ginger";
+import { KEEPSAKES } from "./cookies";
 import { CRUMBS } from "./crumbs";
 import { TRAILS } from "./visitors";
 import { TRIFLES } from "./trifles";
@@ -204,6 +205,7 @@ export const EFFECTS: Picture[] = [
   ...ICONS,
   ...TRIFLES,
   ...CRUMBS,
+  ...KEEPSAKES,
   ...CRACKS,
   ...DOUGHS,
   ["woodhorse", woodhorse(0, 1)],

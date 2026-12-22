@@ -16,6 +16,8 @@ import { Alive } from "./alive";
 import { Families } from "./families";
 import { Party } from "./party";
 import { Prank } from "./prank";
+import { Mine } from "./mine";
+import { Vignette } from "./vignette";
 import { flat, furnish, high } from "./furnish";
 import { kindOf } from "./scenery";
 
@@ -49,15 +51,25 @@ export class Forest {
   readonly robin?: Robin; // under an open sky, read by tests
   readonly families: Families; // read by tests
   readonly prank: Prank; // read by tests
+  readonly mine: Mine; // the child's snowman, read by tests
+  readonly vignette: Vignette; // read by tests
   private readonly alive: Alive;
   private readonly shades: Shades;
+  private now?: Night;
+  private readonly blocked = (x: number, y: number) => this.now !== undefined && inTheWay(this.now, x, y);
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
   /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; the enchanted
    * forest's moss, as wooded; the lake, firs on the snow between its ice; the Christmas market, booths along cobbled aisles; the bakery's tiles; the factory's floor, bare but for
    * its belts; or the castle's floor, ice pillars where the woods' trees stand, off its ice. */
-  constructor(scene: Phaser.Scene, startX: number, startY: number, ground: Place["ground"] = "woods") {
+  constructor(
+    scene: Phaser.Scene,
+    startX: number,
+    startY: number,
+    ground: Place["ground"],
+    snowman: readonly number[],
+  ) {
     this.factory = ground === "factory";
     const indoors = this.factory || ground === "bakery"; // no tree grows there
     this.period = ground === "woods" || ground === "forest" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
@@ -103,7 +115,26 @@ export class Forest {
     this.alive = new Alive(scene, this.trees);
     this.prank = new Prank(scene, this.trees, this.alive);
     this.families = new Families(scene, this.trees);
+    this.mine = new Mine(scene, snowman, startX, startY, this.period);
+    this.vignette = new Vignette(scene, ground, this.shades);
     this.scene = scene;
+  }
+
+  /** What stands or flies among the trees and is none of them. */
+  private around(cam: Phaser.Cameras.Scene2D.Camera, wx: number, wy: number, n: Night) {
+    const time = this.scene.time.now / 1000;
+    this.now = n;
+    this.robin?.draw(wx, wy, cam.scrollY, time);
+    this.fireflies?.draw(cam, time);
+    this.vignette.draw(n, cam, time, this.blocked);
+    this.mine.draw(cam, wx, wy, time, this.blocked);
+    const [body] = this.mine.figure.layers;
+    if (body.visible) this.shades.cast(body.x, body.y - 1, body.width);
+  }
+
+  /** Whether a prop at (x, y) hides neither a house nor the little scene. */
+  private clear(x: number, y: number) {
+    return !this.blocked(x, y) && !this.vignette.covers(x, y);
   }
 
   /** Whether nothing planted so far overlaps a prop `w` by `h` at (x, y). */
@@ -133,19 +164,18 @@ export class Forest {
     this.snow.setTilePosition(Math.round(cam.scrollX), Math.round(cam.scrollY));
     if (this.factory) this.snow.setTexture(FLOORS[Math.floor(n.clock * BELT) % FLOORS.length]); // a tread a px each 1/40 s: 40 px/s
     const time = this.scene.time.now / 1000;
-    this.robin?.draw(wx, wy, cam.scrollY, time);
-    this.fireflies?.draw(cam, time);
     const left = cam.scrollX - MARGIN;
     const top = cam.scrollY - MARGIN;
     const { alive } = this;
     alive.begin(time);
     this.shades.begin();
+    this.around(cam, wx, wy, n);
     for (let i = 0; i < this.trees.length; i++) {
       const x = left + wrap(this.baseX[i] + alive.dx[i] - left, this.period);
       const y = top + wrap(this.baseY[i] + alive.dy[i] - top, this.period);
       const tree = this.trees[i];
       // out of view it is neither placed nor sorted: most of a period is
-      tree.setVisible(!inTheWay(n, x, y) && within(cam, x, y, tree, this.beyond[i]));
+      tree.setVisible(this.clear(x, y) && within(cam, x, y, tree, this.beyond[i]));
       if (!tree.visible) continue;
       tree.setPosition(Math.round(x), Math.round(y)).setDepth(this.flat[i] ? -1e5 : y - cam.scrollY);
       tree.setAlpha(this.seen(i, x, y, wx, wy) * (this.tall[i] ? room(n, x, y) : 1));

@@ -7,6 +7,7 @@ import { SackScene } from "./night/sack";
 import { WonScene } from "./night/won";
 import { CreditsScene } from "./home/credits";
 import { HomeScene } from "./home/scene";
+import { WardrobeScene } from "./home/wardrobe";
 import { MapScene } from "./home/map";
 import { MenuScene } from "./home/menu";
 import { IntroScene } from "./night/intro";
@@ -46,6 +47,7 @@ const game = new Phaser.Game({
     SackScene,
     WonScene,
     HomeScene,
+    WardrobeScene,
     MapScene,
     CreditsScene,
     EndingScene,

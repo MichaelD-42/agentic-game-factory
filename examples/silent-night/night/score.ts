@@ -2,7 +2,7 @@ import { DELIVERIES } from "./chimneys";
 import type { Band } from "./bands";
 import type { Night } from "./night";
 
-export type Mood = "quiet" | "home" | "calm" | "late" | "boss";
+export type Mood = "quiet" | "home" | "box" | "calm" | "late" | "boss";
 /** A note, `at` and `duration` in eighths. */
 export type Note = { note: number; at: number; duration: number };
 /** A melody as "name:eighths" notes, and one chord a bar. */

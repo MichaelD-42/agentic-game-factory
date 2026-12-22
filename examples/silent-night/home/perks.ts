@@ -47,6 +47,9 @@ export type Stash = {
   hung: number; // a bit per night whose hidden ornament hangs on the hut's tree
   cosy: boolean; // once a night he wakes with fresh cocoa; turns Frost off, and Frost turns it off
   wear: number; // what he wears beside his cap, of WEARS
+  cookie: number; // what he throws, of COOKIES
+  parts: number; // a bit per part of the child's snowman found
+  snowman: number[]; // the part he wears at each of SLOTS
 };
 
 export function perks(): Perks {

@@ -109,7 +109,6 @@ export class HomeScene extends Phaser.Scene {
     this.corner = new Corner(
       this,
       this.stash,
-      this.wear,
       (line) => this.tell.say(line),
       (scene) => this.away(scene),
     );

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { ELVES } from "./home/elves";
 import { NIGHTS } from "./home/nights";
+import { COOKIES, SLOTS } from "./home/dress";
 import { SHOP } from "./home/perks";
 import { GERMAN } from "./german";
 import { CARDS } from "./night/faces";
@@ -10,7 +11,7 @@ import { PLACES } from "./night/places";
 const here = import.meta.dirname;
 const source = ["", "home/", "night/"]
   .flatMap((dir) => readdirSync(`${here}/${dir}`).map((name) => dir + name))
-  .filter((name) => name.endsWith(".ts") && !/\.(test|spec)\.ts$/.test(name) && name !== "german.ts")
+  .filter((name) => name.endsWith(".ts") && !/\.(test|spec)\.ts$/.test(name) && !name.startsWith("german"))
   .map((name) => readFileSync(`${here}/${name}`, "utf8"))
   .join("\n");
 
@@ -23,6 +24,8 @@ const said = [
   ...Object.values(SHOP).flatMap(([, name, tells]) => [name, tells]),
   ...ELVES.flatMap((elf) => elf.lines),
   ...NIGHTS.flatMap(({ name, where }) => [name, where]),
+  ...COOKIES,
+  ...SLOTS.flatMap(({ label, parts }) => [label, ...parts]),
   ...PLACES.flatMap(({ boss }) => [boss().name, boss().called]),
 ];
 const longest = (text: string) => Math.max(...text.split(/\s/).map((word) => word.length));

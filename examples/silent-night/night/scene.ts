@@ -87,25 +87,25 @@ export class NightScene extends Phaser.Scene {
   /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
   create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
-    const { crumbs, perks, won, frost: frosty, hung, wear, cosy } = kept();
+    const stash = kept();
+    const { crumbs, perks, won, frost: frosty, wear, cosy } = stash;
     this.played = played ?? first(won);
     this.frost = frosty & (1 << this.played) ? this.played : -1;
     this.fresh = (won & (1 << this.played)) === 0; // a won night replays for crumbs only
     this.freed = undefined;
     this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, freed(won), this.played); // a restarted night starts fresh
     mode(this.night, this.frost >= 0, cosy);
-    this.night.treasure.sought = !(hung & (1 << this.played));
     const w = this.night.wichtel;
     this.lag = this.frozen = 0;
     this.dozing = this.cheering = false;
-    this.forest = new Forest(this, w.x, w.y, this.night.place.ground);
+    this.forest = new Forest(this, w.x, w.y, this.night.place.ground, stash.snowman);
     this.hut = new Hut(this, won === 0);
     this.figure = new Figure(this, wear);
     this.juice = new Juice(this);
     this.troupe = new Troupe(this, this.figure, this.juice, this.night.company.count);
     this.smiles = new Smiles(this, this.juice);
     this.crowd = new Crowd(this, this.juice, this.smiles);
-    this.treats = new Treats(this, this.juice);
+    this.treats = new Treats(this, this.juice, this.night, stash);
     this.shine = new Shine(this);
     this.gleam = new Gleam(this);
     this.sky = new Sky(this, this.juice);

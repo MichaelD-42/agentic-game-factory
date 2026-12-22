@@ -10,23 +10,14 @@ import type { Pose } from "./kinwear";
 import { santa } from "./santa";
 import { CLOTHS, GEARS, type Drill, soldier } from "./soldier";
 import { sized } from "./sizes";
-import { VILLAGE } from "./village";
-import { WOODS } from "./woods";
 import { fir } from "./things";
 import { type View, WORN, walker } from "./walker";
-import { BAKERY } from "./bakery";
-import { CASTLE } from "./castle";
+import { PROPS } from "./props";
 import { VISITORS } from "./visitors";
 import { GINGERS } from "./ginger";
-import { FACTORY } from "./factory";
-import { FISHING } from "./fishing";
 import { SPRIGS } from "./sprigs";
-import { MARKET } from "./market";
-import { MOUNTAIN } from "./mountain";
 import { SLOPES } from "./slopes";
 import { TREATS } from "./treats";
-import { FOREST } from "./forest";
-import { LAKE } from "./lake";
 
 /** Every picture of the night's sheet by texture key, painted with its feet at (0, 0). */
 export type Picture = [key: string, paint: (l: Layer) => void, scale?: number];
@@ -260,15 +251,6 @@ export const PICTURES: Picture[] = (
     ...COURT,
     ...firs(),
     ...houses(),
-    ...WOODS,
-    ...VILLAGE,
-    ...FOREST,
-    ...LAKE,
-    ...FISHING,
-    ...MARKET,
-    ...MOUNTAIN,
-    ...BAKERY,
-    ...FACTORY,
-    ...CASTLE,
+    ...PROPS,
   ] as Picture[]
 ).map(sized);

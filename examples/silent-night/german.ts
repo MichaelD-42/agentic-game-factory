@@ -1,3 +1,4 @@
+import { DRESS } from "./german-dress";
 /** Every text the game shows, by its English; {0} and {1} stand for what the game fills in. The Wichtel's grumps are "Grummel".
  * A level-up card fits 12 characters a word, a sack's prize 10, a hut card 9 in all, an elf's bubble 15 a word. */
 export const GERMAN: Record<string, string> = {
@@ -138,6 +139,7 @@ export const GERMAN: Record<string, string> = {
   Ending: "Ende",
   Outfit: "Outfit",
   "He wears: {0}": "Er trägt: {0}",
+  ...DRESS,
   Cosy: "Gemütlich",
   Merry: "Fröhlich",
   Frost: "Frost",

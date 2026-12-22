@@ -269,4 +269,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       skiers in rows, the Grumpy Yeti and his avalanche, a baby yeti for the hut, music of its own. Done when: their
       tests pass, screenshots show each, a clumsy player wins some of its nights in the balance tests, and it is
       published.
+- [x] 31. For the children, looks only: their own snowman, dressed in the hut with sixteen parts that lie hidden in the
+      nights' snow, the shape of the cookie the Wichtel throws, a music box with the carols of the nights won, and a
+      little scene in the background of every place. Done when: their tests pass, screenshots show each, and the
+      balance is what it was. The last new things: from here on only fixes, balance, review and the video.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

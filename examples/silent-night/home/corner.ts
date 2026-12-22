@@ -5,7 +5,7 @@ import { felt } from "../night/felt";
 import { STYLE } from "../night/sleepy";
 import { play } from "../night/sound";
 import { THUMB } from "../night/toggles";
-import { WEARS, type Wear } from "../night/wear";
+import { MusicBox } from "./musicbox";
 import type { Stash } from "./perks";
 import { save } from "./stash";
 
@@ -26,8 +26,8 @@ type Sign = {
   word: Phaser.GameObjects.Text;
 };
 
-/** The hut's small felt signs top left, a tap doing what its key does: the credits, the ending once it was seen, what he
- * wears, and the cosy mode, red while it is on, green like the others while not. */
+/** The hut's small felt signs top left, a tap doing what its key does: the credits, the ending once it was seen, the
+ * wardrobe, the music box once a night is won, and the cosy mode; the last two red while on, green like the others while not. */
 export class Corner {
   readonly signs: Sign[] = []; // read by tests
   private readonly scene: Phaser.Scene;
@@ -35,24 +35,12 @@ export class Corner {
   private row = 0;
 
   /** `say`: shows a line on the hut's parchment; `away` opens a scene. */
-  constructor(
-    scene: Phaser.Scene,
-    stash: Stash,
-    wear: Wear,
-    say: (line: string) => void,
-    away: (scene: string) => void,
-  ) {
+  constructor(scene: Phaser.Scene, stash: Stash, say: (line: string) => void, away: (scene: string) => void) {
     this.scene = scene;
     this.add("C", "heart", t("Credits"), () => away("credits"));
     if (wonAt("castle", stash.won)) this.add("E", "star", t("Ending"), () => away("ending"));
-    const outfit = this.add("O", CAPS[stash.wear], t("Outfit"), () => {
-      stash.wear = (stash.wear + 1) % WEARS.length;
-      wear.pick(stash.wear);
-      save(stash);
-      play("choose");
-      this.picture(outfit, CAPS[stash.wear]);
-      say(t("He wears: {0}", WEARS[stash.wear]));
-    });
+    this.add("O", CAPS[stash.wear], t("Outfit"), () => away("wardrobe"));
+    if (stash.won > 0) this.musicBox(stash.won, say);
     const cosy = this.add("B", "icon-mug", t("Cosy"), () => {
       stash.cosy = !stash.cosy;
       if (stash.cosy) stash.frost = 0;
@@ -68,6 +56,17 @@ export class Corner {
       );
     });
     this.lit(cosy, stash.cosy);
+  }
+
+  /** One carol more to hear for each night won. */
+  private musicBox(won: number, say: (line: string) => void) {
+    const box = new MusicBox(won);
+    const sign = this.add("K", "music-box", t("Music"), () => {
+      const name = box.turn();
+      play("choose");
+      this.lit(sign, name !== undefined);
+      say(name ? t("The music box plays:\n{0}", name) : t("The music box is closed."));
+    });
   }
 
   private lit({ plate, word }: Sign, on: boolean) {

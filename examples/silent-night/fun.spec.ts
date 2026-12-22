@@ -3,6 +3,7 @@ import "../../tests/game";
 import type { HomeScene } from "./home/scene";
 import { go, hutWith, open, shot, win } from "./steps";
 import type { NightScene } from "./night/scene";
+import { WEARS } from "./night/wear";
 
 test("he hops on the sled, sits in it, and the grumps in its way somersault", async ({ page }, info) => {
   await open(page);
@@ -133,7 +134,6 @@ for (const locale of ["en-GB", "de-DE"])
     test("the hut's signs leave its title and each other free after six won nights, whatever he wears", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":900,"nights":"all","met":5}');
       const covered = () =>
         page.evaluate(() => {
           const texts: Phaser.GameObjects.Text[] = [];
@@ -162,11 +162,12 @@ for (const locale of ["en-GB", "de-DE"])
           );
           return { links: links.length, hits };
         });
-      for (let k = 0; k < 4; k++) {
-        await page.keyboard.press("o");
-        if (k < 2) await page.keyboard.press("b"); // on, then off
-        expect(await covered()).toEqual({ links: 4, hits: [] });
-        await shot(page, info, `links-${k}`);
+      for (let wear = 0; wear < WEARS.length; wear++) {
+        await hutWith(page, `{"crumbs":900,"nights":"all","met":5,"wear":${wear}}`);
+        if (wear < 2) await page.keyboard.press("b");
+        if (wear === 1) await page.keyboard.press("k");
+        expect(await covered()).toEqual({ links: 5, hits: [] });
+        await shot(page, info, `links-${wear}`);
       }
     });
   });

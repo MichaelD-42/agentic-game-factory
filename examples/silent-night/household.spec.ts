@@ -3,8 +3,7 @@ import "../../tests/game";
 import { NIGHTS } from "./home/nights";
 import type { MenuScene } from "./home/menu";
 import type { HomeScene } from "./home/scene";
-import { go, hutWith, shot } from "./steps";
-import type { NightScene } from "./night/scene";
+import { hutWith, shot } from "./steps";
 
 const tap = async (page: Page, scene: string, x: number, y: number) => {
   const zoom = await page.evaluate((scene) => {
@@ -29,42 +28,6 @@ test("a grump more lives in the hut for each won night, and a tap makes an elf h
   await page.waitForTimeout(600);
   await shot(page, info, "household");
   expect(await lodgers()).toHaveLength(NIGHTS.length);
-});
-
-test("what he wears is chosen in the hut, by key or tap, kept, and worn at night", async ({ page }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":1,"met":1}');
-  const worn = () =>
-    page.evaluate(() => {
-      const { wear, stash } = window.game.scene.getScene("home") as HomeScene;
-      return [stash.wear, wear.image.visible];
-    });
-  expect(await worn()).toEqual([0, false]);
-  await page.keyboard.press("o");
-  await page.waitForTimeout(100);
-  expect(await worn()).toEqual([1, true]);
-  await shot(page, info, "scarf");
-  const link = await page.evaluate(() => {
-    const { corner } = window.game.scene.getScene("home") as HomeScene;
-    return corner.signs.find(({ key }) => key === "O")!.plate.getBounds();
-  });
-  await tap(page, "home", link.x + link.width / 2, link.y + link.height / 2);
-  await page.keyboard.press("o");
-  await page.waitForTimeout(100);
-  expect(await worn()).toEqual([3, true]);
-  await go(page);
-  await page.keyboard.down("ArrowRight");
-  await page.waitForTimeout(300);
-  await shot(page, info, "antlers");
-  const at = await page.evaluate(() => {
-    const { figure } = window.game.scene.getScene("night") as NightScene;
-    const { sprite, wear } = figure as unknown as {
-      sprite: Phaser.GameObjects.Image;
-      wear: typeof figure.wear;
-    };
-    return [wear.image.visible, wear.image.texture.key, wear.image.x - sprite.x, wear.image.y - sprite.y];
-  });
-  await page.keyboard.up("ArrowRight");
-  expect(at).toEqual([true, "wear-antlers-side", 0, 0]);
 });
 
 test("on the title the Wichtel hops at a tap, and a grump peeks over the snow", async ({ page }, info) => {

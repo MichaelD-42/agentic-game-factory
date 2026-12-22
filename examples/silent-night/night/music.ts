@@ -88,7 +88,7 @@ class Playing {
 let playing: Playing | undefined;
 let leaving: Playing | undefined;
 
-/** The piece for the mood: the hut's, the night's own, or its boss's march. */
+/** The piece for the mood: the hut's, the night's own, in the night or from the hut's music box, or its boss's march. */
 function fitting(): Piece | undefined {
   if (sound.mood === "quiet") return undefined;
   if (sound.mood === "home") return HOME;
@@ -124,7 +124,8 @@ function stop() {
 function change(to: Piece) {
   const boss = sound.mood === "boss";
   // A night's band is fetched with its boss's, so the march waits for nothing.
-  const all = new Set([...needs(to), ...(sound.mood === "home" ? [] : needs(TUNES[sound.night].boss))]);
+  const indoors = sound.mood === "home" || sound.mood === "box"; // no boss comes there
+  const all = new Set([...needs(to), ...(indoors ? [] : needs(TUNES[sound.night].boss))]);
   if (!ready(audio, all)) return; // what plays, plays on
   keepOnly(playing ? new Set([...all, ...needs(playing.piece)]) : all);
   const at = playing ? playing.line(boss ? ROLL : SOON) : audio.currentTime + 0.12;

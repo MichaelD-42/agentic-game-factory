@@ -1,28 +1,30 @@
 import { random, type Random } from "./random";
 import type { Wichtel } from "./walk";
 
-const FIRST = 30; // s into the night it lies there: the first steps have enough to teach
 const BEYOND = 70; // px outside the view it lies, so nobody sees it appear
 const LOST = 2.6; // rings from him it is out of reach: it lies ahead of him anew
 const AHEAD = 1; // rad either side of his way
 const TOUCH = 14; // px from his feet he picks it up
 
-/** The night's one hidden ornament for the hut's tree. It lies in the snow near his way, nothing points at it, and it waits
- * until he finds it. No gain in the night, so the balance stays. */
+/** What a night hides: an ornament for the hut's tree, a part for the child's snowman. It lies in the snow near his way from
+ * `first` s on, nothing points at it, and it waits until he finds it. No gain in the night, so the balance stays. */
 export class Treasure {
-  sought = false; // the scene asks for it while the hut's tree lacks it
+  sought = false; // the scene asks for it while the hut lacks it
   lies = false;
   found = false;
   x = 0;
   y = 0;
   private readonly rand: Random; // its own, so it never changes what else the night draws
 
-  constructor(seed: number) {
-    this.rand = random(seed ^ 0x7e5e);
+  private readonly first: number;
+
+  constructor(seed: number, first: number) {
+    this.first = first;
+    this.rand = random(seed);
   }
 
   step(w: Wichtel, clock: number, ring: number) {
-    if (!this.sought || this.found || clock < FIRST) return;
+    if (!this.sought || this.found || clock < this.first) return;
     const d = Math.hypot(this.x - w.x, this.y - w.y);
     if (!this.lies || d > LOST * ring) this.hide(w, ring);
     else if (d < TOUCH) {

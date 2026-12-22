@@ -1,8 +1,9 @@
 import { WEARS } from "../night/wear";
+import { ALL, COOKIES, SLOTS, has, partOf } from "./dress";
 import { NIGHTS, count } from "./nights";
 import { PERKS, perks, type Perk, type Stash } from "./perks";
 
-const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, met, wear, cosy, places }, places holding each night's state by its place
+const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, met, wear, cosy, cookie, parts, snowman, places }, places holding each night's state by its place
 
 /** What the save says of a place; a night that has none yet is left out. */
 type Kept = { won?: unknown; frost?: unknown; frosted?: unknown; hung?: unknown; best?: unknown };
@@ -20,6 +21,17 @@ function settle(stash: Stash, places: Record<string, unknown>) {
   });
 }
 
+/** Reads the cookie and the snowman, who wears only what was found. */
+function dress(stash: Stash, { cookie, parts, snowman }: Record<string, unknown>) {
+  if (whole(cookie) && cookie < COOKIES.length) stash.cookie = cookie;
+  if (whole(parts) && parts < 1 << ALL) stash.parts = parts;
+  if (!Array.isArray(snowman)) return;
+  SLOTS.forEach((slot, i) => {
+    const k: unknown = snowman[i];
+    if (whole(k) && k < slot.parts.length && has(stash.parts, i, k)) stash.snowman[i] = k;
+  });
+}
+
 /** A saved stash; one from before the nights were kept by place starts afresh (the person's call, 2026-12-22), and anything missing, corrupt or impossible reads as 0 crumbs, a night not won, a perk not bought, or Frost off. */
 export function parse(raw: string | null): Stash {
   const stash = {
@@ -31,6 +43,9 @@ export function parse(raw: string | null): Stash {
     frosted: 0,
     hung: 0,
     wear: 0,
+    cookie: 0,
+    parts: 0,
+    snowman: SLOTS.map(() => 0),
     cosy: false,
     best: NIGHTS.map(() => 0),
   };
@@ -41,6 +56,7 @@ export function parse(raw: string | null): Stash {
     if (whole(saved.met)) stash.met = saved.met;
     stash.cosy = saved.cosy === true;
     if (whole(saved.wear) && saved.wear < WEARS.length) stash.wear = saved.wear;
+    dress(stash, saved);
     settle(stash, object(saved.places));
     const bought = object(saved.perks);
     for (const k of Object.keys(PERKS) as Perk[]) {
@@ -80,7 +96,7 @@ export function forget() {
 /** Writes the stash, after a buy in the hut; returns whether it was saved. */
 export function save(stash: Stash) {
   try {
-    const { crumbs, perks, met, wear, cosy, best } = stash;
+    const { best, crumbs, perks, met, wear, cosy, cookie, parts, snowman } = stash;
     const places: Record<string, Kept> = {};
     NIGHTS.forEach(({ place }, k) => {
       const kept: Kept = {};
@@ -88,7 +104,10 @@ export function save(stash: Stash) {
       if (best[k] > 0) kept.best = best[k];
       if (Object.keys(kept).length > 0) places[place] = kept;
     });
-    localStorage.setItem(KEY, JSON.stringify({ crumbs, perks, met, wear, cosy, places }));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ crumbs, perks, met, wear, cosy, cookie, parts, snowman, places }),
+    );
     return true;
   } catch {
     return false; // blocked storage: the buy shows in the hut but is lost, as the night reads the save
@@ -118,6 +137,22 @@ export function hang(k: number) {
     // blocked storage: the hut's tree stays as it was
   }
   return count(hung | (1 << k));
+}
+
+/** Keeps part `n` of the snowman, found in the snow, at once; he puts it on where he still wears what he had from the start.
+ * Returns how many are found. */
+export function find(n: number) {
+  const { parts } = kept();
+  try {
+    const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
+    const { slot, k } = partOf(n);
+    stash.parts |= 1 << n;
+    if (stash.snowman[slot] === 0) stash.snowman[slot] = k;
+    save(stash);
+  } catch {
+    // blocked storage: the snowman stays as he was
+  }
+  return count(parts | (1 << n));
 }
 
 /** Keeps night k's win (0 for night 1) after `seconds`, if it is its fastest. */

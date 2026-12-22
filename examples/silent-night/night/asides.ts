@@ -3,13 +3,14 @@ import { Sauna } from "./sauna";
 import { Sled } from "./sled";
 import { Treasure } from "./treasure";
 
-/** What waits beside the night's way: its sauna, its sled, its hidden ornament and, on the lake, its thin ice. */
-export type Asides = { sauna: Sauna; sled: Sled; treasure: Treasure; cracks: Cracks };
+/** What waits beside the night's way: its sauna, its sled, its hidden ornament and snowman's part and, on the lake, its thin ice. */
+export type Asides = { sauna: Sauna; sled: Sled; treasure: Treasure; part: Treasure; cracks: Cracks };
 
 export const asides = (seed: number): Asides => ({
   sauna: new Sauna(),
   sled: new Sled(),
-  treasure: new Treasure(seed),
+  treasure: new Treasure(seed ^ 0x7e5e, 30), // s: the first steps have enough to teach
+  part: new Treasure(seed ^ 0x51de, 50),
   cracks: new Cracks(),
 });
 
@@ -22,6 +23,7 @@ export function stepAsides(
   dt: number,
 ) {
   n.treasure.step(n.wichtel, n.clock, n.ring);
+  n.part.step(n.wichtel, n.clock, n.ring);
   n.sled.step(n, dt);
   n.sauna.step(n, dt);
   n.cracks.step(n, dt);

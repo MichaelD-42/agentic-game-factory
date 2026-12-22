@@ -4,6 +4,9 @@ import type { Night } from "./night";
 import { Bath } from "./bath";
 import { Toboggan } from "./toboggan";
 import { Hunt } from "./hunt";
+import { PartFind } from "./partfind";
+import { cookieKey } from "../home/dress";
+import type { Stash } from "../home/perks";
 import { Wonders } from "./wonders";
 import { CHIMNEY_X, CHIMNEY_Y } from "./hut";
 import { ARC, CRUMBS, FLYING } from "./cookies";
@@ -17,7 +20,7 @@ const GLINTS = KINDS.map((key) => `${key}~1`);
 const TWINKLE = 0.7; // glints a second of each
 const GLINT = 0.16; // of that time it glints, and it hops a px as it does
 
-/** Draws cookies in the air, crumbs in the snow and what else lies there: one image per pool slot, made once. */
+/** Draws cookies in the air, of the shape the child chose, crumbs in the snow and what else lies there: one image per pool slot, made once. */
 export class Treats {
   private readonly cookies: Phaser.GameObjects.Image[] = [];
   private readonly crumbs: Phaser.GameObjects.Image[] = [];
@@ -25,13 +28,16 @@ export class Treats {
   readonly bath: Bath; // read by tests
   readonly toboggan: Toboggan; // read by tests
   readonly hunt: Hunt; // read by tests
+  readonly find: PartFind; // read by tests
 
-  constructor(scene: Phaser.Scene, juice: Juice) {
+  constructor(scene: Phaser.Scene, juice: Juice, n: Night, stash: Stash) {
     this.wonders = new Wonders(scene, juice);
-    this.hunt = new Hunt(scene, juice);
+    this.hunt = new Hunt(scene, juice, n, stash);
+    this.find = new PartFind(scene, juice, n, stash);
     this.bath = new Bath(scene);
     this.toboggan = new Toboggan(scene);
-    for (let i = 0; i < FLYING; i++) this.cookies.push(scene.add.image(0, 0, "cookie").setVisible(false));
+    for (let i = 0; i < FLYING; i++)
+      this.cookies.push(scene.add.image(0, 0, cookieKey(stash.cookie)).setVisible(false));
     for (let i = 0; i < CRUMBS; i++)
       this.crumbs.push(scene.add.image(0, 0, KINDS[i % KINDS.length]).setVisible(false));
   }
@@ -42,6 +48,7 @@ export class Treats {
     const top = cam.scrollY;
     this.wonders.draw(n, cam, time);
     this.hunt.draw(n, top, time);
+    this.find.draw(n, time);
     this.bath.draw(n, x, y, top, time);
     this.toboggan.draw(n, x, y, top, time);
     for (let i = 0; i < FLYING; i++) {
