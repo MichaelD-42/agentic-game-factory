@@ -66,7 +66,7 @@ export type Night = Asides & {
   safe: number;
   bumper: number; // the horde slot that cost the last mug
   asleep: boolean;
-  cosy: boolean; // the hut's cosy mode: he never falls asleep
+  wakes: number; // times he still wakes with every mug full instead of falling asleep: 1 in the hut's cosy mode
   spawnIn: number; // s to the next Humbug
   marchIn: number; // s to the next nutcracker row, counted only while the table marches
   wave: number; // the spawn table's row for this minute
@@ -125,7 +125,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     safe: 0,
     bumper: -1,
     asleep: false,
-    cosy: false,
+    wakes: 0,
     spawnIn: WAVES[0].gap,
     marchIn: 0,
     wave: 0,

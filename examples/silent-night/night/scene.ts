@@ -23,6 +23,7 @@ import { first } from "../home/nights";
 import { music } from "./music";
 import { PAUSER } from "./pause";
 import { mood } from "./score";
+import { perked } from "./mugs";
 import { play } from "./sound";
 import { SHAKER, SPEAKER, Toggle } from "./toggles";
 import { finale } from "./finale";
@@ -174,7 +175,7 @@ export class NightScene extends Phaser.Scene {
     this.stagger(grump);
     if (n.cookies.thrown > thrown) play("throw");
     if (n.cocoa < cocoa) this.bumped();
-    else if (n.cocoa > cocoa) this.hud.show(n.cocoa); // Tähti's mug
+    perked(n, cocoa, this.hud, this.juice, this.figure);
     if (n.general.state !== stance) this.frozen += warn(n, stance === "asleep", this.juice);
     if (n.chimney.x !== hutX) play("lit", 0, n.chimney.goalX - w.x); // a frame can deliver and light the next, so `lit` may not change
     if (n.chimney.delivered > delivered) {
@@ -273,6 +274,5 @@ export class NightScene extends Phaser.Scene {
     this.juice.shake(charged ? 0.35 : 0.2, charged ? 9 : 6);
     this.frozen = HIT_STOP;
     this.figure.squash(1.35, 0.7); // squashed by the shove
-    this.hud.show(this.night.cocoa);
   }
 }

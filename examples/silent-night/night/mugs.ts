@@ -1,4 +1,8 @@
 import Phaser from "phaser";
+import type { Figure } from "./figure";
+import type { Juice } from "./juice";
+import type { Night } from "./night";
+import { play } from "./sound";
 
 const APART = 17; // px from mug to mug
 const SHOWN = 1.6; // s the row stands over him after a mug is lost or won
@@ -58,4 +62,13 @@ export class Mugs {
       (this.over.list[i] as Phaser.GameObjects.Image).setTexture(key);
     }
   }
+}
+
+/** Shows a frame's change from `before` mugs; more than one won at once is a cosy night waking him, which he shows too. */
+export function perked(n: Night, before: number, hud: Pick<Mugs, "show">, juice: Juice, figure: Figure) {
+  hud.show(n.cocoa);
+  if (n.cocoa - before < 2) return;
+  play("cocoa");
+  juice.burst(n.wichtel.x, n.wichtel.y - 10, 24);
+  figure.squash(0.75, 1.3); // stretched up, wide awake
 }

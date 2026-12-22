@@ -28,7 +28,7 @@ export function frost(n: Waves & { horde: Horde }) {
 }
 
 /** Sets fresh night n to what the map and the hut chose: Frost, or the cosy mode. */
-export function mode(n: Parameters<typeof frost>[0] & { cosy: boolean }, frosty: boolean, cosy: boolean) {
-  n.cosy = cosy;
+export function mode(n: Parameters<typeof frost>[0] & { wakes: number }, frosty: boolean, cosy: boolean) {
+  n.wakes = cosy ? 1 : 0;
   if (frosty) frost(n);
 }

@@ -96,14 +96,16 @@ test("a tap on a snowman knocks its hat off, and it puts it on again; Space does
   }
 });
 
-test("cosy mode, turned on in the hut, is kept and keeps him awake", async ({ page }, info) => {
+test("cosy mode, turned on in the hut, is kept and wakes him once with every mug full", async ({
+  page,
+}, info) => {
   await hutWith(page, '{"crumbs":5,"nights":1,"met":1,"frost":1}');
   await page.keyboard.press("b");
   await page.waitForTimeout(100);
   await shot(page, info, "cosy");
   expect(
     await page.evaluate(() => (window.game.scene.getScene("home") as HomeScene).tell.line.text),
-  ).toContain("never falls asleep");
+  ).toContain("fresh cocoa wakes him");
   expect(
     await page.evaluate(() => {
       const { cosy, frost } = (window.game.scene.getScene("home") as HomeScene).stash;
@@ -112,14 +114,17 @@ test("cosy mode, turned on in the hut, is kept and keeps him awake", async ({ pa
   ).toEqual([true, 0]);
   await go(page);
   const night = await page.evaluate(async () => {
-    const { night: n } = window.game.scene.getScene("night") as NightScene;
-    n.cocoa = 2;
+    const { night: n, hud } = window.game.scene.getScene("night") as NightScene;
+    n.cocoa = 1;
+    hud.show(1);
     n.safe = 0;
     n.horde.spawnAt(n.wichtel.x + 2, n.wichtel.y);
     await new Promise((done) => setTimeout(done, 500));
-    return { asleep: n.asleep, cocoa: n.cocoa, safe: n.safe > 0 };
+    const seen = { row: hud.mugs.over.visible, chimes: window.sound.played.cocoa };
+    return { ...seen, asleep: n.asleep, full: n.cocoa === n.mugs, woken: n.wakes === 0, safe: n.safe > 0 };
   });
-  expect(night).toEqual({ asleep: false, cocoa: 2, safe: true }); // he was bumped
+  await shot(page, info, "cosy-wakes");
+  expect(night).toEqual({ row: true, chimes: 1, asleep: false, full: true, woken: true, safe: true }); // he was bumped
 });
 
 for (const locale of ["en-GB", "de-DE"])

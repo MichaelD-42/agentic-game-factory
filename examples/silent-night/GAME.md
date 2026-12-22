@@ -248,7 +248,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       ring almost as wide as the house's light. Done when: their tests pass and screenshots show each.
 - [x] 24. Rhythm and ease, from watching children play: grumps come in tides with breathers between, night 1
       is gentle and the others a bit easier. Done when: a test reads the tides and the balance tests pass.
-- [x] 25. A last round of fun: a cosy mode in which nobody falls asleep, a sled ride that bowls grumps over,
+- [x] 25. A last round of fun: a cosy mode in which cocoa wakes him once a night, a sled ride that bowls grumps over,
       a snowball that knocks a snowman's hat off, the best time of each night on the map, bigger cards on a phone
       held sideways and an easier lake. Done when: their tests pass, screenshots show each and
       the balance tests pass.

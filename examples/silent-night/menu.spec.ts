@@ -28,7 +28,32 @@ test("a new player's menu offers a new game, which plays the story", async ({ pa
   await menu(page);
   expect(await labels(page)).toEqual(["New game"]);
   await page.keyboard.press("Enter");
+  expect(await labels(page)).toEqual(["Cosy", "Merry", "Frost"]);
+  await page.keyboard.press("Enter"); // Merry is chosen first
   await page.waitForFunction(() => window.game.scene.isActive("intro"));
+  expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject({ cosy: false, frost: 0 });
+});
+
+test("a new game's mode says what it does, Escape goes back, and Cosy or Frost is what the nights start with", async ({
+  page,
+}) => {
+  const line = () => page.evaluate(() => (window.game.scene.getScene("menu") as MenuScene).line.text);
+  for (const [steps, saved] of [
+    [["ArrowUp"], { cosy: true, frost: 0 }],
+    [["ArrowDown"], { cosy: false, frost: 31 }],
+  ] as const) {
+    await openWith(page, 0);
+    await page.keyboard.press("Enter");
+    expect(await line()).toContain("Christmas night");
+    await page.keyboard.press("Escape");
+    expect(await labels(page)).toEqual(["New game"]);
+    await page.keyboard.press("Enter");
+    for (const key of steps) await page.keyboard.press(key);
+    expect(await line()).toContain(saved.cosy ? "cocoa wakes him" : "brave Wichtels");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => window.game.scene.isActive("intro"));
+    expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject(saved);
+  }
 });
 
 test("with a save, Continue comes first and opens the hut", async ({ page }) => {
@@ -49,8 +74,9 @@ test("a new game asks first: No keeps the save, Yes erases it but not the mute c
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter"); // Merry
   await page.waitForFunction(() => window.game.scene.isActive("intro"));
-  expect(await save(page)).toBeNull();
+  expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject({ crumbs: 0 });
   expect(await page.evaluate(() => localStorage.getItem("silent-night-muted"))).toBe("1");
 });
 
@@ -132,6 +158,7 @@ test("Escape opens the menu over the story, the level-up cards and the sleepy sc
   await page.goto("/examples/silent-night/");
   await menu(page);
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter"); // Merry
   await page.waitForFunction(() => window.game.scene.isActive("intro"));
   await page.waitForTimeout(400);
   await pauses(page, ["intro"]);
@@ -162,9 +189,9 @@ test("Escape opens the menu in the hut, and a new game from there starts over", 
   await pauses(page, ["home"]);
   await page.keyboard.press("Escape");
   await menu(page);
-  for (const key of ["ArrowDown", "Enter", "ArrowDown", "Enter"]) await page.keyboard.press(key);
+  for (const key of ["ArrowDown", "Enter", "ArrowDown", "Enter", "Enter"]) await page.keyboard.press(key);
   await expect.poll(() => active(page)).toEqual(["intro"]);
-  expect(await save(page)).toBeNull();
+  expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject({ crumbs: 0 });
 });
 
 for (const [shape, width, height] of [

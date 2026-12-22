@@ -49,7 +49,7 @@ export class Corner {
         help.setText(
           t(
             stash.cosy
-              ? "Cosy mode: he gets sleepy,\nbut never falls asleep."
+              ? "Cosy mode: once a night,\nfresh cocoa wakes him."
               : "Cosy mode is off: out of cocoa,\nhe falls asleep.",
           ),
         );

@@ -72,16 +72,22 @@ test("it bowls over and calms the grumps in its way, costs no mug, and leaves th
   expect(n.cocoa).toBe(COCOA);
 });
 
-test("on a cosy night he gets sleepy but never falls asleep; on a plain one he does", () => {
+test("on a cosy night he wakes once with every mug full, then falls asleep; on a plain one he falls asleep at once", () => {
   for (const cosy of [true, false]) {
     const n = second();
-    n.cosy = cosy;
+    n.wakes = cosy ? 1 : 0;
     n.sled.stands = false;
-    for (let k = 0; k < 2 * COCOA; k++) {
-      n.safe = 0;
-      n.horde.spawnAt(n.wichtel.x + 2, n.wichtel.y);
-      stepNight(n, 0, 0, STEP);
-    }
-    expect([n.asleep, n.cocoa]).toEqual(cosy ? [false, 2] : [true, 0]);
+    const bumps = (count: number) => {
+      for (let k = 0; k < count && !n.asleep; k++) {
+        n.safe = 0;
+        n.horde.spawnAt(n.wichtel.x + 2, n.wichtel.y);
+        stepNight(n, 0, 0, STEP);
+      }
+    };
+    bumps(COCOA);
+    expect([n.asleep, n.cocoa]).toEqual(cosy ? [false, n.mugs] : [true, 0]);
+    expect(n.safe).toBeGreaterThan(cosy ? 2 : 0);
+    bumps(COCOA);
+    expect([n.asleep, n.cocoa]).toEqual([true, 0]);
   }
 });

@@ -19,11 +19,12 @@ export type Bumped = {
   shoveX: number;
   shoveY: number;
   asleep: boolean;
-  cosy: boolean; // he gets sleepy, but never falls asleep
+  wakes: number; // times he still wakes with every mug full instead of falling asleep
+  mugs: number;
 };
 
 export const SAFE = 1.5; // s after a bump in which no Humbug costs cocoa: at 1 s the person's children lost mug after mug (2026-12-21)
-const DOZY = 2; // mugs a cosy night leaves him: on the last one his eyelids droop over the view
+const WAKE = 3; // s a cosy wake-up keeps him safe, to find his feet
 export const BODY = 6; // px: the Wichtel's body for bumps
 const SHOVE = 240; // px/s a bump knocks the Wichtel back: about 28 px in all
 const CROWD = 24; // px around the Wichtel a costly bump clears, so a surrounding crowd can't drain every mug at once
@@ -53,12 +54,23 @@ function hit(n: Bumped, x: number, y: number, by: number) {
   n.shoveY = d > 0 ? ((w.y - y) / d) * SHOVE : 0;
   if (n.company.block()) n.safe = SHIELDED;
   else {
-    if (!n.cosy || n.cocoa > DOZY) n.cocoa--;
+    n.cocoa--;
     n.bumper = by;
     n.safe = SAFE;
-    if (n.cocoa === 0) n.asleep = true;
+    if (n.cocoa === 0) wake(n);
   }
   clearCrowd(n);
+}
+
+/** Out of cocoa he falls asleep, unless a cosy night's wake-up is left: then every mug is full again. */
+function wake(n: Bumped) {
+  if (n.wakes === 0) {
+    n.asleep = true;
+    return;
+  }
+  n.wakes--;
+  n.cocoa = n.mugs;
+  n.safe = WAKE;
 }
 
 /** The slot that bumps the Wichtel, the charging General before any Humbug beside him; -1 for none. */

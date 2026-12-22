@@ -9,7 +9,8 @@ import { play, sound } from "../night/sound";
 import { RADIUS } from "../night/stick";
 import { THUMB } from "../night/toggles";
 import { ELVES } from "./elves";
-import { forget, kept, saved } from "./stash";
+import { NIGHTS } from "./nights";
+import { forget, kept, parse, save, saved } from "./stash";
 import { Title, loadTitle } from "./title";
 import { loadRooms } from "./rooms";
 import { loadBosses } from "../night/entrance";
@@ -19,7 +20,7 @@ const H = 20; // at least; on a phone an entry is as tall as a thumb needs
 const GAP = 6;
 const TOP = 40; // px below the title's centre: the first entry's top edge over a night
 
-type Entry = [label: string, take: () => void];
+type Entry = [label: string, take: () => void, says?: string]; // says: the line over the entries while it is chosen, in English
 
 /** Opens the game, and opens over any screen on Escape: continue, or a new game that asks before it erases anything. */
 export class MenuScene extends Phaser.Scene {
@@ -28,6 +29,7 @@ export class MenuScene extends Phaser.Scene {
   private entries!: Entry[];
   private shown!: Phaser.GameObjects.GameObject[]; // what the entries on screen are made of
   private chosen!: number;
+  private modes = false; // the entries are the new game's Cosy, Merry and Frost
   private over!: string[]; // the screens paused under it, none at the start
   private text!: Phaser.GameObjects.Container;
   line!: Phaser.GameObjects.Text; // under the title, or over the entries on the start screen
@@ -134,7 +136,7 @@ export class MenuScene extends Phaser.Scene {
         ? t("{0} crumbs kept", crumbs)
         : t(`{0} crumbs kept, {1} ${elves > 1 ? "elves" : "elf"} free`, crumbs, elves);
     const goOn: Entry = [t("Continue"), () => this.goOn()];
-    const fresh: Entry = [t("New game"), () => (this.over.length > 0 || saved() ? this.ask() : this.fresh())];
+    const fresh: Entry = [t("New game"), () => (this.over.length > 0 || saved() ? this.ask() : this.pick())];
     this.show(saved() ? summary : "", this.over.length > 0 || saved() ? [goOn, fresh] : [fresh]);
   }
 
@@ -142,8 +144,23 @@ export class MenuScene extends Phaser.Scene {
     const question = t(saved() ? "Erase crumbs, perks and elves?" : "Start over?");
     this.show(question, [
       [t("No"), () => this.main()],
-      [t("Yes, start over"), () => this.fresh()],
+      [t("Yes, start over"), () => this.pick()],
     ]);
+  }
+
+  /** A new game's mode, Merry chosen first; the hut's cosy switch and the map's snowflakes change it later. */
+  private pick() {
+    const all = (1 << NIGHTS.length) - 1;
+    this.show(
+      "",
+      [
+        [t("Cosy"), () => this.fresh(true, 0), "Snug and warm, cocoa wakes him once"],
+        [t("Merry"), () => this.fresh(false, 0), "A true Christmas night, as the elves tell it"],
+        [t("Frost"), () => this.fresh(false, all), "Bitter frost, for brave Wichtels only"],
+      ],
+      1,
+    );
+    this.modes = true;
   }
 
   private goOn() {
@@ -155,20 +172,24 @@ export class MenuScene extends Phaser.Scene {
     this.scene.stop();
   }
 
-  private fresh() {
+  private fresh(cosy: boolean, frost: number) {
     forget();
+    save({ ...parse(null), cosy, frost });
     for (const key of [...this.over, "night"]) this.scene.stop(key); // the cards' night is paused, not running
     this.scene.start("intro");
   }
 
-  /** Escape: the first entry is the safe one, Continue or No; the start menu has nothing to go back to. */
+  /** Escape: back from the modes, else the first entry is the safe one, Continue or No; the start menu has nothing to go back to. */
   back() {
-    if (this.input.enabled && (this.over.length > 0 || this.labels[0] === t("No"))) this.take(0);
+    if (!this.input.enabled) return;
+    if (this.modes) this.main();
+    else if (this.over.length > 0 || this.labels[0] === t("No")) this.take(0);
   }
 
   /** The line under the title and the entries, the first one chosen. */
-  private show(line: string, entries: Entry[]) {
+  private show(line: string, entries: Entry[], chosen = 0) {
     for (const old of this.shown) old.destroy();
+    this.modes = false;
     this.entries = entries;
     this.labels = entries.map(([label]) => label);
     const h = Math.max(H, Math.ceil(THUMB / this.scale.zoom));
@@ -187,11 +208,13 @@ export class MenuScene extends Phaser.Scene {
     );
     this.shown = [...this.frames, ...this.names];
     this.text.add(this.shown);
-    this.choose(0);
+    this.choose(chosen);
   }
 
   private choose(i: number) {
     this.chosen = i;
+    const says = this.entries[i][2];
+    if (says) this.line.setText(t(says)); // English, so it follows a language switch
     this.frames.forEach((frame, j) => frame.setStrokeStyle(1, j === i ? 0xfde68a : 0x6d84a8));
   }
 

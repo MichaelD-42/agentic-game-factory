@@ -45,7 +45,7 @@ export type Stash = {
   frosted: number;
   best: number[]; // s of each night's fastest win, 0 before one
   hung: number; // a bit per night whose hidden ornament hangs on the hut's tree
-  cosy: boolean; // he never falls asleep; turns Frost off, and Frost turns it off
+  cosy: boolean; // once a night he wakes with fresh cocoa; turns Frost off, and Frost turns it off
   wear: number; // what he wears beside his cap, of WEARS
 };
 

@@ -63,6 +63,7 @@ for (const [width, height] of SIZES)
       await active(page, "menu");
       await page.waitForTimeout(600); // the menu ignores taps for a moment
       await tap(page, () => (window.game.scene.getScene("menu") as MenuScene).frames[0].getBounds());
+      await tap(page, () => (window.game.scene.getScene("menu") as MenuScene).frames[1].getBounds()); // Merry
       await active(page, "intro");
       await expect
         .poll(

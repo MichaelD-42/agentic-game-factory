@@ -41,6 +41,7 @@ test.describe("in a German browser", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await opened(page);
     await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter"); // Merry
     await page.waitForFunction(() => window.game.scene.isActive("intro"));
     const seen = new Set<string>();
     while (seen.size < 5) {

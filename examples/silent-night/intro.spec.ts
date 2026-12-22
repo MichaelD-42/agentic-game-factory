@@ -22,6 +22,7 @@ test("the intro's Humbug King is the kings.ts sprite in beats 2 to 4, with no cr
   await page.waitForFunction(() => window.game?.scene.isActive("menu"));
   await page.waitForTimeout(400); // the menu ignores keys for a moment
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter"); // Merry
   await page.waitForFunction(() => window.game.scene.isActive("intro"));
   await page.waitForTimeout(400); // and so does the story
   const captions = ["Then the Humbug King came", "He trapped Santa's joy", "...and Santa's elves"];
