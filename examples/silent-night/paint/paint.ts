@@ -164,7 +164,7 @@ function rooms() {
   at(40, 24, 20, 20);
   shot("cat-0", (l) => cat(l, false));
   shot("cat-1", (l) => cat(l, true));
-  at(960, 660, 480, 14);
+  at(960, 920, 480, 14); // the longest road's, on an upright phone
   shot("land", land, false);
   at(76, 84, 2, 10);
   for (const [k, paint] of PLACE.entries()) shot(`place-${k}`, paint);

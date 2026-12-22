@@ -164,7 +164,7 @@ export const PLACES: readonly Place[] = [
     visitors: [],
     pace: 0.85,
     crowd: 135,
-    late: 155,
+    late: 165,
   },
   {
     boss: () => new Baker(),

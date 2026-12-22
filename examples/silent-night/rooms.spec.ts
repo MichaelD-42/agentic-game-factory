@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
 import { hutWith, shot } from "./steps";
+import { NIGHTS } from "./home/nights";
 import type { MapScene } from "./home/map";
 import type { Room } from "./home/rooms";
 
@@ -20,7 +21,7 @@ test("on the road a place not open yet is dark, the open ones are lit, and a tap
       });
     });
   const shown = await places();
-  expect(shown.map(({ dark }) => dark)).toEqual([false, false, false, true, true, true, true]);
+  expect(shown.map(({ dark }) => dark)).toEqual(NIGHTS.map((_, k) => k > 2));
   await page.mouse.click(shown[4].x, shown[4].y);
   expect(await page.evaluate(() => window.game.scene.isActive("map"))).toBe(true); // locked
   await page.mouse.click(shown[1].x, shown[1].y);
