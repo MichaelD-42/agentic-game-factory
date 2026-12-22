@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { nth } from "./home/nights";
 import { go, hutWith, open, wake, win } from "./steps";
 import type { NightScene } from "./night/scene";
 import { DELIVERIES } from "./night/chimneys";
@@ -100,11 +101,11 @@ test("the factory plays its own music box, its Colonel his own march, and the hu
   expect(await playing()).toEqual([0, "home"]);
   await hears(page, "harp", "pad");
   await go(page);
-  await expect.poll(playing).toEqual([4, "calm"]);
+  await expect.poll(playing).toEqual([nth("factory"), "calm"]);
   await hears(page, "glock", "bassoon", "perc");
   expect(await band(page)).not.toContain("pad"); // the hut's strings have stopped
   await wake(page);
-  await expect.poll(playing).toEqual([4, "boss"]);
+  await expect.poll(playing).toEqual([nth("factory"), "boss"]);
   await hears(page, "trumpet", "tuba", "glock");
 });
 
@@ -113,9 +114,9 @@ test("the loudest note a player can strike logs no warning", async ({ page }) =>
   page.on("console", (message) => {
     if (message.type() === "warning") warned.push(message.text());
   });
-  await page.addInitScript(() => (Math.random = () => 0.999)); // every note as hard as it comes
   await hutWith(page, '{"crumbs":5,"nights":"factory","met":4}');
   await go(page);
+  await page.evaluate(() => (Math.random = () => 0.999)); // every note as hard as it comes; set sooner, the game does not start
   await wake(page);
   await expect.poll(() => mood(page)).toBe("boss");
   await page.waitForTimeout(6000);

@@ -193,7 +193,7 @@ for (const [width, height] of [
       await page.waitForTimeout(400);
       await shot(page, info, "map");
       const { times, clash } = await best(page);
-      expect(times).toEqual(["3:21", "3:42", "4:03", "4:24", "4:45", "5:06"]);
+      expect(times).toEqual(["3:21", "3:42", "4:03", "4:24", "4:45", "5:06", "5:27"]);
       expect(clash).toBe(false);
       const ends = await road(page);
       expect(ends.room).toBeGreaterThanOrEqual(0);

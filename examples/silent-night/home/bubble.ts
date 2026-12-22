@@ -2,26 +2,30 @@ import type Phaser from "phaser";
 import { INK, paper } from "../night/paper";
 import { STYLE } from "../night/sleepy";
 
-const LEFT = 67; // px from the title's centre: the bubble's left edge, clear of the crumbs kept
+const LEFT = 67; // px from the title's centre: the bubble's left edge, clear of the crumbs kept; less where the view ends sooner
 const BOTTOM = 59; // px below it: its lower edge, over the elves' caps
 const WRAP = 160; // px: 20 characters, fewer where the view is narrower
-const PAD = 5; // px between its edge and the lines
+const PAD = 5; // px between its edge and the lines, and
+const TIGHT = 3; // on the smallest phones, whose longest word fills the room
 const TAIL = 6; // px its tail hangs down
 
 /** An elf's lines in a speech bubble over the elves, its tail pointing down at her who stands at `x`; `head` is its first line. */
 export function bubble(scene: Phaser.Scene, head: string, lines: string[], x: number) {
-  const room = scene.scale.width / 2 - LEFT - 2 * PAD - 2;
-  const says = scene.add.text(LEFT + PAD, 0, [head, ...lines], {
+  const end = Math.floor(scene.scale.width / 2) - 1;
+  const room = end - LEFT - 2 * PAD - 1;
+  const says = scene.add.text(0, 0, [head, ...lines], {
     ...STYLE,
     color: INK,
     lineSpacing: 0, // set solid, as the 8x8 font is drawn
     wordWrap: { width: Math.min(WRAP, room) },
   });
-  const [w, h] = [Math.round(says.width) + 2 * PAD, Math.round(says.height) + 2 * PAD];
+  const pad = says.width > room ? TIGHT : PAD;
+  const [w, h] = [Math.round(says.width) + 2 * pad, Math.round(says.height) + 2 * PAD];
+  const left = Math.min(LEFT, end - w);
   const top = BOTTOM - h;
-  says.setY(top + PAD);
-  const plate = paper(scene, w, h, "speech").setPosition(LEFT + w / 2, top);
-  const tip = Math.min(Math.max(x, LEFT + 12), LEFT + w - 12);
+  says.setPosition(left + pad, top + PAD);
+  const plate = paper(scene, w, h, "speech").setPosition(left + w / 2, top);
+  const tip = Math.min(Math.max(x, left + 12), left + w - 12);
   const tail = scene.add.graphics();
   for (let row = -2; row < TAIL; row++) {
     const wide = TAIL - Math.max(0, row);
