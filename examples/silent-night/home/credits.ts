@@ -24,13 +24,19 @@ export class CreditsScene extends Phaser.Scene {
 
   create() {
     this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, ground(this)).setOrigin(0);
+    const low = this.scale.height < 300; // no blank line and tighter lines there, or the link falls off
     const { text } = endCard(
       this,
       0.85,
       [
         ["Credits", "#fde68a"],
         ["A key or a tap: back", "#6d84a8"],
-        [MADE_WITH.map((line) => t(line)).join("\n"), "#eef4f8"],
+        [
+          MADE_WITH.filter((line) => line || !low)
+            .map((line) => t(line))
+            .join("\n"),
+          "#eef4f8",
+        ],
       ],
       DEAF,
       {}, // back to the hut, with no night to count
@@ -38,7 +44,7 @@ export class CreditsScene extends Phaser.Scene {
     const list = text.list[2] as Phaser.GameObjects.Text;
     list
       .setAlign("center")
-      .setLineSpacing(this.scale.height < 300 ? 1 : 3) // or the link falls off a low screen
+      .setLineSpacing(low ? 1 : 3)
       .setWordWrapWidth(this.scale.width - 8);
     this.link = this.add
       .text(0, list.y + list.height + 4, t("Full licence texts"), {

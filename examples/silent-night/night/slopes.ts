@@ -1,4 +1,4 @@
-import type Phaser from "phaser";
+import Phaser from "phaser";
 import { DEEP, HALF, LONG } from "./avalanche";
 import type { Night } from "./night";
 import { LARGE, SMALL, SNOWBALLS } from "./rollers";
@@ -85,7 +85,8 @@ export class Slopes {
       const on = life[k] > 0 && !stopped;
       this.balls[k].setVisible(on);
       if (!on) continue;
-      const size = Math.min(SIZES - 1, Math.floor(((rollers.size(k) - SMALL) / (LARGE - SMALL)) * SIZES));
+      const grown = (rollers.size(k) - SMALL) / (LARGE - SMALL);
+      const size = Phaser.Math.Clamp(Math.floor(grown * SIZES), 0, SIZES - 1); // rounding puts a new one a hair under 0
       const gone = life[k] * Math.hypot(vx[k], vy[k]);
       const turn = Math.floor(gone / TURN) % TURNS;
       this.balls[k]
