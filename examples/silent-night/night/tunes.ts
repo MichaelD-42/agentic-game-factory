@@ -1,7 +1,7 @@
 // Every night's piece and its boss's march. Each carol varied in them is in the public domain (CREDITS.md).
 import * as band from "./bands";
 import * as boss from "./bossbands";
-import { HERALD, KINDER, MORGEN, NICHOLAS, NOEL, SHCHEDRYK, TREE } from "./carols";
+import { HERALD, KINDER, MORGEN, MUNTER, NICHOLAS, NOEL, SHCHEDRYK, TREE } from "./carols";
 import { ARPEGGIO, CLOCKWORK, MARCH, STROLL, TOLL, WALTZ, type Piece } from "./score";
 
 const list = (chords: string) => chords.split(" ");
@@ -128,6 +128,23 @@ const CASTLE: Piece = {
     | F5:4 F5:2 | F5:4 C5:2 | F5:4 D5:2 | E5:6`,
 };
 
+/** The Christmas market: Kling, Glöckchen, each of its beats twice as long, then an answer of its own in bars 17 to 24. */
+const MARKET: Piece = {
+  bpm: 132,
+  bar: 8,
+  band: band.MARKET,
+  second: MUNTER,
+  key: 5,
+  figure: STROLL,
+  chords: list("F F C F C C C F G C G C F F C F F Dm Gm C F Bb C F"),
+  melody: `C6:4 A5:2 Bb5:2 | C6:1 D6:1 C6:1 D6:1 C6:4 | Bb5:4 G5:2 C6:2 | A5:8
+    | G5:2 G5:2 A5:2 F5:2 | A5:4 G5:4 | Bb5:2 Bb5:2 C6:2 G5:2 | Bb5:4 A5:4
+    | G5:2 G5:2 A5:2 B5:2 | C6:4 G5:4 | A5:2 D6:2 C6:2 B5:2 | D6:4 C6:4
+    | C6:4 A5:2 Bb5:2 | C6:1 D6:1 C6:1 D6:1 C6:4 | Bb5:4 G5:2 C6:2 | A5:8
+    | F6:3 E6:1 D6:2 C6:2 | D6:2 A5:2 F5:4 | G5:2 Bb5:2 D6:2 Bb5:2 | C6:4 G5:4
+    | A5:1 Bb5:1 C6:2 F6:4 | D6:2 Bb5:2 D6:2 F6:2 | E6:2 D6:2 C6:2 Bb5:2 | A5:4 C6:4`,
+};
+
 /** The General's march: God Rest Ye Merry, Gentlemen in bars 1 to 4, varied in 5 to 8, then an answer of its own.
  * Every other boss opens with a variation of those eight bars and answers with his own night's carol, in the minor. */
 const GENERAL: Piece = {
@@ -181,6 +198,19 @@ const FROST: Piece = {
     | A5:2 G#5:2 A5:2 B5:2 | G#5:4 E5:4 | C6:2 B5:2 A5:2 G#5:2 | B5:4 G#5:4`,
 };
 
+/** The Grumpy Carousel's: a waltz that goes round too fast, and O du lieber Augustin in the minor for an answer. */
+const CAROUSEL: Piece = {
+  bpm: 172,
+  bar: 6,
+  band: boss.CAROUSEL,
+  figure: WALTZ,
+  chords: list("Am F Dm E Am F Dm E Am Am E Am Am Am E Am"),
+  melody: `A5:1 C6:1 E6:2 E6:1 D6:1 | C6:1 D6:1 C6:1 B5:1 A5:1 G5:1 | A5:2 B5:1 C6:1 D6:1 C6:1 | E6:3 D6:1 B5:2
+    | A5:1 C6:1 E6:1 F6:1 E6:1 D6:1 | C6:2 B5:1 A5:1 G5:2 | A5:1 B5:1 C6:1 D6:1 F6:1 D6:1 | E6:4 E6:2
+    | E6:3 F6:1 E6:1 D6:1 | C6:2 A5:2 A5:2 | B5:2 E5:2 E5:2 | C6:2 A5:2 A5:2
+    | E6:3 F6:1 E6:1 D6:1 | C6:2 A5:2 A5:2 | B5:2 E5:2 G#5:2 | A5:4 E5:2`,
+};
+
 /** The Grumpy Baker's: he stamps on every other beat. */
 const BAKER: Piece = {
   bpm: 144,
@@ -227,6 +257,7 @@ export const TUNES: readonly { night: Piece; boss: Piece }[] = [
   { night: VILLAGE, boss: CHOIRMASTER },
   { night: FOREST, boss: FIR },
   { night: LAKE, boss: FROST },
+  { night: MARKET, boss: CAROUSEL },
   { night: BAKERY, boss: BAKER },
   { night: FACTORY, boss: COLONEL },
   { night: CASTLE, boss: KING },

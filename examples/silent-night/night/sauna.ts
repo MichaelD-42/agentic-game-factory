@@ -9,7 +9,7 @@ export const COUNTER = 24; // px: the ring before the cocoa stand he stands in, 
 export const POUR = 1.5; // s he stands in it for his mug
 const FRESH = 1.3; // s after it no grump costs cocoa; under SAFE - HIT (figure.ts), or he flashes red as if hit
 export const PINK = 8; // s he stays pink and steams
-const STANDS = ["village", "bakery", "factory"]; // where a cocoa stand is in its place: he drinks at the counter, in sight
+const STANDS = ["village", "market", "bakery", "factory"]; // where a cocoa stand is in its place: he drinks at the counter, in sight
 const STEPS = 16; // px it moves down off a belt at a time
 
 type Bather = Bumped & {

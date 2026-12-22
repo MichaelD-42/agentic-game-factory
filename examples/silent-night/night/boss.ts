@@ -25,6 +25,7 @@ const ORBIT = 20; // px out from the middle of his hat they circle
 const SPIN = 4; // radians a second they circle
 
 const RAGE = "Grr... still grumpy!"; // the King's shout between two phases
+const OVER = 90; // a booth before a horse never hides it
 const PIN_Y = 6; // and the Baker's rolling pin
 const NOTE_Y = 14; // px above the snow his notes fly, at his chest
 
@@ -153,11 +154,13 @@ export class Boss {
       if (!on) continue;
       const y = Math.round(notes.y[k]);
       const pin = n.general.sent === "pin-boss"; // it rolls on the floor, across its way
+      const rides = n.general.sent === "woodhorse"; // it gallops the way it looks
       this.notes[k]
+        .setFlipX(rides && notes.vx[k] < 0)
         .setTexture(n.general.sent)
         .setPosition(Math.round(notes.x[k]), y - (pin ? PIN_Y : NOTE_Y))
         .setRotation(pin ? eighth(notes.vx[k], notes.vy[k]) : 0)
-        .setDepth(y - top + 1);
+        .setDepth(y - top + (rides ? OVER : 1));
     }
   }
 

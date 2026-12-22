@@ -72,3 +72,12 @@ export const KINDER: Tune = {
     | G5:4 G5:2 G5:2 | Bb5:4 Bb5:2 Bb5:2 | A5:4 A5:2 A5:2 | D6:6 D6:2
     | C6:4 C6:2 C6:2 | F6:4 C6:2 A5:2 | Bb5:4 G5:2 E5:2 | F5:6 C6:2`,
 };
+
+/** The Christmas market: Lasst uns froh und munter sein, its first line sung twice and its last once more. */
+export const MUNTER: Tune = {
+  chords: list("F F Gm C F F Gm C F F F F F F F F"),
+  melody: `C6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 A5:2 A5:4 | Bb5:2 Bb5:2 Bb5:1 C6:1 Bb5:1 A5:1 | G5:2 G5:2 G5:4
+    | C6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 A5:2 A5:4 | Bb5:2 Bb5:2 Bb5:1 C6:1 Bb5:1 A5:1 | G5:2 G5:2 G5:4
+    | F5:2 G5:2 A5:2 Bb5:2 | C6:1 D6:1 C6:1 D6:1 C6:4 | F6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 G5:2 C6:4
+    | F6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 G5:2 C6:4 | F6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 G5:2 F5:4`,
+};

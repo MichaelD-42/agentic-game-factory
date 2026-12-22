@@ -1,8 +1,8 @@
 import Phaser from "phaser";
 import type { Night } from "./night";
 import type { Place } from "./places";
-import { LONERS, PROPS, SCATTERED, SMALL, TREES, grove } from "./woods";
-import { LANE, LANES } from "./snow";
+import { OLD, SMALL, TREES, grove } from "./woods";
+import { HOUSES, streets } from "./streets";
 import { SHORE, TILE, offIce, onIce } from "./ice";
 import { BELT } from "./belts";
 import { FLOORS } from "./floor";
@@ -29,12 +29,9 @@ const CLEAR = 62; // px beside and behind a hut no tree stands
 const TALL = 82; // px in front of it: the tallest fir and a little snow
 const ROOM = 46; // px around the General every tree fades within, so none hides him or his "!"
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
-const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
-const COTTAGE = 68; // px a cottage stands tall
+const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes, as the market's booths do
 const PILLARS = ["pillar", "pillar-short"]; // the castle's ice pillars, standing where the woods' trees do
-const HOUSES = [...Array.from({ length: 8 }, (_, k) => `cottage-${k}`), "chapel-0"]; // the village's: paint/house.ts builds them
 const LETTERED = ["blocks", "toys"]; // mirrored, their letters read backwards
-const STREET = 210; // px between two cottages along a lane, give or take a third
 
 export class Forest {
   private readonly scene: Phaser.Scene;
@@ -58,7 +55,7 @@ export class Forest {
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
   /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; the enchanted
-   * forest's moss, as wooded; the lake, firs on the snow between its ice; the bakery's tiles; the factory's floor, bare but for
+   * forest's moss, as wooded; the lake, firs on the snow between its ice; the Christmas market, booths along cobbled aisles; the bakery's tiles; the factory's floor, bare but for
    * its belts; or the castle's floor, ice pillars where the woods' trees stand, off its ice. */
   constructor(scene: Phaser.Scene, startX: number, startY: number, ground: Place["ground"] = "woods") {
     this.factory = ground === "factory";
@@ -94,8 +91,8 @@ export class Forest {
       if (ground === "castle" && (onIce(x, y) || onIce(x - SHORE, y) || onIce(x + SHORE, y))) return;
       stand(x, y, key);
     };
-    if (ground === "village") this.village(plant, random);
-    else if (!indoors) grove(this.period, random, plant);
+    if (ground === "village" || ground === "market") streets(ground, this.period, random, plant);
+    else if (!indoors) grove(this.period, random, plant, ground === "forest" ? OLD : undefined);
     furnish(ground, this.period, random, stand, (x, y, w, h) => this.free(x, y, w, h));
     this.shades = new Shades(scene);
     this.fairy = new Fairy(scene);
@@ -124,20 +121,6 @@ export class Forest {
     const { width, height } = this.trees[i];
     const covers = y > wy && y - height < wy - 4 && Math.abs(x - wx) < width * 0.35 + 4;
     return covers && !this.flat[i] ? SEE_THROUGH : 1;
-  }
-
-  /** Cottages along both banks of every lane, firs and props in the yards between. */
-  private village(
-    plant: (x: number, y: number, key: string) => void,
-    random: Phaser.Math.RandomDataGenerator,
-  ) {
-    const tiles = VILLAGE / TILE;
-    for (let t = 0; t < tiles * tiles; t++)
-      street(plant, random, (t % tiles) * TILE, Math.floor(t / tiles) * TILE);
-    for (let i = 0; i < LONERS; i++)
-      plant(random.between(0, VILLAGE - 1), random.between(0, VILLAGE - 1), random.pick(TREES));
-    for (let i = 0; i < SCATTERED; i++)
-      plant(random.between(0, VILLAGE - 1), random.between(0, VILLAGE - 1), random.pick(PROPS));
   }
 
   /**
@@ -177,25 +160,6 @@ export class Forest {
     this.fairy.done();
     this.party.draw(n, cam.scrollY, time);
     this.light.draw(n, wx, wy, cam, time);
-  }
-}
-
-/** One lanes tile's cottages, its corner at (left, top): along both banks of the lane across, and beside the lane down. */
-function street(
-  plant: (x: number, y: number, key: string) => void,
-  random: Phaser.Math.RandomDataGenerator,
-  left: number,
-  top: number,
-) {
-  const [across, down] = LANES;
-  for (let along = 16; along < TILE; along += STREET * (2 / 3 + (2 / 3) * random.frac())) {
-    if (Math.abs(along - down - LANE / 2) > 58) {
-      plant(left + along, top + across - 2, random.pick(HOUSES)); // its door on the lane
-      if (random.frac() < 0.45)
-        plant(left + along + 8, top + across + LANE + COTTAGE + 2, random.pick(HOUSES)); // its back to it
-    }
-    if (Math.abs(along - across - LANE / 2) > 58 && random.frac() < 0.45)
-      plant(left + down + (random.frac() < 0.5 ? -44 : LANE + 44), top + along, random.pick(HOUSES));
   }
 }
 

@@ -1,5 +1,6 @@
 import { type C, GOLD, INK, Layer, OUT, RED, SNOWR, hex, part, pick, ramp, shadow } from "./brush";
 import { den } from "./den";
+import { fair } from "./fair";
 import { fir } from "./things";
 
 export const PLACE: ((b: Layer) => void)[] = [
@@ -94,6 +95,7 @@ export const PLACE: ((b: Layer) => void)[] = [
       l.dot(25.6, 54, hex("f59e42"), 1.8);
     });
   },
+  fair,
   (b) => {
     shadow(b, 36, 68, 32);
     const wall = ramp("6b3a20 8f5530 b57a44 d9a262");

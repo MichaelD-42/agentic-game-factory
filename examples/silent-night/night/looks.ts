@@ -2,6 +2,8 @@ import at from "./sheet.json";
 import { CROUCH } from "./acts";
 import type { General } from "./general";
 import {
+  ALMOND,
+  APPLE,
   BISCUIT,
   CALM,
   CAROLER,
@@ -28,6 +30,7 @@ import {
   type Horde,
 } from "./horde";
 import { WAKE, asleep, peeks } from "./firs";
+import { ROLLS, WOBBLE, rolled, rolling } from "./apples";
 import { drawing } from "./smoke";
 import { RATTLE, popped } from "./visitors";
 import type { Night } from "./night";
@@ -79,10 +82,14 @@ const SAME: Record<number, string[][]> = {
   [ENGINE]: [looks("engine")],
   [FIR]: [looks("sneaky")],
   [SPRIG]: Array.from({ length: 3 }, (_, k) => looks(`sprig-${k}`)),
+  [APPLE]: [looks("apple")],
+  [ALMOND]: Array.from({ length: 3 }, (_, k) => looks(`almond-${k}`)),
   [SMOKER]: [looks("smoker")],
   [GINGER]: Array.from({ length: ICINGS }, (_, k) => looks(`ginger-${k}`)),
   [BISCUIT]: Array.from({ length: ICINGS }, (_, k) => looks(`biscuit-${k}`)),
 };
+const ROLLED = [0, 1, 2, 3].map((quarter) => `apple-roll-${quarter}`); // clockwise
+const QUARTER = 16; // px a toffee apple rolls each quarter turn
 const WAGONS = [0, 1, 2].map((load) => looks(`wagon-${load}`));
 const JACKS = ["jester-0", "jester-1", "jester-2", "jester-3", "jester-0-calm", "jester-1-calm"];
 const SHAKES = 0.07; // s a rattling box leans to each side
@@ -117,8 +124,7 @@ export function texture(n: Night, i: number, frame: number, calm: boolean, time:
   if (horde.kind[i] === GENERAL) return key(general.art, look(general, time, calm));
   if (horde.kind[i] === CAROLER)
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
-  if (horde.kind[i] === FIR && !calm && horde.act[i] < WAKE) return napping(horde, i, time);
-  const same = visitor(horde, i, frame, calm, time);
+  const same = (calm ? undefined : acting(horde, i, time)) ?? visitor(horde, i, frame, calm, time);
   if (same) return same;
   if (horde.kind[i] in OWN) return own(n, i, frame, calm);
   if (horde.kind[i] === NUTCRACKER) return trooper(horde, i, frame, calm, time);
@@ -132,6 +138,19 @@ function visitor(horde: Horde, i: number, frame: number, calm: boolean, time: nu
   if (horde.kind[i] === WAGON) return WAGONS[horde.ahead[i] % WAGONS.length][frame + (calm ? 2 : 0)];
   const same: string[][] | undefined = SAME[horde.kind[i]];
   return same?.[i % same.length][frame + (calm ? 2 : 0)];
+}
+
+/** A sneaky fir still planted, or a toffee apple on its line; undefined for every other. */
+function acting(horde: Horde, i: number, time: number) {
+  if (horde.kind[i] === FIR && horde.act[i] < WAKE) return napping(horde, i, time);
+  return horde.kind[i] === APPLE && horde.act[i] > 0 ? tumbling(horde, i, time) : undefined;
+}
+
+/** A toffee apple wobbling, or rolling over and over the way it goes. */
+function tumbling({ act }: Horde, i: number, time: number) {
+  if (act[i] < WOBBLE) return `apple-wobble-${Math.floor(time / SHAKES) % 2}`;
+  if (!rolling(act[i])) return "apple-0";
+  return ROLLED[Math.floor((rolled(act[i]) * ROLLS) / QUARTER) % 4];
 }
 
 /** A sneaky fir that stands like a tree, peeking now and then, or wide awake at once. */

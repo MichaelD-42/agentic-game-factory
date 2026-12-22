@@ -27,7 +27,7 @@ export const GIGGLES: Syllable[][] = [
 ];
 
 /** How each night's boss speaks as he comes in: the General barks, the Choirmaster sings, the Fir creaks, the Frost Grump shivers, the
- * Baker grumbles into his moustache, the Colonel rattles like a toy, and the King laughs. */
+ * Carousel wheezes round and round, the Baker grumbles into his moustache, the Colonel rattles like a toy, and the King laughs. */
 export const BOSSES: [Syllable[], Voice][] = [
   [
     [
@@ -59,6 +59,15 @@ export const BOSSES: [Syllable[], Voice][] = [
       ["o", 1.2, 0.7, 0.7],
     ],
     { pitch: 150, volume: 0.28, wobble: 0.09, rate: 13 },
+  ],
+  [
+    [
+      ["o", 0.8, 1.3, 0.24],
+      ["e", 1.3, 0.8, 0.24],
+      ["o", 0.8, 1.4, 0.24],
+      ["a", 1.4, 0.6, 0.6],
+    ],
+    { pitch: 140, volume: 0.3, wobble: 0.06, rate: 7, size: 1.1 },
   ],
   [
     [

@@ -39,6 +39,8 @@ export const GERMAN: Record<string, string> = {
   "Grumpy Fir": "Tannengrummel",
   Fir: "Tannengrummel",
   "Frost Grump": "Frostgrummel",
+  "Grumpy Carousel": "Karussellgrummel",
+  Carousel: "Karussellgrummel",
   "Grumpy Baker": "Brummiger Bäcker",
   "Clockwork Colonel": "Uhrwerk-Oberst",
   "Humbug King": "Humbugkönig",
@@ -52,6 +54,7 @@ export const GERMAN: Record<string, string> = {
   "A key or a tap: home": "Taste oder Tippen: nach Hause",
   "Silent night!": "Stille Nacht!",
   "Four gifts, and Elf {0} is free!": "Vier Geschenke, und Elfe {0} ist frei!",
+  "Four gifts, and a wooden horse moves in!": "Vier Geschenke, und ein Holzpferd zieht ein!",
   "Four gifts, and an owl moves in!": "Vier Geschenke, und eine Eule zieht ein!",
   "Four gifts, and the {0} smiles.": "Vier Geschenke, und der {0} lächelt.",
   // the level-up cards and the sack
@@ -208,10 +211,12 @@ export const GERMAN: Record<string, string> = {
   "Night 5": "Nacht 5",
   "Night 6": "Nacht 6",
   "Night 7": "Nacht 7",
+  "Night 8": "Nacht 8",
   "The woods": "Der Wald",
   "The village": "Das Dorf",
   "The enchanted forest": "Der Zauberwald",
   "The lake": "Der See",
+  "The Christmas market": "Der Weihnachtsmarkt",
   "The bakery": "Die Backstube",
   "The factory": "Die Fabrik",
   "The castle": "Das Schloss",
@@ -229,8 +234,8 @@ export const GERMAN: Record<string, string> = {
     "Morgen, Kinder, wird's was geben, von Carl Gottlieb Hering",
   "Shchedryk, by Mykola Leontovych": "Schtschedryk, von Mykola Leontowytsch",
   "We Three Kings, by John Henry Hopkins Jr.": "We Three Kings, von John Henry Hopkins Jr.",
-  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy":
-    "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Tannenbaum, The First Noel, The Holly and the Ivy",
+  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, O du lieber Augustin":
+    "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Tannenbaum, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, O du lieber Augustin",
   "Instruments: VSCO 2 CE and VCSL, by Versilian Studios, CC0":
     "Instrumente: VSCO 2 CE und VCSL, von Versilian Studios, CC0",
   "Engine: Phaser, by Phaser Studio, MIT": "Engine: Phaser, von Phaser Studio, MIT",

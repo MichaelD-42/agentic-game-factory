@@ -1,5 +1,6 @@
 import { type Layer, ramp } from "./brush";
 import { baker } from "./baker";
+import { carousel } from "./carousel";
 import { choirmaster, king } from "./beasts";
 import { type Face, type Stance, leaning } from "./faces";
 import { officer } from "./officer";
@@ -13,6 +14,7 @@ const SCALE = {
   choir: 1.25,
   grumpyfir: 1.2,
   frost: 1.25,
+  carousel: 1.25,
   baker: 1.25,
   king: 1.4,
 };
@@ -111,6 +113,17 @@ export const COURT: Picture[] = [
       lean: [CHOMP[1], CHOMP[2]].map((s) => ({ ...s, lean: 10 })),
       dizzy: DIZZY,
       calm: [CALM, { ...CALM, ball: "chest" }, { ...CALM, ball: "chest", legs: 1 }],
+    },
+  ),
+  ...frames(
+    "carousel",
+    carousel,
+    {},
+    {
+      warn: [0, 1, 2, 3].map((k) => ({ ...(k % 2 ? CHOMP[0] : GRUMPY), spin: k * 2 })), // turning faster than it walks
+      lean: [0, 1].map((spin) => ({ ...CHOMP[0], spin, bare: true })),
+      dizzy: DIZZY.map((s) => ({ ...s, bare: true })),
+      calm: [0, 1, 2].map((spin) => ({ ...CALM, spin, lit: true, legs: Number(spin === 2) })),
     },
   ),
   ...frames(

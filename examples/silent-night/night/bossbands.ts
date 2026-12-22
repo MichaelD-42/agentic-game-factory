@@ -53,6 +53,26 @@ export const FIR: Band = {
     ],
   ],
   press: HUNT,
+  level: 1.12,
+};
+
+/** The Grumpy Carousel: its own organ, wheezing, with the low brass stamping the waltz. */
+export const CAROUSEL: Band = {
+  verses: [
+    [
+      { lead: ["organ", "violins"], under: ["cellos", "tuba", "timp", "tamb"] },
+      { lead: ["organ", "flute", ["horn", -12]], under: ["ostinato", "tuba", "timp", "tubular"] },
+    ],
+    [
+      { lead: ["violins", ["horn", -12]], under: ["ostinato", "trombone", "tuba", "timp"] },
+      {
+        lead: ["organ", "violins", ["trumpet", -12]],
+        under: ["ostinato", "tuba", "timp", "tubular", "gong"],
+      },
+    ],
+  ],
+  press: HUNT,
+  level: 1.12,
 };
 
 /** The Frost Grump: shivering bows, chimes and a cold horn. */

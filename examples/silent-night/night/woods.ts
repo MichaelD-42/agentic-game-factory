@@ -19,6 +19,7 @@ export const BUSH_KEYS = ["bush-bare", "bush-dusted", "bush-snowy"];
 export const PROPS = ["stump", "stump", "log", "log", "log-short", ...BUSH_KEYS];
 export const SMALL = TREES.filter((key) => !/^fir-[a-z]+$/.test(key)); // lone trees: mid firs and saplings
 const THICKETS = 30; // clumps of firs with open snow between them
+export const OLD = 46; // in the enchanted forest, which has stood longer
 const PER_THICKET = 5;
 const SPREAD = 40; // px a thicket's trees stray from its centre
 export const LONERS = 24;
@@ -29,8 +30,9 @@ export function grove(
   period: number,
   random: Pick<Phaser.Math.RandomDataGenerator, "between" | "normal" | "pick" | "frac">,
   plant: (x: number, y: number, key: string) => void,
+  thickets = THICKETS,
 ) {
-  for (let t = 0; t < THICKETS; t++) {
+  for (let t = 0; t < thickets; t++) {
     const cx = random.between(0, period - 1);
     const cy = random.between(0, period - 1);
     for (let i = 0; i < PER_THICKET; i++) {

@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { cobbles } from "./cobbles";
 import { FLOORS, floor } from "./floor";
 import { moss } from "./moss";
 import type { Place } from "./places";
@@ -10,6 +11,7 @@ const KEYS = {
   village: "lanes",
   forest: "moss",
   lake: "lake",
+  market: "cobbles",
   bakery: "bakery",
   factory: FLOORS[0],
   castle: "castle",
@@ -22,6 +24,7 @@ export function ground(scene: Phaser.Scene, ground: Place["ground"] = "woods") {
   if (ground === "factory") floor(scene);
   else if (ground === "bakery") tiles(scene, key);
   else if (ground === "forest") moss(scene, key);
+  else if (ground === "market") cobbles(scene, key);
   else snow(scene, key, ground);
   return key;
 }

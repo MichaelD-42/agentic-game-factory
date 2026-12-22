@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { CROUCH, FLY, RUN, aloft, dashLeft } from "./acts";
-import { CHARGER, JUMPER, MAX } from "./horde";
+import { ROLL, lined, rolled } from "./apples";
+import { APPLE, CHARGER, JUMPER, MAX } from "./horde";
 import { SLICKS } from "./icers";
 import type { Night } from "./night";
 import { CORKS } from "./poppers";
@@ -17,7 +18,7 @@ export function lift(act: number) {
   return aloft(act) ? Math.sin((Math.PI * (act - CROUCH)) / FLY) * LIFT : 0;
 }
 
-/** Draws what the nights' own grumps warn of and send: a jumper's landing ring, a charger's line, corks and ice patches. */
+/** Draws what the nights' own grumps warn of and send: a jumper's landing ring, a charger's and a toffee apple's line, corks and ice patches. */
 export class Stunts {
   private readonly rings: Phaser.GameObjects.Image[];
   private readonly lines: Phaser.GameObjects.Image[];
@@ -29,7 +30,7 @@ export class Stunts {
       Array.from({ length: size }, () => scene.add.image(0, 0, key).setDepth(GROUND).setVisible(false));
     this.slicks = pool(SLICKS, "slick");
     this.rings = pool(MOST[JUMPER] + MORE, "landing");
-    this.lines = pool((MOST[CHARGER] + MORE) * DOTS, "aim");
+    this.lines = pool((Math.max(MOST[CHARGER], MOST[APPLE]) + MORE) * DOTS, "aim");
     this.corks = pool(CORKS, "popcork");
   }
 
@@ -53,7 +54,7 @@ export class Stunts {
         .setAlpha(Math.min(1, left[k] / FADE));
   }
 
-  /** The landing ring of every jumper about to land, and the line of every charger about to dash. */
+  /** The landing ring of every jumper about to land, the line of every charger about to dash, and a toffee apple's until it is back. */
   private warn({ horde }: Night, stopped: boolean) {
     let ring = 0;
     let dot = 0;
@@ -61,7 +62,8 @@ export class Stunts {
       if (!horde.grumpy(i)) continue;
       if (horde.kind[i] === JUMPER && horde.act[i] > 0 && horde.act[i] < CROUCH + FLY)
         this.land(ring++, i, horde);
-      if (horde.kind[i] === CHARGER && dashLeft(horde.act[i]) === RUN) this.line(DOTS * dot++, i, horde);
+      const long = line(horde, i);
+      if (long > 0) this.line(DOTS * dot++, i, horde, long);
     }
     for (; ring < this.rings.length; ring++) this.rings[ring].setVisible(false);
     for (let k = DOTS * dot; k < this.lines.length; k++) this.lines[k].setVisible(false);
@@ -75,13 +77,21 @@ export class Stunts {
       .setPosition(Math.round(x[i] + vx[i] * left), Math.round(y[i] + vy[i] * left));
   }
 
-  private line(k: number, i: number, { x, y, vx, vy }: Night["horde"]) {
+  /** Dots along slot i's way from where it set out, `long` s of it. */
+  private line(k: number, i: number, { x, y, vx, vy, act, kind }: Night["horde"], long: number) {
     if (k >= this.lines.length) return;
+    const gone = kind[i] === APPLE ? rolled(act[i]) : 0;
     for (let d = 0; d < DOTS; d++) {
-      const s = ((d + 1) * RUN) / DOTS; // s into the dash it passes this dot
+      const s = ((d + 1) * long) / DOTS - gone; // s from now it passes this dot
       this.lines[k + d]
         .setVisible(true)
         .setPosition(Math.round(x[i] + vx[i] * s), Math.round(y[i] + vy[i] * s));
     }
   }
+}
+
+/** s of slot i's way to keep clear of: a charger about to dash, an apple until it is back; 0 for everyone else. */
+function line({ kind, act }: Night["horde"], i: number) {
+  if (kind[i] === CHARGER && dashLeft(act[i]) === RUN) return RUN;
+  return kind[i] === APPLE && lined(act[i]) ? ROLL : 0;
 }

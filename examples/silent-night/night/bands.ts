@@ -123,6 +123,7 @@ export const FOREST: Band = {
       { lead: ["clarinet", "violins"], under: ["cellos", "bassoon", "horn"], harp: "figure" },
     ],
   ],
+  level: 1.14,
 };
 
 /** The lake: flute and clarinet over high strings and hand chimes, the ice ringing. */
@@ -149,6 +150,36 @@ export const LAKE: Band = {
       { lead: ["violins", "flute"], under: ["pad", "cellos", "horn"], harp: "figure" },
     ],
   ],
+};
+
+/** The Christmas market: a barrel organ among the booths, flute and recorder over it, spoons and a tambourine. */
+export const MARKET: Band = {
+  verses: [
+    [
+      { lead: ["organ"], under: ["pizz", "bassoon", "tamb"] },
+      {
+        lead: ["flute", ["clarinet", -12]],
+        under: ["bassoon", "strum", "spoons"],
+        harp: "figure",
+        counter: ["horn", "D4:8 | E4:8 | D4:4 F4:4 | E4:8 | F4:8 | A4:8 | G4:4 E4:4 | F4:8"],
+      },
+      { lead: ["violins", "recorder"], under: ["cellos", "pizz", "chime", "tamb"], harp: "figure" },
+    ],
+    [
+      { lead: ["recorder"], under: ["bassoon", "strum", "spoons"] },
+      { lead: ["violins", ["horn", -12]], under: ["cellos", "organ", "tamb"], harp: "figure" },
+    ],
+    [
+      { lead: ["chime"], under: ["pad", "pizz"], harp: "arpeggio" },
+      { lead: ["clarinet", "violins"], under: ["bassoon", "cellos", "horn", "spoons"], harp: "figure" },
+      { lead: ["organ", "flute"], under: ["bassoon", "strum", "tubular", "tamb"], harp: "figure" },
+    ],
+    [
+      { lead: ["organ", "clarinet"], under: ["pizz", "cellos", "tamb"] },
+      { lead: ["violins", "flute"], under: ["cellos", "bassoon", "horn", "spoons"], harp: "figure" },
+    ],
+  ],
+  level: 1.08,
 };
 
 /** The bakery: clarinet, bassoon and plucked strings round the oven, wooden spoons for a drum. */

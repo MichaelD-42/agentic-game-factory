@@ -1,10 +1,11 @@
 import type { Ground } from "../home/nights";
 import { General } from "./general";
 import { Choirmaster } from "./choirmaster";
-import { aimRow, marchRow, tray, type Aim } from "./waves";
+import { aimRow, marchRow, swarm, tray, type Aim } from "./waves";
 import { choir } from "./carolers";
 import { GrumpyFir } from "./grumpyfir";
 import { FrostGrump } from "./frostgrump";
+import { Carousel } from "./carousel";
 import { Baker } from "./baker";
 import { Colonel } from "./colonel";
 import { King } from "./king";
@@ -12,6 +13,8 @@ import { onIce } from "./ice";
 import { onBelt } from "./belts";
 import { pair } from "./throwers";
 import {
+  ALMOND,
+  APPLE,
   BISCUIT,
   CHARGER,
   ENGINE,
@@ -47,7 +50,7 @@ type Marching = {
 export type Place = {
   boss: () => General;
   march: (n: Marching, soldiers: number) => void;
-  ground: Ground; // the woods, cottages along snowy lanes, an enchanted forest, a frozen lake, a bakery's tiles, a toy factory's floor, or the ice castle's
+  ground: Ground; // the woods, cottages along snowy lanes, an enchanted forest, a frozen lake, a Christmas market, a bakery's tiles, a toy factory's floor, or the ice castle's
   ice: (x: number, y: number) => boolean; // whether he slides at (x, y)
   belt: (x: number, y: number) => number; // px/s along x a conveyor belt carries what stands at (x, y)
   wound: boolean; // its soldiers are wind-up ones, who stop while their keys turn
@@ -146,6 +149,22 @@ export const PLACES: readonly Place[] = [
     pace: 0.85,
     crowd: 120,
     late: 200,
+  },
+  {
+    boss: () => new Carousel(),
+    march: (n, soldiers) => swarm(n, soldiers, ALMOND),
+    ground: "market",
+    ice: () => false,
+    belt: () => 0,
+    wound: false,
+    icy: 0,
+    own: [APPLE],
+    share: 0.15,
+    crew: [SLEEPYHEAD],
+    visitors: [],
+    pace: 0.85,
+    crowd: 120,
+    late: 175,
   },
   {
     boss: () => new Baker(),

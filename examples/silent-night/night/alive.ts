@@ -20,7 +20,11 @@ const RATE: Record<string, number> = {
   branch: SWING,
   candlestump: FLICKER,
   hollow: SWING, // its eyes blink
+  roaster: FLICKER,
+  bulbpole: SWING,
+  sheep: 1.2, // it nods
 };
+const TURNS: Record<string, number> = { ferris: 3, pyramid: 5, organ: 6 }; // frames a second of what goes round
 const WADDLE = 7; // px a penguin waddles each way: it stays off the ice
 const SHY = 46; // px from him a hare hops off and a seal dives
 const BRAVE = 90; // px away the seal comes up again
@@ -88,6 +92,8 @@ export class Alive {
   stir(i: number, image: Phaser.GameObjects.Image, wx: number, wy: number, time: number) {
     const rate = RATE[this.kind[i]] as number | undefined;
     if (rate) return this.show(i, image, beat(time * rate + i));
+    const turns = TURNS[this.kind[i]] as number | undefined;
+    if (turns) return this.show(i, image, Math.floor(time * turns + i) % 3);
     switch (this.kind[i]) {
       case "fir":
         return this.sway(i, image, wx, wy, time);

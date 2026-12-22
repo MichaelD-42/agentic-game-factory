@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import {
+  APPLE,
   CAROLER,
   CHARGER,
   GENERAL,
@@ -12,6 +13,7 @@ import {
   type Horde,
 } from "./horde";
 import { AIM } from "./acts";
+import { WOBBLE } from "./apples";
 import { trains } from "./visitors";
 import { Stunts, lift } from "./stunts";
 import type { Juice } from "./juice";
@@ -23,6 +25,7 @@ import { Drums } from "./drums";
 import { Flights } from "./flights";
 import { Garland } from "./garland";
 import { texture } from "./looks";
+import { Merry } from "./merry";
 import { Hugs } from "./hugs";
 import { Quirks } from "./quirks";
 import { TUMBLE } from "./sled";
@@ -60,6 +63,7 @@ export class Crowd {
   readonly drums: Drums; // read by tests
   readonly callers: Callers; // read by tests
   readonly garland: Garland; // read by tests
+  readonly merry: Merry; // read by tests
   private readonly plunge: Plunge;
   private readonly murmur = new Murmur();
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
@@ -72,6 +76,7 @@ export class Crowd {
     this.stunts = new Stunts(scene);
     this.plunge = new Plunge(scene);
     this.garland = new Garland(scene);
+    this.merry = new Merry(scene);
     this.rolls = new Rolls(scene, juice);
     this.drums = new Drums(scene);
     this.callers = new Callers(scene);
@@ -150,6 +155,7 @@ export class Crowd {
     this.plunge.draw(n, this.images, time, top);
     this.rolls.draw(n, this.images, time, top);
     this.garland.draw(n, this.images, time, top);
+    this.merry.draw(n);
     this.murmur.step(n, time);
   }
 
@@ -198,9 +204,10 @@ function waddle({ held }: Horde, i: number, time: number) {
   return held[i] > 0 ? 0 : (Math.floor(time / WADDLE) + i) % 2;
 }
 
-/** A charger's red blink as it aims. */
+/** A charger's red blink as it aims, and a toffee apple's as it wobbles. */
 function aiming({ kind, act }: Horde, i: number, time: number) {
-  return kind[i] === CHARGER && act[i] > 0 && act[i] < AIM && Math.floor(time / BLINK) % 2 === 0;
+  const until = kind[i] === CHARGER ? AIM : kind[i] === APPLE ? WOBBLE : 0;
+  return act[i] > 0 && act[i] < until && Math.floor(time / BLINK) % 2 === 0;
 }
 
 /** Whether slot i is a grumpy caroler standing to sing, its song ring slowing the Wichtel inside it. */

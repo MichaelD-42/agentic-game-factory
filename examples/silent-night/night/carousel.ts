@@ -68,13 +68,18 @@ export class Carousel extends General {
   /** It stands and spins. */
   protected override charge() {}
 
+  /** Which way horse `h` of a ring gallops, in radians. */
+  way(h: number) {
+    return this.gap + (h + (GAP + 1) / 2) * SLOT;
+  }
+
   /** A horse every way but those in the gap. */
   private ring(horde: Horde) {
     const { x, y, vx, vy, life } = this.notes;
     for (let h = 0; h < HORSES; h++) {
       const k = life.indexOf(0);
       if (k < 0) return;
-      const a = this.gap + (h + (GAP + 1) / 2) * SLOT;
+      const a = this.way(h);
       x[k] = horde.x[this.slot];
       y[k] = horde.y[this.slot];
       vx[k] = Math.cos(a) * GALLOP;

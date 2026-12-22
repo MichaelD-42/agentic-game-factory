@@ -14,7 +14,7 @@ const MADE_WITH = [
   "Ihr Kinderlein, kommet, by Johann Abraham Peter Schulz",
   "Morgen, Kinder, wird's was geben, by Carl Gottlieb Hering",
   "Shchedryk, by Mykola Leontovych",
-  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy",
+  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, O du lieber Augustin",
   "",
   "Instruments: VSCO 2 CE and VCSL, by Versilian Studios, CC0",
   "Engine: Phaser, by Phaser Studio, MIT",

@@ -18,6 +18,7 @@ import { aurora, far } from "./sky";
 import { land } from "./road";
 import { light, near } from "./land";
 import { pane } from "./window";
+import { carousel } from "./carousel";
 import { baker } from "./baker";
 import { PLACE } from "./places";
 import { room } from "./room";
@@ -140,6 +141,7 @@ function bosses() {
   bust("grumpyfir", 1.7, 148, (l) => grumpyFir(l, { arms: 0.5 }));
   bust("frost", 1.8, 142, (l) => frostGrump(l, {}));
   bust("colonel", 1.8, 150, (l) => officer(l, { ...COLONEL, face: "grumpy", key: "flat" }));
+  bust("carousel", 1.35, 124, (l) => carousel(l, {}));
   bust("baker", 1.35, 122, (l) => baker(l, { tool: "up" }));
   bust("king", 1.8, 146, (l) => king(l, {}));
 }

@@ -1,5 +1,5 @@
 /** What a night is called by in the code and the save; its ground is drawn by the same name. */
-export type Ground = "woods" | "village" | "forest" | "lake" | "bakery" | "factory" | "castle";
+export type Ground = "woods" | "village" | "forest" | "lake" | "market" | "bakery" | "factory" | "castle";
 
 /** The road to Santa, a sign each on the night map: what it is called, where, and its place. */
 export const NIGHTS: { name: string; where: string; place: Ground }[] = [
@@ -7,9 +7,10 @@ export const NIGHTS: { name: string; where: string; place: Ground }[] = [
   { name: "Night 2", where: "The village", place: "village" },
   { name: "Night 3", where: "The enchanted forest", place: "forest" },
   { name: "Night 4", where: "The lake", place: "lake" },
-  { name: "Night 5", where: "The bakery", place: "bakery" },
-  { name: "Night 6", where: "The factory", place: "factory" },
-  { name: "Night 7", where: "The castle", place: "castle" },
+  { name: "Night 5", where: "The Christmas market", place: "market" },
+  { name: "Night 6", where: "The bakery", place: "bakery" },
+  { name: "Night 7", where: "The factory", place: "factory" },
+  { name: "Night 8", where: "The castle", place: "castle" },
 ];
 
 /** Which night `place` is, 0 for night 1. */

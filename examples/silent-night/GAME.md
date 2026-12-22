@@ -41,7 +41,7 @@ Outer loop, between nights, in the Wichtel's hut:
 1. The night's crumbs are kept, won or asleep.
 2. Spend them on small permanent upgrades.
 3. Each won night frees one elf, who moves into the hut, adds a gift to the pool and tells a piece
-   of the story. Seven nights lead to the Humbug King and Santa.
+   of the story. Eight nights lead to the Humbug King and Santa.
 
 ## Controls
 

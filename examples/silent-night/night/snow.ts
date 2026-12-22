@@ -34,12 +34,13 @@ export function snow(
 }
 
 /** Wind-blown crests, each lit along its top, its shade fading out below it. */
-function drifts(dot: Dot, random: Random) {
+export function drifts(dot: Dot, random: Random, bare: (x: number, y: number) => boolean = () => false) {
   for (let i = 0; i < 110; i++) {
     const x = random.between(0, TILE - 1);
     const y = random.between(0, TILE - 1);
     const length = random.between(14, 44);
     const height = random.between(2, 5);
+    if (bare(x, y) || bare(x + length, y) || bare(x + length / 2, y)) continue;
     for (let d = 0; d < length; d++) {
       const swell = Math.sin((Math.PI * d) / length);
       const top = y - Math.round(swell * height);

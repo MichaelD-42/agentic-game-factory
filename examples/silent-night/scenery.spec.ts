@@ -5,7 +5,7 @@ import type { NightScene } from "./night/scene";
 import { SETS } from "./night/furnish";
 import { kindOf, looksOf } from "./night/scenery";
 
-const GROUNDS = ["woods", "village", "forest", "lake", "bakery", "factory", "castle"] as const;
+const GROUNDS = ["woods", "village", "forest", "lake", "market", "bakery", "factory", "castle"] as const;
 
 for (const [night, ground] of GROUNDS.entries())
   test(`night ${night + 1} shows its own background props, at least four kinds in a view`, async ({
@@ -25,7 +25,8 @@ for (const [night, ground] of GROUNDS.entries())
       n.horde.count = 0;
       n.spawnIn = n.marchIn = Infinity;
       const views: string[][] = [];
-      for (let y = 100; y < 1536; y += 250)
+      for (let y = 100; y < 1700; y += 250)
+        // a row past the ground's 1536 px: six leave a strip unseen
         for (let x = 200; x < 1536; x += 400) {
           n.clock = 0; // no house lights: it would hide the lake's only tent where it lands on it
           n.chimney.lit = false;
