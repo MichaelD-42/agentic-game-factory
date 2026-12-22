@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { play } from "../night/sound";
-import { ELVES, visit } from "./elves";
+import { ELVES, freed, visit, wonAt } from "./elves";
+import { count } from "./nights";
 
 const GUESTS: [number, number][] = [
   [162, 106],
@@ -22,7 +23,7 @@ const CHORES: { key: string; at: [number, number]; to: object }[] = [
 
 /** Everyone at home in the hut: the freed elves at their chores, Santa once he is free, and a calmed grump more for each won
  * night, in a woolly hat with a mug. A tap makes any of them hop and giggle. Returns the lodgers, read by tests. */
-export function household(scene: Phaser.Scene, yard: Phaser.GameObjects.Container, nights: number) {
+export function household(scene: Phaser.Scene, yard: Phaser.GameObjects.Container, won: number) {
   const heart = scene.add.image(0, 0, "heart").setAlpha(0);
   const lives = (x: number, y: number, key: string) => {
     const image = scene.add.image(x, y, key).setOrigin(0.5, 1);
@@ -30,15 +31,15 @@ export function household(scene: Phaser.Scene, yard: Phaser.GameObjects.Containe
     yard.add(image);
     return image;
   };
-  ELVES.slice(0, nights).forEach(({ sprite, home: [x, y] }, k) => {
+  ELVES.slice(0, freed(won)).forEach(({ sprite, home: [x, y] }, k) => {
     lives(x, y, sprite);
     const { key, at, to } = CHORES[k];
     const chore = scene.add.image(x + at[0], y + at[1], key).setOrigin(0.5, 1);
     yard.add(chore);
     scene.tweens.add({ targets: chore, ...to, duration: 700 + k * 90, yoyo: k !== 2, repeat: -1 });
   });
-  if (nights > ELVES.length) visit(scene, yard);
-  const lodgers = GUESTS.slice(0, nights).map(([x, y], k) => {
+  if (wonAt("castle", won)) visit(scene, yard);
+  const lodgers = GUESTS.slice(0, count(won)).map(([x, y], k) => {
     const lodger = lives(x, y, `party-${k % 4}-0`);
     const mug = scene.add.image(x - 7, y - 4, "mug");
     yard.add(mug);

@@ -18,7 +18,7 @@ import { PLACES } from "./places";
 import { Controls, RADIUS } from "./stick";
 import { keep, kept, record } from "../home/stash";
 import { Owned } from "./owned";
-import { ELVES } from "../home/elves";
+import { ELVES, freed } from "../home/elves";
 import { first } from "../home/nights";
 import { music } from "./music";
 import { PAUSER } from "./pause";
@@ -87,19 +87,19 @@ export class NightScene extends Phaser.Scene {
   /** `bought`: the hut sold a perk before this night, so it shows the perks owned once; `played`: the night the map chose, else the next unwon one. */
   create({ bought = false, played }: { bought?: boolean; played?: number }) {
     bake(this, RADIUS);
-    const { crumbs, perks, nights, frost: frosty, hung, wear, cosy } = kept();
-    this.played = played ?? first(nights);
+    const { crumbs, perks, won, frost: frosty, hung, wear, cosy } = kept();
+    this.played = played ?? first(won);
     this.frost = frosty & (1 << this.played) ? this.played : -1;
-    this.fresh = this.played === nights; // a won night replays for crumbs only
+    this.fresh = (won & (1 << this.played)) === 0; // a won night replays for crumbs only
     this.freed = undefined;
-    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, nights, this.played); // a restarted night starts fresh
+    this.night = night(Math.floor(Math.random() * 2 ** 32), this.ring(), perks, freed(won), this.played); // a restarted night starts fresh
     mode(this.night, this.frost >= 0, cosy);
     this.night.treasure.sought = !(hung & (1 << this.played));
     const w = this.night.wichtel;
     this.lag = this.frozen = 0;
     this.dozing = this.cheering = false;
     this.forest = new Forest(this, w.x, w.y, this.night.place.ground);
-    this.hut = new Hut(this, nights === 0);
+    this.hut = new Hut(this, won === 0);
     this.figure = new Figure(this, wear);
     this.juice = new Juice(this);
     this.troupe = new Troupe(this, this.figure, this.juice, this.night.company.count);
@@ -116,7 +116,7 @@ export class NightScene extends Phaser.Scene {
     this.shaker = new Toggle(this, SHAKER, 1);
     this.pauser = new Toggle(this, PAUSER, 2);
     this.tension = new Tension();
-    this.night.chimney.first = nights + crumbs === 0 && !Object.values(perks).some(Boolean);
+    this.night.chimney.first = won + crumbs === 0 && !Object.values(perks).some(Boolean);
     this.controls = new Controls(this, this.night.chimney.first);
     this.eye = new Eye(this.cameras.main, w.x, w.y);
     this.owned = new Owned(this, perks, this.night.pull, bought);
@@ -225,9 +225,9 @@ export class NightScene extends Phaser.Scene {
     const n = this.night;
     if (!n.asleep && !n.won) return;
     const crumbs = haul(n.crumbs + (n.won ? n.dropped.lying : 0), this.frost >= 0); // those still flying to him count too
-    const nights = keep(crumbs, n.won && this.fresh, n.won ? this.frost : -1);
-    this.tonight = nights === undefined ? 0 : crumbs;
-    if (n.won && this.fresh && nights !== undefined) this.freed = ELVES[nights - 1]; // a first win frees the next elf, if one is left
+    const saved = keep(crumbs, n.won ? this.played : -1, n.won ? this.frost : -1);
+    this.tonight = saved ? crumbs : 0;
+    if (n.won && this.fresh && saved) this.freed = ELVES.find(({ place }) => place === n.place.ground); // a first win frees the elf held there, if one is
     if (n.asleep) this.doze(x, y);
     if (n.won) this.cheer();
   }
@@ -254,7 +254,7 @@ export class NightScene extends Phaser.Scene {
         freed: this.freed?.name,
         boss: this.night.general.called,
         tonight: this.tonight,
-        free: kept().nights,
+        free: freed(kept().won),
       });
       this.scene.pause();
     });

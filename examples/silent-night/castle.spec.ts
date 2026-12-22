@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { go, hutWith, shot, wake } from "./steps";
+import { go, hutWith, shot, stashed, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import type { EndingScene } from "./night/ending";
 import type { King } from "./night/king";
@@ -92,10 +92,7 @@ test("the first win of night 6 plays the ending, and saves the night won", async
   expect(await page.evaluate(() => (window.game.scene.getScene("ending") as EndingScene).caption.text)).toBe(
     "The King's snow globe cracks. He smiles!",
   );
-  const saved = await page.evaluate(
-    () => JSON.parse(localStorage.getItem("silent-night") ?? "{}") as { nights: number },
-  );
-  expect(saved.nights).toBe(6);
+  expect((await stashed(page)).won).toBe(63);
 });
 
 test("a replayed night 6 win shows the win card, not the ending", async ({ page }, info) => {

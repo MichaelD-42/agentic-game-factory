@@ -132,11 +132,11 @@ const presents = (ring: number) => ({
   reindeer: new Reindeer(ring),
 });
 
-/** Night `played` (0 for night 1), fresh, with the hut's perks and the gifts of the elves `nights` won have freed; none for the tests and the balance sim. */
-export function night(seed: number, ring: number, perks: Perks = none(), nights = 0, played = 0): Night {
+/** Night `played` (0 for night 1), fresh, with the hut's perks and the gifts of the first `elves` elves, who are free; none for the tests and the balance sim. */
+export function night(seed: number, ring: number, perks: Perks = none(), elves = 0, played = 0): Night {
   const n: Night = {
     wichtel: wichtel(...START),
-    company: new Company(nights),
+    company: new Company(elves),
     horde: new Horde(),
     ...mugs(perks),
     pull: PULL + MITTENS * perks.magnet,
@@ -164,7 +164,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     ...presents(ring),
     finds: new Finds(seed),
     ...asides(seed),
-    pool: offered(perks, nights),
+    pool: offered(perks, elves),
     banishes: BANISHES + perks.banish,
     tiers: tiers(),
     level: 1,

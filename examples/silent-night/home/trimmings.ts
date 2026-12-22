@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { count } from "./nights";
 import type { Stash } from "./perks";
 
 const MUG = [-168, 9]; // px from the title's centre to the cocoa steaming on the mantel
@@ -31,14 +32,9 @@ export class Trimmings {
   readonly stockings: Phaser.GameObjects.Image[]; // read by tests
   private readonly puffs: Phaser.GameObjects.Image[];
 
-  constructor(
-    scene: Phaser.Scene,
-    yard: Phaser.GameObjects.Container,
-    { nights, hung }: Stash,
-    freed: number,
-  ) {
+  constructor(scene: Phaser.Scene, yard: Phaser.GameObjects.Container, { won, hung }: Stash, freed: number) {
     const hang = (x: number, y: number, key: string) => scene.add.image(x, y, key);
-    this.ornaments = ORNAMENTS.slice(0, nights).map(([x, y], k) =>
+    this.ornaments = ORNAMENTS.slice(0, count(won)).map(([x, y], k) =>
       hang(TREE[0] + x * 1.1, TREE[1] - y * 1.4, `ornament-${k}`),
     );
     this.treasures = TREASURES.flatMap(([x, y], k) =>

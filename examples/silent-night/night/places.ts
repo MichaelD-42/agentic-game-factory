@@ -1,3 +1,4 @@
+import type { Ground } from "../home/nights";
 import { General } from "./general";
 import { Choirmaster } from "./choirmaster";
 import { aimRow, marchRow, tray, type Aim } from "./waves";
@@ -42,7 +43,7 @@ type Marching = {
 export type Place = {
   boss: () => General;
   march: (n: Marching, soldiers: number) => void;
-  ground: "woods" | "village" | "lake" | "bakery" | "factory" | "castle"; // the woods, cottages along snowy lanes, a frozen lake, a bakery's tiles, a toy factory's floor, or the ice castle's
+  ground: Ground; // the woods, cottages along snowy lanes, a frozen lake, a bakery's tiles, a toy factory's floor, or the ice castle's
   ice: (x: number, y: number) => boolean; // whether he slides at (x, y)
   belt: (x: number, y: number) => number; // px/s along x a conveyor belt carries what stands at (x, y)
   wound: boolean; // its soldiers are wind-up ones, who stop while their keys turn

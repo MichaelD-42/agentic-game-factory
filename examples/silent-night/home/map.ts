@@ -51,14 +51,14 @@ export class MapScene extends Phaser.Scene {
 
   /** `bought`: handed on to the night, which shows the perks owned after a buy. */
   create({ bought = false }: { bought?: boolean }) {
-    const { nights, frost, frosted } = kept();
+    const { won, frost, frosted } = kept();
     this.bought = bought;
     this.gone = false;
     this.fit();
-    this.open = NIGHTS.map((_, k) => open(k, nights));
+    this.open = NIGHTS.map((_, k) => open(k, won));
     this.frost = NIGHTS.map((_, k) => (frost & (1 << k)) !== 0);
     this.starred = NIGHTS.map((_, k) => (frosted & (1 << k)) !== 0);
-    this.chosen = first(nights);
+    this.chosen = first(won);
     const { text } = endCard(
       this,
       0.5,
@@ -76,7 +76,7 @@ export class MapScene extends Phaser.Scene {
       .text(0, this.way.lines[3], "", { ...STYLE, stroke: INK, strokeThickness: 3 })
       .setOrigin(0.5, 0); // under the snowflakes, clear of the signs
     text.add(this.frosty);
-    this.frames = NIGHTS.map((_, k) => this.sign(text, k, k < nights));
+    this.frames = NIGHTS.map((_, k) => this.sign(text, k, (won & (1 << k)) !== 0));
     this.icons = [];
     this.flakes = NIGHTS.map((_, k) => (this.open[k] ? this.flake(text, k) : undefined)); // a locked night has no Frost to turn on
     this.times = kept().best.flatMap((s, k) => (s > 0 && this.open[k] ? this.best(text, k, s) : []));
@@ -249,8 +249,8 @@ export class MapScene extends Phaser.Scene {
   }
 
   private show() {
-    const [number, where] = NIGHTS[this.chosen];
-    this.name.setText(`${t(number)}: ${t(where)}`);
+    const { name, where } = NIGHTS[this.chosen];
+    this.name.setText(`${t(name)}: ${t(where)}`);
     this.frames.forEach((frame, k) => frame.setStrokeStyle(k === this.chosen ? 1 : 0, 0xfde68a));
     this.road.choose(this.chosen);
     this.icons.forEach((icon, k) => icon?.setTexture(this.frost[k] ? "snowflake" : "snowflake-off"));

@@ -1,36 +1,23 @@
 import { expect, test } from "vitest";
-import { NIGHTS, first, open } from "./nights";
+import { NIGHTS, count, first, open } from "./nights";
 
-test("the map has six night signs", () => {
-  expect(NIGHTS).toHaveLength(6);
-});
+const opens = (won: number) => NIGHTS.map((_, k) => open(k, won)).filter(Boolean).length;
 
 test("a new save opens night 1 alone and chooses it", () => {
-  expect([0, 1, 2, 3, 4, 5].map((k) => open(k, 0))).toEqual([true, false, false, false, false, false]);
-  expect(first(0)).toBe(0);
+  expect([opens(0), first(0)]).toEqual([1, 0]);
 });
 
-test("five won nights open the castle and choose it", () => {
-  expect([0, 1, 2, 3, 4, 5].map((k) => open(k, 5))).toEqual([true, true, true, true, true, true]);
-  expect(first(5)).toBe(5);
+test("each won night opens the next and the map chooses it", () => {
+  for (let k = 1; k < NIGHTS.length; k++)
+    expect([opens((1 << k) - 1), first((1 << k) - 1)]).toEqual([k + 1, k]);
 });
 
-test("after night 6 every sign is open, and the map chooses the castle", () => {
-  expect([0, 1, 2, 3, 4, 5].map((k) => open(k, 6))).toEqual([true, true, true, true, true, true]);
-  expect(first(6)).toBe(5); // the last night, as there is none after it
+test("once every night is won all are open, and the map chooses the last", () => {
+  const all = (1 << NIGHTS.length) - 1;
+  expect([opens(all), first(all)]).toEqual([NIGHTS.length, NIGHTS.length - 1]);
 });
 
-test("one won night opens the village and chooses it; night 3 stays locked", () => {
-  expect([0, 1, 2, 3, 4, 5].map((k) => open(k, 1))).toEqual([true, true, false, false, false, false]);
-  expect(first(1)).toBe(1);
-});
-
-test("two won nights open the lake and choose it; night 4 stays locked", () => {
-  expect([0, 1, 2, 3, 4, 5].map((k) => open(k, 2))).toEqual([true, true, true, false, false, false]);
-  expect(first(2)).toBe(2);
-});
-
-test("three won nights open the bakery and choose it; night 5 stays locked", () => {
-  expect([0, 1, 2, 3, 4, 5].map((k) => open(k, 3))).toEqual([true, true, true, true, false, false]);
-  expect(first(3)).toBe(3);
+test("a night not won before the furthest won one is open, and the map chooses it", () => {
+  expect([opens(0b1011), first(0b1011)]).toEqual([5, 2]);
+  expect(count(0b1011)).toBe(3);
 });

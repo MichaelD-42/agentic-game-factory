@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { hut, open, shot } from "./steps";
+import { hut, open, shot, stashed } from "./steps";
 import type { MenuScene } from "./home/menu";
 import type { NightScene } from "./night/scene";
 
@@ -31,7 +31,7 @@ test("a new player's menu offers a new game, which plays the story", async ({ pa
   expect(await labels(page)).toEqual(["Cosy", "Merry", "Frost"]);
   await page.keyboard.press("Enter"); // Merry is chosen first
   await page.waitForFunction(() => window.game.scene.isActive("intro"));
-  expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject({ cosy: false, frost: 0 });
+  expect(await stashed(page)).toMatchObject({ cosy: false, frost: 0 });
 });
 
 test("a new game's mode says what it does, Escape goes back, and Cosy or Frost is what the nights start with", async ({
@@ -52,7 +52,7 @@ test("a new game's mode says what it does, Escape goes back, and Cosy or Frost i
     expect(await line()).toContain(saved.cosy ? "cocoa wakes him" : "brave Wichtels");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => window.game.scene.isActive("intro"));
-    expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject(saved);
+    expect(await stashed(page)).toMatchObject(saved);
   }
 });
 
@@ -76,7 +76,7 @@ test("a new game asks first: No keeps the save, Yes erases it but not the mute c
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter"); // Merry
   await page.waitForFunction(() => window.game.scene.isActive("intro"));
-  expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject({ crumbs: 0 });
+  expect(await stashed(page)).toMatchObject({ crumbs: 0 });
   expect(await page.evaluate(() => localStorage.getItem("silent-night-muted"))).toBe("1");
 });
 
@@ -191,7 +191,7 @@ test("Escape opens the menu in the hut, and a new game from there starts over", 
   await menu(page);
   for (const key of ["ArrowDown", "Enter", "ArrowDown", "Enter", "Enter"]) await page.keyboard.press(key);
   await expect.poll(() => active(page)).toEqual(["intro"]);
-  expect(JSON.parse((await save(page)) ?? "{}")).toMatchObject({ crumbs: 0 });
+  expect(await stashed(page)).toMatchObject({ crumbs: 0 });
 });
 
 for (const [shape, width, height] of [

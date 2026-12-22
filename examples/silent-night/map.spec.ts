@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { door, hut, hutWith, shot, win } from "./steps";
+import { door, hut, hutWith, shot, stashed, win } from "./steps";
 import type { MapScene } from "./home/map";
 import type { NightScene } from "./night/scene";
 
@@ -40,15 +40,8 @@ test("won night 1 replays for crumbs, and its win frees no elf and leaves the ni
     night.clock = 60;
   });
   await win(page);
-  const saved = await page.evaluate(
-    () =>
-      JSON.parse(localStorage.getItem("silent-night") ?? "{}") as {
-        nights: number;
-        crumbs: number;
-        best: number[];
-      },
-  );
-  expect(saved.nights).toBe(1);
+  const saved = await stashed(page);
+  expect(saved.won).toBe(1);
   expect(saved.best[0]).toBeGreaterThan(0); // its time is kept for the map
   expect(saved.crumbs).toBeGreaterThanOrEqual(17); // 7 picked up, and any still lying swept to him
   const said = await page.evaluate(() =>
@@ -88,15 +81,6 @@ const frosty = (page: Page) =>
     const { frost, starred } = window.game.scene.getScene("map") as MapScene;
     return { frost, starred };
   });
-const stash = (page: Page) =>
-  page.evaluate(
-    () =>
-      JSON.parse(localStorage.getItem("silent-night") ?? "{}") as {
-        crumbs: number;
-        frost?: number;
-        frosted?: number;
-      },
-  );
 const OFF = [false, false, false, false, false, false];
 
 test("Frost turned on for night 1 keeps its crumbs at 1.5x, and its win shows a frost star on the sign after a reload", async ({
@@ -108,7 +92,7 @@ test("Frost turned on for night 1 keeps its crumbs at 1.5x, and its win shows a 
   expect(await frosty(page)).toEqual({ frost: OFF, starred: OFF });
   await page.keyboard.press("KeyF");
   expect((await frosty(page)).frost).toEqual([true, false, false, false, false, false]);
-  expect((await stash(page)).frost).toBe(1);
+  expect((await stashed(page)).frost).toBe(1);
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.game.scene.isActive("night") && !window.game.scene.isActive("map"));
   expect(
@@ -125,7 +109,7 @@ test("Frost turned on for night 1 keeps its crumbs at 1.5x, and its win shows a 
     return night.crumbs + night.dropped.lying;
   });
   expect(picked).toBeGreaterThanOrEqual(10);
-  const saved = await stash(page);
+  const saved = await stashed(page);
   expect(saved.crumbs).toBe(5 + Math.round(1.5 * picked));
   expect(saved.frosted).toBe(1);
   await page.reload();
@@ -151,7 +135,7 @@ test("F turns Frost off again, Up and Down still choose signs, and a locked sign
   expect((await frosty(page)).frost[0]).toBe(true);
   await page.keyboard.press("KeyF");
   expect(await frosty(page)).toEqual({ frost: OFF, starred: OFF });
-  expect((await stash(page)).frost).toBe(0);
+  expect((await stashed(page)).frost).toBe(0);
   await page.keyboard.press("ArrowDown");
   expect((await map(page)).chosen).toBe(1);
   expect(
@@ -187,7 +171,7 @@ test.describe("on a 390x844 phone", () => {
     await page.touchscreen.tap(x, y);
     expect((await frosty(page)).frost[0]).toBe(false);
     await page.touchscreen.tap(x, y);
-    expect((await stash(page)).frost).toBe(1);
+    expect((await stashed(page)).frost).toBe(1);
     expect(await page.evaluate(() => window.game.scene.isActive("map"))).toBe(true); // the snowflake never starts the night
   });
 

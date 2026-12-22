@@ -1,16 +1,28 @@
-/** The road to Santa, a sign each on the night map: [name, where]. */
-export const NIGHTS: [string, string][] = [
-  ["Night 1", "The woods"],
-  ["Night 2", "The village"],
-  ["Night 3", "The lake"],
-  ["Night 4", "The bakery"],
-  ["Night 5", "The factory"],
-  ["Night 6", "The castle"],
+/** What a night is called by in the code and the save; its ground is drawn by the same name. */
+export type Ground = "woods" | "village" | "lake" | "bakery" | "factory" | "castle";
+
+/** The road to Santa, a sign each on the night map: what it is called, where, and its place. */
+export const NIGHTS: { name: string; where: string; place: Ground }[] = [
+  { name: "Night 1", where: "The woods", place: "woods" },
+  { name: "Night 2", where: "The village", place: "village" },
+  { name: "Night 3", where: "The lake", place: "lake" },
+  { name: "Night 4", where: "The bakery", place: "bakery" },
+  { name: "Night 5", where: "The factory", place: "factory" },
+  { name: "Night 6", where: "The castle", place: "castle" },
 ];
-const BUILT = 6; // the nights the game can play: every one on the road to Santa
 
-/** Night k (0 for night 1) is open once the nights before it are won, and only if it is built. */
-export const open = (k: number, won: number) => k <= won && k < BUILT;
+/** Night k (0 for night 1) is open up to one past the furthest night won; `won` has a bit a night. */
+export const open = (k: number, won: number) => k === 0 || (k < NIGHTS.length && won >> (k - 1) > 0);
 
-/** The night the map chooses first: the next unwon one, or the last open one when that is not built. */
-export const first = (won: number) => Math.min(won, BUILT - 1);
+/** The night the map chooses first: the first open one not won yet, or the last once all are won. */
+export const first = (won: number) => {
+  const k = NIGHTS.findIndex((_, i) => (won & (1 << i)) === 0);
+  return k < 0 ? NIGHTS.length - 1 : k;
+};
+
+/** How many nights `bits` holds. */
+export function count(bits: number) {
+  let n = 0;
+  for (let rest = bits; rest > 0; rest >>= 1) n += rest & 1;
+  return n;
+}

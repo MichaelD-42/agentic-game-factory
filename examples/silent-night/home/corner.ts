@@ -1,4 +1,4 @@
-import { NIGHTS } from "./nights";
+import { wonAt } from "./elves";
 import type Phaser from "phaser";
 import { t } from "../lang";
 import { felt } from "../night/felt";
@@ -44,7 +44,7 @@ export class Corner {
   ) {
     this.scene = scene;
     this.add("C", "heart", t("Credits"), () => away("credits"));
-    if (stash.nights >= NIGHTS.length) this.add("E", "star", t("Ending"), () => away("ending"));
+    if (wonAt("castle", stash.won)) this.add("E", "star", t("Ending"), () => away("ending"));
     const outfit = this.add("O", CAPS[stash.wear], t("Outfit"), () => {
       stash.wear = (stash.wear + 1) % WEARS.length;
       wear.pick(stash.wear);

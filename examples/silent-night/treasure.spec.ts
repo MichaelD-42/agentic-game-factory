@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { hutWith, open, shot } from "./steps";
+import { hutWith, open, shot, stashed } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 
@@ -32,7 +32,7 @@ test("the night's hidden ornament, once walked onto, is told and kept at once", 
   await page.keyboard.up("ArrowRight");
   await page.waitForTimeout(300);
   await shot(page, info, "told");
-  expect(await page.evaluate(() => localStorage.getItem("silent-night"))).toContain('"hung":1');
+  expect((await stashed(page)).hung).toBe(1);
 });
 
 test("the hut's tree shows the ornaments found", async ({ page }, info) => {

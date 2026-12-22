@@ -10,7 +10,7 @@ import { DEAF, STYLE, endCard } from "../night/sleepy";
 import { play, sound } from "../night/sound";
 import { RADIUS } from "../night/stick";
 import { THUMB } from "../night/toggles";
-import { ELVES } from "./elves";
+import { freed } from "./elves";
 import { NIGHTS } from "./nights";
 import { forget, kept, parse, save, saved } from "./stash";
 import { Title, loadTitle } from "./title";
@@ -132,8 +132,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private main() {
-    const { crumbs, nights } = kept();
-    const elves = Math.min(nights, ELVES.length);
+    const { crumbs, won } = kept();
+    const elves = freed(won);
     const summary =
       elves === 0
         ? t("{0} crumbs kept", crumbs)

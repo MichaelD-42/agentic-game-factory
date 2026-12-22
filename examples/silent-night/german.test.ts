@@ -22,7 +22,7 @@ const said = [
   ...Object.values(CARDS).flatMap(([, name, effect]) => [name, effect]),
   ...Object.values(SHOP).flatMap(([, name, tells]) => [name, tells]),
   ...ELVES.flatMap((elf) => elf.lines),
-  ...NIGHTS.flat(),
+  ...NIGHTS.flatMap(({ name, where }) => [name, where]),
   ...PLACES.flatMap(({ boss }) => [boss().name, boss().called]),
 ];
 const longest = (text: string) => Math.max(...text.split(/\s/).map((word) => word.length));

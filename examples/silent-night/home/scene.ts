@@ -13,7 +13,7 @@ import { Corner } from "./corner";
 import { countUp } from "./count";
 import { Trimmings } from "./trimmings";
 import { kept, save } from "./stash";
-import { ELVES } from "./elves";
+import { ELVES, freed, wonAt } from "./elves";
 import { household } from "./household";
 import { music } from "../night/music";
 import { play } from "../night/sound";
@@ -88,7 +88,7 @@ export class HomeScene extends Phaser.Scene {
     this.count.setY(1); // its outline clear of the Start button
     this.yard = text;
     this.inside(text);
-    this.trimmings = new Trimmings(this, text, this.stash, Math.min(this.stash.nights, ELVES.length));
+    this.trimmings = new Trimmings(this, text, this.stash, freed(this.stash.won));
     this.welcome(text);
     this.tell = new Tell(this, text, () => this.take(this.chosen));
     this.shop = new Shop(this, text, this.count, (s) => this.turn(s));
@@ -192,21 +192,21 @@ export class HomeScene extends Phaser.Scene {
 
   /** Each freed elf stands in the yard, and the newest says her lines in a bubble beside it; on her first visit, that she moved in. */
   private welcome(yard: Phaser.GameObjects.Container) {
-    const freed = ELVES.slice(0, this.stash.nights); // five elves, six nights
-    this.elves = freed.map((elf) => elf.name);
+    const free = ELVES.slice(0, freed(this.stash.won));
+    this.elves = free.map((elf) => elf.name);
     this.bubble = this.says = undefined;
-    this.lodgers = household(this, yard, this.stash.nights);
-    const newest = freed.at(-1);
+    this.lodgers = household(this, yard, this.stash.won);
+    const newest = free.at(-1);
     if (!newest) return;
-    const first = this.stash.met < freed.length;
+    const first = this.stash.met < free.length;
     if (first) {
-      this.stash.met = freed.length;
+      this.stash.met = free.length;
       save(this.stash);
     }
     const said = bubble(
       this,
       first ? t("{0} moved in!", newest.name) : `${newest.name}:`,
-      (this.stash.nights > ELVES.length ? FREE : newest.lines).map((line) => t(line)),
+      (wonAt("castle", this.stash.won) ? FREE : newest.lines).map((line) => t(line)),
       newest.home[0],
     );
     [this.bubble, this.says] = [said.bubble, said.says];

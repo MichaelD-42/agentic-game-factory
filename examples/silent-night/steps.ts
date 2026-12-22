@@ -1,3 +1,4 @@
+import { parse } from "./home/stash";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
@@ -116,3 +117,8 @@ export async function hutWith(page: Page, save: string) {
 /** Saves a screenshot of an effect for the person to judge, in `test-results/`. */
 export const shot = (page: Page, info: TestInfo, name: string) =>
   page.screenshot({ path: info.outputPath(`${name}.png`) });
+
+/** The save as the game reads it. */
+export async function stashed(page: Page) {
+  return parse(await page.evaluate(() => localStorage.getItem("silent-night")));
+}
