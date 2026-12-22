@@ -14,7 +14,7 @@ export const RUN = 1.2; // s a dash lasts: 204 px, well past him
 const REST = 1.2; // s it then sits in the snow
 
 /** The part of the horde an act moves; `Horde` fits it, without this file importing horde.ts back. */
-type Acting = Record<"x" | "y" | "vx" | "vy" | "act", Float32Array>;
+export type Acting = Record<"x" | "y" | "vx" | "vy" | "act", Float32Array>;
 /** Where the Wichtel is from a grump: `d` px the way (ux, uy). */
 export type Way = { ux: number; uy: number; d: number };
 
@@ -63,7 +63,8 @@ export function dashLeft(act: number) {
   return act === 0 ? 0 : Math.min(RUN, Math.max(0, AIM + RUN - act));
 }
 
-function glide(h: Acting, i: number, dt: number) {
+/** Slot i goes `dt` s on along its line, or back where that is negative. */
+export function glide(h: Acting, i: number, dt: number) {
   h.x[i] += h.vx[i] * dt;
   h.y[i] += h.vy[i] * dt;
 }

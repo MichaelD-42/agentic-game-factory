@@ -3,9 +3,9 @@ import type { Notes } from "./general";
 import type { Lobs } from "./lobs";
 import { NOTE_SIZE } from "./choirmaster";
 import type { Upgrade } from "./gifts";
-import { JUMPER, MAX, type Horde } from "./horde";
+import { APPLE, JUMPER, MAX, type Horde } from "./horde";
 import { DASH, airLeft, dashLeft } from "./acts";
-import { SIGHT, acting, gapTo } from "./gaps";
+import { SIGHT, acting, gapTo, onLine } from "./gaps";
 import { CORK } from "./poppers";
 import { AFTER, ROOTS, SIZE as ROOT, STAY, type Roots } from "./roots";
 import { HOLES, HOLE_X, HOLE_Y, OPEN, WARN } from "./cracks";
@@ -85,9 +85,15 @@ function rooted(roots: Roots | undefined, away: Away) {
 function warned(horde: Horde, w: Night["wichtel"], away: Away) {
   for (let i = 0; i < MAX; i++) {
     if (!horde.grumpy(i) || !acting(horde, i)) continue;
-    const at = horde.kind[i] === JUMPER ? airLeft(horde.act[i]) : nearest(horde, i, w);
-    if (at > 0) away(horde.x[i] + horde.vx[i] * at, horde.y[i] + horde.vy[i] * at, SHADOW);
+    const at = when(horde, i, w);
+    if (at !== 0) away(horde.x[i] + horde.vx[i] * at, horde.y[i] + horde.vy[i] * at, SHADOW);
   }
+}
+
+/** s along its way grump i, past walking in, is to be heeded. */
+function when(horde: Horde, i: number, w: Night["wichtel"]) {
+  if (horde.kind[i] === JUMPER) return airLeft(horde.act[i]);
+  return horde.kind[i] === APPLE ? onLine(horde, i, w.x, w.y) : nearest(horde, i, w);
 }
 
 /** s into its dash charger i passes nearest the Wichtel; 0 if it does not come nearer. */

@@ -38,6 +38,8 @@ export const ENGINE = 19; // a toy train's, which pulls its WAGONs across the vi
 export const WAGON = 20; // a cookie that hits one counts for the engine
 export const FIR = 21; // a fir that stands among the trees, wakes as he comes near and tiptoes after him: the enchanted forest's own (firs.ts)
 export const SPRIG = 22; // a little one, calmed by any one cookie: the forest's marches
+export const APPLE = 23; // a toffee apple that rolls along its line and back: the Christmas market's own (apples.ts)
+export const ALMOND = 24; // a roasted one, calmed by any one cookie: the market's marches
 export const SPRUNG = 22; // px: a jack-in-the-box's body while he is out
 export const GOLDEN = 9; // a big golden Humbug who carries Santa's lost sack (finds.ts)
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
@@ -68,6 +70,8 @@ export const GRUMPS = [
   1,
   GRUMP,
   1,
+  GRUMP,
+  1,
 ]; // by kind
 export const RADII = [
   RADIUS,
@@ -93,10 +97,40 @@ export const RADII = [
   9,
   8,
   4,
+  9,
+  4,
 ]; // by kind; the boss's is `big`
-export const STOPS = [0, 0, 0, STOP, THROW, 0, 0, POP, THROW, 0, 0, 0, 0, 0, LEAD, PUFF, 0, 0, 0, 0, 0, 0, 0]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
+export const STOPS = [
+  0,
+  0,
+  0,
+  STOP,
+  THROW,
+  0,
+  0,
+  POP,
+  THROW,
+  0,
+  0,
+  0,
+  0,
+  0,
+  LEAD,
+  PUFF,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
 
-export const GAITS = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.65, 1.5, 1.25, 0.6, 1, 0.8, 0, 1, 1, 0, 0, 1, 1.35]; // by kind: times a Humbug's walk
+export const GAITS = [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.65, 1.5, 1.25, 0.6, 1, 0.8, 0, 1, 1, 0, 0, 1, 1.35, 1, 1.4,
+]; // by kind: times a Humbug's walk
 export const PIECES = 3; // biscuits a gingerbread man breaks into
 export const APART = 11; // px from his middle each lands
 export const FRESH = 0.4; // s they flash white, and nothing calms them: else the gift that broke him sweeps them up too
@@ -104,6 +138,6 @@ export const FRESH = 0.4; // s they flash white, and nothing calms them: else th
 export const TIMES: Record<number, number> = { [SLEEPYHEAD]: 3, [JACK]: 2, [GOOSE]: 2, [ENGINE]: 4 }; // as many Humbugs' grump points
 /** Kinds that one plain cookie calms, however late in the night. */
 export const meek = (kind: number) =>
-  kind === BISCUIT || kind === TIDDLER || kind === GOSLING || kind === SPRIG;
+  kind === BISCUIT || kind === TIDDLER || kind === GOSLING || kind === SPRIG || kind === ALMOND;
 /** Kinds nothing moves but themselves: no crowd, no bump and no waddling off. */
 export const rooted = (kind: number) => kind === JACK || kind === ENGINE || kind === WAGON;

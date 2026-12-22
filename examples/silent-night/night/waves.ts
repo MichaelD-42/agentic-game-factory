@@ -111,3 +111,18 @@ export function tray({ horde, wichtel: w, ring, rand }: Sending, soldiers: numbe
     horde.spawnAt(w.x + ox * ring - oy * along, w.y + oy * ring + ox * along, kind);
   }
 }
+
+const SWARM = 9; // almonds at most that come in together
+const DEEP = 3; // in ranks of so many
+
+/** Small ones of `kind` come in one tight swarm, three to every four soldiers a row has. */
+export function swarm({ horde, wichtel: w, ring, rand }: Sending, soldiers: number, kind: number) {
+  const angle = rand() * Math.PI * 2;
+  const [ox, oy] = [Math.cos(angle), Math.sin(angle)];
+  const count = Math.min(SWARM, Math.ceil((soldiers * 3) / 4));
+  for (let k = 0; k < count; k++) {
+    const along = ((k % DEEP) - 1) * SPACED + (rand() - 0.5) * SPACED;
+    const out = ring + Math.floor(k / DEEP) * SPACED;
+    horde.spawnAt(w.x + ox * out - oy * along, w.y + oy * out + ox * along, kind);
+  }
+}

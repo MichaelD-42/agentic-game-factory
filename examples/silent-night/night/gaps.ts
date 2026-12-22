@@ -1,7 +1,9 @@
 // Where the balance sim's players expect each grump to be: test code only.
 import { CROUCH, DASH, airLeft, aloft, dashLeft } from "./acts";
+import { ROLL, ROLLS, lined, rolled } from "./apples";
 import { CHARGE } from "./general";
 import {
+  APPLE,
   CAROLER,
   CHARGER,
   DRUMMER,
@@ -67,14 +69,18 @@ function heading(w: Night["wichtel"], horde: Horde, i: number) {
   return soldier ? [horde.vx[i] * still, horde.vy[i] * still] : [dx * walks, dy * walks];
 }
 
-/** Whether slot i is a jumper, or a charger past walking in. */
+/** Whether slot i is a jumper, or a charger or an apple past walking in. */
 export function acting({ kind, act }: Horde, i: number) {
-  return kind[i] === JUMPER || (kind[i] === CHARGER && act[i] > 0);
+  return kind[i] === JUMPER || ((kind[i] === CHARGER || kind[i] === APPLE) && act[i] > 0);
 }
 
 /** As gapTo, for a jumper, a gap too wide to heed while it is in the air, and for a charger to the line of its dash. */
 function actGap({ kind, act, x, y, vx, vy }: Horde, i: number, [px, py]: [number, number], t: number) {
   const left = kind[i] === JUMPER ? airLeft(act[i]) : dashLeft(act[i]);
+  if (kind[i] === APPLE) {
+    const on = onLine({ x, y, vx, vy, act }, i, px, py);
+    return Math.hypot(px - x[i] - vx[i] * on, py - y[i] - vy[i] * on);
+  }
   if (kind[i] === JUMPER) {
     if (aloft(act[i] + t)) return SIGHT;
     const on = act[i] + t < CROUCH ? 0 : left; // crouching still, or landed
@@ -84,4 +90,17 @@ function actGap({ kind, act, x, y, vx, vy }: Horde, i: number, [px, py]: [number
   const uy = vy[i] / DASH;
   const along = Math.max(0, Math.min(left * DASH, (px - x[i]) * ux + (py - y[i]) * uy));
   return Math.hypot(px - x[i] - ux * along, py - y[i] - uy * along);
+}
+
+/** s along its line, back where negative, apple i passes nearest (px, py) before it has rolled back; 0 once it lies. */
+export function onLine(
+  { x, y, vx, vy, act }: Pick<Horde, "x" | "y" | "vx" | "vy" | "act">,
+  i: number,
+  px: number,
+  py: number,
+) {
+  if (!lined(act[i])) return 0;
+  const s = ((px - x[i]) * vx[i] + (py - y[i]) * vy[i]) / (ROLLS * ROLLS);
+  const behind = rolled(act[i]);
+  return Math.max(-behind, Math.min(ROLL - behind, s));
 }

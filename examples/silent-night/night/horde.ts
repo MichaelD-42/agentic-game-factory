@@ -1,6 +1,7 @@
 import type { Random } from "./random";
 import { spread } from "./crowding";
 import {
+  APPLE,
   AWAY,
   BISCUIT,
   CALM,
@@ -27,7 +28,6 @@ import {
   RADII,
   SPEED,
   SPRUNG,
-  SPRIG,
   STOPS,
   TIMES,
   WAGON,
@@ -35,6 +35,7 @@ import {
   meek,
   rooted,
 } from "./kinds";
+import { roll, rolling } from "./apples";
 import { lurk } from "./firs";
 import { popped, visits } from "./visitors";
 import { closeUp, crumble, depart } from "./partings";
@@ -127,10 +128,15 @@ export class Horde {
     return this.kind[i] === JUMPER && this.calm[i] === 0 && aloft(this.act[i]);
   }
 
-  /** Whether slot i keeps its line through a crowd: the boss, a train, a box, a jumper in the air and a dashing charger. */
+  /** Whether slot i keeps its line through a crowd: the boss, a train, a box, a jumper in the air, a dashing charger and a rolling apple. */
   steady(i: number) {
     if (this.kind[i] === GENERAL || rooted(this.kind[i])) return true;
-    return this.calm[i] === 0 && (this.aloft(i) || (this.kind[i] === CHARGER && dashing(this.act[i])));
+    return this.calm[i] === 0 && (this.aloft(i) || this.darts(i));
+  }
+
+  private darts(i: number) {
+    if (this.kind[i] === APPLE) return rolling(this.act[i]);
+    return this.kind[i] === CHARGER && dashing(this.act[i]);
   }
 
   /** Whether slot i stands still this step; one in the middle of its leap or dash ends that first. */
@@ -140,10 +146,11 @@ export class Horde {
     return true;
   }
 
-  /** The step of a grump that does more than walk; false for every other, a charger walking in and a fir awake. */
+  /** The step of a grump that does more than walk; false for every other, a charger or an apple walking in and a fir awake. */
   private acts(i: number, dt: number) {
     if (this.kind[i] === FIR) return lurk(this, i, this.way, dt);
-    if (this.kind[i] >= JACK && this.kind[i] !== SPRIG) return visits(this, i, this.way, dt);
+    if (this.kind[i] === APPLE) return roll(this, i, this.way, dt);
+    if (this.kind[i] >= JACK && this.kind[i] <= WAGON) return visits(this, i, this.way, dt);
     if (this.kind[i] === CHARGER) return dash(this, i, this.way, dt);
     if (this.kind[i] !== JUMPER) return false;
     hop(this, i, this.way, dt);
