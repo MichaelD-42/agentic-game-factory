@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-22: Silent Night's reindeer gallops to the Wichtel, stops beside him with ringing bells and charges at the thickest of the crowd.
 - 2026-12-20: Silent Night's artwork moves and has depth: the Wichtel walks with swinging arms in three views and throws, elves step and wave, grumps are shaded, squat or tall, blink, shout and gape before they smile; firs sway and drop snow, flames flicker, hares hop off, seals dive, cottages smoke; snow has drifts, paths and tracks, ice has depth and cracks, floors show wear.
 - 2026-12-20: Silent Night's hut is a painted room with a fire, a cat and snow past the window, and the map a painted road where every night has its place.
 - 2026-12-20: In Silent Night bosses come in with a painted portrait and their name, level-up cards turn over, evolutions shine, and a win has fireworks and dancing elves.

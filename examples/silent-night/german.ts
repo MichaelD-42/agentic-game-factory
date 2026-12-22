@@ -99,7 +99,7 @@ export const GERMAN: Record<string, string> = {
   "Merry Christmas, Wichtel!": "Frohe Weihnachten, Wichtel!",
   "Left behind you, pop on grumps": "Liegen im Schnee und platzen",
   "Its beam sweeps round you": "Sein Strahl kreist um dich",
-  "Gallops through the crowd": "Galoppiert durch die Menge",
+  "Charges at the crowd": "Stürmt in die Menge",
   "Arrows or WASD, or drag to walk": "Pfeile oder WASD, oder ziehen und laufen",
   "+8 % walk speed": "Du läufst 8 % schneller",
   "Gifts reach farther": "Gaben reichen weiter",
@@ -170,8 +170,8 @@ export const GERMAN: Record<string, string> = {
     "Er verliert Kugeln, die an Grummeln zerplatzen. Ab jetzt als Karte.",
   "A beam of light sweeps round him. A level-up can now offer it.":
     "Ein Lichtstrahl kreist um ihn. Ab jetzt als Karte.",
-  "One gallops through the crowd. A level-up can now offer it.":
-    "Eins galoppiert durch die Menge. Ab jetzt als Karte.",
+  "One stops by him, then charges the crowd. A level-up can now offer it.":
+    "Eins hält bei ihm und stürmt dann in die Menge. Ab jetzt als Karte.",
   "He walks 8 % faster. A level-up can now offer it.": "Er läuft 8 % schneller. Ab jetzt als Karte.",
   "Gifts reach 10 % farther. A level-up can now offer it.": "Gaben reichen 10 % weiter. Ab jetzt als Karte.",
   "Calmed grumps drop more crumbs. A level-up can now offer it.":

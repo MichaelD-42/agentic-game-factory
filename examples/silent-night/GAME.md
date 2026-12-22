@@ -252,4 +252,6 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       a snowball that knocks a snowman's hat off, the best time of each night on the map, bigger cards on a phone
       held sideways and an easier lake. Done when: their tests pass, screenshots show each and
       the balance tests pass.
+- [x] 26. The reindeer comes to the Wichtel, then charges at the thickest of the crowd, and one sees it. Done when:
+      its tests pass, screenshots show it and it stays within the other gifts' range.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

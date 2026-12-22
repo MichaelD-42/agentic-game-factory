@@ -192,6 +192,7 @@ export const SFX = {
     bells(o, [G5, G5, C6], 0.12, 0.04);
   }, // calmed grumps start to dance
   // the elves' helps
+  reindeer: (o: Out) => bells(o, [G6, E6, G6], 0.06, 0.03), // its harness bells, as it stops by him
   hush: (o: Out) => bells(o, [E6, G6, E6, G6], 0.06, 0.045),
   shield: (o: Out) => {
     for (const start of [0, 0.03, 0.09, 0.16])

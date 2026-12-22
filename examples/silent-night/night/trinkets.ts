@@ -52,7 +52,7 @@ const SOCK = [
   "kwrrrrwk",
   ".kkkkkk.",
 ];
-// A reindeer galloping right, red-nosed, antlers of cut wood; two frames of legs, stretched and tucked.
+// The reindeer's card: red-nosed, antlers of cut wood.
 const REINDEER = [
   "............k.k...",
   "...........kWkWk..",
@@ -66,9 +66,33 @@ const REINDEER = [
   ".kqqqqqqqqqqqk....",
   ".kQwwwwwwwwQk.....",
   ".kQkkkkkkkkQk.....",
+  "kQk.......kQk.....",
+  "kk.........kk.....",
 ];
-const STRETCHED = ["kQk.......kQk.....", "kk.........kk....."];
-const TUCKED = ["..kQk...kQk.......", "..kk.....kk......."];
+// The one that gallops, a head taller than a grump and as wide as the path it clears, in a red harness; two frames of legs.
+const GALLOPER = [
+  ".................k.k..k.k.",
+  "................kWkWkkWkWk",
+  "................kWWWkkWWWk",
+  ".................kWWkkWWk.",
+  "..................kWkWk...",
+  "................kkkqqqkk..",
+  "...............kQkqqqqqqk.",
+  "................kkqqkqqqqk",
+  ".................kqqqqqqrr",
+  "..kk.............kqqqqqkrr",
+  ".kwwk...........kqqqqkkk..",
+  ".kwqkkkkkkkkkkkkrrrrrk....",
+  "kqqqqqqqqqqqqqqqqrWrqk....",
+  "kqqqqqqqqqqqqqqqqqrqqk....",
+  ".kqqqqqqqqqqqqqqqqqqk.....",
+  ".kQqqqqqqqqqqqqqqqqQk.....",
+  ".kQQwwwwwwwwwwwwwQQk......",
+  ".kQQkwwwwwwwwwwkkQQk......",
+  ".kQQkkkkkkkkkkk.kQQk......",
+];
+const STRETCHED = ["kQQk............kkQQk.....", "kQk...............kQQk....", "kkk................kkk...."];
+const TUCKED = ["..kQQk.........kQQk.......", "...kQQk.......kQQk........", "....kkk.......kkk........."];
 const CANE = [
   "..kkkk..",
   ".krwwrk.",
@@ -120,8 +144,9 @@ export function trinkets(): [string, string[]][] {
     ["scarf", SCARF],
     ["lantern", LANTERN],
     ["sock", SOCK],
-    ["reindeer", [...REINDEER, ...STRETCHED]],
-    ["reindeer-1", [...REINDEER, ...TUCKED]],
+    ["reindeer", REINDEER],
+    ["galloper", [...GALLOPER, ...STRETCHED]],
+    ["galloper-1", [...GALLOPER, ...TUCKED]],
     ["beam", BEAM],
     ["curtain", CURTAIN],
     ["curtain-pink", CURTAIN.map((row) => row.replace(/a/g, "z"))],

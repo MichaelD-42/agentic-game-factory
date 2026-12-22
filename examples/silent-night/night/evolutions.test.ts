@@ -139,14 +139,15 @@ test("a Reindeer herd taken mid-gallop leaves that gallop one line wide, and the
   const herd = new Reindeer(291);
   const t = { ...tiers(), reindeer: 1 };
   const { step } = alone(herd, t, [
-    [0, 0],
-    [0, 40],
+    [100, 0],
+    [160, 0],
+    [40, 40],
   ]);
   step(0.6);
   expect(herd.out).toBeGreaterThanOrEqual(0);
   t.herd = 1;
-  expect(step(1.5)).toEqual([36, 0]);
-  expect(step(GALLOP)).toEqual([36, 18]);
+  expect(step(2.5)).toEqual([16, 16, 0]);
+  expect(step(GALLOP)).toEqual([16, 16, 16]);
 });
 
 test("a bauble already lying drops its crumb once the Bauble garland is taken", () => {

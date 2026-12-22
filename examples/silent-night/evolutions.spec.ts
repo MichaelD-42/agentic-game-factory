@@ -196,7 +196,7 @@ const LOOKS: [Evolution, number][] = [
   ["garland", 7000],
   ["parade", 0], // its first pop
   ["sleigh", 560],
-  ["herd", 1150],
+  ["herd", 1700],
   ["whirl", 1400],
   ["northstar", 900],
   ["blizzard", 1750], // a throw whitens the air

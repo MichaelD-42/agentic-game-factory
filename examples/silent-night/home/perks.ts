@@ -29,7 +29,7 @@ export const SHOP: Record<Perk, [string, string, string]> = {
   banish: ["banish", "Banish", "Throw out three unwanted cards a night, not two."],
   baubles: ["bauble", "Baubles", `He drops baubles that pop on grumps. ${POOL}`],
   star: ["xmas-star", "Star", `A beam of light sweeps round him. ${POOL}`],
-  reindeer: ["reindeer", "Reindeer", `One gallops through the crowd. ${POOL}`],
+  reindeer: ["reindeer", "Reindeer", `One stops by him, then charges the crowd. ${POOL}`],
   scarf: ["scarf", "Scarf", `He walks 8 % faster. ${POOL}`],
   lantern: ["lantern", "Lantern", `Gifts reach 10 % farther. ${POOL}`],
   sock: ["sock", "Sock", `Calmed grumps drop more crumbs. ${POOL}`],

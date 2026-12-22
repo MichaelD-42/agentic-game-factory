@@ -184,7 +184,7 @@ test("the Christmas star and a Reindeer each calm a grump, the Lantern reaches 1
   });
   await place(page, 80, 0);
   await take("reindeer");
-  const galloped = await after(page, 2); // the first gallop starts 0.5 s after the pick and takes about 1 s
+  const galloped = await after(page, 3); // it sets out 0.5 s after the pick, is beside him 0.6 s later and charges after 0.3 s
   expect(galloped.runs, "gallops").toBeGreaterThan(0);
   expect(galloped.pacified - starred.pacified, "grumps the Reindeer calmed").toBe(1);
 

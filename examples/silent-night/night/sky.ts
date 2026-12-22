@@ -137,13 +137,16 @@ export class Sky {
     }
   }
 
-  /** Snow from under every reindeer's hooves, and the ground trembling, while a herd runs. */
+  /** Snow from under every reindeer's hooves, and the ground trembling while a herd runs. */
   private gallop(n: Night, time: number, on: boolean) {
     const { reindeer: r } = n;
     const beat = Math.floor(time / HOOVES);
-    if (!on || r.out < 0 || r.side === 0 || beat === this.beat) return;
+    if (!on || r.out < 0 || r.halt > 0 || beat === this.beat) return;
     this.beat = beat;
-    for (let k = -1; k <= 1; k++) this.dust.explode(DUST, r.x - r.way * 8, r.y + k * ABREAST + 6);
-    this.juice.shake(0.15, QUAKE);
+    for (let k = -r.side; k <= r.side; k++) {
+      const beside = k * ABREAST;
+      this.dust.explode(DUST, r.x - r.dx * 8 - r.dy * beside, r.y - r.dy * 8 + r.dx * beside + 6);
+    }
+    if (r.side > 0) this.juice.shake(0.15, QUAKE);
   }
 }

@@ -4,5 +4,6 @@
 
 <!-- The person's order, 2026-12-20: the numbered items, in that order; the rest after. Silent Night is a seasonal fun game for the agentic-game-factory challenge, not a product. -->
 
-- [ ] Silent Night: the Reindeer gift feels weak in play (the person, 2026-12-21). On a still crowd its tier 1 matches the other gifts (18 against a median 19.7 grump points a second, `workshop.test.ts`), but it gallops one line every 6 s, so round a walking player it misses most grumps; measure it round the skilled bot as `evolutions.test.ts` does, then retune. The person's idea: it runs to the Wichtel, then charges away from him towards the grumps; aim it where most grumps lie, not at the nearest, and widen its 8 px path
+- [ ] 4. The Christmas bakery as night 4, the toy factory becoming night 5 and the King's castle night 6, saved games carried over: its own ground, props and music, and a grump of its own, the gingerbread man (specs/2026-12-22-silent-night-bakery-design.md)
+- [ ] 5. Balance all the nights again, once the four above are in
 - [ ] Silent Night on a real iPad, in Safari, sound included: only the person can; `ipad.spec.ts` plays it by touch in Chrome

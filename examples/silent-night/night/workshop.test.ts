@@ -5,7 +5,7 @@ import { random } from "./random";
 import { WORKSHOP, perks } from "../home/perks";
 import { auraReach } from "./glitter";
 import { calmBy } from "./cookies";
-import { EVERY, FASTEST } from "./reindeer";
+import { EVERY, FASTEST, HALT } from "./reindeer";
 
 const STEP = 1 / 60;
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
@@ -83,7 +83,7 @@ test("Christmas star: its beam sweeps round him and calms what it crosses, ahead
   expect([0, 1, 2, 3].map((k) => order[(order.indexOf(0) + k) % 4])).toEqual([0, 1, 2, 3]); // in turn, never at once
 });
 
-test("reindeer: every 6 s one gallops across the whole view in a line, calming every grump in its path", () => {
+test("reindeer: every 6 s one gallops to his side, stops, and charges to where most grumps stand, calming every one in its path", () => {
   const n = night(1, 291, { ...perks(), reindeer: 1 });
   n.horde.alive.fill(0);
   n.safe = 999;
@@ -91,19 +91,30 @@ test("reindeer: every 6 s one gallops across the whole view in a line, calming e
   n.joy = -Infinity;
   n.tiers.reindeer = 1;
   const { x, y } = n.wichtel;
-  const row = [-220, -100, 40, 220].map((dx) => n.horde.spawnAt(x + dx, y + 30));
-  const off = n.horde.spawnAt(x, y + 90); // well off its line
+  const spots: [number, number][] = [
+    [70, 70],
+    [110, 110],
+    [150, 150], // three in a row, off to the lower right
+    [-40, 0], // the nearest, alone on the other side
+  ];
+  const slots = spots.map(([dx, dy]) => n.horde.spawnAt(x + dx, y + dy));
   n.horde.grump.fill(999);
   const runs: number[] = [];
+  let closest = Infinity;
+  let stood = 0;
   run(n, 13, 0, 0, () => {
-    row.forEach((i, k) => ([n.horde.x[i], n.horde.y[i]] = [x + [-220, -100, 40, 220][k], y + 30]));
-    [n.horde.x[off], n.horde.y[off]] = [x, y + 90];
-    if (n.reindeer.runs > runs.length) runs.push(n.clock);
+    slots.forEach((i, k) => ([n.horde.x[i], n.horde.y[i]] = [x + spots[k][0], y + spots[k][1]]));
+    const { reindeer: r } = n;
+    if (r.runs > runs.length) runs.push(n.clock);
+    if (r.out >= 0) closest = Math.min(closest, Math.hypot(r.x - x, r.y - y));
+    if (r.halt > 0) stood += STEP;
+    if (r.out >= 0 && !r.charging) expect(n.horde.grump[slots[0]]).toBe(999 - 16 * (runs.length - 1)); // its way in calms none
   });
   expect(runs.length).toBe(3); // at 0.5, 6.5 and 12.5 s
   expect(runs[1] - runs[0]).toBeCloseTo(6, 1);
-  for (const i of row) expect(n.horde.grump[i]).toBeLessThan(999);
-  expect(n.horde.grump[off]).toBe(999);
+  expect(closest).toBeLessThan(33); // stopped beside him
+  expect(stood / 2).toBeCloseTo(HALT, 1);
+  expect(slots.map((i) => 999 - n.horde.grump[i])).toEqual([32, 32, 32, 0]);
 });
 
 test("reindeer: each tier gallops more often, every 6 s at tier 1 down to the tuned wait at tier 5", () => {
