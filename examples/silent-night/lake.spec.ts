@@ -82,7 +82,7 @@ test("no tree on the lake hangs any of its image over the ice", async ({ page })
     const { trees, baseX, baseY } = (scene as unknown as { forest: Trees }).forest;
     const wet: string[] = [];
     trees.forEach(({ width, height, texture }, i) => {
-      if (afloat.includes(texture.key)) return;
+      if (afloat.includes(texture.key.split("~")[0])) return; // whichever frame it moves in
       const [x, y] = [baseX[i], baseY[i]];
       for (let dy = 0; dy < height; dy++)
         for (let dx = 0; dx < width; dx++)

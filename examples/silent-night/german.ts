@@ -224,16 +224,8 @@ export const GERMAN: Record<string, string> = {
   Credits: "Abspann",
   "A key or a tap: back": "Taste oder Tippen: zurück",
   "Full licence texts": "Alle Lizenztexte",
-  "Carols varied in the music:": "Weihnachtslieder, in der Musik variiert:",
-  "Silent Night, by Franz Xaver Gruber": "Stille Nacht, von Franz Xaver Gruber",
-  "Jingle Bells, by James Lord Pierpont": "Jingle Bells, von James Lord Pierpont",
-  "Hark! The Herald Angels Sing, by Felix Mendelssohn": "Hark! The Herald Angels Sing, von Felix Mendelssohn",
-  "Ihr Kinderlein, kommet, by Johann Abraham Peter Schulz":
-    "Ihr Kinderlein, kommet, von Johann Abraham Peter Schulz",
-  "Morgen, Kinder, wird's was geben, by Carl Gottlieb Hering":
-    "Morgen, Kinder, wird's was geben, von Carl Gottlieb Hering",
-  "Shchedryk, by Mykola Leontovych": "Schtschedryk, von Mykola Leontowytsch",
-  "We Three Kings, by John Henry Hopkins Jr.": "We Three Kings, von John Henry Hopkins Jr.",
+  "Carols varied in the music: Silent Night (Franz Xaver Gruber), Jingle Bells (James Lord Pierpont), We Three Kings (John Henry Hopkins Jr.), Hark! The Herald Angels Sing (Felix Mendelssohn), Ihr Kinderlein, kommet (Johann Abraham Peter Schulz), Morgen, Kinder, wird's was geben (Carl Gottlieb Hering), Shchedryk (Mykola Leontovych)":
+    "Weihnachtslieder, in der Musik variiert: Stille Nacht (Franz Xaver Gruber), Jingle Bells (James Lord Pierpont), We Three Kings (John Henry Hopkins Jr.), Hark! The Herald Angels Sing (Felix Mendelssohn), Ihr Kinderlein, kommet (Johann Abraham Peter Schulz), Morgen, Kinder, wird's was geben (Carl Gottlieb Hering), Schtschedryk (Mykola Leontowytsch)",
   "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, O du lieber Augustin":
     "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Tannenbaum, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, O du lieber Augustin",
   "Instruments: VSCO 2 CE and VCSL, by Versilian Studios, CC0":

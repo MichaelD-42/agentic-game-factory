@@ -3,7 +3,7 @@
 const BAUBLE = [".k.", "krk", ".k."];
 
 export const trims = () =>
-  ["r", "y", "a", "b", "z", "S", "g"].map((c, k): [string, string[]] => [
+  ["r", "y", "a", "b", "z", "S", "g", "u", "L"].map((c, k): [string, string[]] => [
     `ornament-${k}`,
     BAUBLE.map((row) => row.replace("r", c)),
   ]);

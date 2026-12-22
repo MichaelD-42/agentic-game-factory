@@ -261,4 +261,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 - [x] 28. The enchanted forest as night 3: firs that only pretend to be trees, the Grumpy Fir with his roots and cones,
       an owl for the hut, music of its own, and a night map that scrolls. Done when: their tests pass, screenshots
       show each, a clumsy player wins some of its nights in the balance tests, and it is published.
+- [x] 29. The Christmas market as night 5: booths along cobbled aisles, toffee apples that roll and come back, the Grumpy
+      Carousel and its wooden horses, one of them for the hut, music of its own, and the enchanted forest with sharper
+      moss and more trees. Done when: their tests pass, screenshots show each, a clumsy player wins some of its nights in
+      the balance tests, and it is published.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.
