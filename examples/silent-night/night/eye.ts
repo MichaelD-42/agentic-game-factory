@@ -7,8 +7,8 @@ import type { Night } from "./night";
 const LERP = 0.12; // share of the gap the camera closes per 60 Hz frame
 export const AIM_Y = 8; // px above the feet the camera centres on: the Wichtel's middle
 const GLIDE = 0.05; // the same on a win, as it eases over to the General
-const HEAD = 108; // px a boss stands tall, crown and all
-const UP = 60; // px it looks up at most for him: what comes from below stays in view
+const HEAD = 110; // px a boss stands tall, crown and all, and a little sky
+const UP = 0.28; // share of the view it looks up at most for him: what comes from below stays in view
 const SPOT = 0.6; // share of the way from the Wichtel to him it goes, so both stay in view
 
 /** Where the night's camera looks: eased after the Wichtel, or on a win towards the boss. The scene rounds it into the
@@ -42,6 +42,10 @@ export class Eye {
     if (slot < 0 || Math.abs(horde.x[slot] - x) > this.cam.width / 2) return 0;
     const up = y - horde.y[slot]; // px he stands above the Wichtel
     if (up > this.cam.height * 0.75) return 0; // still out of view
-    return Phaser.Math.Clamp(up + HEAD + plateBottom(this.cam.width) - AIM_Y - this.cam.height / 2, 0, UP);
+    return Phaser.Math.Clamp(
+      up + HEAD + plateBottom(this.cam.width) - AIM_Y - this.cam.height / 2,
+      0,
+      UP * this.cam.height,
+    );
   }
 }

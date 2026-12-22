@@ -99,27 +99,32 @@ test("the edge arrow points to the General while he is off screen", async ({ pag
   await expect.poll(pointing).toBe(false);
 });
 
-test("the head of a boss who stands over the Wichtel shows under the strip", async ({ page }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":"castle","met":5}');
-  await go(page);
-  await wake(page);
-  await page.evaluate(() => {
-    const { night: n } = window.game.scene.getScene("night") as NightScene;
-    n.horde.x[n.general.slot] = n.wichtel.x;
-    n.horde.y[n.general.slot] = n.wichtel.y - 80;
-    n.general.state = "open"; // he stands
-    n.general.time = 60;
-  });
-  const clear = () =>
-    page.evaluate(() => {
-      const scene = window.game.scene.getScene("night") as NightScene;
-      const { general, horde } = scene.night;
-      const king = (scene.children.list as Phaser.GameObjects.Image[]).find(
-        (o) => o.visible && o.texture?.key.startsWith("king-") && Math.abs(o.x - horde.x[general.slot]) < 2,
-      )!;
-      const strip = scene.hud.strip.getBounds();
-      return king.getBounds().top - scene.cameras.main.scrollY - strip.bottom;
+test.describe("on a view no higher than the design", () => {
+  test.use({ viewport: { width: 960, height: 540 } });
+
+  test("the head of a boss who stands over the Wichtel shows under the strip", async ({ page }, info) => {
+    await hutWith(page, '{"crumbs":5,"nights":"castle","met":5}');
+    await go(page);
+    await wake(page);
+    await page.evaluate(() => {
+      const { night: n } = window.game.scene.getScene("night") as NightScene;
+      n.horde.x[n.general.slot] = n.wichtel.x;
+      n.horde.y[n.general.slot] = n.wichtel.y - 80;
+      n.general.state = "open"; // he stands
+      n.general.time = 60;
     });
-  await expect.poll(clear).toBeGreaterThanOrEqual(0);
-  await shot(page, info, "crown");
+    const clear = () =>
+      page.evaluate(() => {
+        const scene = window.game.scene.getScene("night") as NightScene;
+        const { general, horde } = scene.night;
+        const king = (scene.children.list as Phaser.GameObjects.Image[]).find(
+          (o) => o.visible && o.texture?.key.startsWith("king-") && Math.abs(o.x - horde.x[general.slot]) < 2,
+        );
+        if (!king) return -Infinity; // not drawn yet
+        const strip = scene.hud.strip.getBounds();
+        return king.getBounds().top - scene.cameras.main.scrollY - strip.bottom;
+      });
+    await expect.poll(clear).toBeGreaterThanOrEqual(0);
+    await shot(page, info, "crown");
+  });
 });

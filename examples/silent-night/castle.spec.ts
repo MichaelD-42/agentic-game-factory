@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { NIGHTS, nth } from "./home/nights";
 import { go, hutWith, shot, stashed, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import type { EndingScene } from "./night/ending";
@@ -32,7 +33,7 @@ const pacify = (page: Page) =>
 test("after the 4th delivery the Humbug King wakes and passes through all three phases, each with its attack", async ({
   page,
 }, info) => {
-  await castle(page, 5);
+  await castle(page, nth("castle"));
   await wake(page);
   await page.waitForTimeout(300); // his name pops in
   await shot(page, info, "castle-king-wakes");
@@ -80,7 +81,7 @@ test("after the 4th delivery the Humbug King wakes and passes through all three 
 });
 
 test("the first win of the castle plays the ending, and saves the night won", async ({ page }, info) => {
-  await castle(page, 5);
+  await castle(page, nth("castle"));
   await wake(page);
   await pacify(page);
   await page.waitForTimeout(600); // he turns pink and smiles
@@ -94,11 +95,11 @@ test("the first win of the castle plays the ending, and saves the night won", as
   expect(await page.evaluate(() => (window.game.scene.getScene("ending") as EndingScene).caption.text)).toBe(
     "The King's snow globe cracks. He smiles!",
   );
-  expect((await stashed(page)).won).toBe(63);
+  expect((await stashed(page)).won).toBe((1 << NIGHTS.length) - 1);
 });
 
 test("a replayed castle win shows the win card, not the ending", async ({ page }, info) => {
-  await castle(page, 6);
+  await castle(page, NIGHTS.length);
   await wake(page);
   await pacify(page);
   await page.waitForFunction(

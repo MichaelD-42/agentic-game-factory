@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { NIGHTS } from "./home/nights";
 import { hut, open, shot, stashed } from "./steps";
 import type { MenuScene } from "./home/menu";
 import type { NightScene } from "./night/scene";
@@ -43,7 +44,7 @@ test("a new game's mode says what it does, Escape goes back, and Cosy or Frost i
   const line = () => page.evaluate(() => (window.game.scene.getScene("menu") as MenuScene).line.text);
   for (const [steps, saved] of [
     [["ArrowUp"], { cosy: true, frost: 0 }],
-    [["ArrowDown"], { cosy: false, frost: 63 }],
+    [["ArrowDown"], { cosy: false, frost: (1 << NIGHTS.length) - 1 }],
   ] as const) {
     await openWith(page, 0);
     await page.keyboard.press("Enter");
