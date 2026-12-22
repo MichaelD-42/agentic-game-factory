@@ -82,19 +82,26 @@ const road = (page: Page) =>
     };
   });
 
-/** The map's best times, and whether one leaves the view or lies on a sign, on the Frost line or on another. */
+/** The map's best times, and whether one leaves the view once its night is brought into it, or lies on a sign, on the Frost line or on another. */
 const best = (page: Page) =>
   page.evaluate(() => {
     const map = window.game.scene.getScene("map") as MapScene;
     const { width, height } = map.scale;
     const boxes = map.times.map((o) => o.getBounds());
     const others = [map.frosty, ...map.frames].map((o) => o.getBounds());
-    const outside = boxes.some((b) => b.left < 0 || b.right > width || b.bottom > height);
     const over = boxes.some((b, i) =>
       [...others, ...boxes.slice(i + 1)].some(
         (o) => b.left < o.right && o.left < b.right && b.top < o.bottom && o.top < b.bottom,
       ),
     );
+    const { road, way } = map;
+    const outside = map.times.some((time, k) => {
+      const lay = road.track.x;
+      if (!way.tall) road.track.setX(way.shift(k)); // where the road brings night k into view
+      const b = time.getBounds();
+      road.track.setX(lay);
+      return b.left < 0 || b.right > width || b.bottom > height;
+    });
     return { times: map.times.map((o) => o.text.split("\n")[1]), clash: outside || over };
   });
 

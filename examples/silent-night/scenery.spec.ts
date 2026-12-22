@@ -37,7 +37,7 @@ for (const [night, ground] of GROUNDS.entries())
       const views: string[][] = [];
       for (let y = 100; y < 1700; y += 250)
         // a row past the ground's 1536 px: six leave a strip unseen
-        for (let x = 200; x < 1536; x += 400) {
+        for (let x = 0; x <= 1536; x += 384) {
           n.clock = 0; // no house lights: it would hide the lake's only tent where it lands on it
           n.chimney.lit = false;
           n.wichtel.x = n.wichtel.prevX = x;

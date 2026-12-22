@@ -26,3 +26,14 @@ test("a place asked for comes to the middle, as far as the road's ends let it", 
   expect(tall.shift(0)).toBe(0);
   expect(tall.shift(8)).toBe(-tall.scroll);
 });
+
+test("the painted snow, 906 px below the horizon, reaches under the end of an upright phone's road", () => {
+  for (const [w, h] of [
+    [320, 568],
+    [390, 844],
+    [480, 960],
+  ]) {
+    const { places, horizon } = route(w, h, 9);
+    expect(places[8].y + 142 + 48 - horizon).toBeLessThanOrEqual(906);
+  }
+});
