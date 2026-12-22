@@ -40,6 +40,8 @@ export const FIR = 21; // a fir that stands among the trees, wakes as he comes n
 export const SPRIG = 22; // a little one, calmed by any one cookie: the forest's marches
 export const APPLE = 23; // a toffee apple that rolls along its line and back: the Christmas market's own (apples.ts)
 export const ALMOND = 24; // a roasted one, calmed by any one cookie: the market's marches
+export const ROLLER = 25; // a hare that rolls a snowball before it and lets it go at him: the snowy mountain's own (rollers.ts)
+export const PUSH = 130; // px from the Wichtel it stands
 export const SPRUNG = 22; // px: a jack-in-the-box's body while he is out
 export const GOLDEN = 9; // a big golden Humbug who carries Santa's lost sack (finds.ts)
 export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
@@ -72,6 +74,7 @@ export const GRUMPS = [
   1,
   GRUMP,
   1,
+  GRUMP,
 ]; // by kind
 export const RADII = [
   RADIUS,
@@ -99,6 +102,7 @@ export const RADII = [
   4,
   9,
   4,
+  RADIUS,
 ]; // by kind; the boss's is `big`
 export const STOPS = [
   0,
@@ -126,10 +130,11 @@ export const STOPS = [
   0,
   0,
   0,
+  PUSH,
 ]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
 
 export const GAITS = [
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.65, 1.5, 1.25, 0.6, 1, 0.8, 0, 1, 1, 0, 0, 1, 1.35, 1, 1.4,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.65, 1.5, 1.25, 0.6, 1, 0.8, 0, 1, 1, 0, 0, 1, 1.35, 1, 1.4, 1,
 ]; // by kind: times a Humbug's walk
 export const PIECES = 3; // biscuits a gingerbread man breaks into
 export const APART = 11; // px from his middle each lands

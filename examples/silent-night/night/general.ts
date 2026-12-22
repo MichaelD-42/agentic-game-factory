@@ -1,4 +1,5 @@
 import { GENERAL, MARCH, type Horde } from "./horde";
+import type { Avalanche } from "./avalanche";
 import type { Dough } from "./dough";
 import type { Roots } from "./roots";
 import { Lobs } from "./lobs";
@@ -86,6 +87,7 @@ export class General {
   readonly lump: string = "snowball"; // the texture of what `lobs` holds
   readonly dough?: Dough; // what lies where they landed, sticky: only the Baker's
   readonly roots?: Roots; // what comes up out of the snow: only the Fir's
+  readonly avalanche?: Avalanche; // what he shakes loose: only the Yeti's
 
   /** Only a charging General costs cocoa; every other grump always does. */
   bumps(i: number) {

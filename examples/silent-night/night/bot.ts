@@ -7,7 +7,9 @@ import { APPLE, JUMPER, MAX, type Horde } from "./horde";
 import { DASH, airLeft, dashLeft } from "./acts";
 import { SIGHT, acting, gapTo, onLine } from "./gaps";
 import { CORK } from "./poppers";
-import { AFTER, ROOTS, SIZE as ROOT, STAY, type Roots } from "./roots";
+import { LARGE } from "./rollers";
+import { DOWN, HALF, LONG, type Avalanche } from "./avalanche";
+import { AFTER, ROOTS, SIZE as ROOT, STAY } from "./roots";
 import { HOLES, HOLE_X, HOLE_Y, OPEN, WARN } from "./cracks";
 import { pace } from "./carolers";
 import { BODY } from "./bump";
@@ -51,7 +53,7 @@ export const still: Bot = () => [0, 0];
 
 /** Walks away from every grumpy slot within REACH and every snowball shadow within SHADOW, each weighted by inverse squared
  * distance; stands when none is near. */
-export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, general, cracks }) => {
+export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, rollers, general, cracks }) => {
   let mx = 0;
   let my = 0;
   const away = (x: number, y: number, reach: number) => {
@@ -66,17 +68,18 @@ export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, genera
   warned(horde, w, away);
   for (let k = 0; k < HOLES; k++)
     if (cracks.age[k] < WARN + OPEN) away(cracks.x[k], cracks.y[k], HOLE_X + SHADOW);
-  rooted(general.roots, away);
-  const { x, y, life } = poppers.corks;
-  for (let k = 0; k < life.length; k++) if (life[k] > 0) away(x[k], y[k], SHADOW);
+  sent(general, w, away);
+  for (const { x, y, life } of [poppers.corks, rollers.balls])
+    for (let k = 0; k < life.length; k++) if (life[k] > 0) away(x[k], y[k], SHADOW);
   for (const { land, toX, toY } of [throwers.lobs, icers.lobs, general.lobs])
     for (let k = 0; k < land.length; k++) if (land[k] > 0) away(toX[k], toY[k], SHADOW);
   const len = Math.hypot(mx, my) || 1; // full speed: walk() clamps input down, never up
   return [mx / len, my / len];
 };
 
-/** Heeds the Grumpy Fir's line of roots, marked or up. */
-function rooted(roots: Roots | undefined, away: Away) {
+/** Heeds what comes up from a boss: the Fir's line of roots, marked or up, and the Yeti's band of snow. */
+function sent({ roots, avalanche: snow }: Night["general"], w: Night["wichtel"], away: Away) {
+  if (snow && (snow.marked || snow.falls)) away(snow.x + (w.x === snow.x ? 1 : 0), w.y, HALF + SHADOW);
   for (let k = 0; roots && k < ROOTS; k++)
     if (roots.marked || roots.life[k] > 0) away(roots.x[k], roots.y[k], SHADOW);
 }
@@ -174,6 +177,7 @@ function danger(n: Night, mx: number, my: number) {
     }
   }
   sum += notes(n, g.notes, NOTE_SIZE, [mx, my]) + notes(n, n.poppers.corks, CORK, [mx, my]);
+  sum += notes(n, n.rollers.balls, LARGE, [mx, my]) + buried(n, g.avalanche, mx, my);
   for (const balls of [g.lobs, n.throwers.lobs, n.icers.lobs]) sum += lobs(n, balls, mx, my);
   return sum + holes(n, mx, my) + roots(n, mx, my);
 }
@@ -205,6 +209,19 @@ function roots(n: Night, mx: number, my: number) {
       const [ox, oy] = ahead(n, mx, my, t);
       sum += weigh(Math.hypot(w.x + ox - x[k], w.y + oy - y[k]) - BODY - ROOT, t);
     }
+  }
+  return sum;
+}
+
+/** The danger of the Yeti's avalanche: his whole band from the warning until its front has passed him. */
+function buried(n: Night, snow: Avalanche | undefined, mx: number, my: number) {
+  if (!snow || !(snow.marked || snow.falls)) return 0;
+  const { wichtel: w, general: g } = n;
+  const comes = (snow.marked ? g.time : 0) + (snow.falls ? w.y - snow.front : LONG) / DOWN; // s until it is here
+  let sum = 0;
+  for (const t of AHEAD) {
+    if (comes < -0.3 || t < comes - 0.5) continue;
+    sum += weigh(Math.abs(w.x + ahead(n, mx, my, t)[0] - snow.x) - HALF - BODY, t);
   }
   return sum;
 }

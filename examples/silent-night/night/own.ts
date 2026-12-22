@@ -1,7 +1,8 @@
 import { FROST_OWN } from "./frost";
-import { APPLE, CHARGER, FIR, GINGER, ICER, JUMPER, SHOOTER, SNOWBALLER, type Horde } from "./horde";
+import { APPLE, CHARGER, FIR, GINGER, ICER, JUMPER, ROLLER, SHOOTER, SNOWBALLER, type Horde } from "./horde";
 import { Icers } from "./icers";
 import { Poppers } from "./poppers";
+import { Rollers } from "./rollers";
 import { Throwers } from "./throwers";
 import { theme } from "./themes";
 import { WAVES, crest, wave } from "./waves";
@@ -18,10 +19,11 @@ export const MOST = {
   [GINGER]: 2,
   [FIR]: 3,
   [APPLE]: 3,
+  [ROLLER]: 3,
 } as const;
 
 export const MORE = 2; // of a kind late in the night beyond MOST
-const FAR: readonly number[] = [SNOWBALLER, SHOOTER, ICER]; // but never of those who hit from afar: with five a player who only dodged fell asleep in every fourth try (sim, 2026-12-22)
+const FAR: readonly number[] = [SNOWBALLER, SHOOTER, ICER, ROLLER]; // but never of those who hit from afar: with five a player who only dodged fell asleep in every fourth try (sim, 2026-12-22)
 
 /** What a night's place says of its own grumps. */
 type Own = { own: readonly number[]; share: number };
@@ -44,5 +46,6 @@ export function senders() {
   const throwers = new Throwers();
   const poppers = new Poppers();
   const icers = new Icers();
-  return { throwers, poppers, icers, senders: [throwers, poppers, icers] };
+  const rollers = new Rollers();
+  return { throwers, poppers, icers, rollers, senders: [throwers, poppers, icers, rollers] };
 }

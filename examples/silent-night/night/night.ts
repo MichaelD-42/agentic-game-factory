@@ -21,6 +21,7 @@ import { Reindeer } from "./reindeer";
 import { pace } from "./carolers";
 import type { Throwers } from "./throwers";
 import type { Poppers } from "./poppers";
+import type { Rollers } from "./rollers";
 import type { Icers } from "./icers";
 import { senders } from "./own";
 import { random, type Random } from "./random";
@@ -109,7 +110,8 @@ export type Night = Asides & {
   throwers: Throwers; // the snowball grumps' throws
   poppers: Poppers; // the tin soldiers' corks
   icers: Icers; // the ice guards' throws and the patches they leave
-  senders: readonly Throwers[]; // all three
+  rollers: Rollers; // the hares' rolling snowballs
+  senders: readonly Throwers[]; // all four
   visitIn: number; // s of a spike to the next visitor
   smoke: Smoke; // the smoking men's
   led: number; // the last tide a Drummer led
