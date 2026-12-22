@@ -1,4 +1,6 @@
 // Every night's piece and its boss's march. Each carol varied in them is in the public domain (CREDITS.md).
+import * as band from "./bands";
+import { HERALD, NICHOLAS, NOEL, SHCHEDRYK, TREE } from "./carols";
 import { ARPEGGIO, CLOCKWORK, MARCH, STROLL, TOLL, WALTZ, type Piece } from "./score";
 
 const list = (chords: string) => chords.split(" ");
@@ -7,7 +9,8 @@ const list = (chords: string) => chords.split(" ");
 const WOODS: Piece = {
   bpm: 104,
   bar: 6,
-  lead: "kantele",
+  band: band.WOODS,
+  second: TREE,
   figure: WALTZ,
   chords: list("C Am F G C Am Dm G C C C C G G C C F C F C Dm Am F G C F D G E Am G C"),
   melody: `E5:2 G5:2 C6:2 | B5:1 C6:1 A5:4 | F5:2 A5:2 C6:2 | B5:4 G5:2
@@ -24,7 +27,9 @@ const WOODS: Piece = {
 const VILLAGE: Piece = {
   bpm: 126,
   bar: 8,
-  lead: "kantele",
+  band: band.VILLAGE,
+  second: HERALD,
+  key: 5,
   figure: STROLL,
   chords: list("F F C F F F C F C F F C F F Bb F Dm Gm C F Dm Bb Gm C"),
   melody: `C6:3 Bb5:1 A5:2 G5:2 | F5:2 G5:2 A5:2 F5:2 | G5:1 A5:1 Bb5:1 G5:1 A5:3 G5:1 | F5:2 E5:2 F5:4
@@ -39,7 +44,8 @@ const VILLAGE: Piece = {
 const LAKE: Piece = {
   bpm: 112,
   bar: 6,
-  lead: "kantele",
+  band: band.LAKE,
+  second: NOEL,
   figure: ARPEGGIO,
   chords: list("Am Am G Em Am F E E Am Am G Em F E Am Am C C G Em Am F E E C C G Em F E Am Am"),
   melody: `C6:4 D6:2 | E6:3 F6:1 E6:2 | D6:4 B5:2 | G5:3 A5:1 B5:2
@@ -56,7 +62,9 @@ const LAKE: Piece = {
 const FACTORY: Piece = {
   bpm: 138,
   bar: 8,
-  lead: "glock",
+  band: band.FACTORY,
+  second: NICHOLAS,
+  key: -5,
   figure: CLOCKWORK,
   chords: list("G G G G C G A D G G G G C G D G G G G C C D D G"),
   melody: `B5:2 B5:2 B5:4 | B5:2 B5:2 B5:4 | B5:2 D6:2 G5:3 A5:1 | B5:8
@@ -71,7 +79,9 @@ const FACTORY: Piece = {
 const CASTLE: Piece = {
   bpm: 126,
   bar: 6,
-  lead: "kantele",
+  band: band.CASTLE,
+  second: SHCHEDRYK,
+  key: 5,
   figure: TOLL,
   chords: list("Dm Dm A Dm Dm Dm A Dm F C Dm F C A Dm C F F Bb F F F Bb F F C Bb C F F Bb A"),
   melody: `A5:4 G5:2 | F5:4 D5:2 | E5:2 F5:2 E5:2 | D5:6
@@ -89,7 +99,7 @@ const CASTLE: Piece = {
 const GENERAL: Piece = {
   bpm: 152,
   bar: 8,
-  lead: "kantele",
+  band: band.GENERAL,
   figure: MARCH,
   chords: list("Am F Dm E Am F Dm E Dm C F G Am F Dm E"),
   melody: `A5:2 E6:2 E6:2 D6:2 | C6:2 B5:2 A5:2 G5:2 | A5:2 B5:2 C6:2 D6:2 | E6:6 A5:2
@@ -102,7 +112,7 @@ const GENERAL: Piece = {
 const CHOIRMASTER: Piece = {
   bpm: 138,
   bar: 8,
-  lead: "kantele",
+  band: band.CHOIRMASTER,
   figure: STROLL,
   chords: list("Am F Dm Am Am F Dm E Am Am Am E E Am Dm E"),
   melody: `A5:2 E6:3 E6:1 D6:2 | C6:3 B5:1 A5:2 G5:2 | A5:3 B5:1 C6:2 D6:2 | E6:4 C6:2 A5:2
@@ -115,7 +125,7 @@ const CHOIRMASTER: Piece = {
 const FROST: Piece = {
   bpm: 116,
   bar: 8,
-  lead: "kantele",
+  band: band.FROST,
   figure: TOLL,
   chords: list("Am Am G Dm Am F G E Am Dm G Am E E Am E"),
   melody: `A5:4 E6:4 | E6:4 D6:2 C6:2 | B5:4 A5:2 G5:2 | A5:2 B5:2 C6:2 D6:2
@@ -128,7 +138,7 @@ const FROST: Piece = {
 const COLONEL: Piece = {
   bpm: 168,
   bar: 8,
-  lead: "glock",
+  band: band.COLONEL,
   figure: MARCH,
   chords: list("Am F Dm E Am F Dm E Am F Am Am Dm Am E E"),
   melody: `A5:1 A5:1 E6:2 E6:1 E6:1 D6:2 | C6:1 C6:1 B5:2 A5:1 A5:1 G5:2 | A5:1 A5:1 B5:2 C6:1 C6:1 D6:2 | E6:2 E6:2 E6:4
@@ -141,7 +151,8 @@ const COLONEL: Piece = {
 const KING: Piece = {
   bpm: 146,
   bar: 8,
-  lead: "kantele",
+  band: band.KING,
+  key: 5,
   figure: MARCH,
   chords: list("Dm Bb Gm A Dm Bb Gm A Dm A Bb A F F Gm A"),
   melody: `D5:2 A5:2 A5:2 G5:2 | F5:2 E5:2 D5:2 C5:2 | D5:2 E5:2 F5:2 G5:2 | A5:6 D5:2
@@ -158,3 +169,6 @@ export const TUNES: readonly { night: Piece; boss: Piece }[] = [
   { night: FACTORY, boss: COLONEL },
   { night: CASTLE, boss: KING },
 ];
+
+/** The hut's: the woods' tunes with the few players by the fire. */
+export const HOME: Piece = { ...WOODS, band: band.HOME };

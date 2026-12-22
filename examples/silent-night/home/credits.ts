@@ -8,15 +8,13 @@ import { MAX_VIEW } from "../view";
 const MADE_WITH = [
   "Carols varied in the music:",
   "Silent Night, by Franz Xaver Gruber",
-  "We Wish You a Merry Christmas, traditional",
-  "God Rest Ye Merry, Gentlemen, and Greensleeves, traditional",
-  "Deck the Halls, traditional Welsh",
   "Jingle Bells, by James Lord Pierpont",
   "We Three Kings, by John Henry Hopkins Jr.",
+  "Hark! The Herald Angels Sing, by Felix Mendelssohn",
+  "Shchedryk, by Mykola Leontovych",
+  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Deck the Halls, O Christmas Tree, The First Noel",
   "",
-  "Instruments: Versilian Community Sample Library, CC0",
-  "Played by smplr, by danigb, MIT",
-  "",
+  "Instruments: VSCO 2 CE and VCSL, by Versilian Studios, CC0",
   "Engine: Phaser, by Phaser Studio, MIT",
   "Font: Press Start 2P, SIL Open Font License",
 ];
@@ -43,7 +41,10 @@ export class CreditsScene extends Phaser.Scene {
       {}, // back to the hut, with no night to count
     );
     const list = text.list[2] as Phaser.GameObjects.Text;
-    list.setAlign("center").setLineSpacing(4);
+    list
+      .setAlign("center")
+      .setLineSpacing(3)
+      .setWordWrapWidth(this.scale.width - 8);
     this.link = this.add
       .text(0, list.y + list.height + 4, t("Full licence texts"), {
         ...STYLE,

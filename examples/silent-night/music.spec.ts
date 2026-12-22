@@ -6,25 +6,34 @@ import { DELIVERIES } from "./night/chimneys";
 
 const mood = (page: Page) => page.evaluate(() => window.sound.mood);
 
-/** The instruments that start a note within 2 s: at least a bar of either piece. */
+type Who = keyof typeof window.sound.notes;
+const notes = (page: Page) => page.evaluate(() => ({ ...window.sound.notes }));
+/** Waits until each of these players has started a note from now on. */
+async function hears(page: Page, ...players: Who[]) {
+  const before = await notes(page);
+  for (const who of players)
+    await expect.poll(async () => (await notes(page))[who] > before[who], { message: who }).toBe(true);
+}
+/** The players who start a note within 2 s, once the notes handed on 0.3 s ahead are out. */
 async function band(page: Page) {
-  await page.waitForTimeout(500); // the last mood's notes are scheduled 0.2 s ahead
-  const before = await page.evaluate(() => ({ ...window.sound.notes }));
+  await page.waitForTimeout(500);
+  const before = await notes(page);
   await page.waitForTimeout(2000);
-  const after = await page.evaluate(() => ({ ...window.sound.notes }));
-  return (Object.keys(after) as (keyof typeof after)[]).filter((name) => after[name] > before[name]);
+  const after = await notes(page);
+  return (Object.keys(after) as Who[]).filter((who) => after[who] > before[who]).sort();
 }
 
-test("the music gains a layer for the last delivery, changes for the General and stops at the win", async ({
+test("the woods' band gains sleigh bells for the last delivery, gives way to the General's and stops at the win", async ({
   page,
 }) => {
   const broken: string[] = [];
   page.on("console", (message) => {
-    if (message.text().includes("Error loading buffer")) broken.push(message.text());
+    if (message.text().includes("no samples")) broken.push(message.text());
   });
   await open(page);
   await expect.poll(() => mood(page)).toBe("calm");
-  expect(await band(page)).toEqual(["kantele", "harp"]);
+  await hears(page, "kantele", "harp", "cellos");
+  expect(await band(page)).toEqual(["cellos", "harp", "kantele"]);
   await page.evaluate((delivered) => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.safe = 1e9;
@@ -32,12 +41,12 @@ test("the music gains a layer for the last delivery, changes for the General and
     night.chimney.delivered = delivered;
   }, DELIVERIES - 1);
   await expect.poll(() => mood(page)).toBe("late");
-  expect(await band(page)).toEqual(["kantele", "harp", "glock", "kit"]);
+  await hears(page, "glock", "perc");
   await page.evaluate(() => {
     (window.game.scene.getScene("night") as NightScene).night.chimney.delivered = 4;
   });
   await expect.poll(() => mood(page)).toBe("boss");
-  expect(await band(page)).toEqual(["kantele", "harp", "kit"]);
+  await hears(page, "horn", "tuba", "timp");
   await win(page);
   expect(await mood(page)).toBe("quiet");
   expect(await band(page)).toEqual([]);
@@ -46,6 +55,7 @@ test("the music gains a layer for the last delivery, changes for the General and
 
 test("a crowd builds the music's tension, and a delivery releases it", async ({ page }) => {
   await open(page);
+  await hears(page, "kantele");
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.safe = 1e9;
@@ -55,12 +65,14 @@ test("a crowd builds the music's tension, and a delivery releases it", async ({ 
     for (let i = 0; i < 20; i++) night.horde.spawnAt(night.wichtel.x + 30 + i, night.wichtel.y);
   });
   await expect.poll(() => page.evaluate(() => window.sound.tension), { timeout: 15000 }).toBeGreaterThan(2);
-  expect(await band(page)).toEqual(["kantele", "harp", "kit"]); // the heartbeat
+  await hears(page, "perc", "spic"); // the heartbeat
   await page.evaluate(() => {
     (window.game.scene.getScene("night") as NightScene).night.cheer = 1;
   });
   await expect.poll(() => page.evaluate(() => window.sound.tension)).toBe(0);
-  expect(await band(page)).toEqual(["kantele", "harp", "glock"]); // the relief
+  const relief = await band(page);
+  expect(relief).toContain("glock");
+  expect(relief).not.toContain("spic");
 });
 
 test("the music waits for the first input, then plays", async ({ page }) => {
@@ -77,19 +89,21 @@ test("the music waits for the first input, then plays", async ({ page }) => {
   await page.waitForTimeout(3000); // reading the page would count as an input
   expect(warnings).toEqual([]);
   await page.keyboard.press("Space");
-  expect(await band(page)).toContain("kantele");
+  await hears(page, "harp");
 });
 
-test("night 4 plays its own music box, its Colonel his own march, and the hut its waltz", async ({
+test("night 4 plays its own music box, its Colonel his own march, and the hut its few players", async ({
   page,
 }) => {
   const playing = () => page.evaluate(() => [window.sound.night, window.sound.mood]);
   await hutWith(page, '{"crumbs":5,"nights":3,"met":3}');
-  expect(await playing()).toEqual([0, "calm"]);
+  expect(await playing()).toEqual([0, "home"]);
+  await hears(page, "harp", "pad");
   await go(page);
   await expect.poll(playing).toEqual([3, "calm"]);
-  expect(await band(page)).toEqual(["harp", "glock"]); // the waltz's kantele has stopped
+  await hears(page, "glock", "bassoon", "perc");
+  expect(await band(page)).not.toContain("pad"); // the hut's strings have stopped
   await wake(page);
   await expect.poll(playing).toEqual([3, "boss"]);
-  expect(await band(page)).toEqual(["harp", "glock", "kit"]);
+  await hears(page, "trumpet", "tuba", "glock");
 });

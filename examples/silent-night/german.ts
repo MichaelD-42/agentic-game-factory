@@ -206,15 +206,14 @@ export const GERMAN: Record<string, string> = {
   "Full licence texts": "Alle Lizenztexte",
   "Carols varied in the music:": "Weihnachtslieder, in der Musik variiert:",
   "Silent Night, by Franz Xaver Gruber": "Stille Nacht, von Franz Xaver Gruber",
-  "We Wish You a Merry Christmas, traditional": "We Wish You a Merry Christmas, Volkslied",
-  "God Rest Ye Merry, Gentlemen, and Greensleeves, traditional":
-    "God Rest Ye Merry, Gentlemen, und Greensleeves, Volkslieder",
-  "Deck the Halls, traditional Welsh": "Deck the Halls, Volkslied aus Wales",
   "Jingle Bells, by James Lord Pierpont": "Jingle Bells, von James Lord Pierpont",
+  "Hark! The Herald Angels Sing, by Felix Mendelssohn": "Hark! The Herald Angels Sing, von Felix Mendelssohn",
+  "Shchedryk, by Mykola Leontovych": "Schtschedryk, von Mykola Leontowytsch",
   "We Three Kings, by John Henry Hopkins Jr.": "We Three Kings, von John Henry Hopkins Jr.",
-  "Instruments: Versilian Community Sample Library, CC0":
-    "Instrumente: Versilian Community Sample Library, CC0",
-  "Played by smplr, by danigb, MIT": "Gespielt mit smplr, von danigb, MIT",
+  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Deck the Halls, O Christmas Tree, The First Noel":
+    "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Deck the Halls, O Tannenbaum, The First Noel",
+  "Instruments: VSCO 2 CE and VCSL, by Versilian Studios, CC0":
+    "Instrumente: VSCO 2 CE und VCSL, von Versilian Studios, CC0",
   "Engine: Phaser, by Phaser Studio, MIT": "Engine: Phaser, von Phaser Studio, MIT",
   "Font: Press Start 2P, SIL Open Font License": "Schrift: Press Start 2P, SIL Open Font License",
 };

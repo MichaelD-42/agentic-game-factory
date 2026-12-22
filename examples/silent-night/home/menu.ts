@@ -55,7 +55,7 @@ export class MenuScene extends Phaser.Scene {
     this.shown = [];
     if (paused) this.scene.bringToTop();
     else bake(this, RADIUS); // the game opens here, before any night baked the art
-    music(paused ? sound.mood : "calm", 0, false, paused ? sound.night : 0);
+    music(paused ? sound.mood : "home", 0, false, paused ? sound.night : 0);
     if (paused) this.pausedCard();
     else this.start();
     this.main();

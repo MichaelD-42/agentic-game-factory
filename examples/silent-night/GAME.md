@@ -63,8 +63,9 @@ Art grid 480x270 (scaled by whole numbers, x4 to 1920x1080), 16 px tiles, 16 px 
 sprite is pixel art drawn by Claude in code, a grid of characters baked into a texture at boot
 (`bake` in `examples/present/design/art.ts`); no image files and nothing taken from reference
 games. Juice everywhere: shake scaled to the moment (off switch), hit flashes, squash and stretch,
-hit-stop on the boss, glitter and crumb particles from pooled emitters. Effects are code; the music
-is its own score with Christmas carols varied in it, played on CC0 samples (`CREDITS.md`).
+hit-stop on the boss, glitter and crumb particles from pooled emitters. The music is
+its own score with Christmas carols varied in it, played live by a small orchestra of CC0 samples (`CREDITS.md`), each place with
+its own band; the effects are struck on the same instruments, or made in code.
 
 The Wichtel is a Finnish tonttu from the folk tales: a tall red pointed cap that hides the eyes, a
 grey wool tunic, a bushy white beard, felt boots. Humbugs are original: round fuzzy grumps with heavy

@@ -74,7 +74,7 @@ export class IntroScene extends Story {
       actor.setVisible(false).setAlpha(1).setScale(1);
     this.king.setTexture("king"); // a beat skipped mid-stride leaves him standing
     const name = BEATS[beat];
-    if (name === "home" || name === "calm") music("calm");
+    if (name === "home" || name === "calm") music("home");
     else music("boss", 0, false, PLACES.length - 1); // the King marches in
     this[name]();
   }

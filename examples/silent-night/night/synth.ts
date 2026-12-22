@@ -1,7 +1,7 @@
-// What the effects are built from: tones, filtered noise, small bells and a cartoon voice, each on the context of the node it plays into.
+// What the effects are built from beside the samples: tones, filtered noise and a cartoon voice, each on the context of the node it plays into.
 
-/** The node a sound plays into, and when on its context's clock. */
-export type Out = { to: AudioNode; at: number };
+/** The node a sound plays into, when on its context's clock, and how many semitones its bells move. */
+export type Out = { to: AudioNode; at: number; key?: number };
 type Shape = { start?: number; seconds: number; volume: number };
 
 /** A gain that falls from `volume` to silence; a slow `attack` (s) rises first. */
@@ -29,23 +29,6 @@ export function tone(
   osc.connect(fade(o, shape));
   osc.start(at);
   osc.stop(at + shape.seconds);
-}
-
-const METAL = [
-  [1, 1, 0.55],
-  [2.76, 0.4, 0.17],
-  [5.4, 0.15, 0.08],
-]; // each tone of a bar: times its note, its share of the length and of the volume
-/** A struck bell: its note and the two overtones of a metal bar, which fade faster. */
-export function chime(o: Out, note: number, { start = 0, seconds, volume }: Shape) {
-  const top = o.to.context.sampleRate / 2; // an overtone past it only clamps, with a console warning
-  for (const [overtone, length, share] of METAL)
-    if (note * overtone < top)
-      tone(o, [note * overtone, note * overtone], {
-        start,
-        seconds: seconds * length,
-        volume: volume * share,
-      });
 }
 
 const hisses = new WeakMap<BaseAudioContext, AudioBuffer>();
@@ -161,6 +144,29 @@ export function clearing(context: BaseAudioContext) {
       data[i] = dull * (1 - t) ** 4;
     }
   }
+  echo.buffer = buffer;
+  return echo;
+}
+
+/** A wooden hall's echo: a short gap, a few early walls, then a tail that dulls as it fades. */
+export function hall(context: BaseAudioContext) {
+  const { sampleRate } = context;
+  const length = Math.round(2.3 * sampleRate);
+  const gap = Math.round(0.018 * sampleRate);
+  const buffer = context.createBuffer(2, length, sampleRate);
+  for (let side = 0; side < 2; side++) {
+    const data = buffer.getChannelData(side);
+    let dull = 0;
+    for (let i = gap; i < length; i++) {
+      const t = i / length;
+      dull += (Math.random() * 2 - 1 - dull) * (0.42 - 0.36 * Math.sqrt(t));
+      data[i] = dull * Math.exp(-5.2 * t) * Math.min(1, (i - gap) / (0.02 * sampleRate)) * (1 - t);
+    }
+    // prettier-ignore
+    for (const [ms, share] of [[21, 0.5], [33, 0.36], [47, 0.28], [68, 0.2]])
+      data[Math.round(((ms + side * 5) / 1000) * sampleRate)] += share * (side ? -1 : 1);
+  }
+  const echo = context.createConvolver();
   echo.buffer = buffer;
   return echo;
 }

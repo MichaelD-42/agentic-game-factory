@@ -96,7 +96,7 @@ export class EndingScene extends Story {
     for (const actor of this.actors) actor.setVisible(false).setAlpha(1).setScale(1).setAngle(0);
     this.ride.setVisible(false).setPosition(0, GROUND);
     this.stage(this.santa); // back on the stage, if the last beat seated him
-    music("calm");
+    music("home");
     this[BEATS[beat]]();
   }
 

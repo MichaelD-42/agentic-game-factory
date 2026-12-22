@@ -25,3 +25,30 @@ test("the hut opens the credits, their link shows the licences, and a key goes b
   await page.keyboard.press("Space");
   await page.waitForFunction(() => window.game.scene.isActive("home"));
 });
+
+for (const [width, height] of [
+  [960, 540],
+  [390, 844],
+  [320, 568],
+])
+  for (const locale of ["en-US", "de-DE"])
+    test.describe(`${width}x${height} in ${locale}`, () => {
+      test.use({ viewport: { width, height }, locale });
+      test("the credits and their link lie on the screen", async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":1}'));
+        await page.goto("/examples/silent-night/");
+        await hut(page);
+        await page.waitForTimeout(800); // the hut ignores input for a moment
+        await page.keyboard.press("c");
+        await page.waitForFunction(() => window.game.scene.isActive("credits"));
+        const { left, right, bottom, view } = await page.evaluate(() => {
+          const { link, scale } = window.game.scene.getScene("credits") as CreditsScene;
+          const list = link.parentContainer.list[2] as typeof link;
+          const { left, right } = list.getBounds();
+          return { left, right, bottom: link.getBounds().bottom, view: [scale.width, scale.height] };
+        });
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(right).toBeLessThanOrEqual(view[0]);
+        expect(bottom).toBeLessThanOrEqual(view[1]);
+      });
+    });

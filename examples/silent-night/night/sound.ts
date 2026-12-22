@@ -1,8 +1,10 @@
 // When, where and how loud the effects of `effects.ts` play, on one AudioContext shared with the music.
 import { SFX } from "./effects";
+import { PLAYERS, type Who } from "./players";
+import { readyEffects } from "./samples";
 import type { Mood } from "./score";
 import { hotkey, recall, remember } from "./settings";
-import { clearing } from "./synth";
+import { clearing, hall } from "./synth";
 
 const MUTE_KEY = "silent-night-muted"; // the site's origin is shared with the other games
 
@@ -13,7 +15,21 @@ const LEVEL = 4; // the whole game's loudness
 export const audio = new AudioContext();
 export const master = audio.createGain();
 master.gain.value = muted ? 0 : LEVEL;
-master.connect(audio.destination);
+// The last word before the ear: a limiter, so a crowded moment never clips. `EVEN` takes back the gain Chrome adds to a
+// compressor of its own accord.
+const EVEN = 0.68;
+const limiter = new DynamicsCompressorNode(audio, {
+  threshold: -7,
+  knee: 4,
+  ratio: 20,
+  attack: 0.002,
+  release: 0.16,
+});
+master
+  .connect(limiter)
+  .connect(new GainNode(audio, { gain: EVEN }))
+  .connect(audio.destination);
+readyEffects(audio);
 
 // Phaser reads keys inside its game loop, which autoplay rules may not count as a gesture, so real
 // input events resume the context, every kind until it runs (WebKit counts touchend and click, not
@@ -44,9 +60,16 @@ const wet = audio.createGain();
 wet.gain.value = ECHO;
 effects.connect(clearing(audio)).connect(wet).connect(master);
 
-/** The music plays through this, and steps back while a big moment sounds. */
+// The hall the band sits in; the effects reach it from far off.
+const echo = hall(audio);
+echo.connect(new GainNode(audio, { gain: 0.9 })).connect(master);
+effects.connect(new GainNode(audio, { gain: 0.11 })).connect(echo);
+
+/** The music plays through `bed`, and to the hall through `room`; both step back while a big moment sounds. */
 export const bed = audio.createGain();
 bed.connect(master);
+export const room = audio.createGain();
+room.connect(echo);
 const BACK = 0.3; // the music's share meanwhile
 const BIG: Partial<Record<Sound, number>> = { boss: 1.7, toll: 1.4, deliver: 0.7, evolve: 0.9 }; // s each holds it there
 
@@ -59,7 +82,8 @@ export const sound = {
   tension: 0,
   relieved: false,
   night: 0, // whose tune or march it is
-  notes: { kantele: 0, harp: 0, glock: 0, kit: 0 }, // notes each instrument started
+  key: 0, // semitones the effects move to sound in tune with it
+  notes: Object.fromEntries(Object.keys(PLAYERS).map((who) => [who, 0])) as Record<Who, number>, // notes each player started
   /** How loud the music's bed is, 1 but for a big moment. */
   get bed() {
     return bed.gain.value;
@@ -87,12 +111,14 @@ export function play(s: Sound, step = 0, dx = 0) {
   const ear = audio.createStereoPanner();
   ear.pan.value = Math.max(-1, Math.min(1, dx / FAR)) * WIDE;
   ear.connect(effects);
-  SFX[s]({ to: ear, at: last[s] }, step);
+  SFX[s]({ to: ear, at: last[s], key: sound.key }, step);
   const hold = BIG[s];
   if (hold === undefined) return;
-  bed.gain.cancelScheduledValues(last[s]);
-  bed.gain.setTargetAtTime(BACK, last[s], 0.05);
-  bed.gain.setTargetAtTime(1, last[s] + hold, 0.3);
+  for (const { gain } of [bed, room]) {
+    gain.cancelScheduledValues(last[s]);
+    gain.setTargetAtTime(BACK, last[s], 0.05);
+    gain.setTargetAtTime(1, last[s] + hold, 0.3);
+  }
 }
 
 /** M or the speaker icon mutes and unmutes every sound, and the choice survives a reload. */
