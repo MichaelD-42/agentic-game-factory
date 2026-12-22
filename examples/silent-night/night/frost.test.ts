@@ -41,6 +41,7 @@ test("on Frost he sets out with three mugs fewer, and night 1 has the Drummer an
     while (n.clock < 240 && crew().includes(false)) {
       stepNight(n, 0, 0, 1 / 60);
       n.horde.kind.forEach((kind, i) => n.horde.alive[i] && kinds.add(kind));
+      n.horde.alive.fill(0); // seen: 200 at once would only cost time
     }
     return { mugs, crew: crew() };
   };
