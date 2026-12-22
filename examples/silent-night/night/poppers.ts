@@ -3,13 +3,13 @@ import { POP, SHOOTER, type Horde } from "./horde";
 import { Throwers } from "./throwers";
 import type { Wichtel } from "./walk";
 
-const EVERY = 4.5; // s between two corks of one toy soldier
-export const CORK_SPEED = 145; // px/s: a cork from 130 px takes 0.9 s, after a 0.5 s warning
-const LIFE = 2; // s a cork flies before it drops: 290 px, well past him
+const EVERY = 5.5; // s between two corks of one toy soldier
+export const CORK_SPEED = 125; // px/s: a cork from 130 px takes 1 s, after a 0.5 s warning; at 145 a player who only dodged slept on 21 of 50 factory nights, now on none (sim, 2026-12-22)
+const LIFE = 2; // s a cork flies before it drops: 250 px, well past him
 export const CORK = 4; // px: a cork's body
 export const CORKS = 12; // corks in the air at once
 
-/** Night 4's toy soldiers: each that stands POP px from the Wichtel levels its popgun and fires a cork straight at him. */
+/** Night 5's toy soldiers: each that stands POP px from the Wichtel levels its popgun and fires a cork straight at him. */
 export class Poppers extends Throwers {
   readonly corks = new Notes(CORKS);
 

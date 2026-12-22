@@ -1,6 +1,6 @@
 # Silent Night
 
-[![The Wichtel and his elves face the Humbug King and his grumps in the snow](examples/silent-night/cover.webp)](https://michaeld-42.github.io/agentic-game-factory/examples/silent-night/)
+[![The start screen: the Wichtel throws a cookie at the Humbug King's grumps, and one of them already smiles](examples/silent-night/start.webp)](https://michaeld-42.github.io/agentic-game-factory/examples/silent-night/)
 
 **[Play in the browser](https://michaeld-42.github.io/agentic-game-factory/examples/silent-night/)**, on a computer, a
 tablet or a phone, in English or German. No install, no account.
@@ -20,9 +20,7 @@ A new game asks how you like it: Cosy gives you a second chance each night and s
 game, and Frost is for brave Wichtels only.
 
 Built by Michael with Claude Code for the hackers&wizards Christmas challenge. The pictures are painted by the game's own
-code, and the carols are played live by a small orchestra of free samples. The plan is in
-[GAME.md](examples/silent-night/GAME.md), the decisions in [CLAUDE.md](examples/silent-night/CLAUDE.md), and everyone
-whose work is in it in [CREDITS.md](examples/silent-night/CREDITS.md).
+code, and the carols are played live by a small orchestra of free samples.
 
 The rest of this page is about the kit it was built with.
 

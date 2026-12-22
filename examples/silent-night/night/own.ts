@@ -13,7 +13,7 @@ export const MOST = {
   [SNOWBALLER]: 4,
   [JUMPER]: 5,
   [CHARGER]: 3,
-  [SHOOTER]: 3,
+  [SHOOTER]: 2,
   [ICER]: 3,
   [GINGER]: 2,
 } as const;

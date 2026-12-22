@@ -2,6 +2,9 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-22: Silent Night is repainted from the ground up by its own painting code, and has a sixth night, the Christmas bakery with the Grumpy Baker and the elf Pipari; saved games carry over.
+- 2026-12-22: Silent Night's grumps come in packs and themed tides, with Tiddlers, Sleepyheads and Drummers, and geese, a toy train, a jack-in-the-box and smoking men visit; the lake's ice cracks, and cocoa stands pour a mug.
+- 2026-12-22: Silent Night is balanced for a child's hands on Cosy and Merry, and Frost is a serious challenge.
 - 2026-12-22: Silent Night has a small orchestra: every night and boss has its own band, each night takes turns with a second carol and a new arrangement every verse, a boss comes in on the bar under a drum roll, and rewards ring on real bells, harp and chimes in tune with the music.
 - 2026-12-22: Silent Night's reindeer gallops to the Wichtel, stops beside him with ringing bells and charges at the thickest of the crowd.
 - 2026-12-20: Silent Night's artwork moves and has depth: the Wichtel walks with swinging arms in three views and throws, elves step and wave, grumps are shaded, squat or tall, blink, shout and gape before they smile; firs sway and drop snow, flames flicker, hares hop off, seals dive, cottages smoke; snow has drifts, paths and tracks, ice has depth and cracks, floors show wear.

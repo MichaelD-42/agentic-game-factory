@@ -44,7 +44,7 @@ export class CreditsScene extends Phaser.Scene {
     const list = text.list[2] as Phaser.GameObjects.Text;
     list
       .setAlign("center")
-      .setLineSpacing(3)
+      .setLineSpacing(this.scale.height < 300 ? 1 : 3) // or the link falls off a low screen
       .setWordWrapWidth(this.scale.width - 8);
     this.link = this.add
       .text(0, list.y + list.height + 4, t("Full licence texts"), {
