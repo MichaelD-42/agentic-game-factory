@@ -225,10 +225,12 @@ export const GERMAN: Record<string, string> = {
   "Hark! The Herald Angels Sing, by Felix Mendelssohn": "Hark! The Herald Angels Sing, von Felix Mendelssohn",
   "Ihr Kinderlein, kommet, by Johann Abraham Peter Schulz":
     "Ihr Kinderlein, kommet, von Johann Abraham Peter Schulz",
+  "Morgen, Kinder, wird's was geben, by Carl Gottlieb Hering":
+    "Morgen, Kinder, wird's was geben, von Carl Gottlieb Hering",
   "Shchedryk, by Mykola Leontovych": "Schtschedryk, von Mykola Leontowytsch",
   "We Three Kings, by John Henry Hopkins Jr.": "We Three Kings, von John Henry Hopkins Jr.",
-  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel":
-    "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Tannenbaum, The First Noel",
+  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy":
+    "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Tannenbaum, The First Noel, The Holly and the Ivy",
   "Instruments: VSCO 2 CE and VCSL, by Versilian Studios, CC0":
     "Instrumente: VSCO 2 CE und VCSL, von Versilian Studios, CC0",
   "Engine: Phaser, by Phaser Studio, MIT": "Engine: Phaser, von Phaser Studio, MIT",

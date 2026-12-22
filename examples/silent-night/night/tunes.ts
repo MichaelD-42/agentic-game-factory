@@ -1,17 +1,17 @@
 // Every night's piece and its boss's march. Each carol varied in them is in the public domain (CREDITS.md).
 import * as band from "./bands";
 import * as boss from "./bossbands";
-import { HERALD, KINDER, NICHOLAS, NOEL, SHCHEDRYK, TREE } from "./carols";
+import { HERALD, KINDER, MORGEN, NICHOLAS, NOEL, SHCHEDRYK, TREE } from "./carols";
 import { ARPEGGIO, CLOCKWORK, MARCH, STROLL, TOLL, WALTZ, type Piece } from "./score";
 
 const list = (chords: string) => chords.split(" ");
 
-/** Night 1 and the hut: a waltz of its own, with Silent Night in bars 9 to 16 and We Wish You a Merry Christmas in 25 to 32. */
+/** The woods and the hut: a waltz of its own, with Silent Night in bars 9 to 16 and We Wish You a Merry Christmas in 25 to 32. */
 const WOODS: Piece = {
   bpm: 104,
   bar: 6,
   band: band.WOODS,
-  second: TREE,
+  second: MORGEN,
   figure: WALTZ,
   chords: list("C Am F G C Am Dm G C C C C G G C C F C F C Dm Am F G C F D G E Am G C"),
   melody: `E5:2 G5:2 C6:2 | B5:1 C6:1 A5:4 | F5:2 A5:2 C6:2 | B5:4 G5:2
@@ -24,7 +24,7 @@ const WOODS: Piece = {
     | E6:2 E6:1 F6:1 E6:1 D6:1 | C6:2 A5:2 G5:1 G5:1 | A5:2 D6:2 B5:2 | C6:6`,
 };
 
-/** Night 2, the carolers' village: Deck the Halls, then an answer of its own in bars 17 to 24. */
+/** The carolers' village: Deck the Halls, then an answer of its own in bars 17 to 24. */
 const VILLAGE: Piece = {
   bpm: 126,
   bar: 8,
@@ -41,7 +41,23 @@ const VILLAGE: Piece = {
     | F6:3 E6:1 D6:2 A5:2 | D6:3 C6:1 Bb5:4 | G5:2 A5:2 Bb5:2 D6:2 | C6:4 G5:2 Bb5:2`,
 };
 
-/** Night 3, the frozen lake: a skating waltz on Greensleeves. */
+/** The enchanted forest: The Holly and the Ivy, then an answer of its own among the old trees in bars 17 to 24. */
+const FOREST: Piece = {
+  bpm: 108,
+  bar: 6,
+  band: band.FOREST,
+  second: TREE,
+  figure: ARPEGGIO,
+  chords: list("F C F C Am F G C Am Em F C Am F G C Am Em F C Dm Am E Am"),
+  melody: `C5:1 C5:1 C5:2 A5:2 | G5:2 E5:3 C5:1 | C5:1 C5:1 C5:2 A5:2 | G5:4 G5:1 F5:1
+    | E5:1 D5:1 C5:2 E5:1 E5:1 | A4:1 A4:1 G4:2 C5:1 D5:1 | E5:1 F5:1 E5:2 D5:2 | C5:4 C5:2
+    | C5:1 C5:1 C5:2 A5:2 | G5:2 E5:3 C5:1 | C5:1 C5:1 C5:2 A5:2 | G5:4 G5:1 F5:1
+    | E5:1 D5:1 C5:2 E5:2 | A4:1 A4:1 G4:2 C5:1 D5:1 | E5:1 F5:1 E5:2 D5:2 | C5:6
+    | E5:4 A5:2 | B5:3 A5:1 G5:2 | A5:2 F5:2 C5:2 | G5:4 E5:2
+    | F5:2 A5:2 D6:2 | C6:3 B5:1 A5:2 | G#5:2 A5:2 B5:2 | A5:4 C5:2`,
+};
+
+/** The frozen lake: a skating waltz on Greensleeves. */
 const LAKE: Piece = {
   bpm: 112,
   bar: 6,
@@ -59,7 +75,7 @@ const LAKE: Piece = {
     | C6:3 B5:1 A5:2 | G#5:3 F#5:1 G#5:2 | A5:6 | A5:4 A5:2`,
 };
 
-/** Night 4, the Christmas bakery: Good King Wenceslas, then an answer of its own in bars 18 to 24. */
+/** The Christmas bakery: Good King Wenceslas, then an answer of its own in bars 18 to 24. */
 const BAKERY: Piece = {
   bpm: 134,
   bar: 8,
@@ -76,7 +92,7 @@ const BAKERY: Piece = {
     | G5:2 A5:2 Bb5:2 G5:2 | C6:2 Bb5:2 G5:2 E5:2 | F5:4 C5:4`,
 };
 
-/** Night 5, the toy factory: Jingle Bells as a music box, its chorus, its verse and the chorus's end again. */
+/** The toy factory: Jingle Bells as a music box, its chorus, its verse and the chorus's end again. */
 const FACTORY: Piece = {
   bpm: 138,
   bar: 8,
@@ -93,7 +109,7 @@ const FACTORY: Piece = {
     | E5:2 C6:2 B5:2 A5:2 | F#5:6 D6:2 | D6:2 D6:2 C6:2 A5:2 | B5:4 G5:4`,
 };
 
-/** Night 6, the Humbug King's castle: We Three Kings, low and slow in its verse, then its refrain. */
+/** The Humbug King's castle: We Three Kings, low and slow in its verse, then its refrain. */
 const CASTLE: Piece = {
   bpm: 126,
   bar: 6,
@@ -137,6 +153,19 @@ const CHOIRMASTER: Piece = {
     | A5:2 E6:2 C6:1 D6:1 E6:2 | C6:2 B5:1 C6:1 A5:2 G5:2 | A5:2 B5:2 F6:2 D6:2 | E6:8
     | E6:3 D6:1 C6:2 B5:2 | A5:2 B5:2 C6:2 A5:2 | B5:1 C6:1 D6:1 B5:1 C6:3 B5:1 | A5:2 G#5:2 B5:4
     | B5:3 C6:1 D6:2 B5:2 | C6:3 D6:1 E6:2 B5:2 | C6:1 D6:1 E6:2 F6:1 E6:1 D6:2 | E6:4 G#5:2 B5:2`,
+};
+
+/** The Grumpy Fir's: he sways in three where the others march in four, and answers with O Christmas Tree. */
+const FIR: Piece = {
+  bpm: 140,
+  bar: 6,
+  band: boss.FIR,
+  figure: TOLL,
+  chords: list("Am F Dm E Am F Dm E Am Am E Am F Dm E Am"),
+  melody: `A5:2 E6:2 E6:1 D6:1 | C6:2 B5:1 A5:1 G5:2 | A5:2 B5:1 C6:1 D6:2 | E6:4 A5:2
+    | A5:1 B5:1 C6:2 D6:1 E6:1 | C6:2 B5:2 G5:2 | A5:1 B5:1 C6:2 D6:2 | E6:6
+    | A5:1.5 A5:0.5 A5:2 B5:2 | C6:1.5 C6:0.5 C6:3 C6:1 | B5:1 C6:1 D6:2 G#5:2 | B5:2 A5:2 E5:2
+    | E6:1 C6:1 F6:3 E6:1 | E6:1 D6:1 D6:3 D6:1 | D6:1 B5:1 E6:3 D6:1 | D6:1 C6:1 C6:2 E5:2`,
 };
 
 /** The Frost Grump's: the same steps at half the pace. */
@@ -196,7 +225,7 @@ const KING: Piece = {
 export const TUNES: readonly { night: Piece; boss: Piece }[] = [
   { night: WOODS, boss: GENERAL },
   { night: VILLAGE, boss: CHOIRMASTER },
-  { night: WOODS, boss: GENERAL },
+  { night: FOREST, boss: FIR },
   { night: LAKE, boss: FROST },
   { night: BAKERY, boss: BAKER },
   { night: FACTORY, boss: COLONEL },

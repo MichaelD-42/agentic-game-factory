@@ -34,6 +34,27 @@ export const CHOIRMASTER: Band = {
   press: HUNT,
 };
 
+/** The Grumpy Fir: bassoon and horn creak, the low brass sways. */
+export const FIR: Band = {
+  verses: [
+    [
+      {
+        lead: [
+          ["bassoon", -24],
+          ["horn", -12],
+        ],
+        under: ["pizz", "tuba", "timp", "cellos"],
+      },
+      { lead: ["violins", ["clarinet", -12]], under: ["ostinato", "tuba", "timp", "tubular"] },
+    ],
+    [
+      { lead: ["violins", ["trombone", -24]], under: ["shiver", "tuba", "timp"] },
+      { lead: ["violins", ["horn", -12], "flute"], under: ["ostinato", "trombone", "timp", "gong"] },
+    ],
+  ],
+  press: HUNT,
+};
+
 /** The Frost Grump: shivering bows, chimes and a cold horn. */
 export const FROST: Band = {
   verses: [

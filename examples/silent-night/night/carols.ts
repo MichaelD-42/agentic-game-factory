@@ -3,7 +3,18 @@ import type { Tune } from "./score";
 
 const list = (chords: string) => chords.split(" ");
 
-/** The woods: O Christmas Tree. */
+/** The woods: Morgen, Kinder, wird's was geben, its two beats a bar made long and short, as a waltz. */
+export const MORGEN: Tune = {
+  chords: list("C F Dm C C C Dm G C F Dm C C C Dm G F Dm G C Am F G C"),
+  melody: `C5:4 G4:2 | A4:4 G4:2 | A4:2 C5:1 B4:2 D5:1 | C5:4 G4:2
+    | E5:4 E5:1 F5:1 | G5:4 E5:2 | F5:4 E5:2 | D5:6
+    | C5:4 G4:2 | A4:4 G4:2 | A4:2 C5:1 B4:2 D5:1 | C5:4 G4:2
+    | E5:4 E5:1 F5:1 | G5:4 E5:2 | F5:4 E5:2 | D5:6
+    | F5:4 F5:2 | A5:4 A5:2 | D5:4 D5:2 | G5:6
+    | C5:4 C5:2 | F5:4 F5:2 | E5:2 D5:1 C5:2 B4:1 | C5:6`,
+};
+
+/** The enchanted forest: O Christmas Tree. */
 export const TREE: Tune = {
   chords: list("C C G C C C G C Am Dm G C C C G C"),
   melody: `C5:1.5 C5:0.5 C5:2 D5:2 | E5:1.5 E5:0.5 E5:3 E5:1 | D5:1 E5:1 F5:2 B4:2 | D5:2 C5:2 G4:2

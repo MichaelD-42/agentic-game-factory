@@ -16,7 +16,7 @@ export type Band = {
   level?: number;
 };
 
-/** Night 1, the woods: harp and strings, a horn far off. */
+/** The woods: harp and strings, a horn far off. */
 export const WOODS: Band = {
   verses: [
     [
@@ -74,7 +74,7 @@ export const HOME: Band = {
   ],
 };
 
-/** Night 2, the village: a street band of recorder, plucked fiddles, bassoon and tambourine. */
+/** The village: a street band of recorder, plucked fiddles, bassoon and tambourine. */
 export const VILLAGE: Band = {
   level: 1.15,
   verses: [
@@ -101,7 +101,31 @@ export const VILLAGE: Band = {
   ],
 };
 
-/** Night 3, the lake: flute and clarinet over high strings and hand chimes, the ice ringing. */
+/** The enchanted forest: clarinet, harp and hand chimes among old trees, a horn from behind them. */
+export const FOREST: Band = {
+  verses: [
+    [
+      { lead: ["clarinet"], under: ["pizz", "chime"], harp: "arpeggio" },
+      { lead: ["flute", ["clarinet", -12]], under: ["halo", "cellos"], harp: "figure" },
+      { lead: ["violins"], under: ["cellos", "bassoon", "chime"], harp: "arpeggio" },
+    ],
+    [
+      { lead: [["horn", -12]], under: ["halo"], harp: "arpeggio" },
+      { lead: ["violins", "flute"], under: ["cellos", "pizz", "chime"], harp: "figure" },
+    ],
+    [
+      { lead: ["kantele"], under: ["bassoon", "strum"] },
+      { lead: ["violins", ["horn", -12]], under: ["pad", "cellos"], harp: "figure" },
+      { lead: ["chime"], under: ["halo"], harp: "arpeggio" },
+    ],
+    [
+      { lead: [["chime", 12]], under: ["pad"], harp: "arpeggio" },
+      { lead: ["clarinet", "violins"], under: ["cellos", "bassoon", "horn"], harp: "figure" },
+    ],
+  ],
+};
+
+/** The lake: flute and clarinet over high strings and hand chimes, the ice ringing. */
 export const LAKE: Band = {
   verses: [
     [
