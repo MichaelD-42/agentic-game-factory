@@ -7,6 +7,7 @@ import { JUMPER, MAX, type Horde } from "./horde";
 import { DASH, airLeft, dashLeft } from "./acts";
 import { SIGHT, acting, gapTo } from "./gaps";
 import { CORK } from "./poppers";
+import { AFTER, ROOTS, SIZE as ROOT, STAY, type Roots } from "./roots";
 import { HOLES, HOLE_X, HOLE_Y, OPEN, WARN } from "./cracks";
 import { pace } from "./carolers";
 import { BODY } from "./bump";
@@ -24,6 +25,7 @@ const WAYS = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), 
 const REACH = 90; // px within which the dodging bot heeds a grump
 const SHADOW = 30; // px within which it heeds a snowball's landing shadow
 
+type Away = (x: number, y: number, reach: number) => void;
 export type Bot = (n: Night) => [number, number];
 
 /** Plays `n` to `end` s, sleep or a win, taking the first card offered from `wants`, else the first card. */
@@ -64,6 +66,7 @@ export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, genera
   warned(horde, w, away);
   for (let k = 0; k < HOLES; k++)
     if (cracks.age[k] < WARN + OPEN) away(cracks.x[k], cracks.y[k], HOLE_X + SHADOW);
+  rooted(general.roots, away);
   const { x, y, life } = poppers.corks;
   for (let k = 0; k < life.length; k++) if (life[k] > 0) away(x[k], y[k], SHADOW);
   for (const { land, toX, toY } of [throwers.lobs, icers.lobs, general.lobs])
@@ -72,8 +75,14 @@ export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, genera
   return [mx / len, my / len];
 };
 
+/** Heeds the Grumpy Fir's line of roots, marked or up. */
+function rooted(roots: Roots | undefined, away: Away) {
+  for (let k = 0; roots && k < ROOTS; k++)
+    if (roots.marked || roots.life[k] > 0) away(roots.x[k], roots.y[k], SHADOW);
+}
+
 /** Heeds every jumper's landing ring and every charger's line. */
-function warned(horde: Horde, w: Night["wichtel"], away: (x: number, y: number, reach: number) => void) {
+function warned(horde: Horde, w: Night["wichtel"], away: Away) {
   for (let i = 0; i < MAX; i++) {
     if (!horde.grumpy(i) || !acting(horde, i)) continue;
     const at = horde.kind[i] === JUMPER ? airLeft(horde.act[i]) : nearest(horde, i, w);
@@ -160,7 +169,7 @@ function danger(n: Night, mx: number, my: number) {
   }
   sum += notes(n, g.notes, NOTE_SIZE, [mx, my]) + notes(n, n.poppers.corks, CORK, [mx, my]);
   for (const balls of [g.lobs, n.throwers.lobs, n.icers.lobs]) sum += lobs(n, balls, mx, my);
-  return sum + holes(n, mx, my);
+  return sum + holes(n, mx, my) + roots(n, mx, my);
 }
 
 /** The danger of the snowballs coming down, each where its shadow lies, as he gets there walking by (mx, my). */
@@ -173,6 +182,23 @@ function lobs(n: Night, balls: Lobs, mx: number, my: number) {
     const [ox, oy] = ahead(n, mx, my, t);
     const gap = Math.hypot(w.x + ox - balls.toX[k], w.y + oy - balls.toY[k]);
     sum += weigh(gap - BODY - balls.size, t);
+  }
+  return sum;
+}
+
+/** The danger of the Grumpy Fir's roots, each while it stands out of the snow. */
+function roots(n: Night, mx: number, my: number) {
+  const { wichtel: w, general: g } = n;
+  let sum = 0;
+  for (let k = 0; g.roots && k < ROOTS; k++) {
+    const { marked, life, x, y } = g.roots;
+    if (!marked && life[k] <= 0) continue;
+    const up = marked ? g.time + AFTER * k : life[k] - STAY; // s until it comes up
+    for (const t of AHEAD) {
+      if (t < up - 0.15 || t > up + STAY) continue;
+      const [ox, oy] = ahead(n, mx, my, t);
+      sum += weigh(Math.hypot(w.x + ox - x[k], w.y + oy - y[k]) - BODY - ROOT, t);
+    }
   }
   return sum;
 }

@@ -7,9 +7,9 @@ tablet or a phone, in English or German. No install, no account.
 
 You are a Wichtel, a small Finnish house gnome, out in the Lapland snow with presents to deliver and a crowd of grumpy
 Humbugs in the way. Your cookies, glitter and candy canes throw themselves. Nobody gets hurt: a grump who has had enough
-of them turns pink, smiles and waddles off. Four deliveries wake the night's boss, and cheering him up frees an elf.
-Six nights lead through the woods, the village, the frozen lake, the Christmas bakery and the toy factory to the Humbug
-King's castle, where Santa is waiting to be rescued.
+of them turns pink, smiles and waddles off. Four deliveries wake the night's boss, and cheering him up frees an elf or
+brings a pet to your hut. Seven nights lead through the woods, the village, the enchanted forest, the frozen lake, the
+Christmas bakery and the toy factory to the Humbug King's castle, where Santa is waiting to be rescued.
 
 - **Walk:** arrow keys or WASD, or put a thumb on the screen and drag. Everything else happens by itself.
 - **Choose:** crumbs fill the joy bar, and a full bar offers three gifts to pick from.

@@ -6,7 +6,7 @@ export const ROOTS = 9; // in a line
 export const SPACED = 16; // px between two
 export const AFTER = 0.07; // s between two coming up
 export const STAY = 0.6; // s each stands out of the snow
-const SIZE = 8; // px: a root's body
+export const SIZE = 8; // px: a root's body
 
 /** One line of roots, in typed arrays, so a step allocates nothing. */
 export class Roots {

@@ -38,7 +38,7 @@ The new nights go between the old ones (my call), so each elf stays with the nig
 ## Saves
 
 - The save keeps won nights, Frost, frost stars, ornaments and best times by place name instead of by number, so a night added later
-  needs no conversion. An old save is read once and converted; no crumb, perk, elf, star, ornament or best time is lost.
+  needs no conversion. A save from before the longer road starts afresh (the person's call, 2026-12-22, after this design).
 - A night is open when it lies before the furthest won one, or right after it. Who has won the lake finds the enchanted forest open
   at once.
 - Elves and pets come from the places won, not from the number of wins.

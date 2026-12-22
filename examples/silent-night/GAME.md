@@ -41,7 +41,7 @@ Outer loop, between nights, in the Wichtel's hut:
 1. The night's crumbs are kept, won or asleep.
 2. Spend them on small permanent upgrades.
 3. Each won night frees one elf, who moves into the hut, adds a gift to the pool and tells a piece
-   of the story. Six nights lead to the Humbug King and Santa.
+   of the story. Seven nights lead to the Humbug King and Santa.
 
 ## Controls
 
@@ -258,4 +258,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       its Grumpy Baker, gingerbread men and Pipari, cracking ice on the lake, packs and themed tides instead of tougher
       grumps, Tiddlers, Sleepyheads and Drummers, a toy train, geese, a jack-in-the-box and a smoking man. Done when: their
       tests pass, screenshots show each, and in the balance tests a clumsy player wins some of every night.
+- [ ] 28. The enchanted forest as night 3: firs that only pretend to be trees, the Grumpy Fir with his roots and cones,
+      an owl for the hut, music of its own, and a night map that scrolls. Done when: their tests pass, screenshots
+      show each, a clumsy player wins some of its nights in the balance tests, and it is published.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

@@ -127,9 +127,9 @@ export const PLACES: readonly Place[] = [
     share: 0.2,
     crew: [SLEEPYHEAD],
     visitors: [],
-    pace: 0.85,
+    pace: 0.9,
     crowd: 110,
-    late: 180,
+    late: 220,
   },
   {
     boss: () => new FrostGrump(),

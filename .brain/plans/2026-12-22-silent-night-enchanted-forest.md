@@ -49,7 +49,7 @@ the bakery was; its boss is a `General` subclass, its own grump a new kind.
       (four won were woods, village, lake, factory, and the bakery counts as won too); a saved stash read back is equal; an unknown place
       in the save is ignored; `open(k, bits)` is true up to one past the highest won night and false after it; `first` is the lowest night
       that is open and not won, or the last one once all are won.
-- [ ] Implement; old saves convert through the list `["woods","village","lake","bakery","factory","castle"]`.
+- [x] Implement; a save from before the longer road starts afresh instead of being converted (the person's call, 2026-12-22).
 - [ ] `bun run vitest run examples/silent-night/home`: all pass. `tsc` clean. Commit.
 
 ### Task 2: Elves and pets belong to places
