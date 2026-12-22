@@ -39,7 +39,8 @@ export class MenuScene extends Phaser.Scene {
   private over!: string[]; // the screens paused under it, none at the start
   private text!: Phaser.GameObjects.Container;
   line!: Phaser.GameObjects.Text; // under the title, or over the entries on the start screen
-  private place = () => {}; // the start screen fitted to the window
+  private place = () => {}; // the start screen fitted to the window, or the paused card's lines to their words
+  plate!: Phaser.GameObjects.Rectangle; // behind the paused card's lines, read by tests
   title!: Title; // the start screen's picture, read by tests
   language!: Phaser.GameObjects.Text; // the switch, read by tests
   names!: Phaser.GameObjects.Text[]; // the entries' texts, read by tests
@@ -89,14 +90,39 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private pausedCard() {
-    this.place = () => {}; // the start screen's is gone with it
     const lines: [string, string][] = [
       ["Paused", "#fde68a"],
       ["", "#eef4f8"],
       ["Arrows + Enter, or tap", "#a9bcd6"],
     ];
     this.text = endCard(this, this.over[0] === "night" ? 0.8 : 0.97, lines, 0).text;
-    this.line = this.text.list[1] as Phaser.GameObjects.Text;
+    const heads = this.text.list.slice() as Phaser.GameObjects.Text[];
+    this.line = heads[1];
+    this.plate = this.add.rectangle(0, 0, 1, 1, 0x0b1118, 0.9).setOrigin(0.5, 0); // the night's own words lie under it
+    this.text.addAt(this.plate, 0);
+    this.place = () => this.stack(heads);
+  }
+
+  /** The paused card's lines, on an upright phone twice the size and as high as they need, and the plate behind them. */
+  private stack(heads: Phaser.GameObjects.Text[]) {
+    const { width, height } = this.scale;
+    const upright = height > width * UPRIGHT;
+    if (upright) {
+      let y = TOP - 8;
+      for (const line of [heads[2], heads[1], heads[0]]) {
+        line
+          .setFontSize(16)
+          .setAlign("center")
+          .setLineSpacing(4)
+          .setWordWrapWidth(width - 24);
+        if (line.text) y -= line.height;
+        line.setY(y);
+        if (line.text) y -= 8;
+      }
+    }
+    const top = heads[0].y - 6;
+    const wide = Math.max(upright ? BIG : W, ...heads.map((line) => line.width)) + 48; // or the night's hint sticks out beside it
+    this.plate.setPosition(0, top).setSize(Math.min(wide, width), TOP - 2 - top);
   }
 
   /** The start screen: the cover come alive, the entries on the free snow beside the Wichtel. */
@@ -223,7 +249,8 @@ export class MenuScene extends Phaser.Scene {
     const first = paused ? TOP : GAP - entries.length * (h + GAP); // on the start screen they stand on its lower edge
     const top = (i: number) => first + i * (h + GAP);
     this.line.setText(line || (paused ? "" : t("Arrows + Enter, or tap")));
-    if (!paused) this.line.setY(first - 5);
+    if (paused) this.place();
+    else this.line.setY(first - 5);
     this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), w, h).setOrigin(0.5, 0));
     const boards = entries.map((_, i) => board(this, w, h).setY(top(i)));
     this.names = entries.map(([label], i) =>

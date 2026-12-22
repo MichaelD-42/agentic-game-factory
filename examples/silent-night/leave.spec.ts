@@ -50,6 +50,11 @@ for (const [width, height] of [
     test.use({ viewport: { width, height }, locale: "de-DE", hasTouch: true });
     test("a night's three entries lie on the screen, with their words inside", async ({ page }, info) => {
       await open(page);
+      await page.evaluate(() => {
+        const { controls } = window.game.scene.getScene("night") as NightScene;
+        controls.waiting = true; // his first night's hint shows under the menu
+      });
+      await page.waitForTimeout(100);
       await menu(page);
       await shot(page, info, "paused");
       const entries = await page.evaluate(() => {
@@ -60,5 +65,26 @@ for (const [width, height] of [
         });
       });
       expect(entries).toEqual([true, true, true]);
+      const head = await page.evaluate(() => {
+        const { plate, frames, language, scale } = window.game.scene.getScene("menu") as MenuScene;
+        const { lesson } = (window.game.scene.getScene("night") as NightScene).controls;
+        const lines = plate.parentContainer.list.slice(1, 4) as Phaser.GameObjects.Text[];
+        const [behind, hint] = [plate.getBounds(), lesson!.getBounds()];
+        return {
+          sizes: lines.map(({ style }) => String(style.fontSize)),
+          clear:
+            behind.top >= language.getBounds().bottom &&
+            behind.bottom <= frames[0].getBounds().top &&
+            behind.left >= 0 &&
+            behind.right <= scale.width,
+          covers: lines.every((line) => {
+            const words = line.getBounds();
+            const meets = words.top < hint.bottom && words.bottom > hint.top;
+            return !line.text || !meets || (behind.left <= hint.left && behind.right >= hint.right);
+          }),
+        };
+      });
+      expect(head).toMatchObject({ clear: true, covers: true });
+      expect(head.sizes).toEqual(Array(3).fill(height > width ? "16px" : "8px"));
     });
   });

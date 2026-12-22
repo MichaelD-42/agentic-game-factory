@@ -10,7 +10,7 @@ export class Controls {
   private readonly cursors: Phaser.Types.Input.Keyboard.CursorKeys;
   private readonly wasd: Record<"W" | "A" | "S" | "D", Phaser.Input.Keyboard.Key>;
   waiting: boolean; // a new player has not walked yet, and the night waits for it; tests walk on at once
-  private readonly lesson?: Phaser.GameObjects.Text;
+  readonly lesson?: Phaser.GameObjects.Text; // read by tests
   private stick: Phaser.Input.Pointer | null = null;
   private readonly ring: Phaser.GameObjects.Image;
   private readonly knob: Phaser.GameObjects.Image;
