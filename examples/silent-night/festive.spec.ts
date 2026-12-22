@@ -119,7 +119,7 @@ for (const [where, at, quirks] of [
 ] as const)
   test(where, async ({ page }, info) => {
     test.setTimeout(60_000);
-    await hutWith(page, '{"crumbs":5,"nights":2,"met":2}');
+    await hutWith(page, '{"crumbs":5,"nights":"lake","met":2}');
     await go(page);
     await quiet(page);
     await page.evaluate(([x, y]) => {

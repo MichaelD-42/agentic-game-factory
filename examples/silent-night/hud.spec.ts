@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { go, hutWith, open, shot, wake } from "./steps";
+import { go, hutWith, shot, wake } from "./steps";
 import { COCOA } from "./night/night";
 import type { NightScene } from "./night/scene";
 
@@ -57,11 +57,12 @@ for (const [width, height] of [
     await expect.poll(async () => (await look()).over).toBe(false);
   });
 
-test("a boss who warns from right above him shows through the strip, his ! under it", async ({
+test("the King who warns from right above him shows through the strip, his ! under it", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await open(page);
+  await hutWith(page, '{"crumbs":5,"nights":"castle","met":5}');
+  await go(page);
   await wake(page);
   await page.evaluate(() => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;

@@ -20,7 +20,7 @@ test("on the road a place not open yet is dark, the open ones are lit, and a tap
       });
     });
   const shown = await places();
-  expect(shown.map(({ dark }) => dark)).toEqual([false, false, false, true, true, true]);
+  expect(shown.map(({ dark }) => dark)).toEqual([false, false, false, true, true, true, true]);
   await page.mouse.click(shown[4].x, shown[4].y);
   expect(await page.evaluate(() => window.game.scene.isActive("map"))).toBe(true); // locked
   await page.mouse.click(shown[1].x, shown[1].y);

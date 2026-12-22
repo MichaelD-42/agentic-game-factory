@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { DELIVERIES } from "./chimneys";
 import { joyFor } from "./gifts";
+import { painted } from "./looks";
 import { board, carve } from "./board";
 import type { Night } from "./night";
 import { Drowsy } from "./drowsy";
@@ -96,8 +97,9 @@ export class Hud {
     if (g.slot < 0 || !horde.grumpy(g.slot)) return false;
     const { scrollX, scrollY } = this.scene.cameras.main;
     const aside = Math.abs(horde.x[g.slot] - scrollX - this.strip.x);
-    const head = horde.y[g.slot] - g.height - scrollY;
-    return aside < (this.plate.width + g.width) / 2 && head < this.strip.y + this.plate.height;
+    const { wide, tall } = painted(g.art); // his picture, far bigger than the body he bumps with
+    const head = horde.y[g.slot] - tall - scrollY;
+    return aside < (this.plate.width + wide) / 2 && head < this.strip.y + this.plate.height;
   }
 
   /** Puts the strip together again only when the view's width changes. */

@@ -53,7 +53,7 @@ test("a fir he brushes past shakes, a hare hops off from him, and a campfire fli
 });
 
 test("a seal dives into its hole as he comes close, and comes up once he is gone", async ({ page }, info) => {
-  await hutWith(page, `{"crumbs":5,"nights":2,"met":2}`);
+  await hutWith(page, `{"crumbs":5,"nights":"lake","met":2}`);
   await go(page);
   const near = await stand(page, "seal", 30, 900);
   expect(near.seen.at(-1)).toMatch(/~3$/);
