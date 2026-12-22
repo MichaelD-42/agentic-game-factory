@@ -7,6 +7,8 @@ import { MAX_VIEW } from "../view";
 
 // The licences and sources are in CREDITS.md; the build writes the full licence texts to licenses.md.
 const MADE_WITH = [
+  "© 2026 Michael Dold, MIT licence",
+  "",
   "Carols varied in the music: Silent Night (Franz Xaver Gruber), Jingle Bells (James Lord Pierpont), We Three Kings (John Henry Hopkins Jr.), Hark! The Herald Angels Sing (Felix Mendelssohn), Ihr Kinderlein, kommet (Johann Abraham Peter Schulz), Morgen, Kinder, wird's was geben (Carl Gottlieb Hering), Shchedryk (Mykola Leontovych)",
   "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, Leise rieselt der Schnee, Schneeflöckchen, Weißröckchen, O du lieber Augustin",
   "",
@@ -25,7 +27,7 @@ export class CreditsScene extends Phaser.Scene {
 
   create() {
     this.add.tileSprite(0, 0, MAX_VIEW, MAX_VIEW, ground(this)).setOrigin(0);
-    const low = this.scale.height < 300; // no blank line and tighter lines there, or the link falls off
+    const low = this.scale.height < 300; // no blank line, tighter lines and no gap there, or the link falls off
     const { text } = endCard(
       this,
       0.85,
@@ -48,7 +50,7 @@ export class CreditsScene extends Phaser.Scene {
       .setLineSpacing(low ? 1 : 3)
       .setWordWrapWidth(this.scale.width - 8);
     this.link = this.add
-      .text(0, list.y + list.height + 4, t("Full licence texts"), {
+      .text(0, list.y + list.height + (low ? 0 : 4), t("Full licence texts"), {
         ...STYLE,
         color: "#fde68a",
         padding: { x: 16, y: 8 },
