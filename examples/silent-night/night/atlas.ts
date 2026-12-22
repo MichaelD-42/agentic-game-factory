@@ -49,6 +49,11 @@ export function pack(scene: Phaser.Scene, sprites: [string, string[]][]) {
   const source = (sheet.source[0].glTexture ?? sheet.canvas) as unknown as HTMLCanvasElement; // the uploaded one, shared; a canvas where there is no WebGL
   const name = (key: string, x: number, y: number, w: number, h: number) =>
     scene.textures.create(key, source, WIDE, tall)!.add("__BASE", 0, x, y, w, h);
+  // Where `antialias` is off, Phaser 4.3.0 sets each new texture's filter, which uploads the whole shared sheet again: 2,000 times, 31 s of
+  // a 32 s start without a GPU, its processor slowed fourfold (2026-12-22). The sheet above has its filter already.
+  const { antialias } = scene.game.config;
+  Object.assign(scene.game.config, { antialias: true });
   for (const { key, rows, width, x, y } of placed) name(key, x, y, width, rows.length);
   for (const [key, [x, y, w, h]] of Object.entries(at)) name(key, x, under + y, w, h);
+  Object.assign(scene.game.config, { antialias });
 }
