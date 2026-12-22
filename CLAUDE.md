@@ -53,10 +53,8 @@ including typescript-eslint.
 - `tests/`: one spec per area; read the test titles.
 - Tests read game state from `window.game`, which every game's entry sets. `tests/game.ts`
   holds what they share: opening the example, tapping, the autopilot.
-- `studio/`: optional, its own `package.json`: the HyperFrames trailer, the greeting video and workshop picture tools.
-  Its scripts are POSIX `sh`: macOS, Linux or Git Bash on Windows.
-  Its greeting mode personalises the greeting for any team or group. Beispiel GmbH is the fictional
-  sample: real data lives outside the repo and renders with `--customers <dir>`. See the `studio` skill. Never import from it.
+- `studio/`: optional, its own `package.json`: the trailer, greeting video and workshop picture
+  tools, in POSIX `sh` (macOS, Linux or Git Bash on Windows). See the `studio` skill. Never import from it.
 - `.github/workflows/`: `pages.yml` builds, starts every page in Chrome and publishes `dist/` to GitHub
   Pages on every push to `main`; `check.yml` runs the push checks and the boot test on a pull
   request.
@@ -87,18 +85,6 @@ Load the `engineering` skill before changing code. Minimalism, on the ladder of
   class.
 - At a [code limit](docs/example-architecture.md#limits), split the file or function along a game concept without suppressing the lint rule.
 
-Frame budget, 60 fps or 16.7 ms per frame:
-
-- `update()` allocates nothing: no `new`, no object or array literals, no closures, no
-  `map`/`filter`. Create vectors, arrays and objects in `create()` and reuse them.
-- Draw shapes once: bake Graphics into a texture at boot (`bake` in `examples/present/design/art.ts`) and
-  show sprites. Never redraw a Graphics object every frame.
-- Particles, bullets and enemies come from a pool: one particle emitter, or a Group with `maxSize`
-  and `get()`.
-- Measure before optimising, with `tests/perf.spec.ts` (its header says what it measures and why);
-  copy it into the person's game for its page. Change one thing, measure again, keep the change only when the
-  number improved.
-
 Correctness:
 
 - One Playwright test in the game's folder per rule that matters (win, lose, score, a door that opens). It reads state the
@@ -121,35 +107,15 @@ Security, since the game is a public web page:
 
 ## Rules and skills
 
-`.claude/rules/phaser.md` (Phaser 4 against the Phaser 3 code models know) and
-`.claude/rules/high-resolution.md` (canvas, textures, movement and grid at high resolution) load in
-Claude Code by the path of the file you open. The other files in `.claude/rules/` bind every
-change, and Claude Code loads them at the start: `git.md`, `collaboration.md`, `minimalism.md`,
-`writing.md`, `untrusted-content.md`, `coupling.md`, `subagents.md` and `agent-feedback.md`. Any
-other agent reads every rule before its first change.
+Every file in `.claude/rules/` binds every change. Claude Code loads each one itself, at the start or
+by the path of the file you open (Phaser 4, high resolution, art and sound, frame budget); any other
+agent reads every rule before its first change.
 
 Beside the game's skills (`game-wizard`, `quest`, `playtest`, `game-review`, `studio`),
 `.claude/skills/` holds the working skills: `engineering` before changing code,
 `architecture-principles` for a design review, `polish` for a quality pass over the repository,
 `dependency-updates`, `delegation` and `parallel-session` for subagents and work that spans
 sessions, and `agent-feedback` after a correction and before writing a skill or rule.
-
-## Art and sound
-
-- Pixel art: the example's canvas is 1920x1080, `Scale.FIT`, `smoothPixelArt: true`; its level
-  camera draws a 960x540 art grid at zoom 2 (`systems/camera.ts`), a second camera the HUD on the
-  same grid (`ui/bands.ts`), and the title its 320x180 grid at zoom 6 (`shell/title/workshop.ts`). Text and the code icons keep
-  the 320x180 layout, 3 art pixels per font pixel.
-- The example's art is generated and built into lossless WebP files next to the code (`examples/present/assets/`,
-  made by the `studio` skill); small sprites are code, a grid of characters each, drawn to a texture
-  at boot (`bake` in `examples/present/design/art.ts`). Sound is code (`examples/present/systems/sound.ts`).
-- Assets are drawn in code, made by the person (or their child), or downloaded as below. Reference
-  games give mechanics, never art, characters or names.
-- To use an image or sound file in the person's game: put it in the game's `assets/`, import it and
-  load it in `preload()` (`import player from "./assets/player.png"`,
-  `this.load.image("player", player)`), and add a row to the game's `CREDITS.md` with name, author,
-  licence and source URL. Download a file only after the person agrees, and only
-  under CC0 or a licence the person accepted.
 
 ## Agent skills
 

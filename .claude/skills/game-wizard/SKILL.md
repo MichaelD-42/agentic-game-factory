@@ -140,7 +140,7 @@ Built by <who> on <n> evenings. Input: <keyboard / touch / both>. Works with a c
 ## Art direction
 
 <Palette (three to six colours), sprite size, mood, sound. Canvas: the 320x180 of `main.ts`
-unless the person wants the example's (CLAUDE.md "Art and sound"). Drawn in code or own work, CC0
+unless the person wants the example's (`.claude/rules/art-and-sound.md`). Drawn in code or own work, CC0
 otherwise; nothing taken from the reference games.>
 
 ## Not in v1

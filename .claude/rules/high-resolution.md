@@ -9,7 +9,7 @@ paths:
 
 What the research before the example's high-resolution port found (October 2026):
 
-- Canvas (set up as in `CLAUDE.md`, "Art and sound"): `smoothPixelArt` keeps the art pixels square with
+- Canvas (set up as in `art-and-sound.md`): `smoothPixelArt` keeps the art pixels square with
   antialiased edges at any scale, where `pixelArt` looks even only at whole-number scales. Text stays
   legible at integer positions with origin 0. Source: the installed
   `node_modules/phaser/docs/Phaser 4 Pixel Art Guide`.
