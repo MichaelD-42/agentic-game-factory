@@ -40,7 +40,7 @@ export function dodging(start: (seed: number, ring: number) => Night) {
   });
 }
 
-/** A clumsy player, who stands for a child, wins some of a night's tries from the hut he starts with, never most: the nights
+/** A clumsy player, who stands for a child, wins some of a night's tries from the hut he starts with, never all: the nights
  * must stay winnable for the players the person built them for (2026-12-22). */
 export function clumsyNight(played: number, least: number, most: number) {
   describe(`a clumsy player on the night after ${played} won ones`, () => {

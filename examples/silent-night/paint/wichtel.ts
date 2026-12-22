@@ -156,7 +156,7 @@ export const lantern = (b: Layer) =>
     l.box(LX - 6, LY + 11.6, LX + 6, LY + 12.2, hex("8f9cb0"));
   });
 
-export const cookies = (b: Layer, list: number[][], flying = true) => {
+const cookies = (b: Layer, list: number[][], flying = true) => {
   for (const [x, y, r] of list) {
     for (let k = 1; flying && k < 10; k++)
       if (k % 3) b.dot(x - r - k * 1.7, y - 1 - k * 0.8 + (k % 2) * 3, hex(k % 2 ? "fde68a" : "d9a066"), 0.8);

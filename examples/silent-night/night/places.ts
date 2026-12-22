@@ -122,9 +122,9 @@ export const PLACES: readonly Place[] = [
     share: 0.08,
     crew: [SLEEPYHEAD],
     visitors: [SMOKER],
-    pace: 0.78,
+    pace: 0.85,
     crowd: 120,
-    late: 165,
+    late: 200,
   },
   {
     boss: () => new Baker(),
@@ -139,7 +139,7 @@ export const PLACES: readonly Place[] = [
     crew: [SLEEPYHEAD, DRUMMER],
     visitors: [],
     pace: 0.85,
-    crowd: 150,
+    crowd: 110,
     late: 180,
   },
   {

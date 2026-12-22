@@ -1,4 +1,4 @@
-import { type At, Layer, hex, part, pick, ramp, rnd, view } from "./brush";
+import { type At, Layer, hex, part, pick, ramp, view } from "./brush";
 
 const FLY = [
   ".....kk.............................................",
@@ -79,8 +79,3 @@ export function word(b: Layer, text: string, [x0, y0]: At, z: number) {
   face.outline();
   b.over(face);
 }
-
-export const flakes = (b: Layer, n: number) => {
-  for (let i = 0; i < n; i++)
-    b.dot(rnd() * 320, rnd() * 180, hex(i % 3 ? "eef4f8" : "cfdded"), i % 8 ? 1 : 2);
-};

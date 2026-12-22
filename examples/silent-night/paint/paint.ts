@@ -4,7 +4,6 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { type C, heart, hex, Layer, layer, part, ramp, view } from "./brush";
-import { back, front, middle } from "./humbugs";
 import { cat, flames } from "./hearth";
 import { choirmaster, king } from "./beasts";
 import { type Box, CAST } from "./cast";
@@ -12,11 +11,9 @@ import type { Frame } from "./tones";
 import { COLONEL, GENERAL } from "./court";
 import { officer } from "./officer";
 import { frostGrump } from "./rime";
-import { cookies, halo, lantern, LX, LY, wichtel } from "./wichtel";
-import { elves } from "./elves";
-import { flakes, sleigh, word } from "./logo";
+import { halo, lantern, LX, LY } from "./wichtel";
+import { sleigh, word } from "./logo";
 import { aurora, far } from "./sky";
-import { king as coverKing } from "./king";
 import { land } from "./road";
 import { light, near } from "./land";
 import { pane } from "./window";
@@ -80,33 +77,6 @@ const lightOnly = (box: [number, number, number, number], paint: Paint) =>
     paint(l);
     l.px = l.px.map((p) => p || -1);
   });
-
-function cover() {
-  size(320, 180);
-  Object.assign(view, { z: 1, foe: 0, split: false, seed: 7 });
-  const b = new Layer();
-  far(b, 0, 320, 0, 180);
-  sleigh(b, 208, 26);
-  coverKing(b);
-  near(b, 0, 320, 180);
-  light(b, LX - 4, 165);
-  back(b);
-  middle(b);
-  halo(b);
-  front(b);
-  elves(b);
-  wichtel(b);
-  lantern(b);
-  cookies(b, [
-    [172, 112, 5],
-    [190, 121, 5],
-    [208, 133, 5],
-  ]);
-  word(b, "SILENT", [14, 5], 4);
-  word(b, "NIGHT", [25, 39], 4);
-  flakes(b, 90);
-  save(b, "cover", { crop: false, scale: 200 });
-}
 
 const cookie: Paint = (l) =>
   part(l, (k) => {
@@ -174,6 +144,7 @@ function bosses() {
 
 /** The hut's room, 960x960 around the end card's centre, and the road with its six places. */
 function rooms() {
+  Object.assign(view, { z: 1 }); // the bosses leave theirs
   const at = (...box: [number, number, number, number]) => {
     size(...box);
     view.seed = 5;
@@ -199,7 +170,6 @@ function rooms() {
   Object.assign(view, { z: 1 });
 }
 
-cover();
 title();
 bosses();
 rooms();
