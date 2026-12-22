@@ -19,6 +19,7 @@ import { land } from "./road";
 import { light, near } from "./land";
 import { pane } from "./window";
 import { carousel } from "./carousel";
+import { yeti } from "./yeti";
 import { baker } from "./baker";
 import { PLACE } from "./places";
 import { room } from "./room";
@@ -143,6 +144,7 @@ function bosses() {
   bust("colonel", 1.8, 150, (l) => officer(l, { ...COLONEL, face: "grumpy", key: "flat" }));
   bust("carousel", 1.35, 124, (l) => carousel(l, {}));
   bust("baker", 1.35, 122, (l) => baker(l, { tool: "up" }));
+  bust("yeti", 1.6, 138, (l) => yeti(l, {}));
   bust("king", 1.8, 146, (l) => king(l, {}));
 }
 

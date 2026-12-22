@@ -3,6 +3,7 @@ import { AIM, AIM_FROM, CROUCH, DASH, FLY, HOP, RUN } from "./acts";
 import { gapTo } from "./gaps";
 import {
   APPLE,
+  ROLLER,
   CHARGER,
   FIR,
   GRUMP,
@@ -163,6 +164,7 @@ test.each([
   ["forest", [FIR]],
   ["lake", [SNOWBALLER]],
   ["market", [APPLE]],
+  ["mountain", [ROLLER]],
   ["bakery", [GINGER]],
   ["factory", [SHOOTER]],
   ["castle", [JUMPER, CHARGER, SNOWBALLER, GINGER, SHOOTER, ICER]],
@@ -176,7 +178,7 @@ test.each([
     for (let i = 0; i < n.horde.x.length; i++)
       if (
         n.horde.alive[i] &&
-        [JUMPER, CHARGER, FIR, SNOWBALLER, APPLE, GINGER, SHOOTER, ICER].includes(n.horde.kind[i])
+        [JUMPER, CHARGER, FIR, SNOWBALLER, APPLE, ROLLER, GINGER, SHOOTER, ICER].includes(n.horde.kind[i])
       )
         seen.add(n.horde.kind[i]);
     if (n.clock < 59) expect(seen.size).toBe(0);

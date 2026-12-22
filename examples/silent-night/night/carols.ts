@@ -81,3 +81,14 @@ export const MUNTER: Tune = {
     | F5:2 G5:2 A5:2 Bb5:2 | C6:1 D6:1 C6:1 D6:1 C6:4 | F6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 G5:2 C6:4
     | F6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 G5:2 C6:4 | F6:2 C6:2 C6:1 D6:1 C6:1 Bb5:1 | A5:2 G5:2 F5:4`,
 };
+
+/** The snowy mountain: Schneeflöckchen, Weißröckchen, sung twice, then an answer of its own in bars 17 to 24. */
+export const FLOECKCHEN: Tune = {
+  chords: list("F C C F F Bb C F F C C F F Bb C F Dm Am Bb F Gm Dm C C"),
+  melody: `C6:2 C6:2 D6:2 | G5:2 G5:2 G5:1 A5:1 | Bb5:2 Bb5:2 C6:2 | A5:4 A5:1 Bb5:1
+    | C6:2 C6:2 F6:2 | E6:2 D6:2 C6:1 Bb5:1 | A5:2 Bb5:2 G5:2 | F5:4 A5:1 Bb5:1
+    | C6:2 C6:2 D6:2 | G5:2 G5:2 G5:1 A5:1 | Bb5:2 Bb5:2 C6:2 | A5:4 A5:1 Bb5:1
+    | C6:2 C6:2 F6:2 | E6:2 D6:2 C6:1 Bb5:1 | A5:2 Bb5:2 G5:2 | F5:6
+    | F5:2 A5:2 D6:2 | C6:3 B5:1 A5:2 | D6:2 C6:2 Bb5:2 | A5:4 C6:2
+    | Bb5:2 G5:2 D6:2 | F6:3 E6:1 D6:2 | E6:2 D6:2 E6:2 | C6:4 A5:1 Bb5:1`,
+};

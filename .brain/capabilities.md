@@ -2,6 +2,7 @@
 
 <!-- What the project can do now, like a changelog: `- YYYY-MM-DD: capability`, newest at the top. Add a line when work ships, typically the backlog item it closes. -->
 
+- 2026-12-22: Silent Night: nine nights: the snowy mountain comes seventh, with hares that roll snowballs, skiers, the Grumpy Yeti's avalanches and a baby yeti who moves into the hut.
 - 2026-12-22: Silent Night: eight nights: the Christmas market comes fifth, with toffee apples, the Grumpy Carousel, barrel-organ music and a wooden horse who moves into the hut.
 - 2026-12-22: Silent Night: seven nights: the enchanted forest comes third, with sneaky firs, the Grumpy Fir and an owl who moves into the hut; the map's road scrolls, and saves from before start afresh.
 - 2026-12-22: Silent Night is repainted from the ground up by its own painting code, and has a sixth night, the Christmas bakery with the Grumpy Baker and the elf Pipari; saved games carry over.

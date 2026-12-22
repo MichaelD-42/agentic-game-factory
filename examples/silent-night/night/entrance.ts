@@ -8,6 +8,7 @@ import fir from "./bosses/grumpyfir.webp";
 import frost from "./bosses/frost.webp";
 import general from "./bosses/general.webp";
 import king from "./bosses/king.webp";
+import yeti from "./bosses/yeti.webp";
 import { STYLE } from "./sleepy";
 
 const ART = {
@@ -16,6 +17,7 @@ const ART = {
   "Grumpy Fir": fir,
   "Frost Grump": frost,
   "Grumpy Carousel": carousel,
+  "Grumpy Yeti": yeti,
   "Grumpy Baker": baker,
   "Clockwork Colonel": colonel,
   "Humbug King": king,

@@ -167,3 +167,31 @@ export const BALLS: Picture[] = [5, 8, 12].flatMap((r, size) =>
     (b) => part(b, (l) => snow(l, [0, 0], r + 0.6, (turn * Math.PI) / 2)),
   ]),
 );
+
+const FOAM = ramp("5f7cb0 93abd0 c9daee f2f8fd ffffff");
+/** An avalanche from the front, 68 px wide and 60 deep, its foot at 0: clouds of snow rolling over each other, thinning out behind. */
+const fall =
+  (frame: number): Paint =>
+  (b) => {
+    const puff = (l: Layer, k: number, row: number) => {
+      const r = 6.4 + ((k * 7 + row * 5 + frame * 3) % 4) - row * 0.5;
+      l.ball(
+        [-30 + k * 8.6 + (row % 2) * 4, -r - row * 13 + Math.sin(k * 2.1 + frame * 2.1) * 2.6],
+        [r, r * 0.86],
+        FOAM,
+        FROM,
+        { fuzz: 0.12 },
+      );
+    };
+    for (let row = 3; row >= 0; row--)
+      part(
+        b,
+        (l) => {
+          for (let k = 0; k < 8 - (row > 2 ? 1 : 0); k++)
+            if (row < 2 || (k * 3 + row + frame) % 4) puff(l, k, row);
+        },
+        row > 1 ? null : OUT,
+      );
+    for (let k = 0; k < 5; k++) b.dot(-24 + k * 12, -8 - ((k * 11 + frame * 5) % 14), hex("8a9abf"), 2); // stones in it
+  };
+export const FALLS: Picture[] = [0, 1, 2].map((k): Picture => [`avalanche-${k}`, fall(k)]);

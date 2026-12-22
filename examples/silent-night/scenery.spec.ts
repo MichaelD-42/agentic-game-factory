@@ -5,7 +5,17 @@ import type { NightScene } from "./night/scene";
 import { SETS } from "./night/furnish";
 import { kindOf, looksOf } from "./night/scenery";
 
-const GROUNDS = ["woods", "village", "forest", "lake", "market", "bakery", "factory", "castle"] as const;
+const GROUNDS = [
+  "woods",
+  "village",
+  "forest",
+  "lake",
+  "market",
+  "bakery",
+  "mountain",
+  "factory",
+  "castle",
+] as const;
 
 for (const [night, ground] of GROUNDS.entries())
   test(`night ${night + 1} shows its own background props, at least four kinds in a view`, async ({

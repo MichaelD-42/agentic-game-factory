@@ -22,6 +22,8 @@ import { FACTORY } from "./factory";
 import { FISHING } from "./fishing";
 import { SPRIGS } from "./sprigs";
 import { MARKET } from "./market";
+import { MOUNTAIN } from "./mountain";
+import { SLOPES } from "./slopes";
 import { TREATS } from "./treats";
 import { FOREST } from "./forest";
 import { LAKE } from "./lake";
@@ -250,7 +252,7 @@ export const PICTURES: Picture[] = (
     ["santa", (l) => santa(l)],
     ["santa-laugh", (l) => santa(l, true)],
     ...grumps(),
-    ...[...GINGERS, ...SPRIGS, ...TREATS, ...VISITORS].map(([key, paint]): Picture => [
+    ...[...GINGERS, ...SPRIGS, ...TREATS, ...SLOPES, ...VISITORS].map(([key, paint]): Picture => [
       key,
       key.endsWith("-calm") || /^sneaky-[23]$/.test(key) ? paint : rimmed(paint),
     ]),
@@ -264,6 +266,7 @@ export const PICTURES: Picture[] = (
     ...LAKE,
     ...FISHING,
     ...MARKET,
+    ...MOUNTAIN,
     ...BAKERY,
     ...FACTORY,
     ...CASTLE,

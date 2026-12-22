@@ -108,7 +108,7 @@ test.describe("on an iPad's screen", () => {
   test.use({ viewport: { width: 1194, height: 834 }, deviceScaleFactor: 2 });
 
   // the forest's lights and fireflies, the lake's northern lights, and the castle with every elf
-  for (const nights of [nth("forest"), nth("lake"), nth("market"), nth("castle")])
+  for (const nights of [nth("forest"), nth("lake"), nth("market"), nth("mountain"), nth("castle")])
     test(`night ${nights + 1} with them and its elves stays within it too`, ({ page }) =>
       holds(page, nights));
 });

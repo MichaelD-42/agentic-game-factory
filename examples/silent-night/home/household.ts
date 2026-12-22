@@ -2,17 +2,18 @@ import type Phaser from "phaser";
 import { play } from "../night/sound";
 import { ELVES, freed, visit, wonAt } from "./elves";
 import { count } from "./nights";
-import { owl, woodenHorse } from "./pets";
+import { babyYeti, owl, woodenHorse } from "./pets";
 
 const GUESTS: [number, number][] = [
-  [162, 106],
-  [188, 109],
   [-212, 106],
   [-190, 110],
   [214, 105],
   [-151, 109],
   [236, 109],
   [-234, 109],
+  [-168, 113],
+  [-256, 106],
+  [258, 106],
 ]; // px from the title's centre to each lodger's feet, beside the elves and by the fire: one more after every won night
 const SIP = 1400; // ms between two sips
 /** What each elf is busy with, px from her feet. */
@@ -26,7 +27,7 @@ const CHORES: { key: string; at: [number, number]; to: object }[] = [
 
 /** Everyone at home in the hut: the freed elves at their chores, Santa once he is free, and a calmed grump more for each won
  * night, in a woolly hat with a mug. A tap makes any of them hop and giggle. The enchanted forest's owl sits on the wall, the
- * Christmas market's wooden horse stands on the floor. Returns the lodgers and the pets, read by tests. */
+ * Christmas market's wooden horse and the snowy mountain's baby yeti on the floor. Returns the lodgers and the pets, read by tests. */
 export function household(scene: Phaser.Scene, yard: Phaser.GameObjects.Container, won: number) {
   const heart = scene.add.image(0, 0, "heart").setAlpha(0);
   const lives = (x: number, y: number, key: string) => {
@@ -63,6 +64,7 @@ export function household(scene: Phaser.Scene, yard: Phaser.GameObjects.Containe
     lodgers,
     owl: wonAt("forest", won) ? owl(scene, yard) : undefined,
     horse: wonAt("market", won) ? woodenHorse(scene, yard) : undefined,
+    yeti: wonAt("mountain", won) ? babyYeti(scene, yard) : undefined,
   };
 }
 

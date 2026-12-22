@@ -6,6 +6,7 @@ import type { Ground } from "./nights";
 export const PETS: Partial<Record<Ground, string>> = {
   forest: "Four gifts, and an owl moves in!",
   market: "Four gifts, and a wooden horse moves in!",
+  mountain: "Four gifts, and a baby yeti moves in!",
 };
 
 const STALL: [number, number] = [-81, 113]; // px from the title's centre to the wooden horse's rockers, under the tree
@@ -58,6 +59,44 @@ export function woodenHorse(scene: Phaser.Scene, yard: Phaser.GameObjects.Contai
       scene.time.delayedCall(n * ROCK, () => {
         image.setTexture(`pet-horse-${k}`);
         rocking = n < ROCKS.length - 1;
+      }),
+    );
+  });
+  return image;
+}
+
+const RUG: [number, number] = [178, 113]; // px from the title's centre to where the baby yeti sits
+const ROLL = [1, 2, 3, 0]; // head over heels, a quarter turn each
+const OVER = 7; // px it rolls each quarter
+const SLIPS = 4300; // ms between two times its hat slips over its eyes
+
+/** The snowy mountain's baby yeti in a bobble hat too big for it: a tap rolls it over and back. */
+export function babyYeti(scene: Phaser.Scene, yard: Phaser.GameObjects.Container) {
+  const image = scene.add.image(...RUG, "pet-yeti-0").setOrigin(0.5, 1);
+  yard.add(image);
+  let rolling = false;
+  let way = 1;
+  scene.time.addEvent({
+    delay: SLIPS,
+    loop: true,
+    callback: () => {
+      if (rolling) return;
+      image.setTexture("pet-yeti-peek");
+      scene.time.delayedCall(900, () => !rolling && image.setTexture("pet-yeti-0"));
+    },
+  });
+  image.setInteractive({ useHandCursor: true }).on("pointerdown", () => {
+    if (rolling) return;
+    rolling = true;
+    play("pacify");
+    ROLL.forEach((k, n) =>
+      scene.time.delayedCall(n * STEP, () => {
+        image
+          .setTexture(`pet-yeti-${k}`)
+          .setFlipX(way < 0 && k !== 0)
+          .setX(image.x + OVER * way);
+        rolling = k !== 0;
+        if (!rolling) way = -way;
       }),
     );
   });

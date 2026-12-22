@@ -26,6 +26,7 @@ import { Flights } from "./flights";
 import { Garland } from "./garland";
 import { texture } from "./looks";
 import { Merry } from "./merry";
+import { Slopes } from "./slopes";
 import { Hugs } from "./hugs";
 import { Quirks } from "./quirks";
 import { TUMBLE } from "./sled";
@@ -64,6 +65,7 @@ export class Crowd {
   readonly callers: Callers; // read by tests
   readonly garland: Garland; // read by tests
   readonly merry: Merry; // read by tests
+  readonly slopes: Slopes; // read by tests
   private readonly plunge: Plunge;
   private readonly murmur = new Murmur();
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
@@ -77,6 +79,7 @@ export class Crowd {
     this.plunge = new Plunge(scene);
     this.garland = new Garland(scene);
     this.merry = new Merry(scene);
+    this.slopes = new Slopes(scene);
     this.rolls = new Rolls(scene, juice);
     this.drums = new Drums(scene);
     this.callers = new Callers(scene);
@@ -156,6 +159,7 @@ export class Crowd {
     this.rolls.draw(n, this.images, time, top);
     this.garland.draw(n, this.images, time, top);
     this.merry.draw(n);
+    this.slopes.draw(n, time, top);
     this.murmur.step(n, time);
   }
 

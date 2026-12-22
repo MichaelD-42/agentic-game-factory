@@ -41,7 +41,7 @@ Outer loop, between nights, in the Wichtel's hut:
 1. The night's crumbs are kept, won or asleep.
 2. Spend them on small permanent upgrades.
 3. Each won night frees one elf, who moves into the hut, adds a gift to the pool and tells a piece
-   of the story. Eight nights lead to the Humbug King and Santa.
+   of the story. Nine nights lead to the Humbug King and Santa.
 
 ## Controls
 
@@ -265,4 +265,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       Carousel and its wooden horses, one of them for the hut, music of its own, and the enchanted forest with sharper
       moss and more trees. Done when: their tests pass, screenshots show each, a clumsy player wins some of its nights in
       the balance tests, and it is published.
+- [x] 30. The snowy mountain as night 7: ski tracks past chalets and a cable car, hares that roll a snowball at him,
+      skiers in rows, the Grumpy Yeti and his avalanche, a baby yeti for the hut, music of its own. Done when: their
+      tests pass, screenshots show each, a clumsy player wins some of its nights in the balance tests, and it is
+      published.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

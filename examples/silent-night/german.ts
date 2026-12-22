@@ -41,6 +41,8 @@ export const GERMAN: Record<string, string> = {
   "Frost Grump": "Frostgrummel",
   "Grumpy Carousel": "Karussellgrummel",
   Carousel: "Karussellgrummel",
+  "Grumpy Yeti": "Yetigrummel",
+  Yeti: "Yetigrummel",
   "Grumpy Baker": "Brummiger Bäcker",
   "Clockwork Colonel": "Uhrwerk-Oberst",
   "Humbug King": "Humbugkönig",
@@ -55,6 +57,7 @@ export const GERMAN: Record<string, string> = {
   "Silent night!": "Stille Nacht!",
   "Four gifts, and Elf {0} is free!": "Vier Geschenke, und Elfe {0} ist frei!",
   "Four gifts, and a wooden horse moves in!": "Vier Geschenke, und ein Holzpferd zieht ein!",
+  "Four gifts, and a baby yeti moves in!": "Vier Geschenke, und ein Yetibaby zieht ein!",
   "Four gifts, and an owl moves in!": "Vier Geschenke, und eine Eule zieht ein!",
   "Four gifts, and the {0} smiles.": "Vier Geschenke, und der {0} lächelt.",
   // the level-up cards and the sack
@@ -212,11 +215,13 @@ export const GERMAN: Record<string, string> = {
   "Night 6": "Nacht 6",
   "Night 7": "Nacht 7",
   "Night 8": "Nacht 8",
+  "Night 9": "Nacht 9",
   "The woods": "Der Wald",
   "The village": "Das Dorf",
   "The enchanted forest": "Der Zauberwald",
   "The lake": "Der See",
   "The Christmas market": "Der Weihnachtsmarkt",
+  "The snowy mountain": "Der Schneeberg",
   "The bakery": "Die Backstube",
   "The factory": "Die Fabrik",
   "The castle": "Das Schloss",
@@ -226,8 +231,8 @@ export const GERMAN: Record<string, string> = {
   "Full licence texts": "Alle Lizenztexte",
   "Carols varied in the music: Silent Night (Franz Xaver Gruber), Jingle Bells (James Lord Pierpont), We Three Kings (John Henry Hopkins Jr.), Hark! The Herald Angels Sing (Felix Mendelssohn), Ihr Kinderlein, kommet (Johann Abraham Peter Schulz), Morgen, Kinder, wird's was geben (Carl Gottlieb Hering), Shchedryk (Mykola Leontovych)":
     "Weihnachtslieder, in der Musik variiert: Stille Nacht (Franz Xaver Gruber), Jingle Bells (James Lord Pierpont), We Three Kings (John Henry Hopkins Jr.), Hark! The Herald Angels Sing (Felix Mendelssohn), Ihr Kinderlein, kommet (Johann Abraham Peter Schulz), Morgen, Kinder, wird's was geben (Carl Gottlieb Hering), Schtschedryk (Mykola Leontowytsch)",
-  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, O du lieber Augustin":
-    "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Tannenbaum, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, O du lieber Augustin",
+  "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, Leise rieselt der Schnee, Schneeflöckchen, Weißröckchen, O du lieber Augustin":
+    "Volkslieder: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Tannenbaum, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, Leise rieselt der Schnee, Schneeflöckchen, Weißröckchen, O du lieber Augustin",
   "Instruments: VSCO 2 CE and VCSL, by Versilian Studios, CC0":
     "Instrumente: VSCO 2 CE und VCSL, von Versilian Studios, CC0",
   "Engine: Phaser, by Phaser Studio, MIT": "Engine: Phaser, von Phaser Studio, MIT",

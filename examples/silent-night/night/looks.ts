@@ -20,6 +20,7 @@ import {
   JACK,
   JUMPER,
   NUTCRACKER,
+  ROLLER,
   SHOOTER,
   SLEEPYHEAD,
   SMOKER,
@@ -60,6 +61,8 @@ const NUTS = [troop("nut", 15, ""), troop("guard", 5, "")];
 const WINDS = [troop("nut", 15, "wind-"), troop("guard", 5, "wind-")];
 const ROYALS = troop("royal", 5, "wind-"); // the castle's Guards, always wind-up ones
 const ICE = Array.from({ length: STEPS }, (_, step) => looks(`ice-humbug-${step}`));
+const SKIERS = Array.from({ length: 6 }, (_, k) => [`skier-${k}`, `skier-${k}-side`].map(looks)); // the mountain's rows
+const PUSHING = ["roller-push-0", "roller-push-1"]; // a hare about to let its snowball go
 const TURN = 0.12; // s per quarter turn of a standing wind-up soldier's key
 const GUARD = 27; // grump points from which a nutcracker is of the black guard: minute three on
 const WINK = 2.7; // s between two blinks of a Humbug
@@ -83,6 +86,7 @@ const SAME: Record<number, string[][]> = {
   [FIR]: [looks("sneaky")],
   [SPRIG]: Array.from({ length: 3 }, (_, k) => looks(`sprig-${k}`)),
   [APPLE]: [looks("apple")],
+  [ROLLER]: [looks("roller")],
   [ALMOND]: Array.from({ length: 3 }, (_, k) => looks(`almond-${k}`)),
   [SMOKER]: [looks("smoker")],
   [GINGER]: Array.from({ length: ICINGS }, (_, k) => looks(`ginger-${k}`)),
@@ -124,11 +128,17 @@ export function texture(n: Night, i: number, frame: number, calm: boolean, time:
   if (horde.kind[i] === GENERAL) return key(general.art, look(general, time, calm));
   if (horde.kind[i] === CAROLER)
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
-  const same = (calm ? undefined : acting(horde, i, time)) ?? visitor(horde, i, frame, calm, time);
+  const same = (calm ? undefined : acting(n, i, frame, time)) ?? visitor(horde, i, frame, calm, time);
   if (same) return same;
   if (horde.kind[i] in OWN) return own(n, i, frame, calm);
-  if (horde.kind[i] === NUTCRACKER) return trooper(horde, i, frame, calm, time);
+  if (horde.kind[i] === NUTCRACKER) return row(n, i, frame, calm, time);
   return humbug(horde, i)[horde.royal[i] ? frame + (calm ? 2 : 0) : face(n, i, frame, calm, time)];
+}
+
+/** One of a marching row: a nutcracker, or a skier on the mountain. */
+function row({ horde, place }: Night, i: number, frame: number, calm: boolean, time: number) {
+  if (place.ground !== "mountain") return trooper(horde, i, frame, calm, time);
+  return SKIERS[i % SKIERS.length][Number(sideways(horde, i))][frame + (calm ? 2 : 0)];
 }
 
 /** The look of a visitor, or of a kind that looks the same however tough it is; undefined for every other. */
@@ -140,8 +150,10 @@ function visitor(horde: Horde, i: number, frame: number, calm: boolean, time: nu
   return same?.[i % same.length][frame + (calm ? 2 : 0)];
 }
 
-/** A sneaky fir still planted, or a toffee apple on its line; undefined for every other. */
-function acting(horde: Horde, i: number, time: number) {
+/** A sneaky fir still planted, a hare that leans on its snowball, or a toffee apple on its line; undefined for every other. */
+function acting(n: Night, i: number, frame: number, time: number) {
+  const { horde } = n;
+  if (horde.kind[i] === ROLLER && warns(n, i)) return PUSHING[frame];
   if (horde.kind[i] === FIR && horde.act[i] < WAKE) return napping(horde, i, time);
   return horde.kind[i] === APPLE && horde.act[i] > 0 ? tumbling(horde, i, time) : undefined;
 }

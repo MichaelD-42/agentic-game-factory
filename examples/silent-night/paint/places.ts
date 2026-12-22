@@ -1,6 +1,7 @@
 import { type C, GOLD, INK, Layer, OUT, RED, SNOWR, hex, part, pick, ramp, shadow } from "./brush";
 import { den } from "./den";
 import { fair } from "./fair";
+import { peaks } from "./peaks";
 import { fir } from "./things";
 
 export const PLACE: ((b: Layer) => void)[] = [
@@ -137,6 +138,7 @@ export const PLACE: ((b: Layer) => void)[] = [
         l.fill(x - 1.4, 50, x + 1.4, 68, (_, y) => ((y + x) % 5 < 2.5 ? hex("c8423b") : hex("eef4f8"))),
       );
   },
+  peaks,
   (b) => {
     shadow(b, 36, 66, 32);
     const BR = ramp("45181f 6a2a2a 8f4038 b86050");

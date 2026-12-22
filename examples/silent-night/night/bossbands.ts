@@ -119,6 +119,22 @@ export const BAKER: Band = {
   press: HUNT,
 };
 
+/** The Grumpy Yeti: trombone and tuba stomp through the snow, a horn howls over them. */
+export const YETI: Band = {
+  verses: [
+    [
+      { lead: ["violins", ["trombone", -24]], under: ["ostinato", "tuba", "timp", "stamp"] },
+      { lead: ["violins", ["horn", -12], "flute"], under: ["shiver", "cellos", "tuba", "timp", "gong"] },
+    ],
+    [
+      { lead: [["trumpet", -12], "vspic"], under: ["gallop", "trombone", "tuba", "stamp"] },
+      { lead: ["violins", ["horn", -12]], under: ["ostinato", "tuba", "timp", "tubular", "gong"] },
+    ],
+  ],
+  press: HUNT,
+  level: 1.06,
+};
+
 /** The Clockwork Colonel: a music box wound too tight, with a toy trumpet. */
 export const COLONEL: Band = {
   verses: [

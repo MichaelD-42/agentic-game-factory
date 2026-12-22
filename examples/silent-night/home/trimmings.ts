@@ -15,6 +15,7 @@ const ORNAMENTS: [number, number][] = [
   [-1, 4],
   [2, 15],
   [-9, 3],
+  [9, 3],
 ]; // px from its foot: one per night won, the first at the top
 const TREASURES: [number, number][] = [
   [-6, 22],
@@ -25,6 +26,7 @@ const TREASURES: [number, number][] = [
   [-4, 4],
   [9, 3],
   [2, 24],
+  [-9, 2],
 ]; // where each night's hidden ornament hangs, once found
 const STOCKINGS = [-200, -188, -176, -136, -122]; // px from the centre along the mantel: one per freed elf
 const MANTEL = 37;

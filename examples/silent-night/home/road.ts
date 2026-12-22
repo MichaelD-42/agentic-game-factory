@@ -13,6 +13,7 @@ const CORNER = [
   [-1, 9],
   [2, 3],
   [3, 6],
+  [2, 3],
   [7, 13],
   [1, -1],
 ]; // px each place's picture starts in from its 72 px of road
@@ -23,6 +24,7 @@ const BIG = [
   [-54, 15],
   [-51, 5],
   [-49, 10],
+  [-51, 5],
   [-43, 20],
   [-52, 0],
 ]; // the lying map's bigger ones, from their place's middle

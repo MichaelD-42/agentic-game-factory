@@ -2,6 +2,7 @@ import { woodhorse } from "./carousel";
 import { HUNG } from "./grumpyfir";
 import { CRACKS } from "./cracks";
 import { SIGNS } from "./signs";
+import { BALLS, FALLS } from "./slopes";
 import { DOUGHS } from "./ginger";
 import { CRUMBS } from "./crumbs";
 import { TRAILS } from "./visitors";
@@ -208,6 +209,8 @@ export const EFFECTS: Picture[] = [
   ["woodhorse", woodhorse(0, 1)],
   ...HUNG,
   ...SIGNS,
+  ...BALLS,
+  ...FALLS,
   ["badge-cap", (l) => HATS.cap!(l, 0, 8)], // the hut's outfit sign
   ["gift", present(15)],
   ["gift-big", present(24)],

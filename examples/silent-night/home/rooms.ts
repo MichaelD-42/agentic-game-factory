@@ -14,6 +14,7 @@ import place4 from "./rooms/place-4.webp";
 import place5 from "./rooms/place-5.webp";
 import place6 from "./rooms/place-6.webp";
 import place7 from "./rooms/place-7.webp";
+import place8 from "./rooms/place-8.webp";
 import big0 from "./rooms/place-big-0.webp";
 import big1 from "./rooms/place-big-1.webp";
 import big2 from "./rooms/place-big-2.webp";
@@ -22,6 +23,7 @@ import big4 from "./rooms/place-big-4.webp";
 import big5 from "./rooms/place-big-5.webp";
 import big6 from "./rooms/place-big-6.webp";
 import big7 from "./rooms/place-big-7.webp";
+import big8 from "./rooms/place-big-8.webp";
 import room from "./rooms/room.webp";
 import pane from "./rooms/window.webp";
 
@@ -41,6 +43,7 @@ const ART = {
   "place-5": place5,
   "place-6": place6,
   "place-7": place7,
+  "place-8": place8,
   "place-big-0": big0,
   "place-big-1": big1,
   "place-big-2": big2,
@@ -49,6 +52,7 @@ const ART = {
   "place-big-5": big5,
   "place-big-6": big6,
   "place-big-7": big7,
+  "place-big-8": big8,
   room,
   window: pane,
 };

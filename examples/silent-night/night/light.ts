@@ -46,6 +46,7 @@ const SHINE: Record<string, [number, number, number]> = {
   barreltable: [0xff9830, 0.7, 30],
   pyramid: [0xff9830, 1, 30],
   ferris: [0xffa080, 1.1, 50],
+  chalet: [0xff9828, 1.3, 24],
   igloo: [0xff9838, 1, 12],
   cottage: [0xffa028, 1.35, 14],
   chapel: [0xffa028, 1.35, 14],

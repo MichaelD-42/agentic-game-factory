@@ -13,7 +13,7 @@ type Random = Pick<Phaser.Math.RandomDataGenerator, "between" | "pick">;
 const FLAT = ["hole", "angel", "fairyring"];
 /** Tall enough to hide a boss: these fade near him. */
 const HIGH =
-  "lamp well statue banner signpost feeder stall xmas-tree igloo fishtent fishrack oven shelf startree heartsign armour throne candles treehouse branch wishwell runestone booth ferris pyramid treesale bulbpole".split(
+  "lamp well statue banner signpost feeder stall xmas-tree igloo fishtent fishrack oven shelf startree heartsign armour throne candles treehouse branch wishwell runestone booth ferris pyramid treesale bulbpole chalet crag icefall lift".split(
     " ",
   );
 export const flat = (key: string) => FLAT.includes(kindOf(key));
@@ -41,6 +41,10 @@ export const SETS: Record<Ground, string[]> = {
     ),
   bakery:
     "oven table flour tray cake shelf startree startree canes canes trolley heartsign advent yulelog cookietrain gingerbread xmas-tree".split(
+      " ",
+    ),
+  mountain:
+    "chalet chalet crag crag crag crag icefall cairn lift lift gate gate skirack marmot marmot ibex rescuer spyglass signpost snowman hare".split(
       " ",
     ),
   factory: "crate crate gears toys toys rocker robot train blocks paints pipes jack lever".split(" "),

@@ -23,6 +23,11 @@ const RATE: Record<string, number> = {
   roaster: FLICKER,
   bulbpole: SWING,
   sheep: 1.2, // it nods
+  lift: 1.4,
+  gate: 5,
+  marmot: 0.8, // up, and down again
+  ibex: 3, // it chews
+  rescuer: 6, // its tail
 };
 const TURNS: Record<string, number> = { ferris: 3, pyramid: 5, organ: 6 }; // frames a second of what goes round
 const WADDLE = 7; // px a penguin waddles each way: it stays off the ice
