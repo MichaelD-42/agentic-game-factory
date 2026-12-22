@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { NIGHTS } from "./home/nights";
 import { go, hutWith, open, shot } from "./steps";
 import type { HomeScene } from "./home/scene";
 import { COCOA } from "./night/night";
@@ -184,14 +185,14 @@ test("the hut has an ornament for each night won and a stocking for each freed e
   for (const [nights, stockings] of [
     [0, 0],
     [2, 2],
-    [6, 5],
+    [NIGHTS.length, 5],
   ]) {
     await hutWith(page, `{"crumbs":5,"nights":${nights},"met":4}`);
     await shot(page, info, `hut-${nights}`);
     expect(
       await page.evaluate(() => {
         const { ornaments, stockings } = (window.game.scene.getScene("home") as HomeScene).trimmings;
-        return [ornaments.length, stockings.length];
+        return [ornaments.filter((o) => o.texture.key !== "__MISSING").length, stockings.length];
       }),
     ).toEqual([nights, stockings]);
   }

@@ -2,7 +2,7 @@ import { GOLD, type Layer, RED, SNOWR, WOOD, heart, hex, part, pick, ramp } from
 import { FROM } from "./faces";
 import { whisk } from "./ginger";
 
-// The hidden ornaments, one a night: a straw goat, a gingerbread heart, an owl's feather, an ice star, a whisk, a tin drum, a golden crown.
+// The hidden ornaments, one a night: a straw goat, a gingerbread heart, an owl's feather, an ice star, a humming top, a whisk, a tin drum, a golden crown.
 
 type Paint = (l: Layer) => void;
 const CRUST = ramp("8a5a24 c08a3c e8bc6a fbe2a0");
@@ -71,6 +71,23 @@ const iceStar: Paint = (b) =>
     l.ball([0, -8], [2, 2], ICE, FROM);
   });
 
+const top: Paint = (b) => {
+  part(b, (l) => {
+    l.box(-1, -18, 0, -12, GOLD[2]);
+    l.box(-3, -19, 2, -18, WOOD[3]);
+  });
+  part(b, (l) =>
+    l.fill(-9, -14, 9, 0, (x, y) => {
+      const half =
+        y < -7 ? 8.4 * Math.sqrt(Math.max(0, 1 - ((y + 7) / 6.6) ** 2)) : 8.4 * (1 + ((y + 7) / 7.6) * -1);
+      if (Math.abs(x) > half) return null;
+      if (Math.abs(y + 7) < 1) return pick(GOLD, 0.85 - (x + 8) / 24);
+      const swirl = Math.floor((x + y * 0.8 + 40) / 3.4) % 2;
+      return pick(swirl ? RED : SNOWR, 0.85 - (x + 8) / 26);
+    }),
+  );
+};
+
 const drum: Paint = (b) => {
   part(b, (l) => {
     l.fill(-7, -9, 7, -1, (x) => pick(RED, 0.85 - (x + 7) / 20));
@@ -101,6 +118,6 @@ const crown: Paint = (b) => {
     b.box(x - 1, -4, x, -3, hex(c));
 };
 
-export const TREASURES = [goat, lebkuchen, feather, iceStar, whisk, drum, crown].map(
+export const TREASURES = [goat, lebkuchen, feather, iceStar, top, whisk, drum, crown].map(
   (paint, k): [string, Paint] => [`treasure-${k}`, paint],
 );
