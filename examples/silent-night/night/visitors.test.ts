@@ -154,7 +154,7 @@ test("visitors come from 1:00, in spikes and never beside a boss, one night its 
     return n.horde.count > 0;
   };
   const visited = NIGHTS.filter((_, k) => comes(k, 81)).map(({ place }) => place);
-  expect(visited).toEqual(["village", "lake", "factory", "castle"]);
+  expect(visited).toEqual(["village", "lake", "mountain", "factory", "castle"]);
   expect(comes(1, 41)).toBe(false); // the first minute
   expect(comes(1, 110)).toBe(false); // a breather
   expect(comes(1, 81, true)).toBe(false);
