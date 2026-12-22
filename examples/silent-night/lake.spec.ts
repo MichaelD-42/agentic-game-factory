@@ -4,7 +4,7 @@ import { go, hutWith, near, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import { SNOWBALLER, THROW } from "./night/horde";
 import { AFLOAT } from "./night/furnish";
-import { SPRITES, kindOf } from "./night/scenery";
+import { looksOf } from "./night/scenery";
 
 /** Night 3, the frozen lake, from a save with nights 1 and 2 won: the map chooses it first. No grump comes. */
 async function lake(page: Page) {
@@ -72,7 +72,7 @@ test("on the lake's ice the Wichtel slides on 0.3 s after the keys are released;
 
 test("no tree on night 3's lake hangs any of its image over the ice", async ({ page }) => {
   await lake(page);
-  const afloat = Object.keys(SPRITES).filter((key) => AFLOAT.includes(kindOf(key))); // these lie on the ice: night/scenery.test.ts holds them there
+  const afloat = AFLOAT.flatMap(looksOf); // these lie on the ice: night/scenery.test.ts holds them there
   const [standing, wet] = await page.evaluate((afloat) => {
     const scene = window.game.scene.getScene("night") as NightScene;
     type Trees = { trees: Phaser.GameObjects.Image[]; baseX: number[]; baseY: number[] }; // the forest's private arrays

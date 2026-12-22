@@ -1,4 +1,4 @@
-import { MARCH, NUTCRACKER, RADIUS, SPEED, type Horde } from "./horde";
+import { MARCH, NUTCRACKER, RADIUS, SPEED, rooted, type Horde } from "./horde";
 import type { General } from "./general";
 import { SHIELDED, type Company } from "./company";
 import type { Wichtel } from "./walk";
@@ -87,11 +87,18 @@ function touches(n: Bumped, i: number) {
 }
 
 /** A costly bump knocks every grump near the Wichtel out to beyond the cleared ring. The General keeps his pattern and a
- * nutcracker row its line: it marches on and he is shoved through it, so one row costs one mug. */
+ * train or a nutcracker row its line: it marches on and he is shoved through it, so one row costs one mug. */
 export function clearCrowd(n: Bumped) {
   const { horde } = n;
   for (let j = 0; j < horde.x.length; j++) {
-    if (!horde.grumpy(j) || j === n.general.slot || horde.aloft(j) || dist(n, j) >= CROWD) continue;
+    if (
+      !horde.grumpy(j) ||
+      j === n.general.slot ||
+      horde.aloft(j) ||
+      rooted(horde.kind[j]) ||
+      dist(n, j) >= CROWD
+    )
+      continue;
     if (horde.kind[j] === NUTCRACKER) {
       n.shoveX = (-horde.vx[j] / MARCH) * SHOVE;
       n.shoveY = (-horde.vy[j] / MARCH) * SHOVE;

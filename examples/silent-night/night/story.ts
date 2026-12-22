@@ -1,14 +1,17 @@
 import { t } from "../lang";
-import { outdoors, waver } from "../home/rooms";
+import { outdoors, waver } from "../home/road";
 import { Snowfall } from "../home/snowfall";
 import Phaser from "phaser";
 import { bake } from "./art";
 import { STYLE } from "./sleepy";
 import { RADIUS } from "./stick";
 import { UPRIGHT } from "../view";
+import { shakes } from "./juice";
+import { Life } from "./life";
 
 const DEAF = 300; // ms a story ignores input, so a tap that opened it can't skip its first beat unseen
 const BEAT = 3200; // ms each beat plays before the next starts on its own
+export const WALK = [0, 1, 2, 3].map((k) => `wichtel-side-${k}`);
 const STRIDE = 140; // ms per walk or waddle frame
 export const IDLE = 400; // ms per idle frame: a laugh, a bob
 
@@ -23,6 +26,7 @@ type Actor = Phaser.GameObjects.Image;
 /** A story told in short animated beats with one caption line each, as the intro and the ending are: a key or a tap skips to the next; after the last, `end`. */
 export abstract class Story extends Phaser.Scene {
   caption!: Phaser.GameObjects.Text; // read by tests
+  life!: Life;
   private beat = 0;
   private gone = false;
   private aurora!: Phaser.GameObjects.TileSprite;
@@ -40,6 +44,8 @@ export abstract class Story extends Phaser.Scene {
 
   /** Makes every actor on the stage once, drawn in the order made; each beat places the ones it shows. */
   protected abstract cast(stage: Phaser.GameObjects.Container): void;
+  /** Tells `life` which actors it moves. */
+  protected abstract enliven(): void;
   /** Sets beat `beat`'s first state outright, so a skip lands the same as a watched beat, and starts its animation. */
   protected abstract show(beat: number): void;
   /** After the last beat: the scene that comes next. */
@@ -60,6 +66,8 @@ export abstract class Story extends Phaser.Scene {
     this.hint = this.add.text(0, 0, t(this.last), { ...STYLE, color: "#a9bcd6" }).setOrigin(0.5, 0);
     for (const line of [title, this.caption, this.hint]) line.setStroke(INK, 3);
     this.cast(stage);
+    this.life = new Life(this, stage);
+    this.enliven();
     this.snow = new Snowfall(this);
     for (const line of [title, this.caption, this.hint]) line.setDepth(1); // over the snow, or a flake changes a letter
     const layout = () => {
@@ -91,6 +99,7 @@ export abstract class Story extends Phaser.Scene {
   override update() {
     waver(this.aurora, this.time.now);
     this.snow.draw(this.time.now);
+    this.life.draw(this.time.now);
     for (const [actor, shadow] of this.shadows) {
       const up = shadow.y - actor.y;
       shadow
@@ -121,6 +130,7 @@ export abstract class Story extends Phaser.Scene {
   private play() {
     this.tweens.killAll();
     this.time.removeAllEvents();
+    this.life.clear();
     this.caption.setText(t(this.captions[this.beat]));
     this.hint.setAlpha(0);
     this.show(this.beat);
@@ -135,13 +145,46 @@ export abstract class Story extends Phaser.Scene {
       });
   }
 
+  /** An actor of `stage`, standing on its feet. */
+  protected actor(stage: Phaser.GameObjects.Container, key: string) {
+    const actor = this.add.image(0, 0, key).setOrigin(0.5, 1);
+    stage.add(actor);
+    return actor;
+  }
+
+  /** Swaps two frames while the beat lasts: a laugh, an idle bob. */
+  idle(actor: Actor, a: string, b: string) {
+    this.time.addEvent({
+      delay: IDLE,
+      loop: true,
+      callback: () => actor.setTexture(actor.texture.key === a ? b : a),
+    });
+  }
+
   /** An actor standing still rises and sinks a pixel, for as long as the beat lasts unless `repeat` says. */
-  protected bob(actor: Actor, repeat = -1) {
+  bob(actor: Actor, repeat = -1) {
     this.tweens.add({ targets: actor, y: actor.y - 1, duration: IDLE, yoyo: true, repeat });
   }
 
-  /** Steps between frames while a tween moves the actor: a walk or a waddle. */
-  protected stepping(actor: Actor, still: string, step: string) {
-    return () => actor.setTexture(Math.floor(this.time.now / STRIDE) % 2 ? step : still);
+  /** Steps through frames while a tween moves the actor: a walk or a waddle. */
+  stepping(actor: Actor, ...frames: string[]) {
+    return () => actor.setTexture(frames[Math.floor(this.time.now / STRIDE) % frames.length]);
+  }
+
+  /** Runs `act` `ms` into the beat. */
+  after(ms: number, act: () => void) {
+    this.time.delayedCall(ms, act);
+  }
+
+  /** Shows `frames` one after the other, `ms` each, and stays on the last. */
+  protected flick(actor: Actor, ms: number, ...frames: string[]) {
+    frames.forEach((frame, k) => this.after(k * ms, () => actor.setTexture(frame)));
+  }
+
+  /** The ground shakes under heavy feet, `times` steps 280 ms apart. */
+  protected stomp(times: number) {
+    if (!shakes()) return;
+    for (let k = 0; k < times; k++)
+      this.after(k * 280, () => this.cameras.main.shake(110, new Phaser.Math.Vector2(0, 0.006)));
   }
 }

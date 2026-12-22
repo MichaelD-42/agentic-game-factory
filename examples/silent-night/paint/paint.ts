@@ -6,18 +6,24 @@ import { join } from "node:path";
 import { type C, heart, hex, Layer, layer, part, ramp, view } from "./brush";
 import { back, front, middle } from "./humbugs";
 import { cat, flames } from "./hearth";
-import { choirmaster, frostgrump } from "./grumps";
+import { choirmaster, king } from "./beasts";
+import { type Box, CAST } from "./cast";
+import type { Frame } from "./tones";
+import { COLONEL, GENERAL } from "./court";
+import { officer } from "./officer";
+import { frostGrump } from "./rime";
 import { cookies, halo, lantern, LX, LY, wichtel } from "./wichtel";
 import { elves } from "./elves";
 import { flakes, sleigh, word } from "./logo";
 import { aurora, far } from "./sky";
-import { king, KX, KY } from "./king";
+import { king as coverKing } from "./king";
 import { land } from "./road";
 import { light, near } from "./land";
-import { nutcracker } from "./nutcracker";
 import { pane } from "./window";
+import { baker } from "./baker";
 import { PLACE } from "./places";
 import { room } from "./room";
+import { sheet } from "./sheet";
 
 type Paint = (l: Layer) => void;
 
@@ -32,6 +38,12 @@ function bounds(l: Layer) {
   }
   return [a, b, c, d];
 }
+/** Writes `pixels`, RGBA bytes, as `name`.webp, lossless. */
+function write(pixels: Uint8Array, w: number, h: number, name: string, scale = 100) {
+  const raw = ["-size", `${w}x${h}`, "-depth", "8", "rgba:-", "-sample", `${scale}%`];
+  const file = join(import.meta.dirname, "..", `${name}.webp`);
+  execFileSync("magick", [...raw, "-define", "webp:lossless=true", file], { input: pixels });
+}
 function save(l: Layer, name: string, { crop = true, scale = 100 } = {}) {
   const [a, b, c, d] = crop ? bounds(l) : [0, 0, view.w, view.h];
   const w = c - a,
@@ -41,10 +53,23 @@ function save(l: Layer, name: string, { crop = true, scale = 100 } = {}) {
     const p: C = l.px[(Math.floor(i / w) + b) * view.w + (i % w) + a];
     if (p >= 0) out.set([p >> 16, (p >> 8) & 255, p & 255, 255], i * 4);
   }
-  const raw = ["-size", `${w}x${h}`, "-depth", "8", "rgba:-", "-sample", `${scale}%`];
-  const file = join(import.meta.dirname, "..", `${name}.webp`);
-  execFileSync("magick", [...raw, "-define", "webp:lossless=true", file], { input: out });
+  write(out, w, h, name, scale);
   console.log(name, w, h, a - Math.round(view.ox * view.z), b - Math.round(view.oy * view.z));
+}
+/** Frames that lie over each other, `across` to a row, as home/title.ts cuts them apart again. */
+function strip(name: string, { w, h, x, y, across }: Box, frames: Frame[]) {
+  const wide = w * across;
+  const out = new Uint8Array(wide * h * Math.ceil(frames.length / across) * 4);
+  frames.forEach(([z, paint], k) => {
+    Object.assign(view, { z, seed: 7 });
+    size(w, h, x / z, y / z);
+    layer(paint).px.forEach((c, i) => {
+      if (c < 0) return;
+      const at = (Math.floor(k / across) * h + Math.floor(i / w)) * wide + (k % across) * w + (i % w);
+      out.set([c >> 16, (c >> 8) & 255, c & 255, 255], at * 4);
+    });
+  });
+  write(out, wide, out.length / wide / 4, name);
 }
 /** Sets the picture's size and where its design (0, 0) lies in it. */
 const size = (w: number, h: number, ox = 0, oy = 0) => Object.assign(view, { w, h, ox, oy });
@@ -62,7 +87,7 @@ function cover() {
   const b = new Layer();
   far(b, 0, 320, 0, 180);
   sleigh(b, 208, 26);
-  king(b);
+  coverKing(b);
   near(b, 0, 320, 180);
   light(b, LX - 4, 165);
   back(b);
@@ -121,42 +146,33 @@ function title() {
   shot("halo", lightOnly([LX - 42, LY - 38, LX + 44, LY + 48], halo));
   const figures: [string, Paint][] = [
     ["sleigh", (l) => sleigh(l, 0, 10)],
-    ["king", king],
-    ["king-blink", (l) => king(l, true)],
-    ["crowd-back", back],
-    ["crowd-middle", middle],
-    ["crowd-front", front],
-    ["elves", elves],
-    ["wichtel", wichtel],
     ["lantern", lantern],
     ["title", (l) => (word(l, "SILENT", [14, 5], 4), word(l, "NIGHT", [25, 39], 4))],
     ["title-de", (l) => (word(l, "STILLE", [14, 5], 4), word(l, "NACHT", [20, 39], 4))],
     ["cookie", cookie],
     ["heart", (l) => part(l, (k) => heart(k, 0, 0))],
   ];
-  for (const [name, paint] of figures) {
-    if (name.startsWith("king")) view.seed = 11; // both Kings wear the same fur
-    shot(name, layer(paint));
-  }
+  for (const [name, paint] of figures) shot(name, layer(paint));
+  for (const [name, box, frames] of CAST) strip(`home/title/${name}`, box, frames);
 }
 
 /** The bosses' busts, 130x118 each, their middle at (65, 60). */
 function bosses() {
-  Object.assign(view, { z: 1, foe: 0, split: false });
-  size(130, 118);
-  const bust = (name: string, paint: Paint) => {
-    view.seed = 11;
+  Object.assign(view, { foe: 0, split: false });
+  const bust = (name: string, z: number, low: number, paint: Paint) => {
+    Object.assign(view, { z, seed: 11 });
+    size(130, 118, 65 / z, low / z);
     save(layer(paint), `night/bosses/${name}`);
   };
-  bust("general", (l) => nutcracker(l, "45181f 70262c a8302c d9524a f59a7a", "7a1f2a c8423b ff8a7a", false));
-  bust("choir", choirmaster);
-  bust("frost", frostgrump);
-  bust("colonel", (l) => nutcracker(l, "0f2a1c 1a3d2a 2a5f3a 4a8f4e 7ab86a", "1a3d2a 2f7a44 6ac070", true));
-  size(130, 118, 65 - KX(), 72 - KY);
-  bust("king", king);
+  bust("general", 1.8, 150, (l) => officer(l, { ...GENERAL, face: "grumpy" }));
+  bust("choir", 1.8, 150, (l) => choirmaster(l, {}));
+  bust("frost", 1.8, 142, (l) => frostGrump(l, {}));
+  bust("colonel", 1.8, 150, (l) => officer(l, { ...COLONEL, face: "grumpy", key: "flat" }));
+  bust("baker", 1.35, 122, (l) => baker(l, { tool: "up" }));
+  bust("king", 1.8, 146, (l) => king(l, {}));
 }
 
-/** The hut's room, 960x960 around the end card's centre, and the road with its five places. */
+/** The hut's room, 960x960 around the end card's centre, and the road with its six places. */
 function rooms() {
   const at = (...box: [number, number, number, number]) => {
     size(...box);
@@ -177,9 +193,14 @@ function rooms() {
   shot("land", land, false);
   at(76, 84, 2, 10);
   for (const [k, paint] of PLACE.entries()) shot(`place-${k}`, paint);
+  Object.assign(view, { z: 1.5 }); // the lying map's, bigger on the same pixel grid
+  size(114, 126, 2, 10);
+  for (const [k, paint] of PLACE.entries()) shot(`place-big-${k}`, paint);
+  Object.assign(view, { z: 1 });
 }
 
 cover();
 title();
 bosses();
 rooms();
+sheet((pixels, w, h) => write(new Uint8Array(pixels.buffer), w, h, "night/sheet"));

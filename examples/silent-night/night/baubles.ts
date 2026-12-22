@@ -5,12 +5,12 @@ import type { Tiers } from "./gifts";
 
 const FIRST = 0.5; // s after the pick to the first bauble, so a new gift shows at once
 const EVERY = 2; // s between baubles
-const BEHIND = 10; // px behind him a bauble drops
+const BEHIND = 16; // px behind him a bauble drops, clear of his back
 export const LYING = 8; // baubles lying in the snow at once; a ninth takes the oldest one's place
-const NEAR = 6; // px between a grump's edge and a bauble that pops it
-export const BURST = 28; // px round a pop every grump is calmed some, as the snowball hug's burst
-const POINTS = 5; // grump points a tier a pop takes from each grump in its burst: on a crowd, within 25 % of the other gifts
-const GARLAND = 10; // grump points a tier a Bauble garland pop takes: its crumb alone calmed nothing on a crowd, under the 1.5x evolution bar (2026-12-13)
+const NEAR = 8; // px between a grump's edge and a bauble that pops it
+export const BURST = 40; // px round a pop every grump is calmed some, as the snowball hug's burst
+const POINTS = 4; // grump points a tier a pop takes from each grump in its burst: on a crowd, within 25 % of the other gifts
+const GARLAND = 8; // grump points a tier a Bauble garland pop takes: its crumb alone calmed nothing on a crowd, under the 1.5x evolution bar (2026-12-13)
 
 /** Baubles: every 2 s the Wichtel drops a glass bauble behind him; a grump that comes near pops it, calming the grumps round it;
  * with the Bauble garland each pop drops a crumb. */

@@ -3,9 +3,38 @@ import "../../tests/game";
 import { go, hutWith, open } from "./steps";
 import type { NightScene } from "./night/scene";
 import { TOP } from "./night/gifts";
-import { CAROLER, CHARGER, HUMBUG, ICER, JUMPER, MAX, NUTCRACKER, SHOOTER, SNOWBALLER } from "./night/horde";
+import {
+  CAROLER,
+  CHARGER,
+  GOOSE,
+  HUMBUG,
+  ICER,
+  JACK,
+  JUMPER,
+  MAX,
+  NUTCRACKER,
+  SHOOTER,
+  SLEEPYHEAD,
+  SMOKER,
+  SNOWBALLER,
+  TIDDLER,
+} from "./night/horde";
 
-const KINDS = [HUMBUG, NUTCRACKER, CAROLER, SNOWBALLER, JUMPER, CHARGER, SHOOTER, ICER];
+const KINDS = [
+  HUMBUG,
+  NUTCRACKER,
+  CAROLER,
+  SNOWBALLER,
+  JUMPER,
+  CHARGER,
+  SHOOTER,
+  ICER,
+  TIDDLER,
+  SLEEPYHEAD,
+  SMOKER,
+  GOOSE,
+  JACK,
+];
 
 // Frame-time probe, from `tests/perf.spec.ts` (its header says how it measures): a full horde of every kind, refilled as it is
 // calmed, against every gift at its top tier. `busy` ms of extra work a frame is the control.

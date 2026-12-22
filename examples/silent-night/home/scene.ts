@@ -10,6 +10,7 @@ import { Tell, button } from "./tell";
 import { KEYS, SHELVES, Shop } from "./shop";
 import { bubble } from "./bubble";
 import { Corner } from "./corner";
+import { countUp } from "./count";
 import { Trimmings } from "./trimmings";
 import { kept, save } from "./stash";
 import { ELVES } from "./elves";
@@ -20,9 +21,8 @@ import { PAUSER } from "../night/pause";
 import { Wear } from "../night/wear";
 import { SPEAKER, Toggle } from "../night/toggles";
 
-const COUNT = 500; // ms tonight's crumbs count up onto the total, done before the hut takes input
 const DOOR_X = -4; // px from the title's centre: the middle of the painted door, its sill at 99
-const BESIDE: [number, number] = [16, 101]; // where the Wichtel stands, right of it
+const BESIDE: [number, number] = [31, 101]; // where the Wichtel stands, right of it
 const SILL = 99;
 const INK = "#0b1118"; // round the lines, so they read over the painted wall
 const STRIDE = 140; // ms per walk frame, as in the night
@@ -49,7 +49,7 @@ export class HomeScene extends Phaser.Scene {
   trimmings!: Trimmings; // read by tests
   lodgers!: Phaser.GameObjects.Image[]; // the grumps who moved in, read by tests
   wear!: Wear; // read by tests
-  private corner!: Corner;
+  corner!: Corner; // read by tests
   private bought!: boolean; // the night after a buy shows the perks owned
   private chosen!: number;
   private gone!: boolean; // the door starts one night: a key and a tap can share a frame
@@ -57,6 +57,8 @@ export class HomeScene extends Phaser.Scene {
   tell!: Tell; // read by tests
   start!: ReturnType<typeof button>; // read by tests
   private room!: Room;
+  private heading!: Phaser.GameObjects.Text;
+  private yard!: Phaser.GameObjects.Container; // everything round the title's centre
   private door!: Phaser.GameObjects.Rectangle;
   private frames!: Phaser.GameObjects.Rectangle[]; // each card's of the shelf shown, then the door's
 
@@ -81,20 +83,16 @@ export class HomeScene extends Phaser.Scene {
       ],
       DEAF,
     );
-    [, this.tonight, this.count] = text.list as Phaser.GameObjects.Text[];
-    this.tonight.setY(-9); // clear of the count under it
-    this.count.setY(3); // its outline clear of the Start button
+    [this.heading, this.tonight, this.count] = text.list as Phaser.GameObjects.Text[];
+    this.tonight.setY(-11); // clear of the count under it
+    this.count.setY(1); // its outline clear of the Start button
+    this.yard = text;
     this.inside(text);
     this.trimmings = new Trimmings(this, text, this.stash, Math.min(this.stash.nights, ELVES.length));
     this.welcome(text);
     this.tell = new Tell(this, text, () => this.take(this.chosen));
     this.shop = new Shop(this, text, this.count, (s) => this.turn(s));
-    this.door = this.add.rectangle(1, 74, 50, 58); // around the door and the Wichtel beside it, unfilled
-    text.add(this.door);
-    // a resting mouse must not move the keys' choice off the door, or Enter never starts the night
-    this.door
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", () => this.take(this.frames.length - 1));
+    this.doorway(text);
     this.shop.frames.forEach((frame, i) =>
       frame
         .setInteractive({ useHandCursor: true })
@@ -106,11 +104,17 @@ export class HomeScene extends Phaser.Scene {
     this.events.once("shutdown", () => this.scale.off("resize", place));
     this.speaker = new Toggle(this, SPEAKER);
     this.pauser = new Toggle(this, PAUSER, 1);
-    this.corner = new Corner(this, this.stash, this.wear, this.tell.line, (scene) => this.away(scene));
+    this.corner = new Corner(
+      this,
+      this.stash,
+      this.wear,
+      (line) => this.tell.say(line),
+      (scene) => this.away(scene),
+    );
     music("home");
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);
-    if (tonight > 0) this.countUp(this.stash.crumbs - tonight);
+    if (tonight > 0) countUp(this.count, this.stash.crumbs - tonight, this.stash.crumbs);
     this.input.enabled = false;
     this.time.delayedCall(DEAF, () => {
       this.input.enabled = true;
@@ -122,6 +126,16 @@ export class HomeScene extends Phaser.Scene {
         (by) => this.choose(this.shop.down(this.chosen, by)),
       );
     });
+  }
+
+  /** The door's frame, its tap target too. */
+  private doorway(card: Phaser.GameObjects.Container) {
+    this.door = this.add.rectangle(DOOR_X, 74, 42, 58); // around the door alone, unfilled
+    card.add(this.door);
+    // a resting mouse must not move the keys' choice off the door, or Enter never starts the night
+    this.door
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.take(this.frames.length - 1));
   }
 
   update() {
@@ -151,18 +165,6 @@ export class HomeScene extends Phaser.Scene {
     card.add([this.start.box, this.halo, this.glow, this.wichtel, this.wear.image]);
   }
 
-  /** The total counts up from `from` to the crumbs kept; done before input, so a buy never races it. */
-  private countUp(from: number) {
-    const to = this.stash.crumbs;
-    this.count.setText(t("{0} crumbs kept", from));
-    this.tweens.addCounter({
-      from,
-      to,
-      duration: COUNT,
-      onUpdate: (tween) => this.count.setText(t("{0} crumbs kept", Math.round(tween.getValue() ?? to))),
-    });
-  }
-
   /** The door glows in candle yellow, the Wichtel walks into it, then the night map opens. */
   private leave() {
     this.tweens.add({ targets: this.glow, alpha: 1, duration: LIGHT });
@@ -190,7 +192,7 @@ export class HomeScene extends Phaser.Scene {
 
   /** Each freed elf stands in the yard, and the newest says her lines in a bubble beside it; on her first visit, that she moved in. */
   private welcome(yard: Phaser.GameObjects.Container) {
-    const freed = ELVES.slice(0, this.stash.nights); // four elves, five nights
+    const freed = ELVES.slice(0, this.stash.nights); // five elves, six nights
     this.elves = freed.map((elf) => elf.name);
     this.bubble = this.says = undefined;
     this.lodgers = household(this, yard, this.stash.nights);
@@ -205,7 +207,7 @@ export class HomeScene extends Phaser.Scene {
       this,
       first ? t("{0} moved in!", newest.name) : `${newest.name}:`,
       (this.stash.nights > ELVES.length ? FREE : newest.lines).map((line) => t(line)),
-      newest.home,
+      newest.home[0],
     );
     [this.bubble, this.says] = [said.bubble, said.says];
     yard.add(said.bubble);
@@ -216,6 +218,8 @@ export class HomeScene extends Phaser.Scene {
     const door = !keep && (this.frames.length === 0 || this.chosen === this.frames.length - 1);
     if (s !== this.shop.shelf) play("choose");
     this.shop.place(s);
+    this.yard.setY(Math.round(this.scale.height / 4) - this.shop.lift);
+    this.heading.setVisible(this.shop.lift === 0); // a low view has no room for it under the corner's signs
     this.tell.place(this.shop.bottom, this.scale.width, this.scale.height > this.scale.width * 1.4);
     this.frames = [...this.shop.keys.map((k) => this.shop.frames[KEYS.indexOf(k)]), this.door];
     if (!keep) this.chosen = door ? this.frames.length - 1 : 0;
@@ -265,7 +269,8 @@ export class HomeScene extends Phaser.Scene {
     if (this.chosen === this.frames.length - 1) this.tell.door();
     else this.tell.show(t(SHOP[key][2]), price(perks, key), crumbs);
     this.frames.forEach((frame, i) => {
-      frame.setStrokeStyle(1, i === this.chosen ? 0xfde68a : 0x6d84a8); // the door's too, so a touch player sees the way out
+      const door = i === this.frames.length - 1; // framed always, so a touch player sees the way out
+      frame.setStrokeStyle(i === this.chosen ? 2 : Number(door), i === this.chosen ? 0xfde68a : 0xa87850);
     });
   }
 }

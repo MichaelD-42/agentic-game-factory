@@ -40,7 +40,7 @@ test("a new game's mode says what it does, Escape goes back, and Cosy or Frost i
   const line = () => page.evaluate(() => (window.game.scene.getScene("menu") as MenuScene).line.text);
   for (const [steps, saved] of [
     [["ArrowUp"], { cosy: true, frost: 0 }],
-    [["ArrowDown"], { cosy: false, frost: 31 }],
+    [["ArrowDown"], { cosy: false, frost: 63 }],
   ] as const) {
     await openWith(page, 0);
     await page.keyboard.press("Enter");
@@ -207,7 +207,7 @@ for (const [shape, width, height] of [
     const line = () => page.evaluate(() => (window.game.scene.getScene("menu") as MenuScene).line.text);
     expect(await line()).toBe("1234 crumbs kept");
     await page.keyboard.press("l");
-    expect(await line()).toBe("1234 Krümel gespart");
+    expect(await line()).toBe("1234 Krümel da");
     const boxes = await page.evaluate(() => {
       const { frames, line, language, scale } = window.game.scene.getScene("menu") as MenuScene;
       const box = (o: { getBounds(): Phaser.Geom.Rectangle }) => {
@@ -231,3 +231,31 @@ for (const [shape, width, height] of [
     await expect.poll(heights).not.toBe(before);
     await shot(page, info, "start");
   });
+
+test("the title's Wichtel moves, and each cookie he throws makes a grump of the crowd smile", async ({
+  page,
+}, info) => {
+  await openWith(page, 0);
+  const seen = () =>
+    page.evaluate(() => {
+      const { title } = window.game.scene.getScene("menu") as MenuScene;
+      return [title.wichtel.frame.name, title.toss.fed.filter(({ happy }) => happy).length] as const;
+    });
+  expect((await seen())[1]).toBe(0);
+  const poses = new Set<string>();
+  const upTo = (count: number) =>
+    expect
+      .poll(
+        async () => {
+          const [pose, smiling] = await seen();
+          poses.add(pose);
+          return smiling;
+        },
+        { intervals: [100], timeout: 9000 },
+      )
+      .toBe(count);
+  await upTo(1);
+  await shot(page, info, "title-first");
+  await upTo(2);
+  expect(poses.size).toBeGreaterThanOrEqual(5); // breathing, and an arm that throws
+});

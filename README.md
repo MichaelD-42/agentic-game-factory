@@ -1,4 +1,32 @@
-# Agentic Game Factory
+# Silent Night
+
+[![The Wichtel and his elves face the Humbug King and his grumps in the snow](examples/silent-night/cover.webp)](https://michaeld-42.github.io/agentic-game-factory/examples/silent-night/)
+
+**[Play in the browser](https://michaeld-42.github.io/agentic-game-factory/examples/silent-night/)**, on a computer, a
+tablet or a phone, in English or German. No install, no account.
+
+You are a Wichtel, a small Finnish house gnome, out in the Lapland snow with presents to deliver and a crowd of grumpy
+Humbugs in the way. Your cookies, glitter and candy canes throw themselves. Nobody gets hurt: a grump who has had enough
+of them turns pink, smiles and waddles off. Four deliveries wake the night's boss, and cheering him up frees an elf.
+Six nights lead through the woods, the village, the frozen lake, the Christmas bakery and the toy factory to the Humbug
+King's castle, where Santa is waiting to be rescued.
+
+- **Walk:** arrow keys or WASD, or put a thumb on the screen and drag. Everything else happens by itself.
+- **Choose:** crumbs fill the joy bar, and a full bar offers three gifts to pick from.
+- **Rest:** a bump costs a mug of cocoa. Without cocoa you fall asleep, and an elf carries you home with your crumbs,
+  which buy upgrades in the hut.
+
+A new game asks how you like it: Cosy gives you a second chance each night and suits small children, Merry is the plain
+game, and Frost is for brave Wichtels only.
+
+Built by Michael with Claude Code for the hackers&wizards Christmas challenge. The pictures are painted by the game's own
+code, and the carols are played live by a small orchestra of free samples. The plan is in
+[GAME.md](examples/silent-night/GAME.md), the decisions in [CLAUDE.md](examples/silent-night/CLAUDE.md), and everyone
+whose work is in it in [CREDITS.md](examples/silent-night/CREDITS.md).
+
+The rest of this page is about the kit it was built with.
+
+## Agentic Game Factory
 
 ![The h&w workshop: the title screen of the example game](docs/title.png)
 
@@ -46,7 +74,7 @@ bun run dev
 ```
 
 `bun run dev` keeps running and takes over that window. Open `http://localhost:5173` in your
-browser, Google Chrome is the recommended one: it lists the games, `/starter/` shows the starter your
+browser, Google Chrome is the recommended one: it opens Silent Night, `/starter/` shows the starter your
 game begins as, a square, and `http://localhost:5173/examples/present/` the example to play, "Bring
 the present home". Open a second terminal, go to your folder with `cd my-game` and start your agent
 with `claude` or `codex`.

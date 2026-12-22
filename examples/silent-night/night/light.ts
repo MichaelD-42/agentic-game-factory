@@ -1,40 +1,45 @@
 import Phaser from "phaser";
 import { CHIMNEY_Y } from "./hut";
 import type { Night } from "./night";
+import { painted } from "./looks";
 import { kindOf } from "./scenery";
 
 const SIZE = 128; // px: a light pool's texture, square
 const RINGS = 9; // steps its light falls off in, dithered between, so it stays pixel art
-const NIGHT = [0xa2, 0xac, 0xd2]; // what the dark leaves of red, green and blue: every grump in it still shows
+const NIGHT = [0x9c, 0xaa, 0xdc]; // what the dark leaves of red, green and blue: every grump in it still shows
 const DAWN = 0.8; // per second the dark lifts once the night is won
 const POOLS = 48; // lights drawn at once
 export const REACH = 110; // px outside the view a light still reaches in
 const LANTERN = 2.5; // the Wichtel's light, in texture sizes
-const WARM = 0xff8420;
+const WARM = 0xff9420;
 const GOLD = 0xffa820;
 const ALARM = 0xff3020; // a boss about to strike glows red: his warning shows from afar
 const AURORA = 0x40ff90;
 const LIFT = 0.6; // how far a light lifts the dark from what stands in it
-const GLEAM = 0.3; // and how strongly it colours the ground: lifting alone left warm light on blue snow grey
+const GLEAM = 0.38; // and how strongly it colours the ground: lifting alone left warm light on blue snow grey
 const BOLT = 1.1; // the Christmas star's light beside the lantern
 /** The props that shine, by kind: their light's colour, size and height above their feet. */
 const SHINE: Record<string, [number, number, number]> = {
-  lamp: [0xff9828, 1, 26],
-  brazier: [0xff6a18, 1, 12],
+  lamp: [0xff9828, 1.2, 42],
+  brazier: [0xff6a18, 1, 18],
   campfire: [0xff6a18, 1.1, 6],
-  gingerbread: [0xff9838, 0.7, 8],
+  gingerbread: [0xff9838, 1, 14],
+  oven: [0xff6a18, 1.3, 18],
+  advent: [0xff9830, 0.8, 24],
+  startree: [0xffd070, 0.8, 40],
   robot: [0x30c8ff, 0.7, 10],
   train: [0xff7020, 0.7, 6],
   crystals: [0x50b0ff, 0.6, 6],
   candles: [0xff9830, 0.8, 12],
-  "xmas-tree": [0xff9060, 0.9, 16],
-  stall: [0xff9028, 0.8, 14],
-  igloo: [0xff9838, 0.7, 6],
-  cottage: [0xff7c18, 0.75, 6],
+  "xmas-tree": [0xff9060, 1.1, 26],
+  stall: [0xff9028, 1.1, 22],
+  igloo: [0xff9838, 1, 12],
+  cottage: [0xffa028, 1.35, 14],
+  chapel: [0xffa028, 1.35, 14],
 };
 
 /** Whether the prop `key` shines. */
-export const shines = (key: string) => (key.startsWith("cottage") ? "cottage" : kindOf(key)) in SHINE;
+export const shines = (key: string) => kindOf(key) in SHINE;
 
 /** One colour of the dark, the `dawn` so far lifted from it. */
 const lift = (c: number, dawn: number) => Math.round(NIGHT[c] + (255 - NIGHT[c]) * dawn);
@@ -71,8 +76,7 @@ export class Light {
   constructor(scene: Phaser.Scene, props: readonly Phaser.GameObjects.Image[]) {
     for (const image of props) {
       const { key } = image.texture;
-      const shine = SHINE[key.startsWith("cottage") ? "cottage" : kindOf(key)] as
-        (typeof SHINE)[string] | undefined;
+      const shine = SHINE[kindOf(key)] as (typeof SHINE)[string] | undefined;
       if (shine) this.props.push({ image, shine });
     }
     for (let k = 0; k < POOLS; k++)
@@ -122,7 +126,7 @@ export class Light {
 
   private goals({ chimney: c, finds: f, general: g, horde, sauna: s }: Night, flicker: number) {
     if (g.slot >= 0 && horde.grumpy(g.slot) && (g.state === "telegraph" || g.state === "charge"))
-      this.pool(horde.x[g.slot], horde.y[g.slot] - g.height / 2, 1.6, ALARM);
+      this.pool(horde.x[g.slot], horde.y[g.slot] - painted(g.art).tall / 2, 2.4, ALARM);
     if (f.bellFor > 0) this.pool(f.bellX, f.bellY - 8, 1.2 * flicker, GOLD);
     if (f.sack) this.pool(f.sackX, f.sackY - 8, 1.2 * flicker, GOLD);
     if (s.stands) this.pool(s.x, s.y - CHIMNEY_Y / 3, 1.3 * flicker, WARM);

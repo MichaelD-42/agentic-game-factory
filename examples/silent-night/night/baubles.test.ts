@@ -27,6 +27,6 @@ function popped(garland: number) {
 }
 
 test("Bauble garland: each pop drops a crumb and calms twice as hard", () => {
-  expect(popped(0)).toEqual([0, 25]);
-  expect(popped(1)).toEqual([1, 50]);
+  expect(popped(0)).toEqual([0, 20]);
+  expect(popped(1)).toEqual([1, 40]);
 });

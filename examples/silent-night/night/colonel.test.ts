@@ -8,9 +8,9 @@ import { perks } from "../home/perks";
 const STEP = 1 / 60;
 const RING = 300;
 
-/** Night 4 with its last delivery just landed: the Colonel wakes on the next step. Nothing else about. */
+/** Night 5 with its last delivery just landed: the Colonel wakes on the next step. Nothing else about. */
 function awake() {
-  const n = night(1, RING, perks(), 3, 3);
+  const n = night(1, RING, perks(), 4, 4);
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.joy = -Infinity;
@@ -35,7 +35,7 @@ const squad = (n: Night) =>
     (i) => n.horde.grumpy(i) && n.horde.kind[i] === NUTCRACKER && n.horde.wind[i] >= 0,
   );
 
-test("night 4 ends on the Clockwork Colonel, who wakes after the last delivery", () => {
+test("night 5 ends on the Clockwork Colonel, who wakes after the last delivery", () => {
   const n = awake();
   expect(n.general).toBeInstanceOf(Colonel);
   expect(n.general.name).toBe("Clockwork Colonel");

@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { DELIVERIES } from "./chimneys";
 import { joyFor } from "./gifts";
+import { board, carve } from "./board";
 import type { Night } from "./night";
 import { Drowsy } from "./drowsy";
 import { Mugs } from "./mugs";
@@ -35,7 +36,7 @@ export function hang(sign: Phaser.GameObjects.Text, x: number, foot: number, ove
 export class Hud {
   readonly mugs: Mugs; // read by tests
   readonly strip: Phaser.GameObjects.Container; // read by tests
-  private readonly plate: Phaser.GameObjects.Rectangle;
+  private readonly plate: Phaser.GameObjects.Image;
   private readonly counts: Phaser.GameObjects.Container;
   private readonly count: Phaser.GameObjects.Text;
   private readonly time: Phaser.GameObjects.Text;
@@ -72,10 +73,7 @@ export class Hud {
       this.houses,
     ]);
     this.mugs = new Mugs(scene, mugs);
-    this.plate = scene.add
-      .rectangle(0, 0, 1, 1, 0x0b1118, 0.92)
-      .setOrigin(0.5, 0)
-      .setStrokeStyle(1, 0x6d84a8);
+    this.plate = board(scene, COUNTS, ROW, "dark");
     this.strip = scene.add
       .container(0, 0, [this.plate, this.mugs.row, this.counts])
       .setScrollFactor(0, 0, true)
@@ -111,7 +109,7 @@ export class Hud {
     this.flare.setSize(width, JOY);
     const two = width < ONE;
     const wide = two ? Math.max(this.mugs.width, COUNTS) : this.mugs.width + GAP + COUNTS;
-    this.plate.setSize(wide + 10, two ? 2 * ROW : ROW);
+    carve(this.plate, wide + 10, two ? 2 * ROW : ROW, "dark");
     this.strip.setPosition(Math.round(width / 2), two ? UNDER : TOP);
     this.mugs.row.setPosition(Math.round(two ? -this.mugs.width / 2 : -wide / 2), 2);
     this.counts.setPosition(Math.round(two ? -COUNTS / 2 : wide / 2 - COUNTS), two ? ROW : 0);

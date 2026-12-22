@@ -1,14 +1,29 @@
 import { General } from "./general";
 import { Choirmaster } from "./choirmaster";
-import { aimRow, marchRow, type Aim } from "./waves";
+import { aimRow, marchRow, tray, type Aim } from "./waves";
 import { choir } from "./carolers";
 import { FrostGrump } from "./frostgrump";
+import { Baker } from "./baker";
 import { Colonel } from "./colonel";
 import { King } from "./king";
 import { onIce } from "./ice";
 import { onBelt } from "./belts";
 import { pair } from "./throwers";
-import { CHARGER, ICER, JUMPER, SHOOTER, type Horde } from "./horde";
+import {
+  CHARGER,
+  ENGINE,
+  GINGER,
+  GOOSE,
+  ICER,
+  JACK,
+  JUMPER,
+  SHOOTER,
+  SMOKER,
+  SNOWBALLER,
+  DRUMMER,
+  SLEEPYHEAD,
+  type Horde,
+} from "./horde";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
@@ -27,14 +42,17 @@ type Marching = {
 export type Place = {
   boss: () => General;
   march: (n: Marching, soldiers: number) => void;
-  ground: "woods" | "village" | "lake" | "factory" | "castle"; // the woods, cottages along snowy lanes, a frozen lake, a toy factory's floor, or the ice castle's
+  ground: "woods" | "village" | "lake" | "bakery" | "factory" | "castle"; // the woods, cottages along snowy lanes, a frozen lake, a bakery's tiles, a toy factory's floor, or the ice castle's
   ice: (x: number, y: number) => boolean; // whether he slides at (x, y)
   belt: (x: number, y: number) => number; // px/s along x a conveyor belt carries what stands at (x, y)
   wound: boolean; // its soldiers are wind-up ones, who stop while their keys turn
   icy: number; // the share of its Humbugs that are Ice Humbugs
-  own: readonly number[]; // the kinds some of its Humbugs are instead, from 1:00 on (own.ts); night 3's own come in its marches
+  own: readonly number[]; // the kinds some of its Humbugs are instead, from 1:00 on (own.ts)
   share: number; // how many of its Humbugs those are, tuned in balance.test.ts
+  crew: readonly number[]; // which of the Sleepyhead and the Drummer come: a night brings only a few new faces (the person's call, 2026-12-22)
+  visitors: readonly number[]; // who comes by that is no grump (arrivals.ts)
   pace: number; // the share of their speed its Humbugs walk at: slow ones give a new player time without emptying the view
+  crowd: number; // percent of the spawn table's Humbugs from 1:00 on, tuned in balance.test.ts: more grumps, not tougher ones
   late: number; // percent of their grump points its grumps have from 2:00 on, tuned in balance.test.ts: a busy opening brings more cards
 };
 
@@ -46,12 +64,12 @@ const rows: Place["march"] = (n, soldiers) => {
 
 /** The castle's marches mix every earlier night's (rows, caroler groups, snowball pairs, wind-up squads) with Guard squads:
  * MARCHES[k] is march k's share. */
-const MARCHES = [0.15, 0.15, 0.15, 0.15, 0.4];
+const MARCHES = [0.125, 0.125, 0.125, 0.125, 0.5];
 const court: Place["march"] = (n, soldiers) => {
   let k = 0;
   for (let r = n.rand(); k < MARCHES.length - 1 && r >= MARCHES[k]; k++) r -= MARCHES[k];
   if (k === 1) return choir(n.horde, n.wichtel, n.ring, n.rand);
-  if (k === 2) return pair(n.horde, n.wichtel, n.ring, n.rand);
+  if (k === 2) return pair(n.horde, n.wichtel, n.ring, n.rand, n.wave);
   n.horde.wound = k >= 3;
   n.horde.crowned = k === 4;
   rows(n, soldiers);
@@ -70,8 +88,11 @@ export const PLACES: readonly Place[] = [
     icy: 0,
     own: [JUMPER],
     share: 0.2,
+    crew: [],
+    visitors: [],
     pace: 0.7,
-    late: 180,
+    crowd: 85,
+    late: 120,
   },
   {
     boss: () => new Choirmaster(),
@@ -82,22 +103,44 @@ export const PLACES: readonly Place[] = [
     wound: false,
     icy: 0,
     own: [CHARGER],
-    share: 0.2,
+    share: 0.22,
+    crew: [SLEEPYHEAD],
+    visitors: [GOOSE],
     pace: 0.85,
-    late: 200,
+    crowd: 100,
+    late: 125,
   },
   {
     boss: () => new FrostGrump(),
-    march: (n) => pair(n.horde, n.wichtel, n.ring, n.rand),
+    march: (n) => pair(n.horde, n.wichtel, n.ring, n.rand, n.wave),
     ground: "lake",
     ice: onIce,
     belt: () => 0,
     wound: false,
     icy: 0,
-    own: [],
-    share: 0,
+    own: [SNOWBALLER],
+    share: 0.08,
+    crew: [SLEEPYHEAD],
+    visitors: [SMOKER],
     pace: 0.85,
-    late: 230,
+    crowd: 120,
+    late: 200,
+  },
+  {
+    boss: () => new Baker(),
+    march: (n, soldiers) => tray(n.horde, n.wichtel, n.ring, n.rand, soldiers),
+    ground: "bakery",
+    ice: () => false,
+    belt: () => 0,
+    wound: false,
+    icy: 0,
+    own: [GINGER],
+    share: 0.3,
+    crew: [SLEEPYHEAD, DRUMMER],
+    visitors: [],
+    pace: 0.85,
+    crowd: 150,
+    late: 180,
   },
   {
     boss: () => new Colonel(),
@@ -108,9 +151,12 @@ export const PLACES: readonly Place[] = [
     wound: true,
     icy: 0,
     own: [SHOOTER],
-    share: 0.2,
-    pace: 0.85,
-    late: 220,
+    share: 0.1,
+    crew: [SLEEPYHEAD, DRUMMER],
+    visitors: [ENGINE],
+    pace: 0.8,
+    crowd: 90,
+    late: 170,
   },
   {
     boss: () => new King(),
@@ -119,10 +165,13 @@ export const PLACES: readonly Place[] = [
     ice: onIce,
     belt: () => 0,
     wound: false,
-    icy: 0.3,
-    own: [JUMPER, CHARGER, SHOOTER, ICER],
-    share: 0.16,
-    pace: 0.85,
-    late: 250,
+    icy: 0.4,
+    own: [JUMPER, CHARGER, GINGER, SHOOTER, ICER],
+    share: 0.12,
+    crew: [SLEEPYHEAD, DRUMMER],
+    visitors: [JACK, JACK, SMOKER, GOOSE, ENGINE],
+    pace: 0.8,
+    crowd: 90,
+    late: 170,
   },
 ];

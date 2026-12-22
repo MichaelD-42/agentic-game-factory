@@ -1,6 +1,6 @@
 import { t } from "../lang";
 import Phaser from "phaser";
-import { CARDS, label } from "./faces";
+import { CARDS, fit, label } from "./faces";
 import { isEvolution, type Tiers } from "./gifts";
 import { play } from "./sound";
 import type { NightScene } from "./scene";
@@ -51,7 +51,7 @@ export class SackScene extends Phaser.Scene {
       ),
     );
     const title = this.add.text(0, 0, t("Santa's lost sack!"), { ...STYLE, color: "#fde68a" }).setOrigin(0.5);
-    const sack = this.add.image(0, 0, "sack").setScale(4);
+    const sack = this.add.image(0, 0, "sack").setScale(2);
     this.tweens.add({ targets: sack, angle: { from: -6, to: 6 }, duration: 80, yoyo: true, repeat: -1 });
     this.icons = prizes.map(() => this.add.image(0, 0, "cookie"));
     this.names = prizes.map(() =>
@@ -102,8 +102,8 @@ export class SackScene extends Phaser.Scene {
     this.tick = tick;
     play("choose");
     for (let k = this.stopped; k < prizes.length; k++) {
-      const [icon, scale] = ROLLING[(tick * 7 + k * 5) % ROLLING.length];
-      this.icons[k].setTexture(icon).setScale(scale).setAlpha(0.6);
+      const [icon] = ROLLING[(tick * 7 + k * 5) % ROLLING.length];
+      fit(this.icons[k], icon, 34).setAlpha(0.6);
     }
   }
 
@@ -112,8 +112,8 @@ export class SackScene extends Phaser.Scene {
     const { prizes } = this.night.finds;
     const k = this.stopped++;
     const { upgrade, tier } = prizes[k];
-    const [icon, scale, name] = CARDS[upgrade];
-    this.icons[k].setTexture(icon).setAlpha(1);
+    const [icon, name] = CARDS[upgrade];
+    const { scale } = fit(this.icons[k], icon, 34).setAlpha(1);
     this.tweens.add({
       targets: this.icons[k],
       scale: { from: scale * 2, to: scale },

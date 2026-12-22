@@ -8,6 +8,7 @@ import { BELT } from "./belts";
 import { FLOORS } from "./floor";
 import { ground as tile } from "./grounds";
 import { Fairy } from "./fairy";
+import { Shades } from "./shades";
 import { Robin } from "./robin";
 import { Light, REACH, shines } from "./light";
 import { Alive } from "./alive";
@@ -15,21 +16,24 @@ import { Families } from "./families";
 import { Party } from "./party";
 import { Prank } from "./prank";
 import { flat, furnish, high } from "./furnish";
+import { kindOf } from "./scenery";
 
 // The endless forest: one period of trees, wrapped around the camera so it never ends and never
 // allocates. The period is wider and taller than the widest view plus a tree, so no tree shows twice.
 const PERIOD = 1280; // square: a portrait phone's view is taller than wide
-const MARGIN = 48; // px beyond the view's edge where a tree wraps, more than the biggest fir
+const MARGIN = 84; // px beyond the view's edge where a tree wraps, more than the biggest fir
 const SWAY = 20; // px outside the view a prop still draws: its smoke, hop and snow
 const SEE_THROUGH = 0.45; // alpha of a tree standing in front of the Wichtel, so he never vanishes
-const CLEAR = 36; // px beside and behind a hut no tree stands
-const TALL = 52; // px in front of it: the tallest fir and a little snow
+const CLEAR = 62; // px beside and behind a hut no tree stands
+const TALL = 82; // px in front of it: the tallest fir and a little snow
 const ROOM = 46; // px around the General every tree fades within, so none hides him or his "!"
 const CLEARING = 64; // px around the start kept free so the first look is the Wichtel, not a trunk
 const VILLAGE = 3 * TILE; // px: the village's period, three lane tiles, so its cottages keep to the lanes
-const COTTAGE = 28; // px a cottage stands tall
+const COTTAGE = 68; // px a cottage stands tall
 const PILLARS = ["pillar", "pillar-short"]; // the castle's ice pillars, standing where the woods' trees do
-const STREET = 96; // px between two cottages along a lane, give or take a third
+const HOUSES = [...Array.from({ length: 8 }, (_, k) => `cottage-${k}`), "chapel-0"]; // the village's: paint/house.ts builds them
+const LETTERED = ["blocks", "toys"]; // mirrored, their letters read backwards
+const STREET = 210; // px between two cottages along a lane, give or take a third
 
 export class Forest {
   private readonly scene: Phaser.Scene;
@@ -47,14 +51,16 @@ export class Forest {
   readonly families: Families; // read by tests
   readonly prank: Prank; // read by tests
   private readonly alive: Alive;
+  private readonly shades: Shades;
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
   /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; night 3's lake, firs on the
-   * snow between its ice; night 4's factory floor, bare but for its belts; or night 5's castle floor, ice pillars where the
-   * woods' trees stand, off its ice. */
+   * snow between its ice; night 4's bakery tiles; night 5's factory floor, bare but for its belts; or night 6's castle
+   * floor, ice pillars where the woods' trees stand, off its ice. */
   constructor(scene: Phaser.Scene, startX: number, startY: number, ground: Place["ground"] = "woods") {
     this.factory = ground === "factory";
+    const indoors = this.factory || ground === "bakery"; // no tree grows there
     this.period = ground === "woods" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
     this.snow = scene.add
       .tileSprite(0, 0, 1, 1, tile(scene, ground))
@@ -64,7 +70,7 @@ export class Forest {
     const random = new Phaser.Math.RandomDataGenerator(["forest"]);
     const stand = (x: number, y: number, key: string) => {
       if (Math.hypot(x - startX, y - startY) < CLEARING) return;
-      this.tall.push([...TREES, ...PILLARS, "cottage"].includes(key) || high(key));
+      this.tall.push([...TREES, ...PILLARS, ...HOUSES].includes(key) || high(key));
       this.flat.push(flat(key));
       this.beyond.push(shines(key) ? REACH : SWAY);
       this.baseX.push(x);
@@ -73,7 +79,7 @@ export class Forest {
         scene.add
           .image(0, 0, key)
           .setOrigin(0.5, 1)
-          .setFlipX(random.frac() < 0.5),
+          .setFlipX(random.frac() < 0.5 && !LETTERED.includes(kindOf(key))),
       );
     };
     const plant = (x: number, y: number, key: string) => {
@@ -87,10 +93,11 @@ export class Forest {
       stand(x, y, key);
     };
     if (ground === "village") this.village(plant, random);
-    else if (!this.factory) grove(this.period, random, plant);
+    else if (!indoors) grove(this.period, random, plant);
     furnish(ground, this.period, random, stand, (x, y, w, h) => this.free(x, y, w, h));
+    this.shades = new Shades(scene);
     this.fairy = new Fairy(scene);
-    if (!this.factory && ground !== "castle") this.robin = new Robin(scene, startX, startY);
+    if (!indoors && ground !== "castle") this.robin = new Robin(scene, startX, startY);
     this.party = new Party(scene);
     this.light = new Light(scene, [...this.trees, this.party.tree, this.party.fire]);
     this.alive = new Alive(scene, this.trees);
@@ -145,6 +152,7 @@ export class Forest {
     const top = cam.scrollY - MARGIN;
     const { alive } = this;
     alive.begin(time);
+    this.shades.begin();
     for (let i = 0; i < this.trees.length; i++) {
       const x = left + wrap(this.baseX[i] + alive.dx[i] - left, this.period);
       const y = top + wrap(this.baseY[i] + alive.dy[i] - top, this.period);
@@ -154,10 +162,12 @@ export class Forest {
       if (!tree.visible) continue;
       tree.setPosition(Math.round(x), Math.round(y)).setDepth(this.flat[i] ? -1e5 : y - cam.scrollY);
       tree.setAlpha(this.seen(i, x, y, wx, wy) * (this.tall[i] ? room(n, x, y) : 1));
+      if (!this.flat[i]) this.shades.cast(Math.round(x), Math.round(y) - 1, tree.width);
       alive.stir(i, tree, wx, wy, time);
       this.fairy.hang(tree, wx, wy, time);
     }
     alive.done();
+    this.shades.done();
     this.families.draw(cam.scrollY, time);
     this.prank.draw(wx, wy, cam.scrollY, time);
     this.fairy.done();
@@ -175,12 +185,13 @@ function street(
 ) {
   const [across, down] = LANES;
   for (let along = 16; along < TILE; along += STREET * (2 / 3 + (2 / 3) * random.frac())) {
-    if (Math.abs(along - down - LANE / 2) > 40) {
-      plant(left + along, top + across - 2, "cottage"); // its door on the lane
-      if (random.frac() < 0.7) plant(left + along + 8, top + across + LANE + COTTAGE + 2, "cottage"); // its back to it
+    if (Math.abs(along - down - LANE / 2) > 58) {
+      plant(left + along, top + across - 2, random.pick(HOUSES)); // its door on the lane
+      if (random.frac() < 0.45)
+        plant(left + along + 8, top + across + LANE + COTTAGE + 2, random.pick(HOUSES)); // its back to it
     }
-    if (Math.abs(along - across - LANE / 2) > 40 && random.frac() < 0.6)
-      plant(left + down + (random.frac() < 0.5 ? -20 : LANE + 20), top + along, "cottage");
+    if (Math.abs(along - across - LANE / 2) > 58 && random.frac() < 0.45)
+      plant(left + down + (random.frac() < 0.5 ? -44 : LANE + 44), top + along, random.pick(HOUSES));
   }
 }
 

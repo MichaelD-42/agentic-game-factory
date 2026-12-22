@@ -1,8 +1,8 @@
 import Phaser from "phaser";
 import { SHOP, WORKSHOP, type Perk, type Perks } from "../home/perks";
 
-const OVER = 30; // px above his feet the perks owned show, over his hat
-const GAP = 12; // px from one perk's icon to the next
+const OVER = 44; // px above his feet the perks owned show, over his hat
+const GAP = 18; // px from one perk's icon to the next
 const HOLD = 1500; // ms the perks owned and the pull ring show before they fade
 const FADE = 1000;
 

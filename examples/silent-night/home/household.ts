@@ -3,18 +3,20 @@ import { play } from "../night/sound";
 import { ELVES, visit } from "./elves";
 
 const GUESTS: [number, number][] = [
-  [98, 119],
-  [124, 122],
-  [150, 118],
-  [176, 122],
-  [202, 118],
-]; // px from the title's centre to each lodger's feet: one more after every won night
+  [162, 106],
+  [188, 109],
+  [-212, 106],
+  [-190, 110],
+  [214, 105],
+  [-151, 109],
+]; // px from the title's centre to each lodger's feet, beside the elves and by the fire: one more after every won night
 const SIP = 1400; // ms between two sips
 /** What each elf is busy with, px from her feet. */
 const CHORES: { key: string; at: [number, number]; to: object }[] = [
   { key: "cookies", at: [-5, 6], to: { y: "-=3" } }, // Aino bakes, and tosses them
   { key: "gift", at: [-6, 5], to: { scaleX: 1.25, scaleY: 0.8 } }, // Eetu wraps a present
   { key: "yawn", at: [6, -20], to: { y: "-=10", alpha: 0 } }, // Lumi dozes
+  { key: "pin", at: [-6, 5], to: { x: "+=6" } }, // Pipari rolls out dough
   { key: "toy", at: [11, 4], to: { y: "-=5", angle: 12 } }, // Tähti winds up a toy
 ];
 

@@ -2,10 +2,10 @@ import { CAROLER, MAX, type Horde } from "./horde";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
-export const SONG = 40; // px around a singer inside which the Wichtel wades through the song
+export const SONG = 50; // px around a singer inside which the Wichtel wades through the song
 export const SLOW = 0.6; // his speed's share inside a song ring
 export const GROUP = 3; // carolers in a group
-const APART = 14; // px between two carolers of a group, side by side on the ring
+const APART = 18; // px between two carolers of a group, side by side on the ring
 export const CHOIRS = 3; // groups singing at once at most, or they ring him in a band of song (with 3 and 170 boss points a bot that walks round song rings slept on 20 of 80 skilled nights, with 2 on 15 at 180; sim, 2026-12-13; with no cap and 157 on 48 %; sim, 2026-12-08)
 
 /** Three carolers side by side at one random point on the ring, as tough as the spawn table makes a Humbug. */

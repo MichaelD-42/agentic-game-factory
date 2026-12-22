@@ -2,7 +2,7 @@ import { WEARS } from "../night/wear";
 import { NIGHTS } from "./nights";
 import { PERKS, perks, type Perk, type Stash } from "./perks";
 
-const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted, hung, wear, cosy, best }
+const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, nights, met, frost, frosted, hung, wear, cosy, best, road }: road is how many nights the road had
 
 const whole = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const bits = (v: unknown) => (whole(v) && v < 1 << NIGHTS.length ? v : 0); // a bit per night, 1 for night 1
@@ -12,6 +12,20 @@ const times = (v: unknown) =>
     const s: unknown = Array.isArray(v) ? v[k] : 0;
     return whole(s) ? s : 0;
   });
+
+const BAKERY = 3; // the night that came in later, counted from 0
+/** A save from before the bakery: every night from the fourth on moves one further, and who had won four has won it too, so nothing
+ * they had opened closes. */
+function lengthen(stash: Stash, road: unknown) {
+  if (road === NIGHTS.length) return;
+  const later = (won: number) => (won > BAKERY ? won + 1 : won);
+  const moved = (nights: number) => (nights & ((1 << BAKERY) - 1)) | ((nights >> BAKERY) << (BAKERY + 1));
+  stash.nights = later(stash.nights);
+  stash.met = later(stash.met);
+  for (const k of ["frost", "frosted", "hung"] as const) stash[k] = bits(moved(stash[k]));
+  stash.best.splice(BAKERY, 0, 0);
+  stash.best.length = NIGHTS.length;
+}
 
 /** A saved stash; anything missing, corrupt or impossible reads as 0 crumbs or nights, a perk not bought, or Frost off. */
 export function parse(raw: string | null): Stash {
@@ -39,6 +53,7 @@ export function parse(raw: string | null): Stash {
       wear?: unknown;
       cosy?: unknown;
       best?: unknown;
+      road?: unknown;
     };
     if (whole(saved.crumbs)) stash.crumbs = saved.crumbs;
     if (whole(saved.nights)) stash.nights = saved.nights;
@@ -49,6 +64,7 @@ export function parse(raw: string | null): Stash {
     stash.cosy = saved.cosy === true;
     if (whole(saved.wear) && saved.wear < WEARS.length) stash.wear = saved.wear;
     stash.best = times(saved.best);
+    lengthen(stash, saved.road);
     for (const k of Object.keys(PERKS) as Perk[]) {
       const tier = saved.perks?.[k];
       if (whole(tier) && tier <= PERKS[k].length) stash.perks[k] = tier;
@@ -86,7 +102,7 @@ export function forget() {
 /** Writes the stash, after a buy in the hut; returns whether it was saved. */
 export function save(stash: Stash) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(stash));
+    localStorage.setItem(KEY, JSON.stringify({ ...stash, road: NIGHTS.length }));
     return true;
   } catch {
     return false; // blocked storage: the buy shows in the hut but is lost, as the night reads the save

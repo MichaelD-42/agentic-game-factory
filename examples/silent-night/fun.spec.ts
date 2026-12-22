@@ -86,7 +86,7 @@ test("a tap on a snowman knocks its hat off, and it puts it on again; Space does
       }),
     );
   for (const how of ["tap", "space"]) {
-    expect(await bare()).toBe(false);
+    await expect.poll(bare, { timeout: 8000 }).toBe(false); // the Space that opened the night may have thrown one
     if (how === "tap") await page.mouse.click(man.x, man.y);
     else await page.keyboard.press("Space");
     await expect.poll(bare).toBe(true);
@@ -130,10 +130,10 @@ test("cosy mode, turned on in the hut, is kept and wakes him once with every mug
 for (const locale of ["en-GB", "de-DE"])
   test.describe(`in ${locale}`, () => {
     test.use({ locale, viewport: { width: 960, height: 540 } });
-    test("the hut's links leave its title free after five won nights, whatever he wears", async ({
+    test("the hut's signs leave its title and each other free after six won nights, whatever he wears", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":900,"nights":5,"met":4}');
+      await hutWith(page, '{"crumbs":900,"nights":6,"met":5}');
       const covered = () =>
         page.evaluate(() => {
           const texts: Phaser.GameObjects.Text[] = [];
@@ -143,14 +143,21 @@ for (const locale of ["en-GB", "de-DE"])
               else if (o.type === "Container") walk((o as Phaser.GameObjects.Container).list);
           };
           walk(window.game.scene.getScene("home").children.list);
-          const links = texts.filter(({ text }) => /^[CEOB]: /.test(text));
-          const others = texts.filter((o) => o.visible && o.text && !links.includes(o));
+          const { corner } = window.game.scene.getScene("home") as HomeScene;
+          const links = corner.signs.map(({ plate, word }) => ({
+            text: word.text,
+            box: plate.getBounds(),
+            word,
+          }));
+          const others = texts
+            .filter((o) => o.visible && o.text && !links.some((l) => l.word === o))
+            .map((o) => ({ text: o.text, box: o.getBounds() }));
           const hits = links.flatMap((a) =>
             [...links.filter((b) => b !== a), ...others]
-              .filter((b) => {
-                const [p, q] = [a.getBounds(), b.getBounds()];
-                return p.x < q.right && q.x < p.right && p.y < q.bottom && q.y < p.bottom;
-              })
+              .filter(
+                ({ box: q }) =>
+                  a.box.x < q.right && q.x < a.box.right && a.box.y < q.bottom && q.y < a.box.bottom,
+              )
               .map((b) => `${a.text} on ${b.text}`),
           );
           return { links: links.length, hits };

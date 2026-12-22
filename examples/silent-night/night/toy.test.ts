@@ -5,14 +5,14 @@ import { perks } from "../home/perks";
 const STEP = 1 / 60;
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
 
-test("the wind-up toy is in the pool only once Tähti is freed by a fourth won night", () => {
-  expect(night(1, FAR, perks(), 3).pool).not.toContain("toy");
-  expect(night(1, FAR, perks(), 4).pool).toContain("toy");
+test("the wind-up toy is in the pool only once Tähti is freed by a fifth won night", () => {
+  expect(night(1, FAR, perks(), 4).pool).not.toContain("toy");
+  expect(night(1, FAR, perks(), 5).pool).toContain("toy");
 });
 
 /** A night with only the wind-up toy at `tier` at work. */
 function wound(tier: number) {
-  const n = night(1, FAR, perks(), 4);
+  const n = night(1, FAR, perks(), 5);
   n.tiers.toy = tier;
   n.safe = 999;
   n.spawnIn = 999;

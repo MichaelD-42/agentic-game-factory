@@ -46,7 +46,7 @@ test(`${CHOIRS} groups sing at once at most: one more comes only once a whole gr
   expect(horde.count).toBe((CHOIRS + 1) * GROUP);
 });
 
-test("inside a singer's 40 px song ring the Wichtel walks at 60 % speed, outside at full", () => {
+test("inside a singer's 50 px song ring the Wichtel walks at 60 % speed, outside at full", () => {
   const n = night(1, FAR, undefined, 0, 1);
   n.safe = 999;
   n.spawnIn = 999;
@@ -62,6 +62,6 @@ test("inside a singer's 40 px song ring the Wichtel walks at 60 % speed, outside
     stepNight(n, 1, 0, STEP);
     return (w.x - x) / STEP;
   };
-  expect(pace(36)).toBeCloseTo(0.6 * WALK, 3); // inside the ring
-  expect(pace(44)).toBeCloseTo(WALK, 3); // just outside it
+  expect(pace(46)).toBeCloseTo(0.6 * WALK, 3); // inside the ring
+  expect(pace(54)).toBeCloseTo(WALK, 3); // just outside it
 });

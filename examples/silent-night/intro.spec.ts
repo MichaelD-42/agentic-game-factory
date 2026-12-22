@@ -11,7 +11,9 @@ const cast = (page: Page) =>
   page.evaluate(() => {
     const scene = window.game.scene.getScene("intro") as IntroScene;
     const stage = scene.children.list.filter((o) => "list" in o).at(-1) as Phaser.GameObjects.Container;
-    const keys = (stage.list as Phaser.GameObjects.Image[]).map((o) => o.texture.key);
+    const keys = (stage.list as Phaser.GameObjects.Image[])
+      .filter((o) => o.type === "Image") // not the hearts' and sparks' own layer
+      .map((o) => o.texture.key);
     return { king: scene.king.texture.key, keys };
   });
 

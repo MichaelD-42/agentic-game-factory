@@ -35,7 +35,7 @@ test("a great bell appears about twice before the boss, in view, and goes after 
 test("a bell rung calms every grump its wave reaches, each once and each with a crumb, never the boss", () => {
   const n = quiet();
   const { horde, wichtel: w, finds } = n;
-  const near = horde.spawnAt(w.x + 60, w.y, HUMBUG);
+  const near = horde.spawnAt(w.x + 80, w.y, HUMBUG); // its crumb out of his pull
   const far = horde.spawnAt(w.x - 250, w.y, CAROLER);
   const beyond = horde.spawnAt(w.x + 600, w.y, HUMBUG);
   const boss = horde.spawnAt(w.x, w.y + 80, GENERAL);

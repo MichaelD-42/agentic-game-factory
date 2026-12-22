@@ -19,7 +19,7 @@ const said = [
   ...[...source.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)].map(
     ([, text]) => JSON.parse(`"${text}"`) as string,
   ),
-  ...Object.values(CARDS).flatMap(([, , name, effect]) => [name, effect]),
+  ...Object.values(CARDS).flatMap(([, name, effect]) => [name, effect]),
   ...Object.values(SHOP).flatMap(([, name, tells]) => [name, tells]),
   ...ELVES.flatMap((elf) => elf.lines),
   ...NIGHTS.flat(),
@@ -41,7 +41,7 @@ test("no German text is one the game no longer says", () => {
 });
 
 test("German words fit their cards, the sack's prizes, the hut's cards and the elves' bubbles", () => {
-  for (const [, , name, effect] of Object.values(CARDS)) {
+  for (const [, name, effect] of Object.values(CARDS)) {
     expect(longest(GERMAN[name]), name).toBeLessThanOrEqual(10);
     expect(longest(GERMAN[effect]), effect).toBeLessThanOrEqual(12);
   }

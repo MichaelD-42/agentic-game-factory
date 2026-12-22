@@ -24,10 +24,10 @@ test("a grump more lives in the hut for each won night, and a tap makes an elf h
   await tap(page, "home", two[0].x + two[0].width / 2, two[0].y + two[0].height / 2);
   await page.waitForTimeout(90);
   expect((await lodgers())[0].y).toBeLessThan(two[0].y);
-  await hutWith(page, '{"crumbs":5,"nights":5,"met":5}');
+  await hutWith(page, '{"crumbs":5,"nights":6,"met":6}');
   await page.waitForTimeout(600);
   await shot(page, info, "household");
-  expect(await lodgers()).toHaveLength(5);
+  expect(await lodgers()).toHaveLength(6);
 });
 
 test("what he wears is chosen in the hut, by key or tap, kept, and worn at night", async ({ page }, info) => {
@@ -43,9 +43,8 @@ test("what he wears is chosen in the hut, by key or tap, kept, and worn at night
   expect(await worn()).toEqual([1, true]);
   await shot(page, info, "scarf");
   const link = await page.evaluate(() => {
-    const scene = window.game.scene.getScene("home");
-    const text = scene.children.list.find((o) => (o as Phaser.GameObjects.Text).text?.includes("scarf"));
-    return (text as Phaser.GameObjects.Text).getBounds();
+    const { corner } = window.game.scene.getScene("home") as HomeScene;
+    return corner.signs.find(({ key }) => key === "O")!.plate.getBounds();
   });
   await tap(page, "home", link.x + link.width / 2, link.y + link.height / 2);
   await page.keyboard.press("o");

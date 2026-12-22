@@ -7,7 +7,7 @@ const FIRST = 0.5; // s after the pick to the first toy, so a new gift shows at 
 const EVERY = 3; // s between toys
 const WALK = 80; // px/s a toy soldier walks
 const LIFE = 2.5; // s a toy walks before it winds down where it stands
-const SIZE = 3; // px: its body for reaching a grump
+const SIZE = 6; // px: its body for reaching a grump
 const POINTS = 20; // grump points a tier its pop takes off the grump it reaches
 
 export const PARADE = 3; // toys a Toy parade sends at once

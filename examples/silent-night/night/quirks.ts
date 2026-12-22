@@ -5,17 +5,17 @@ import type { Night } from "./night";
 
 const EVERY = [1.2, 2.6]; // s between two grumps doing something silly
 const LASTS = { sneeze: 0.7, slip: 0.8, tangle: 4, yawn: 1.8, teddy: 4, taste: 2.2, bonk: 1.3 }; // s each takes
-const CLOSE = 22; // px between two grumps that bump into each other
+const CLOSE = 28; // px between two grumps that bump into each other
 const SEEN = 150; // px from the Wichtel one is picked within, so it is on screen
 const SNEEZED = 8; // puffs of snow off its hat
 type Quirk = keyof typeof LASTS;
 /** What shows with a quirk: its picture and where, px from the grump's feet. */
 const SHOWS: Partial<Record<Quirk, [key: string, x: number, y: number]>> = {
-  tangle: ["tangle", 0, -6],
-  yawn: ["yawn", 8, -18],
-  teddy: ["teddy", 2, -5],
-  taste: ["flake", 3, -9],
-  bonk: ["puzzled", 0, -22],
+  tangle: ["tangle", 0, -8],
+  yawn: ["yawn", 11, -25],
+  teddy: ["teddy", 2, -6],
+  taste: ["flake", 4, -11],
+  bonk: ["puzzled", 0, -30],
 };
 const TURNS: Quirk[] = ["sneeze", "tangle", "bonk", "yawn", "teddy", "taste"]; // on the snow, in turn
 
@@ -124,7 +124,7 @@ export class Quirks {
 
   private sneeze(image: Phaser.GameObjects.Image, t: number) {
     if (t < 0.6) return void image.setAngle(-12 * (t / 0.6)); // it winds up
-    if (image.angle < 0) this.puffs.explode(SNEEZED, image.x, image.y - 13);
+    if (image.angle < 0) this.puffs.explode(SNEEZED, image.x, image.y - 20);
     image.setAngle(10 * (1 - t));
   }
 }

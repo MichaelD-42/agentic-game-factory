@@ -1,5 +1,7 @@
 import type Phaser from "phaser";
 import { PALETTE } from "./palette";
+import at from "./sheet.json";
+import painted from "./sheet.webp";
 
 const WIDE = 1024; // px across the one texture all sprites share
 const GAP = 1; // px between two, so none shows its neighbour's edge
@@ -10,7 +12,13 @@ export const ink = (color: string) => {
   return (0xff000000 | ((rgb & 0xff) << 16) | (rgb & 0xff00) | (rgb >> 16)) >>> 0;
 };
 
-/** Draws every sprite, `[texture key, rows]`, into one texture and gives each its own key on it: a frame drew from hundreds of small
+const PAINTED = "painted";
+/** The painted figures, trees and houses: `paint/night.ts` draws them. */
+export function loadPainted(scene: Phaser.Scene) {
+  if (!scene.textures.exists("sprites")) scene.load.image(PAINTED, painted);
+}
+
+/** Draws every sprite, `[texture key, rows]`, into one texture, the painted sheet under them, and gives each its own key on it: a frame drew from hundreds of small
  * textures, and each change of texture costs. */
 export function pack(scene: Phaser.Scene, sprites: [string, string[]][]) {
   const shelf = { x: 0, y: 0, tall: 0 };
@@ -24,7 +32,9 @@ export function pack(scene: Phaser.Scene, sprites: [string, string[]][]) {
       shelf.tall = Math.max(shelf.tall, rows.length);
       return at;
     });
-  const tall = shelf.y + shelf.tall;
+  const under = shelf.y + shelf.tall + GAP;
+  const paint = scene.textures.get(PAINTED).getSourceImage() as HTMLImageElement;
+  const tall = under + paint.height;
   const sheet = scene.textures.createCanvas("sprites", WIDE, tall)!;
   const image = sheet.getContext().createImageData(WIDE, tall);
   const pixels = new Uint32Array(image.data.buffer);
@@ -34,8 +44,11 @@ export function pack(scene: Phaser.Scene, sprites: [string, string[]][]) {
       for (let dx = 0; dx < row.length; dx++) pixels[(y + dy) * WIDE + x + dx] = inks.get(row[dx]) ?? 0;
     });
   sheet.getContext().putImageData(image, 0, 0);
+  sheet.getContext().drawImage(paint, 0, under);
   sheet.refresh();
   const source = (sheet.source[0].glTexture ?? sheet.canvas) as unknown as HTMLCanvasElement; // the uploaded one, shared; a canvas where there is no WebGL
-  for (const { key, rows, width, x, y } of placed)
-    scene.textures.create(key, source, WIDE, tall)!.add("__BASE", 0, x, y, width, rows.length);
+  const name = (key: string, x: number, y: number, w: number, h: number) =>
+    scene.textures.create(key, source, WIDE, tall)!.add("__BASE", 0, x, y, w, h);
+  for (const { key, rows, width, x, y } of placed) name(key, x, y, width, rows.length);
+  for (const [key, [x, y, w, h]] of Object.entries(at)) name(key, x, under + y, w, h);
 }

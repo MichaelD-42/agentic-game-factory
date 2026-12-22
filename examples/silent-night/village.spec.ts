@@ -47,9 +47,9 @@ test("inside a singing caroler's song ring the Wichtel walks slower, outside at 
       },
       [beside, CAROLER] as const,
     );
-  expect(await pace(34)).toBeCloseTo(0.6, 1); // inside the 40 px ring
+  expect(await pace(44)).toBeCloseTo(0.6, 1); // inside the 50 px ring
   await shot(page, info, "village-song");
-  expect(await pace(46)).toBeCloseTo(1, 1); // just outside it
+  expect(await pace(56)).toBeCloseTo(1, 1); // just outside it
   await page.keyboard.up("ArrowRight");
 });
 

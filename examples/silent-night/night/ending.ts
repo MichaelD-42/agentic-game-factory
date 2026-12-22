@@ -1,29 +1,21 @@
 import Phaser from "phaser";
-import { IDLE, Story } from "./story";
+import { Reunion } from "./reunion";
+import { Story } from "./story";
 import { music } from "./music";
 
 const GROUND = 34; // px below the stage's centre: where everyone stands
 const KING_X = 40;
-const HAND: [number, number] = [KING_X - 21, GROUND - 16]; // his right glove, where the globe sits
+const HAND: [number, number] = [KING_X - 26, GROUND - 22]; // his right glove, where the globe sits
 const HUT_X = -44;
 const FLY_Y = -10; // the sleigh's height over the hut
-const SEATS = [-4, 4, 12, 20]; // px from the sleigh's middle: where each elf sits, Santa in front at -16
-const ELVES = ["aino", "eetu", "lumi", "tahti"];
-const GUESTS: [number, number][] = [
-  [-6, GROUND + 6],
-  [8, GROUND + 13],
-  [24, GROUND + 13],
-  [38, GROUND + 6],
-]; // each dancing grump's feet, round the tree
-const TREE: [number, number] = [16, GROUND + 2];
-const FRIENDS = [-68, -56, -44, -32]; // px: where each elf stands in front of the hut at the end
-const FRONT = GROUND + 13;
-const HOP = 4; // px the dancers hop
+const SEATS = [-7, 1, 9, 17, 26]; // px from the sleigh's middle: where each elf sits, Santa in front at -30
+const ELVES = ["aino", "eetu", "lumi", "pipari", "tahti"];
+const DEER = [-56, -86]; // px from the sleigh's middle: the two who pull it
 const BEATS = ["crack", "freed", "aboard", "present", "home"] as const; // each beat's method, in order
 const CAPTIONS = [
   "The King's snow globe cracks. He smiles!",
   "Santa steps out, laughing.",
-  "Aino, Eetu, Lumi and Tähti climb aboard.",
+  "The five elves climb aboard.",
   "A present lands at the Wichtel's door.",
   "Christmas Eve in Lapland. Silent night.",
 ];
@@ -32,18 +24,19 @@ type Actor = Phaser.GameObjects.Image;
 
 /** After night 5, or from the hut: the ending in five short animated beats, as the intro tells the start; then the credits. */
 export class EndingScene extends Story {
-  private hut!: Actor;
-  private wichtel!: Actor;
-  private king!: Actor;
+  hut!: Actor;
+  wichtel!: Actor;
+  king!: Actor;
   private globe!: Actor;
   private sparks!: Actor[];
   private ride!: Phaser.GameObjects.Container; // the sleigh and everyone in it
   private santa!: Actor;
   private elves!: Actor[];
-  private gift!: Actor;
-  private tree!: Actor;
-  private guests!: Actor[]; // calmed grumps, dancing round the tree in the last beat
-  private friends!: Actor[]; // the elves, back on the ground for it
+  gift!: Actor;
+  private reunion!: Reunion;
+  private deer!: Actor[];
+  private fir!: Actor;
+  private robin!: Actor;
   private actors!: Actor[]; // every one a beat places
 
   constructor() {
@@ -52,29 +45,26 @@ export class EndingScene extends Story {
 
   /** Every actor, made once on the stage, drawn in the order made; each beat places the ones it shows. */
   protected cast(stage: Phaser.GameObjects.Container) {
-    const at = (key: string, into = stage) => {
-      const actor = this.add.image(0, 0, key).setOrigin(0.5, 1);
-      into.add(actor);
-      return actor;
-    };
-    const fir = at("fir-snowy").setPosition(-80, GROUND - 6);
-    this.hut = at("hut-lit");
+    const at = (key: string, into = stage) => this.actor(into, key);
+    this.fir = at("fir-snowy").setPosition(-80, GROUND - 14);
+    const { fir } = this;
+    this.hut = at("hut-far");
     this.gift = at("gift-big");
     this.king = at("king");
-    this.tree = at("xmas-tree-0").setPosition(...TREE);
     this.globe = at("globe-santa");
     this.sparks = Array.from({ length: 8 }, () => at("spark").setOrigin(0.5));
     this.wichtel = at("wichtel-idle");
-    this.guests = GUESTS.map(([x, y], k) => at(`party-${k}-0`).setPosition(x, y));
-    this.friends = ELVES.map((elf, k) => at(elf).setPosition(FRIENDS[k], FRONT));
+    this.reunion = new Reunion(this, at, this);
+    this.robin = at("robin").setVisible(false);
     this.ride = this.add.container(0, 0);
     stage.add(this.ride);
+    this.deer = DEER.map((x) => at("galloper", this.ride).setPosition(x, 0).setFlipX(true));
     this.elves = ELVES.map((elf) => at(elf, this.ride)); // behind the sleigh's side, so they sit in it
     this.santa = at("santa");
     at("sleigh-flying", this.ride).setPosition(0, 0);
     for (const actor of [this.hut, this.gift, this.king, this.wichtel, this.santa])
       this.shade(stage, actor, GROUND);
-    const party = [this.tree, ...this.guests, ...this.friends];
+    const party = this.reunion.actors;
     for (const actor of [fir, ...party]) this.shade(stage, actor, actor.y);
     this.actors = [
       this.hut,
@@ -88,6 +78,11 @@ export class EndingScene extends Story {
     ];
   }
 
+  protected enliven() {
+    this.life.smokes(this.hut);
+    this.life.wind(this.fir);
+  }
+
   protected end() {
     this.scene.start("credits");
   }
@@ -95,6 +90,7 @@ export class EndingScene extends Story {
   protected show(beat: number) {
     for (const actor of this.actors) actor.setVisible(false).setAlpha(1).setScale(1).setAngle(0);
     this.ride.setVisible(false).setPosition(0, GROUND);
+    this.hut.setY(GROUND);
     this.stage(this.santa); // back on the stage, if the last beat seated him
     music("home");
     this[BEATS[beat]]();
@@ -106,23 +102,15 @@ export class EndingScene extends Story {
     const to = ride ? this.ride : (this.ride.parentContainer as Phaser.GameObjects.Container);
     if (from === to) return;
     from.remove(actor);
-    if (ride) to.addAt(actor, ELVES.length);
+    if (ride) to.addAt(actor, DEER.length + ELVES.length);
     else to.add(actor);
-  }
-
-  /** Swaps two frames while the beat lasts: a laugh, an idle bob. */
-  private idle(actor: Actor, a: string, b: string) {
-    this.time.addEvent({
-      delay: IDLE,
-      loop: true,
-      callback: () => actor.setTexture(actor.texture.key === a ? b : a),
-    });
   }
 
   /** Beat 1: the King stomps, the globe in his glove shakes and pops in a burst of glitter, and he turns pink and smiles. */
   private crack() {
     this.king.setVisible(true).setPosition(KING_X, GROUND).setTexture("king");
-    this.tweens.add({ targets: this.king, y: GROUND - 2, duration: 200, yoyo: true, repeat: 2 });
+    this.tweens.add({ targets: this.king, y: GROUND - 3, duration: 140, yoyo: true, repeat: 3 });
+    this.stomp(4);
     this.globe.setVisible(true).setPosition(...HAND);
     this.tweens.add({
       targets: this.globe,
@@ -152,7 +140,16 @@ export class EndingScene extends Story {
       });
     });
     this.king.setTexture("king-calm").setY(GROUND);
-    this.tweens.add({ targets: this.king, y: GROUND - 8, duration: 160, yoyo: true, ease: "Quad.easeOut" });
+    this.life.burst(HAND[0], HAND[1] - 12, 24, 90);
+    for (const ms of [250, 900, 1550]) this.after(ms, () => this.life.hearts(KING_X, GROUND - 66, 3));
+    this.tweens.add({
+      targets: this.king,
+      y: GROUND - 8,
+      duration: 160,
+      yoyo: true,
+      repeat: 2,
+      ease: "Quad.easeOut",
+    });
   }
 
   /** Beat 2: Santa grows out of the broken globe, steps down and laughs; the King bobs, smiling. */
@@ -167,19 +164,31 @@ export class EndingScene extends Story {
       y: GROUND,
       delay: 600,
       duration: 600,
-      onComplete: () => this.idle(this.santa, "santa", "santa-laugh"),
+      onComplete: () => {
+        this.life.thump(-20, GROUND);
+        this.idle(this.santa, "santa", "santa-laugh");
+        this.tweens.add({ targets: this.santa, y: GROUND - 2, duration: 130, yoyo: true, repeat: -1 }); // his belly shakes
+      },
     });
+    this.life.burst(HAND[0], HAND[1] - 12);
+    for (const ms of [1300, 2100]) this.after(ms, () => this.life.hearts(-20, GROUND - 42));
   }
 
-  /** Beat 3: Santa sits in front of his sleigh, the four elves hop in one by one, and it rises. */
+  /** Beat 3: Santa sits in front of his sleigh, the five elves hop in one by one, and it rises. */
   private aboard() {
     this.ride.setVisible(true);
     this.stage(this.santa, true);
-    this.santa.setVisible(true).setPosition(-16, -6).setTexture("santa");
+    this.santa.setVisible(true).setPosition(-30, -12).setTexture("santa");
     this.idle(this.santa, "santa", "santa-laugh");
     this.elves.forEach((elf, k) => {
       elf.setVisible(true).setPosition(-250, 0);
-      this.tweens.add({ targets: elf, x: SEATS[k], delay: 200 + k * 400, duration: 700 });
+      this.tweens.add({
+        targets: elf,
+        x: SEATS[k],
+        delay: 200 + k * 400,
+        duration: 700,
+        onUpdate: this.stepping(elf, `${ELVES[k]}-step-0`, `${ELVES[k]}-step-1`),
+      });
       this.tweens.add({
         targets: elf,
         y: { from: 0, to: -24 },
@@ -187,20 +196,51 @@ export class EndingScene extends Story {
         duration: 200,
         yoyo: true,
         ease: "Quad.easeOut",
-        onComplete: () => elf.setY(-6),
+        onComplete: () => {
+          elf.setY(-12).setTexture(`${ELVES[k]}-up`);
+          this.after(500, () => elf.setTexture(ELVES[k]));
+          this.life.burst(SEATS[k], GROUND - 26, 6, 34);
+        },
       });
     });
     this.tweens.add({ targets: this.ride, y: GROUND - 50, delay: 2200, duration: 950, ease: "Quad.easeIn" });
+    this.after(2200, () => this.fly());
+  }
+
+  /** The reindeer gallop, and the sleigh leaves glitter behind. */
+  private fly() {
+    this.time.addEvent({
+      delay: 60,
+      loop: true,
+      callback: () => {
+        const step = Math.floor(this.time.now / 120);
+        this.deer.forEach((deer, k) => deer.setTexture((step + k) % 2 ? "galloper-1" : "galloper"));
+        if (Math.abs(this.ride.x) < 120)
+          this.life.trail(this.ride.x + 24 + (step % 3) * 5, this.ride.y - (step % 4) * 4);
+      },
+    });
   }
 
   /** Beat 4: the sleigh flies over the Wichtel's hut and a present drops to his door. */
   private present() {
     this.hut.setVisible(true).setPosition(HUT_X, GROUND);
     this.stage(this.santa, true);
-    this.santa.setVisible(true).setPosition(-16, -6);
-    this.elves.forEach((elf, k) => elf.setVisible(true).setPosition(SEATS[k], -6));
+    this.santa.setVisible(true).setPosition(-30, -12);
+    this.elves.forEach((elf, k) => elf.setVisible(true).setPosition(SEATS[k], -12));
     this.ride.setVisible(true).setPosition(300, FLY_Y);
     this.tweens.add({ targets: this.ride, x: -300, duration: 2400 }); // over the hut at 1380 ms
+    this.tweens.add({
+      targets: this.ride,
+      y: FLY_Y - 6,
+      duration: 600,
+      yoyo: true,
+      repeat: 1,
+      ease: "Sine.easeInOut",
+    });
+    this.fly();
+    this.life.robin(this.robin, 20, GROUND + 10);
+    this.after(1640, () => this.life.thump(HUT_X + 26, GROUND)); // the present's first bounce
+    this.after(2200, () => this.life.burst(HUT_X + 26, GROUND - 20));
     this.gift
       .setVisible(true)
       .setPosition(HUT_X, FLY_Y - 4)
@@ -216,45 +256,8 @@ export class EndingScene extends Story {
     });
   }
 
-  /** Beat 5: as the intro began, the Wichtel walks home, finds the present at his door and hops for joy; the elves, the
-   * calmed King and the grumps dancing round the tree are all there. */
+  /** Beat 5: everyone is there as the Wichtel finds his present. */
   private home() {
-    this.party();
-    this.hut.setVisible(true).setPosition(HUT_X, GROUND);
-    this.gift.setVisible(true).setPosition(HUT_X + 26, GROUND);
-    this.wichtel.setVisible(true).setPosition(250, GROUND).setFlipX(true).setTexture("wichtel-idle");
-    this.tweens.add({
-      targets: this.wichtel,
-      x: HUT_X + 34,
-      duration: 2000,
-      onUpdate: this.stepping(this.wichtel, "wichtel-idle", "wichtel-stride"),
-      onComplete: () => {
-        this.wichtel.setTexture("wichtel-idle");
-        this.tweens.add({ targets: this.wichtel, y: GROUND - 8, duration: 140, yoyo: true, repeat: 1 });
-        this.idle(this.wichtel, "wichtel-idle", "wichtel-bob");
-      },
-    });
-  }
-  /** Everyone who came: the King bobs, the elves stand by, the grumps hop round the tree all together. */
-  private party() {
-    this.king
-      .setVisible(true)
-      .setPosition(KING_X + 16, GROUND)
-      .setTexture("king-calm");
-    this.bob(this.king);
-    this.tree.setVisible(true);
-    for (const friend of this.friends) friend.setVisible(true);
-    this.guests.forEach((guest, k) => {
-      guest.setVisible(true).setY(GUESTS[k][1]);
-      this.idle(guest, `party-${k}-0`, `party-${k}-1`);
-      this.tweens.add({
-        targets: guest,
-        y: GUESTS[k][1] - HOP,
-        duration: 230,
-        yoyo: true,
-        repeat: -1,
-        ease: "Quad.easeOut",
-      });
-    });
+    this.reunion.play();
   }
 }

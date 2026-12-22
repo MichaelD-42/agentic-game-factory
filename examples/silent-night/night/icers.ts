@@ -5,8 +5,8 @@ import type { Wichtel } from "./walk";
 const EVERY = 4; // s between two throws of one ice guard
 export const SLICKS = 12; // patches on the floor at once: the oldest melts for a new one
 export const MELT = 6; // s a patch lies
-export const SLICK_X = 26; // px: a patch's half width and half height
-export const SLICK_Y = 15;
+export const SLICK_X = 28; // px: a patch's half width and half height
+export const SLICK_Y = 16;
 
 /** Night 5's ice guards: each lobs a ball of ice at where the Wichtel stands, which leaves a patch he slides on. */
 export class Icers extends Throwers {

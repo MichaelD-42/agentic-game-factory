@@ -5,8 +5,8 @@ import { crack, fold, grass, lie, shade, tile, tracks, type Dot, WRAP, type Rand
 // Moonlit snow, seamless: soft drifts, lit on top and shaded below, animal tracks, frozen grass and sparkles, from a seeded
 // generator so every load looks the same. The woods have a trodden path through it; the village two lanes, packed flat, with sled ruts;
 // the lake its ice; the castle is a floor of frosted flagstones with the lake's ice on it.
-const SNOW = ["#425677", "#4a5f80", "#516788", "#5a7193"]; // a hollow to a drift's lit side
-const PACKED = ["#4f6587", "#566c8f", "#5e7598"]; // trodden flat
+const SNOW = ["#3c5382", "#466093", "#5270a6", "#6486bb"]; // a hollow to a drift's lit side
+const PACKED = ["#4d699c", "#5876aa", "#6585b9"]; // trodden flat
 
 export function snow(
   scene: Phaser.Scene,
@@ -29,7 +29,7 @@ export function snow(
     }
     if (icy) frozen(dot, random);
     for (let i = 0; i < 700; i++)
-      dot(random.between(0, TILE - 1), random.between(0, TILE - 1), i % 3 ? "#8ea3c4" : "#eef4f8");
+      dot(random.between(0, TILE - 1), random.between(0, TILE - 1), i % 3 ? "#a9c2ea" : "#eef4f8");
   });
 }
 
@@ -43,9 +43,9 @@ function drifts(dot: Dot, random: Random) {
     for (let d = 0; d < length; d++) {
       const swell = Math.sin((Math.PI * d) / length);
       const top = y - Math.round(swell * height);
-      dot(x + d, top, "#7389ad");
-      dot(x + d, top + 1, "#3d5070");
-      for (let h = 2 + ((x + d + top) % 2); h < 2 + swell * 4; h += 2) dot(x + d, top + h, "#425677");
+      dot(x + d, top, "#a3bfe6");
+      dot(x + d, top + 1, "#364a7c");
+      for (let h = 2 + ((x + d + top) % 2); h < 2 + swell * 4; h += 2) dot(x + d, top + h, "#3f568a");
     }
   }
 }
@@ -64,7 +64,7 @@ function path(dot: Dot, random: Random) {
     for (let x = 0; x < TILE; x++) {
       const off = offPath(x, y) + Math.sin(x * 0.7) * 0.8;
       if (off < TRODDEN) dot(x, y, shade(PACKED, lie(y, x), x, y));
-      else if (off < TRODDEN + 1.5) dot(x, y, "#3d5070");
+      else if (off < TRODDEN + 1.5) dot(x, y, "#364a7c");
     }
   for (let x = 0; x < TILE; x += 9) {
     let y = 0;
@@ -75,8 +75,8 @@ function path(dot: Dot, random: Random) {
 
 /** A boot's print, pressed into the snow. */
 function print(dot: Dot, x: number, y: number) {
-  for (const dx of [0, 1, 3]) dot(x + dx, y, "#3d5070");
-  for (const dx of [0, 1, 2, 3]) dot(x + dx, y + 1, "#465a7c");
+  for (const dx of [0, 1, 3]) dot(x + dx, y, "#364a7c");
+  for (const dx of [0, 1, 2, 3]) dot(x + dx, y + 1, "#435b8e");
 }
 
 export const LANE = 24; // px across a village lane
@@ -103,9 +103,9 @@ function lanes(dot: Dot, random: Random) {
 }
 
 function laneTone(d: number, x: number, y: number) {
-  if (d === 0) return "#7389ad";
-  if (d === LANE - 1) return "#3d5070";
-  return RUTS.includes(d) ? "#465a7c" : shade(PACKED, lie(y, x), x, y);
+  if (d === 0) return "#a3bfe6";
+  if (d === LANE - 1) return "#364a7c";
+  return RUTS.includes(d) ? "#435b8e" : shade(PACKED, lie(y, x), x, y);
 }
 
 const FLAG = 64; // px: a flagstone's width; the tile holds a whole number of them, so its repeat shows no seam
@@ -152,12 +152,12 @@ function corner(dot: Dot, x: number, row: number, size: number) {
   for (let dx = 0; dx < 2 * size; dx++) {
     const tall = size * (1 - Math.sqrt(dx / (2 * size))) ** 1.2; // it thins out along both walls
     for (let dy = 0; dy < tall; dy++)
-      dot(left + 1 + dx, row * ROW + ROW - 1 - dy, dy > tall - 2 ? "#7389ad" : "#a9bcd6");
+      dot(left + 1 + dx, row * ROW + ROW - 1 - dy, dy > tall - 2 ? "#a3bfe6" : "#a9bcd6");
   }
 }
 
 const DEEP = 26; // px from the shore the ice is at its deepest
-const ICE = ["#7c92b7", "#869bbe", "#8ea3c4", "#9db1ce"]; // deep to shallow: all pale, so a shadow reads on it
+const ICE = ["#7c92b7", "#869bbe", "#a9c2ea", "#9db1ce"]; // deep to shallow: all pale, so a shadow reads on it
 
 /** The ice where `onIce` says: darker the further from the shore, streaked, cracked, with blown snow on it, inside a snowy bank. */
 function frozen(dot: Dot, random: Random) {
@@ -182,7 +182,7 @@ function frozen(dot: Dot, random: Random) {
 function bank(at: (x: number, y: number) => number, x: number, y: number) {
   if (at(x, y + 1) || at(x, y + 2) || at(x, y + 3)) return "#eef4f8";
   if (at(x, y + 4) || at(x - 2, y) || at(x + 2, y)) return "#c3d2e6";
-  return at(x, y - 1) || at(x, y - 2) ? "#3d5070" : undefined;
+  return at(x, y - 1) || at(x, y - 2) ? "#364a7c" : undefined;
 }
 
 /** Each pixel's distance from the shore, 0 off the ice, DEEP at most: two sweeps each way, round the tile's seams. */

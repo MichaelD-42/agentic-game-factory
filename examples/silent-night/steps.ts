@@ -107,7 +107,7 @@ export async function sleepWith(page: Page, crumbs: number) {
 /** Opens the hut on a save, past its deaf moment. */
 export async function hutWith(page: Page, save: string) {
   await page.goto("/examples/silent-night/");
-  await page.evaluate((save) => localStorage.setItem("silent-night", save), save);
+  await page.evaluate((save) => localStorage.setItem("silent-night", save), save.replace("{", '{"road":6,')); // a save of today's six nights
   await page.reload();
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores keys for a moment

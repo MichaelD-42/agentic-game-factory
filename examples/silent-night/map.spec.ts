@@ -15,7 +15,7 @@ test("on a new save the door opens the night map with night 1 chosen, and Enter 
 }, info) => {
   await hutWith(page, '{"crumbs":5}');
   await door(page);
-  expect(await map(page)).toEqual({ chosen: 0, open: [true, false, false, false, false] });
+  expect(await map(page)).toEqual({ chosen: 0, open: [true, false, false, false, false, false] });
   await page.waitForTimeout(400); // the map fades in
   await shot(page, info, "night-map");
   await page.keyboard.press("Enter");
@@ -28,7 +28,7 @@ test("won night 1 replays for crumbs, and its win frees no elf and leaves the ni
 }) => {
   await hutWith(page, '{"crumbs":10,"nights":1,"met":1}');
   await door(page);
-  expect(await map(page)).toEqual({ chosen: 1, open: [true, true, false, false, false] });
+  expect(await map(page)).toEqual({ chosen: 1, open: [true, true, false, false, false, false] });
   await page.waitForTimeout(400); // the map fades in
   await page.keyboard.press("ArrowLeft");
   expect((await map(page)).chosen).toBe(0);
@@ -66,20 +66,20 @@ test("one won night opens night 2, the village, and chooses it, and night 3 stay
 }, info) => {
   await hutWith(page, '{"crumbs":5,"nights":1,"met":1}');
   await door(page);
-  expect(await map(page)).toEqual({ chosen: 1, open: [true, true, false, false, false] });
+  expect(await map(page)).toEqual({ chosen: 1, open: [true, true, false, false, false, false] });
   await page.waitForTimeout(400); // the map fades in
   await page.keyboard.press("ArrowRight"); // night 3 is locked: it cannot be chosen
   expect((await map(page)).chosen).toBe(1);
   await shot(page, info, "night-map-village");
 });
 
-test("after night 5 every sign is open, and the map chooses the castle", async ({ page }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":5,"met":4}');
+test("after night 6 every sign is open, and the map chooses the castle", async ({ page }, info) => {
+  await hutWith(page, '{"crumbs":5,"nights":6,"met":5}');
   await door(page);
-  expect(await map(page)).toEqual({ chosen: 4, open: [true, true, true, true, true] });
+  expect(await map(page)).toEqual({ chosen: 5, open: [true, true, true, true, true, true] });
   await page.waitForTimeout(400); // the map fades in
   await page.keyboard.press("ArrowLeft"); // every sign can be chosen
-  expect((await map(page)).chosen).toBe(3);
+  expect((await map(page)).chosen).toBe(4);
   await shot(page, info, "night-map-open");
 });
 
@@ -97,7 +97,7 @@ const stash = (page: Page) =>
         frosted?: number;
       },
   );
-const OFF = [false, false, false, false, false];
+const OFF = [false, false, false, false, false, false];
 
 test("Frost turned on for night 1 keeps its crumbs at 1.5x, and its win shows a frost star on the sign after a reload", async ({
   page,
@@ -107,13 +107,13 @@ test("Frost turned on for night 1 keeps its crumbs at 1.5x, and its win shows a 
   await page.waitForTimeout(400); // the map fades in
   expect(await frosty(page)).toEqual({ frost: OFF, starred: OFF });
   await page.keyboard.press("KeyF");
-  expect((await frosty(page)).frost).toEqual([true, false, false, false, false]);
+  expect((await frosty(page)).frost).toEqual([true, false, false, false, false, false]);
   expect((await stash(page)).frost).toBe(1);
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.game.scene.isActive("night") && !window.game.scene.isActive("map"));
   expect(
     await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.horde.frost),
-  ).toBe(130); // percent of a plain night's grump points
+  ).toBe(150); // percent of a plain night's grump points
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.crumbs = 10;
@@ -133,8 +133,8 @@ test("Frost turned on for night 1 keeps its crumbs at 1.5x, and its win shows a 
   await door(page);
   await page.waitForTimeout(400); // the map fades in
   expect(await frosty(page)).toEqual({
-    frost: [true, false, false, false, false],
-    starred: [true, false, false, false, false],
+    frost: [true, false, false, false, false, false],
+    starred: [true, false, false, false, false, false],
   });
   await shot(page, info, "night-map-frost");
 });
@@ -156,7 +156,7 @@ test("F turns Frost off again, Up and Down still choose signs, and a locked sign
   expect((await map(page)).chosen).toBe(1);
   expect(
     await page.evaluate(() => (window.game.scene.getScene("map") as MapScene).flakes.map(Boolean)),
-  ).toEqual([true, true, false, false, false]);
+  ).toEqual([true, true, false, false, false, false]);
 });
 
 /** Night k's snowflake's tap target: its middle and size, in CSS px. */
@@ -201,7 +201,7 @@ test.describe("on a 390x844 phone", () => {
     const [x, y] = await flake(page, 0);
     await page.touchscreen.tap(x, y);
     expect((await map(page)).chosen).toBe(0);
-    expect((await frosty(page)).frost).toEqual([true, false, false, false, false]);
+    expect((await frosty(page)).frost).toEqual([true, false, false, false, false, false]);
     expect(await page.evaluate(() => (window.game.scene.getScene("map") as MapScene).frosty.text)).toContain(
       "crumbs x1.5",
     );

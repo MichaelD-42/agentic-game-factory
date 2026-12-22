@@ -5,9 +5,9 @@ import type { Tiers } from "./gifts";
 
 const FIRST = 0.5; // s after the pick to the first icicle, so a new gift shows at once
 const EVERY = 1.2; // s between icicles
-const SPEED = 240; // px/s it flies
-export const FLIGHT = 0.8; // s it flies: 192 px, past the screen's middle
-const SIZE = 3; // px: its body for hits
+const SPEED = 265; // px/s it flies
+export const FLIGHT = 0.8; // s it flies: 212 px, past the screen's middle
+const SIZE = 5; // px: its body for hits, about as thick as it is drawn
 const CONE = 0; // it bends to the nearest grump ahead, up to 90° either side of the way he walks
 const POINTS = 8; // grump points a tier it takes from each grump it passes, once a flight
 

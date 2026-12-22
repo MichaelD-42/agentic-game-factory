@@ -41,7 +41,7 @@ Outer loop, between nights, in the Wichtel's hut:
 1. The night's crumbs are kept, won or asleep.
 2. Spend them on small permanent upgrades.
 3. Each won night frees one elf, who moves into the hut, adds a gift to the pool and tells a piece
-   of the story. Five nights lead to the Humbug King and Santa.
+   of the story. Six nights lead to the Humbug King and Santa.
 
 ## Controls
 
@@ -60,9 +60,8 @@ yellow `#fde68a`, present red `#c8423b`, glitter pink `#f472b6`, Humbug grey-gre
 is a night-blue ramp: `#3d5070`, `#4a5f80`, `#6d84a8`, `#8ea3c4`, with snow-white sparkles.
 
 Art grid 480x270 (scaled by whole numbers, x4 to 1920x1080), 16 px tiles, 16 px characters. Every
-sprite is pixel art drawn by Claude in code, a grid of characters baked into a texture at boot
-(`bake` in `examples/present/design/art.ts`); no image files and nothing taken from reference
-games. Juice everywhere: shake scaled to the moment (off switch), hit flashes, squash and stretch,
+picture is pixel art painted by Claude in code (`paint/`), saved as lossless sheets; nothing is
+taken from reference games. Juice everywhere: shake scaled to the moment (off switch), hit flashes, squash and stretch,
 hit-stop on the boss, glitter and crumb particles from pooled emitters. The music is
 its own score with Christmas carols varied in it, played live by a small orchestra of CC0 samples (`CREDITS.md`), each place with
 its own band; the effects are struck on the same instruments, or made in code.
@@ -255,4 +254,8 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       the balance tests pass.
 - [x] 26. The reindeer comes to the Wichtel, then charges at the thickest of the crowd, and one sees it. Done when:
       its tests pass, screenshots show it and it stays within the other gifts' range.
+- [x] 27. Repainted, a sixth night and livelier waves: every picture painted anew in one hand, the Christmas bakery with
+      its Grumpy Baker, gingerbread men and Pipari, cracking ice on the lake, packs and themed tides instead of tougher
+      grumps, Tiddlers, Sleepyheads and Drummers, a toy train, geese, a jack-in-the-box and a smoking man. Done when: their
+      tests pass, screenshots show each, and in the balance tests a clumsy player wins some of every night.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

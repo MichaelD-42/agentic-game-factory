@@ -6,7 +6,7 @@ import { perks } from "../home/perks";
 const STEP = 1 / 60;
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
 
-test("Snowball fight: each lob is three snowballs, each at its own grump, nearest first, each 4 grump points a tier", () => {
+test("Snowball fight: each lob is three snowballs, each at its own grump, nearest first, each 3 grump points a tier", () => {
   const n = night(1, FAR, perks(), 1);
   n.tiers.hug = TOP;
   n.tiers.count = TOP;
@@ -28,7 +28,7 @@ test("Snowball fight: each lob is three snowballs, each at its own grump, neares
     slots.forEach((i, k) => ([n.horde.x[i], n.horde.y[i]] = [x + spots[k][0], y + spots[k][1]]));
     stepNight(n, 0, 0, STEP);
   }
-  expect(slots.map((i) => n.horde.grump[i])).toEqual([999 - 20, 999 - 20, 999 - 20, 999]);
+  expect(slots.map((i) => n.horde.grump[i])).toEqual([999 - 15, 999 - 15, 999 - 15, 999]);
 });
 
 test("the snowball hug is in the pool only once Aino is freed by a won night", () => {
@@ -57,7 +57,7 @@ test("the snowball hug follows the nearest grump, lands on him and calms some of
     landed = n.hug.since === 0;
   }
   expect(landed).toBe(true);
-  for (let i = first; i < far; i++) expect(n.horde.grump[i]).toBe(10 - 6);
+  for (let i = first; i < far; i++) expect(n.horde.grump[i]).toBe(10 - 4);
   expect(n.horde.grump[far]).toBe(10);
   const white = [...n.horde.flash.keys()].filter((i) => n.horde.flash[i] > 0);
   expect(white).toEqual([first, far]); // of the crowd it lands in, only the grump it lands on

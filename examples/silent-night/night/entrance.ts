@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { t } from "../lang";
+import baker from "./bosses/baker.webp";
 import choir from "./bosses/choir.webp";
 import colonel from "./bosses/colonel.webp";
 import frost from "./bosses/frost.webp";
@@ -11,6 +12,7 @@ const ART = {
   "Grumpy General": general,
   Choirmaster: choir,
   "Frost Grump": frost,
+  "Grumpy Baker": baker,
   "Clockwork Colonel": colonel,
   "Humbug King": king,
 };

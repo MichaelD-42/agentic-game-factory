@@ -4,7 +4,7 @@ import { CHARGER, JUMPER, MAX } from "./horde";
 import { SLICKS } from "./icers";
 import type { Night } from "./night";
 import { CORKS } from "./poppers";
-import { MOST } from "./own";
+import { MORE, MOST } from "./own";
 
 const GROUND = -1e5 + 2; // on the snow, over the shadows
 const DOTS = 8; // along a charger's line
@@ -28,8 +28,8 @@ export class Stunts {
     const pool = (size: number, key: string) =>
       Array.from({ length: size }, () => scene.add.image(0, 0, key).setDepth(GROUND).setVisible(false));
     this.slicks = pool(SLICKS, "slick");
-    this.rings = pool(MOST[JUMPER], "landing");
-    this.lines = pool(MOST[CHARGER] * DOTS, "aim");
+    this.rings = pool(MOST[JUMPER] + MORE, "landing");
+    this.lines = pool((MOST[CHARGER] + MORE) * DOTS, "aim");
     this.corks = pool(CORKS, "popcork");
   }
 

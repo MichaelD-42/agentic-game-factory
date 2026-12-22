@@ -32,7 +32,7 @@ const laid = (page: Page) =>
       b.left >= 0 && b.right <= width && b.top >= 0 && b.bottom <= height;
     const clashes: string[] = [];
     for (const card of cards) {
-      const [, frame, ...parts] = card.list as Part[];
+      const [, , frame, ...parts] = card.list as Part[]; // past its rays and its paper
       const f = frame.getBounds();
       const boxes = parts
         .filter((p) => p.type !== "Text" || (p as Phaser.GameObjects.Text).text)
@@ -170,7 +170,7 @@ for (const [width, height] of [
     test("the hut's shelf names fit a thumb and cover no card, and the map's signs lie whole in the view", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":301,"nights":4,"met":3,"best":[201,222,243,264,285]}');
+      await hutWith(page, '{"crumbs":301,"nights":5,"met":4,"best":[201,222,243,264,285,306]}');
       await shot(page, info, "hut");
       const { tall, covered } = await page.evaluate(() => {
         const { shop, scale } = window.game.scene.getScene("home") as HomeScene;
@@ -189,7 +189,7 @@ for (const [width, height] of [
       await page.waitForTimeout(400);
       await shot(page, info, "map");
       const { times, clash } = await best(page);
-      expect(times).toEqual(["3:21", "3:42", "4:03", "4:24", "4:45"]);
+      expect(times).toEqual(["3:21", "3:42", "4:03", "4:24", "4:45", "5:06"]);
       expect(clash).toBe(false);
       const ends = await road(page);
       expect(ends.room).toBeGreaterThanOrEqual(0);

@@ -92,18 +92,18 @@ test("the music waits for the first input, then plays", async ({ page }) => {
   await hears(page, "harp");
 });
 
-test("night 4 plays its own music box, its Colonel his own march, and the hut its few players", async ({
+test("night 5 plays its own music box, its Colonel his own march, and the hut its few players", async ({
   page,
 }) => {
   const playing = () => page.evaluate(() => [window.sound.night, window.sound.mood]);
-  await hutWith(page, '{"crumbs":5,"nights":3,"met":3}');
+  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
   expect(await playing()).toEqual([0, "home"]);
   await hears(page, "harp", "pad");
   await go(page);
-  await expect.poll(playing).toEqual([3, "calm"]);
+  await expect.poll(playing).toEqual([4, "calm"]);
   await hears(page, "glock", "bassoon", "perc");
   expect(await band(page)).not.toContain("pad"); // the hut's strings have stopped
   await wake(page);
-  await expect.poll(playing).toEqual([3, "boss"]);
+  await expect.poll(playing).toEqual([4, "boss"]);
   await hears(page, "trumpet", "tuba", "glock");
 });

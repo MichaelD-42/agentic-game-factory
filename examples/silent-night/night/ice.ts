@@ -30,9 +30,8 @@ export function onIce(x: number, y: number) {
 export function offIce(x: number, y: number, width: number, height: number) {
   const left = x - width / 2 - SHORE;
   const top = y - height - SHORE;
-  // 2 px steps: at 4 px the ice came within 6.75 px of a tree, the shore curving between two samples
-  for (let dy = 0; dy <= height + 2 * SHORE; dy += 2)
-    for (let dx = 0; dx <= width + 2 * SHORE; dx += 2) if (onIce(left + dx, top + dy)) return false;
+  for (let dy = 0; dy <= height + 2 * SHORE; dy++)
+    for (let dx = 0; dx <= width + 2 * SHORE; dx++) if (onIce(left + dx, top + dy)) return false;
   return true;
 }
 

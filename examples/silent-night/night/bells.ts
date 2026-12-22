@@ -1,14 +1,14 @@
-import { GENERAL, MAX, NUTCRACKER, type Horde } from "./horde";
+import { GENERAL, MAX, NUTCRACKER, rooted, type Horde } from "./horde";
 import { calmBy, calmQuietly, type Crumbs } from "./cookies";
 import { TOP, type Tiers } from "./gifts";
 import type { Wichtel } from "./walk";
 
 const FIRST = 0.5; // s after the pick to the first ring, so a new gift shows at once
 const EVERY = 1.5; // s between rings
-export const REACH = 40; // px around the Wichtel a ring reaches at tier 1
-const REACH_TIER = 8; // px more per tier, as the aura's: at a flat 40 px, a player who took the bells whenever offered slept on 27 of 40 replayed village nights, with 8 px a tier on 8 (sim, 2026-12-08)
-const PUSH = 12; // px a ring pushes each grump in it back
-const POINTS = 4; // grump points a tier a ring takes from each grump in it
+export const REACH = 54; // px around the Wichtel a ring reaches at tier 1
+const REACH_TIER = 4.5; // px more per tier, as the aura's: at a flat 40 px, a player who took the bells whenever offered slept on 27 of 40 replayed village nights, with 8 px a tier on 8 (sim, 2026-12-08)
+const PUSH = 15; // px a ring pushes each grump in it back
+const POINTS = 4; // grump points a tier a ring takes from each grump in it, less one: its first reach is wide
 export const SLEIGH = 1.5; // the Sleigh bells' ring, times the bells'
 const SLEIGH_PUSH = 24; // px the Sleigh bells push
 
@@ -48,12 +48,12 @@ export class Bells {
       const dy = horde.y[i] - w.y;
       const d = Math.hypot(dx, dy);
       if (d >= reach + horde.radius(i)) continue;
-      if (horde.kind[i] !== GENERAL && horde.kind[i] !== NUTCRACKER) {
-        // a boss and a nutcracker row keep their line, as a bump never shoves them
+      if (horde.kind[i] !== GENERAL && horde.kind[i] !== NUTCRACKER && !rooted(horde.kind[i])) {
+        // a boss, a train and a nutcracker row keep their line, as a bump never shoves them
         horde.x[i] += d > 0 ? (dx / d) * push : push;
         horde.y[i] += d > 0 ? (dy / d) * push : 0;
       }
-      calmed += calm(horde, crumbs, i, POINTS * t.bells);
+      calmed += calm(horde, crumbs, i, POINTS * t.bells - 1);
     }
     return calmed;
   }

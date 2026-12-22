@@ -4,7 +4,7 @@ import { open, shot } from "./steps";
 import type { Hut } from "./night/hut";
 import type { NightScene } from "./night/scene";
 import { HOLD } from "./night/chimneys";
-import { SCATTER, SHOWER } from "./night/night";
+import { SCATTER, SHOWER } from "./night/shower";
 
 /** The offset from the Wichtel to the lit chimney's sleigh until he carries its gift, then to the chimney. */
 const gap = (page: Page) =>

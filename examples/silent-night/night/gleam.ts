@@ -5,10 +5,10 @@ import { ABREAST, HALT } from "./reindeer";
 import type { Night } from "./night";
 import { play } from "./sound";
 
-const MIDDLE = 8; // px above the feet: the Wichtel's middle, where the beam leaves him
-const GLOWS = 10; // glows along the star's beam
-const NORTH = 18; // and along each of the Northern star's two: closer together, bright to the tip
-const HOVER = 30; // px above his feet the star hangs
+const MIDDLE = 14; // px above the feet: the Wichtel's middle, where the beam leaves him
+const GLOWS = 16; // glows along the star's beam
+const NORTH = 24; // and along each of the Northern star's two: closer together, bright to the tip
+const HOVER = 48; // px above his feet the star hangs
 const SHARDS = 14; // glass shards a popped bauble bursts into
 const GALLOP = 0.12; // s per leg frame of a galloping reindeer
 const GARLAND = ["bauble", "bauble-green", "bauble-ice"]; // never yellow, which is loot
@@ -29,7 +29,8 @@ export class Gleam {
   constructor(scene: Phaser.Scene) {
     for (let b = 0; b < LYING; b++)
       this.baubles.push(scene.add.image(0, 0, "bauble").setOrigin(0.5, 1).setVisible(false));
-    for (let g = 0; g < 2 * NORTH; g++) this.glows.push(scene.add.image(0, 0, "beam").setVisible(false)); // the Northern star's second beam too
+    for (let g = 0; g < 2 * NORTH; g++)
+      this.glows.push(scene.add.image(0, 0, "beam").setBlendMode(Phaser.BlendModes.ADD).setVisible(false)); // the Northern star's second beam too
     this.star = scene.add.image(0, 0, "xmas-star").setVisible(false);
     for (let k = 0; k < HERD; k++)
       this.herd.push(scene.add.image(0, 0, "galloper").setOrigin(0.5, 1).setVisible(false));
@@ -108,7 +109,7 @@ export class Gleam {
           Math.round(x + Math.cos(angle) * along),
           Math.round(y - MIDDLE + Math.sin(angle) * along),
         )
-        .setAlpha(north ? 1 : 1 - g / (GLOWS + 4))
+        .setAlpha(north ? 0.55 : 1 - g / (GLOWS + 4))
         .setDepth(1e5 - 7);
     }
   }

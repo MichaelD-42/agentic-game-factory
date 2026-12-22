@@ -1,13 +1,16 @@
 // How night 1's jumper and night 2's sledge charger move: each runs a timed act in `horde.act`, seconds into it.
 
+import { SPEED } from "./kinds";
+import { SLIDE } from "./walk";
+
 export const CROUCH = 0.5; // s a jumper crouches, its landing spot marked on the snow: the warning
 export const FLY = 0.5; // s it is in the air, over everyone's heads
 const LAND = 0.5; // s it catches its breath where it landed
-export const HOP = 60; // px a hop covers at most: a Humbug's 40 px/s over the whole act
-export const AIM_FROM = 110; // px from the Wichtel a charger stops to take aim
+export const HOP = 76; // px a hop covers at most, half as fast again as a Humbug walks
+export const AIM_FROM = 130; // px from the Wichtel a charger stops to take aim
 export const AIM = 0.7; // s it aims along the line it will dash: the warning
 export const DASH = 170; // px/s it dashes, nearly twice his walk: he steps aside, he cannot outrun it
-export const RUN = 1.1; // s a dash lasts: 187 px, well past him
+export const RUN = 1.2; // s a dash lasts: 204 px, well past him
 const REST = 1.2; // s it then sits in the snow
 
 /** The part of the horde an act moves; `Horde` fits it, without this file importing horde.ts back. */
@@ -61,6 +64,20 @@ export function dashLeft(act: number) {
 }
 
 function glide(h: Acting, i: number, dt: number) {
+  h.x[i] += h.vx[i] * dt;
+  h.y[i] += h.vy[i] * dt;
+}
+
+type Sliding = Acting & { ice: (x: number, y: number) => boolean };
+
+/** An Ice Humbug's step at (wx, wy) px/s: on ice its velocity eases there over SLIDE s, as the Wichtel's does, so it
+ * overshoots when he steps aside; off it, at once. */
+export function slide(h: Sliding, i: number, wx: number, wy: number, dt: number) {
+  const ex = wx - h.vx[i];
+  const ey = wy - h.vy[i];
+  const share = h.ice(h.x[i], h.y[i]) ? Math.min(1, (SPEED * dt) / SLIDE / (Math.hypot(ex, ey) || 1)) : 1;
+  h.vx[i] += ex * share;
+  h.vy[i] += ey * share;
   h.x[i] += h.vx[i] * dt;
   h.y[i] += h.vy[i] * dt;
 }

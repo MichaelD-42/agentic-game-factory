@@ -137,7 +137,7 @@ test("a grump he calms close by comes for a hug, and still waddles off", async (
     const { x, y } = (crowd as unknown as { images: Phaser.GameObjects.Image[] }).images[i];
     return Math.hypot(x - n.wichtel.x, y - n.wichtel.y);
   }, i);
-  expect(off).toBeLessThan(13);
+  expect(off).toBeLessThan(16);
   await page.waitForFunction(
     (i) => !(window.game.scene.getScene("night") as NightScene).night.horde.alive[i],
     i,

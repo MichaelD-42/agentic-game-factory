@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { Prints } from "./prints";
 import { SAFE } from "./bump";
 import type { Night } from "./night";
+import { dunk } from "./plunge";
 import { Idler, naps } from "./idler";
 import { Wear } from "./wear";
 
@@ -13,13 +14,14 @@ const WINK = [3.1, 0.12]; // s between two blinks as he stands, and s one lasts
 export const NOD = 0.45; // s per head position while he stands: up, down, up
 const BLINK = 0.1; // s per blink while a bump keeps him safe
 const HIT = 0.15; // s he flashes red after a bump: only him, never the whole screen
-export const BACK_X = 10; // px behind his middle the carried gift sits
-export const BACK_Y = 4; // px above his feet
-const HIGH = 7; // seen from the front or the back, it sits higher, peeking over his shoulders
+export const BACK_X = 13; // px behind his middle the carried gift sits
+export const BACK_Y = 5; // px above his feet
+const HIGH = 11; // seen from the front or the back, it sits higher, peeking over his shoulders
 const TAKE = 0.6; // s a taken card's icon pops over his head, then drops onto him
-const OVER = 40; // px above his feet it pops up
-const CAP = 24; // px above his feet it lands: his cap's tip, not his face
+const OVER = 54; // px above his feet it pops up
+const CAP = 34; // px above his feet it lands: his cap's tip, not his face
 const FLUSH = 0xff9aa8; // his colour fresh from the sauna
+const CHILL = 0xc4e0ff; // and out of the lake's water
 const TURN = 0.7; // how narrow he squashes as he turns
 
 /** Draws the Wichtel: his walk and nod, the gift on his back, his shadow and his footprints. */
@@ -36,6 +38,7 @@ export class Figure {
   private walked = 0;
   private idle = 0;
   private bathing = false;
+  private warmed = false; // whether he has had the night's mug
   private view = SIDE;
   private step = 0; // of his walk
   private thrown = 0; // cookies thrown so far
@@ -106,6 +109,7 @@ export class Figure {
       .setFlipX(left)
       .setDepth(depth + (safe > 0 ? 1000 : 0)); // safe, he stays in sight above the crowd
     const hit = this.shade(n);
+    dunk(this.sprite, n.cracks);
     this.wear.draw(this.sprite);
     this.carry(n, x, y - lift, hit);
     this.idler.draw(this.idle, x, y, n.wichtel.facing, y - depth);
@@ -117,25 +121,29 @@ export class Figure {
   }
 
   /** Red as he is hit, pink from the sauna, blinking while safe but not on the sled; returns whether he is hit. */
-  private shade({ safe, sauna, sled }: Night) {
+  private shade({ safe, sauna, sled, cracks }: Night) {
     const hit = safe > SAFE - HIT;
-    this.sprite.setAlpha(sled.riding === 0 && Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1);
-    if (hit) this.sprite.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
+    this.sprite.setAlpha(
+      sled.riding + cracks.bath + sauna.inside === 0 && Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1,
+    );
+    if (hit) this.sprite.setTint(0xa02018).setTintMode(Phaser.TintModes.ADD);
+    else if (cracks.bath + cracks.cold > 0) this.sprite.setTint(CHILL).setTintMode(Phaser.TintModes.MULTIPLY);
     else if (sauna.pink > 0) this.sprite.setTint(FLUSH).setTintMode(Phaser.TintModes.MULTIPLY);
     else this.sprite.clearTint();
     return hit;
   }
 
-  /** In the sauna nobody sees him; he comes out with a mug. */
+  /** In the sauna nobody sees him, at the cocoa stand all do; he comes away with a mug. */
   private bathe({ sauna }: Night) {
-    const inside = sauna.inside > 0;
-    if (this.bathing && !inside) {
+    this.bathing = sauna.inside > 0;
+    const warmed = sauna.used && !this.bathing;
+    if (warmed && !this.warmed) {
       this.take("mug");
       this.squash(0.75, 1.3);
     }
-    this.bathing = inside;
-    this.sprite.setVisible(!inside);
-    this.shadow.setVisible(!inside);
+    this.warmed = warmed;
+    this.sprite.setVisible(!this.bathing);
+    this.shadow.setVisible(!this.bathing);
   }
 
   /** The gift on his back while he carries one: it blinks and flashes with him. */
@@ -148,7 +156,7 @@ export class Figure {
       )
       .setDepth(this.sprite.depth + (this.view === BACK ? 0.5 : -0.5)) // on his back: before him only as he walks away
       .setAlpha(this.sprite.alpha);
-    if (hit) this.gift.setTint(0xff6a5a).setTintMode(Phaser.TintModes.FILL);
+    if (hit) this.gift.setTint(0xa02018).setTintMode(Phaser.TintModes.ADD);
     else this.gift.clearTint();
   }
 

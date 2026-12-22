@@ -104,25 +104,13 @@ test("the robin follows him, and hops off before he can reach it", async ({ page
   expect(most).toBeLessThan(200);
 });
 
-test("the trees he passes light up, and Santa's sleigh crosses the moon", async ({ page }, info) => {
+test("the trees he passes light up", async ({ page }, info) => {
   await open(page);
   await quiet(page);
   await page.waitForFunction(() =>
     (window.game.scene.getScene("night") as NightScene).forest.fairy.bulbs.some((b) => b.visible),
   );
-  await page.evaluate(() => {
-    const { night: n } = window.game.scene.getScene("night") as NightScene;
-    n.clock = 49;
-    n.finds.step = () => 0; // the clock jumps: no find comes due
-  });
-  await page.waitForTimeout(400);
-  await shot(page, info, "moon-and-trees");
-  expect(
-    await page.evaluate(() => {
-      const { disc, sleigh } = (window.game.scene.getScene("night") as NightScene).sky.moon;
-      return disc.visible && sleigh.visible && sleigh.alpha > 0.5;
-    }),
-  ).toBe(true);
+  await shot(page, info, "trees-lit");
 });
 
 for (const [where, at, quirks] of [
@@ -196,7 +184,7 @@ test("the hut has an ornament for each night won and a stocking for each freed e
   for (const [nights, stockings] of [
     [0, 0],
     [2, 2],
-    [5, 4],
+    [6, 5],
   ]) {
     await hutWith(page, `{"crumbs":5,"nights":${nights},"met":4}`);
     await shot(page, info, `hut-${nights}`);

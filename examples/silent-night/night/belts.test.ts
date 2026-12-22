@@ -10,7 +10,7 @@ const STEP = 1 / 60;
 
 /** Night 4, the factory, with nothing about: no grump, no bump, no card. */
 function factory() {
-  const n = night(1, 2000, perks(), 3, 3);
+  const n = night(1, 2000, perks(), 4, 4);
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.safe = 1e9;
@@ -90,5 +90,5 @@ test("belts cover a share of the factory floor, the same at every repeat of its 
     }
   expect(on / samples).toBeGreaterThan(0.08);
   expect(on / samples).toBeLessThan(0.25);
-  for (const played of [0, 1, 2]) expect(night(1, 300, perks(), 3, played).place.belt(100, 100)).toBe(0);
+  for (const played of [0, 1, 2, 3]) expect(night(1, 300, perks(), 3, played).place.belt(100, 100)).toBe(0);
 });

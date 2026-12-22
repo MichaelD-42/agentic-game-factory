@@ -38,7 +38,7 @@ test("the sled stands on the way to the second sleigh, once a night", () => {
 });
 
 test("it never stands on one of the factory's belts", () => {
-  const n = second(3);
+  const n = second(4);
   expect(n.place.belt(n.sled.x, n.sled.y)).toBe(0);
 });
 

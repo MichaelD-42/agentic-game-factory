@@ -1,18 +1,20 @@
 import { Horde } from "./horde";
 import { bump } from "./bump";
-import { ARC, Cookies, Crumbs, PULL } from "./cookies";
+import { Cookies, Crumbs, PULL } from "./cookies";
 import { Aura, Cane } from "./glitter";
-import { Chimney, DELIVERIES, offBelts } from "./chimneys";
+import { Chimney, DELIVERIES } from "./chimneys";
 import type { General } from "./general";
 import { PLACES, type Place } from "./places";
 import { asides, stepAsides, type Asides } from "./asides";
 import { WAVES, type Aim } from "./waves";
+import { deliver } from "./shower";
 import { spawn } from "./spawn";
 import { joyFor, levelUp, passives, tiers, type Tiers, type Upgrade } from "./gifts";
 import { Hug } from "./snowball";
 import { Bells } from "./bells";
 import { Icicle } from "./icicle";
 import { Toy } from "./toy";
+import { Pin } from "./pin";
 import { Baubles } from "./baubles";
 import { Star } from "./star";
 import { Reindeer } from "./reindeer";
@@ -27,13 +29,11 @@ import { perks as none, type Perks } from "../home/perks";
 import { offered } from "../home/pool";
 import { carry } from "./belts";
 import { Company } from "./company";
+import { Smoke } from "./smoke";
 import { Finds } from "./finds";
 
 export const COCOA = 6; // bumps the Wichtel takes before he falls asleep
 const FIRST = 3; // Humbugs on the ring when the night starts
-export const SHOWER = 12; // crumbs a delivery scatters around the hut; set from the balance sim
-export const CHEER = 1; // s after a delivery before a full joy bar opens the cards, so the shower is seen
-export const SCATTER = 1.5; // the shower lands out to this times his pull (72 px before the magnet), half of it beyond, so it lies there to be seen
 const SETTLE = 0.86; // share of the shove left after each 60 Hz step
 const MITTENS = 12; // px of crumb pull each magnet-mitten tier adds
 const BOOTS = 10; // px/s each quick-boots tier adds: 5 went unfelt (roast, 2026-12-01)
@@ -47,6 +47,7 @@ const THROWN = [
   "bells",
   "icicle",
   "toy",
+  "pin",
   "baubles",
   "star",
   "reindeer",
@@ -88,6 +89,7 @@ export type Night = Asides & {
   bells: Bells;
   icicle: Icicle;
   toy: Toy;
+  pin: Pin;
   baubles: Baubles;
   star: Star;
   reindeer: Reindeer;
@@ -108,8 +110,27 @@ export type Night = Asides & {
   poppers: Poppers; // the tin soldiers' corks
   icers: Icers; // the ice guards' throws and the patches they leave
   senders: readonly Throwers[]; // all three
+  visitIn: number; // s of a spike to the next visitor
+  smoke: Smoke; // the smoking men's
+  led: number; // the last tide a Drummer led
   waves: number; // percent of the spawn table's Humbug rate and soldiers: more on Frost (frost.ts)
 };
+
+const mugs = ({ cocoa }: Perks) => ({ cocoa: COCOA + cocoa, mugs: COCOA + cocoa });
+
+/** Every gift, none of them working before he takes its card. */
+const presents = (ring: number) => ({
+  aura: new Aura(),
+  cane: new Cane(),
+  hug: new Hug(),
+  bells: new Bells(),
+  icicle: new Icicle(),
+  toy: new Toy(),
+  pin: new Pin(),
+  baubles: new Baubles(),
+  star: new Star(),
+  reindeer: new Reindeer(ring),
+});
 
 /** Night `played` (0 for night 1), fresh, with the hut's perks and the gifts of the elves `nights` won have freed; none for the tests and the balance sim. */
 export function night(seed: number, ring: number, perks: Perks = none(), nights = 0, played = 0): Night {
@@ -117,8 +138,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     wichtel: wichtel(...START),
     company: new Company(nights),
     horde: new Horde(),
-    cocoa: COCOA + perks.cocoa,
-    mugs: COCOA + perks.cocoa,
+    ...mugs(perks),
     pull: PULL + MITTENS * perks.magnet,
     speed: WALK + BOOTS * perks.boots,
     cards: CARDS + perks.cards,
@@ -141,15 +161,7 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     dropped: new Crumbs(),
     pacified: 0,
     crumbs: 0,
-    aura: new Aura(),
-    cane: new Cane(),
-    hug: new Hug(),
-    bells: new Bells(),
-    icicle: new Icicle(),
-    toy: new Toy(),
-    baubles: new Baubles(),
-    star: new Star(),
-    reindeer: new Reindeer(ring),
+    ...presents(ring),
     finds: new Finds(seed),
     ...asides(seed),
     pool: offered(perks, nights),
@@ -165,6 +177,9 @@ export function night(seed: number, ring: number, perks: Perks = none(), nights 
     place: PLACES[played],
     pace: 1,
     ...senders(),
+    visitIn: 0,
+    smoke: new Smoke(),
+    led: 0,
     waves: 100,
   };
   n.dropped.rand = n.rand;
@@ -184,7 +199,7 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   if (n.won) n.crumbs += n.dropped.sweep(w) + n.company.give();
   if (n.asleep || n.won || showing(n)) return;
   n.clock += dt;
-  n.pace = pace(w, horde);
+  n.pace = waded(n);
   w.ice = n.icers.slides(w, n.place.ice);
   walk(w, mx, my, dt, n.speed * n.pace * passives(w, n.dropped, n.tiers));
   w.x += n.shoveX * dt;
@@ -214,6 +229,10 @@ export function stepNight(n: Night, mx: number, my: number, dt: number) {
   cards(n);
 }
 
+/** The share of his speed that songs, cracked ice, smoke and dough leave him. */
+const waded = ({ wichtel: w, horde, cracks, smoke, general: g }: Night) =>
+  pace(w, horde) * cracks.slow * smoke.slows(w) * (g.dough?.slows(w) ?? 1);
+
 /** Opens the cards once the joy bar is full and nothing else holds the night up. */
 function cards(n: Night) {
   if (showing(n) || n.cheer > 0 || n.joy < joyFor(n.level)) return;
@@ -225,7 +244,8 @@ function cards(n: Night) {
 const showing = (n: Night) => n.offer.length + n.finds.prizes.length > 0;
 
 /** The grumps move, are carried by the factory's belts, and throw and fire. */
-function foes({ wichtel: w, horde, ring, rand, place, senders }: Night, dt: number) {
+function foes({ wichtel: w, horde, ring, rand, place, senders, smoke }: Night, dt: number) {
+  smoke.step(horde, w, dt);
   horde.step(w.x, w.y, dt, ring, rand);
   carry(w, horde, place.belt, dt);
   for (const s of senders) s.step(w, horde, dt);
@@ -241,24 +261,6 @@ function general(n: Night, dt: number) {
   const { general: g, wichtel: w, horde } = n;
   if (g.state === "asleep" && n.chimney.delivered >= DELIVERIES) g.wake(w, horde, n.ring, n.rand);
   g.step(w, horde, dt);
-}
-
-/** Steps the chimney; a delivery showers crumbs around the hut. */
-function deliver(n: Night, dt: number) {
-  if (n.cheer > 0) return; // the next hut waits until this one's flash and shower are seen
-  const c = n.chimney;
-  const { delivered, lit } = c;
-  c.step(n.wichtel, n.clock, n.ring, n.rand, dt);
-  if (c.lit && !lit) offBelts(c, n.place.belt);
-  if (c.delivered === delivered) return;
-  n.cheer = CHEER;
-  n.dropped.fromX = c.x;
-  n.dropped.fromY = c.y;
-  for (let i = 0; i < SHOWER; i++) {
-    const angle = (i / SHOWER) * Math.PI * 2;
-    const d = SCATTER * n.pull * (1 / 3 + (2 / 3) * n.rand());
-    n.dropped.drop(c.x + Math.cos(angle) * d, c.y + Math.sin(angle) * d, ARC);
-  }
 }
 
 /** Takes card k of the open offer and lets the night go on. */

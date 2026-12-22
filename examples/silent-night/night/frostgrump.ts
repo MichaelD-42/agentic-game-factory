@@ -5,11 +5,11 @@ import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
 export const PACE = 40; // px/s he skirts in
-export const NEAR = 110; // px from the Wichtel he telegraphs: his slide from there reaches where the Wichtel stood
-export const SLIDE_BY = 120; // px his slide carries him across the ice
+export const NEAR = 130; // px from the Wichtel he telegraphs: his slide from there reaches where the Wichtel stood
+export const SLIDE_BY = 142; // px his slide carries him across the ice
 const SKIRT = 1; // how much of his march goes round the Wichtel against towards him: 45°, so he comes in along a curve
-export const BIG = 8; // px: a big snowball's body where it lands
-const BESIDE = 24; // px either side of the Wichtel the outer two land, across his aim
+export const BIG = 12; // px: a big snowball's body where it lands
+const BESIDE = 30; // px either side of the Wichtel the outer two land, across his aim
 export const AIR = 0.5; // s a big snowball flies: thrown as the telegraph ends, it lands mid-slide
 const FROST_GRUMP = 225; // grump points
 export const BOSS_BALLS = 6; // big snowballs in the air at once: an attack's three, and the next telegraph's

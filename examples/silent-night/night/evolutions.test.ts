@@ -14,7 +14,7 @@ import { perks } from "../home/perks";
 
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
 
-/** The spec's nine evolutions: each one's gift and the lever or passive it pairs with. */
+/** The spec's ten evolutions: each one's gift and the lever or passive it pairs with. */
 const PAIRS = [
   ["fight", "hug", "count"],
   ["parade", "toy", "count"],
@@ -64,7 +64,7 @@ test("an evolution is in every offer once its gift is at tier 5 and its partner 
 });
 
 test("a banished evolution never comes back that night, and its gift keeps its tier", () => {
-  const n = night(3, FAR, perks(), 4);
+  const n = night(3, FAR, perks(), 5);
   Object.assign(n.tiers, { hug: TOP, count: 1 });
   levelUp(n);
   expect(banish(n, n.offer.indexOf("fight"))).toBe(true);
@@ -102,9 +102,9 @@ test("a Snowball fight's spare snowballs go at the grumps there are, nearest fir
     [60, 0],
     [-100, 0],
   ];
-  expect(hit(1, [[60, 0]])).toEqual([LOB * 4]); // all three on the only one
-  expect(hit(1, apart)).toEqual([2 * 4, 4]);
-  expect(hit(0, apart)).toEqual([6, 0]);
+  expect(hit(1, [[60, 0]])).toEqual([LOB * 3]); // all three on the only one
+  expect(hit(1, apart)).toEqual([2 * 3, 3]);
+  expect(hit(0, apart)).toEqual([4, 0]);
 });
 
 test("a Toy parade's spare toys walk to the grumps there are, nearest first", () => {
@@ -173,7 +173,7 @@ function walking(
   seed: number,
 ) {
   const shop = { ...perks(), baubles: 1, star: 1, reindeer: 1, scarf: 1, lantern: 1, sock: 1 };
-  const n = night(seed, ring, shop, 4, played);
+  const n = night(seed, ring, shop, 5, played);
   Object.assign(n.tiers, { count: 2, power: 3, quick: 2 });
   n.tiers[p] = Math.max(1, n.tiers[p]);
   n.tiers[g] = TOP;
@@ -205,7 +205,7 @@ function walking(
 
 describe.each(PAIRS)("%s, round a walking player", (...pair) => {
   const sums = [0, 0]; // plain, evolved
-  const nights = [0, 4].flatMap((played) =>
+  const nights = [0, 5].flatMap((played) =>
     [291, 567].flatMap((ring) =>
       [1, 2, 3, 4].flatMap((seed) => [false, true].map((evolved) => [played, ring, seed, evolved] as const)),
     ),

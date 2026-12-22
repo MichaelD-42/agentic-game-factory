@@ -22,17 +22,17 @@ export type Perks = Record<Perk, number>;
 const POOL = "A level-up can now offer it.";
 // Each perk's icon, name and what it does; the magnet shows crumbs, as the mitten is the level-up's quick hands
 export const SHOP: Record<Perk, [string, string, string]> = {
-  cocoa: ["mug", "Cocoa", "One more mug of cocoa each night: one more bump before he sleeps."],
-  magnet: ["crumb", "Magnet", "Crumbs fly to him from a quarter farther away."],
-  boots: ["boot", "Boots", "He walks faster, every night."],
-  cards: ["card", "4th card", "Four cards to pick from at each level-up, not three."],
-  banish: ["banish", "Banish", "Throw out three unwanted cards a night, not two."],
+  cocoa: ["icon-mug", "Cocoa", "One more mug of cocoa each night: one more bump before he sleeps."],
+  magnet: ["icon-crumb", "Magnet", "Crumbs fly to him from a quarter farther away."],
+  boots: ["icon-boots", "Boots", "He walks faster, every night."],
+  cards: ["icon-card", "4th card", "Four cards to pick from at each level-up, not three."],
+  banish: ["icon-banish", "Banish", "Throw out three unwanted cards a night, not two."],
   baubles: ["bauble", "Baubles", `He drops baubles that pop on grumps. ${POOL}`],
   star: ["xmas-star", "Star", `A beam of light sweeps round him. ${POOL}`],
   reindeer: ["reindeer", "Reindeer", `One stops by him, then charges the crowd. ${POOL}`],
-  scarf: ["scarf", "Scarf", `He walks 8 % faster. ${POOL}`],
-  lantern: ["lantern", "Lantern", `Gifts reach 10 % farther. ${POOL}`],
-  sock: ["sock", "Sock", `Calmed grumps drop more crumbs. ${POOL}`],
+  scarf: ["icon-scarf", "Scarf", `He walks 8 % faster. ${POOL}`],
+  lantern: ["icon-lantern", "Lantern", `Gifts reach 10 % farther. ${POOL}`],
+  sock: ["icon-sock", "Sock", `Calmed grumps drop more crumbs. ${POOL}`],
 };
 // nights: won so far, each frees an elf; met: the elves the hut has welcomed; frost: a bit per night (1 for night 1)
 // played on Frost; frosted: a bit per night won on Frost, its sign's frost star

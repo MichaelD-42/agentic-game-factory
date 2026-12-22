@@ -155,7 +155,9 @@ test.describe("on a screen without a mouse", () => {
       await active(page, scene);
     };
     await page.goto("/examples/silent-night/");
-    await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":250,"nights":5,"met":4}'));
+    await page.evaluate(() =>
+      localStorage.setItem("silent-night", '{"crumbs":250,"nights":6,"met":5,"road":6}'),
+    );
     await page.reload();
     await active(page, "menu");
     await page.waitForTimeout(600);

@@ -77,12 +77,12 @@ test("winning night 3 frees Elf Lumi: she joins Aino and Eetu in the hut, and he
   await shot(page, info, "card-icicle");
 });
 
-test("winning night 4 frees Elf Tähti: she joins Aino, Eetu and Lumi in the hut, and her wind-up toy joins the pool", async ({
+test("winning night 5 frees Elf Tähti: she joins the other four in the hut, and her wind-up toy joins the pool", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":3,"met":3}');
+  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(3);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(4);
   expect(await pool(page)).not.toContain("toy");
   await win(page);
   await page.reload(); // a won night is saved
@@ -91,6 +91,7 @@ test("winning night 4 frees Elf Tähti: she joins Aino, Eetu and Lumi in the hut
     "Aino",
     "Eetu",
     "Lumi",
+    "Pipari",
     "Tähti",
   ]);
   await page.waitForTimeout(1500); // "Tähti moved in!" gives way to her lines

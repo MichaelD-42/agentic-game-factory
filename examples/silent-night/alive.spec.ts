@@ -12,8 +12,15 @@ const beside = async ([key, px, ms]: [string, number, number]) => {
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.spawnIn = n.marchIn = Infinity;
-  const props = (scene.forest as unknown as { trees: Phaser.GameObjects.Image[] }).trees;
-  const prop = props.find((image) => image.visible && image.texture.key.startsWith(key))!;
+  type Planted = { trees: Phaser.GameObjects.Image[]; baseX: number[]; baseY: number[] };
+  const { trees: props, baseX, baseY } = scene.forest as unknown as Planted;
+  const named = (image: Phaser.GameObjects.Image) => image.texture.key.startsWith(key);
+  if (!props.some((image) => image.visible && named(image))) {
+    const i = props.findIndex(named); // none in view: he goes to one, 200 px off so it does not shy yet
+    [n.wichtel.x, n.wichtel.y] = [n.wichtel.prevX, n.wichtel.prevY] = [baseX[i] + 200, baseY[i]];
+    while (!props[i].visible) await new Promise((done) => requestAnimationFrame(done));
+  }
+  const prop = props.find((image) => image.visible && named(image))!;
   const [x, y] = [prop.x, prop.y];
   n.wichtel.x = n.wichtel.prevX = x + px;
   n.wichtel.y = n.wichtel.prevY = y;

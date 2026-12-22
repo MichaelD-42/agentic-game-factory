@@ -3,28 +3,27 @@ import Phaser from "phaser";
 import { Arrow, OVER, ROUND } from "./arrow";
 import { DELIVERIES, HOLD, type Chimney } from "./chimneys";
 import { BACK_X, BACK_Y } from "./figure";
+import { Filling } from "./filling";
 import { plateBottom } from "./hud";
-import { CHEER, type Night } from "./night";
+import type { Night } from "./night";
+import { CHEER } from "./shower";
 import { STYLE } from "./sleepy";
 import { Wreck } from "./wreck";
 
 const PUFFS = 4;
 const RISE = 18; // px a puff of smoke climbs before it fades
 const PUFF_RATE = 0.5; // puff cycles a second
-export const CHIMNEY_X = 7; // px from the door to the chimney's middle
-export const CHIMNEY_Y = 32; // px from the spot up to the chimney top
+export const CHIMNEY_X = 15; // px from the door to the chimney's middle
+export const CHIMNEY_Y = 69; // px from the spot up to the chimney top
 const BEHIND = 0.45; // how much of the house shows while he stands behind it, in its ring
-const HALF = 16; // px: half the hut's width
+const HALF = 40; // px: half the hut's width
 const SLEIGH_UP = 10; // px from the present's foot up to its middle, where the arrow aims
 const SLEIGH_HALF = 10; // px: half its width
 const STEP = 4; // px from the spot up to the door: he stands in front of the hut, not on it
-const BELOW = 14; // px under his feet the warm bar's middle sits, just below the ring: above his cap it sat on the roof
-const BAR_W = 44; // px the full warm bar is wide, wider than the hut, or nobody saw it fill
-const BAR_H = 6;
 const INSET = 4; // px the first night's line keeps from the view's edges
 const BESIDE = ROUND + 1; // px between it and the badge's middle
 const TELL = 18; // px over the marker's tip the first hut's line sits, clear of its bob
-const ASIDE = -10; // px beside the door the child stands, clear of the ring he delivers in
+const ASIDE = -16; // px beside the door the child stands, clear of the ring he delivers in
 const BLINK = 2; // times a second a delivered house's lights change
 const FLASH = 0.12; // s the hut flashes as a gift lands
 const LOB = 16; // px the gift rises over its way into the chimney
@@ -42,8 +41,7 @@ export class Hut {
   private readonly glow: Phaser.GameObjects.Image;
   private readonly gift: Phaser.GameObjects.Image; // on its way into the chimney
   private readonly puffs: Phaser.GameObjects.Image[] = [];
-  private readonly bar: Phaser.GameObjects.Container;
-  private readonly fill: Phaser.GameObjects.Image;
+  private readonly bar: Filling;
   private readonly arrow: Arrow;
   readonly wreck: Wreck; // read by tests
   private readonly tell?: Phaser.GameObjects.Text; // what to do there, over the first sleigh, then its hut
@@ -70,22 +68,7 @@ export class Hut {
       .setDepth(-1e5 + 2)
       .setVisible(false); // on the snow, under every footprint
     for (let i = 0; i < PUFFS; i++) this.puffs.push(scene.add.image(0, 0, "smoke").setVisible(false));
-    const strip = (w: number, h: number, color: number) =>
-      scene.add
-        .image(-w / 2, 0, "__WHITE")
-        .setOrigin(0, 0.5)
-        .setDisplaySize(w, h)
-        .setTint(color);
-    this.fill = strip(BAR_W, BAR_H, 0xfde68a);
-    this.bar = scene.add
-      .container(0, 0, [
-        strip(BAR_W + 4, BAR_H + 4, 0xeef4f8),
-        strip(BAR_W + 2, BAR_H + 2, 0x10141c),
-        this.fill,
-        scene.add.image(-BAR_W / 2 - 8, 0, "gift"),
-      ])
-      .setDepth(1e5 - 2)
-      .setVisible(false);
+    this.bar = new Filling(scene, "gift");
     this.arrow = new Arrow(scene);
     if (teach)
       this.tell = scene.add
@@ -129,12 +112,7 @@ export class Hut {
         .setAlpha(1 - rise)
         .setDepth(hy - top);
     }
-    const warming = c.lit && c.held > 0;
-    this.bar.setVisible(warming);
-    if (warming) {
-      this.bar.setPosition(x, y + BELOW);
-      this.fill.setDisplaySize(Math.ceil((c.held / HOLD) * BAR_W), BAR_H);
-    }
+    this.bar.draw(c.lit ? c.held / HOLD : 0, x, y);
     this.point(n);
     this.teach(c, cam);
   }

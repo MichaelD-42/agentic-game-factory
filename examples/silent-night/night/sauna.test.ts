@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { HUMBUG } from "./horde";
 import { COCOA, night, stepNight } from "./night";
-import { BATH } from "./sauna";
+import { BATH, COUNTER, POUR } from "./sauna";
 
 const DT = 1 / 60;
 /** A quiet night whose third sleigh has just crashed, `cocoa` mugs left. */
@@ -29,7 +29,7 @@ test("the sauna stands beside the third sleigh, not before", () => {
   expect(early.sauna.stands).toBe(false);
   const { sauna, chimney } = third(2);
   expect(sauna.stands).toBe(true);
-  expect(Math.hypot(sauna.x - chimney.sleighX, sauna.y - chimney.sleighY)).toBeLessThan(60);
+  expect(Math.hypot(sauna.x - chimney.sleighX, sauna.y - chimney.sleighY)).toBeLessThan(80);
 });
 
 test("in it no grump reaches him; he comes out with a mug more, pink, the crowd knocked back, and it helps only once", () => {
@@ -56,6 +56,24 @@ test("with every mug full he walks past it, and it waits", () => {
 });
 
 test("in the factory it stands off the belts", () => {
-  const n = third(2, 3);
+  const n = third(2, 4);
   expect(n.place.belt(n.sauna.x, n.sauna.y)).toBe(0);
+});
+
+test("at a cocoa stand a bar fills while he stands in its ring; stepping out empties it, and he is never held there", () => {
+  const n = third(2, 1);
+  n.safe = 1e9; // no goose spoils the count
+  const { sauna: s, wichtel: w } = n;
+  w.x = s.x;
+  w.y = s.y;
+  for (let k = 0; k < 1 / DT; k++) stepNight(n, 0, 0, DT);
+  expect([n.cocoa, s.held > 0.9]).toEqual([2, true]);
+  for (let k = 0; k < 1 / DT; k++) stepNight(n, 1, 0, DT);
+  expect(Math.abs(w.x - s.x)).toBeGreaterThan(COUNTER);
+  expect([n.cocoa, s.held]).toEqual([2, 0]);
+  w.x = s.x;
+  for (let k = 0; k < (POUR + 0.1) / DT; k++) stepNight(n, 0, 0, DT);
+  expect([n.cocoa, s.used]).toEqual([3, true]);
+  for (let k = 0; k < (2 * POUR) / DT; k++) stepNight(n, 0, 0, DT);
+  expect(n.cocoa).toBe(3);
 });

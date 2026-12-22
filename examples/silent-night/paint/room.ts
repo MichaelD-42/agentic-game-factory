@@ -1,20 +1,4 @@
-import {
-  BROWN,
-  GOLD,
-  GREEN,
-  INK,
-  LILA,
-  Layer,
-  OUT,
-  RED,
-  SNOWR,
-  WOOD,
-  heart,
-  hex,
-  part,
-  pick,
-  ramp,
-} from "./brush";
+import { BROWN, GOLD, GREEN, INK, LILA, Layer, OUT, RED, SNOWR, WOOD, hex, part, pick, ramp } from "./brush";
 import { fir, gift } from "./things";
 import { outside } from "./window";
 
@@ -204,13 +188,6 @@ function furniture(b: Layer) {
   });
 }
 
-function heartPicture(b: Layer) {
-  const x = -92;
-  part(b, (l) => l.fill(x - 11, -44, x + 11, -14, (p) => pick(GOLD, 0.6 - (p - x) / 40)));
-  b.fill(x - 8, -41, x + 8, -17, (_, v) => pick(ramp("3a2230 5c3444 8a5a60"), 0.4 - v / 60));
-  heart(b, x - 3, -32);
-}
-
 function lightString(b: Layer) {
   // the string of lights
   for (let x = -480; x < 480; x++) b.dot(x, sag(x), hex("1a3d2a"), 1.6);
@@ -224,7 +201,6 @@ export function room(b: Layer) {
   door(b);
   corner(b);
   furniture(b);
-  heartPicture(b);
   outside(b);
   lightString(b);
 }

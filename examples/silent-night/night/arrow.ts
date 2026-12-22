@@ -13,7 +13,7 @@ const NUDGE_RATE = 6; // rad a second
 export type Icon = "gift" | "house" | "boss";
 
 /** px above a goal's foot its marker bobs: over the sleigh, over the hut's chimney, and none on the boss. */
-export const OVER: Record<Icon, number> = { gift: 28, house: 46, boss: 0 };
+export const OVER: Record<Icon, number> = { gift: 28, house: 76, boss: 0 };
 
 /** Shows the way to a goal: outside the view, a badge at the screen's edge with the goal's icon and a head pointing there, in
  * eight steps so the pixels stay square; in view, a marker bobbing over it. */

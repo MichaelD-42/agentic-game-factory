@@ -4,7 +4,7 @@ import type { Wichtel } from "./walk";
 import type { Tiers } from "./gifts";
 
 const TURN = (Math.PI * 2) / 4; // rad/s the beam sweeps: once round him in 4 s
-export const LENGTH = 100; // px the beam reaches from him
+export const LENGTH = 122; // px the beam reaches from him
 export const LONGER = 1.25; // the Northern star's beams, times the star's
 const POINTS = 3; // grump points a tier the beam takes from each grump it crosses: once round a crowd, within 25 % of the other gifts
 

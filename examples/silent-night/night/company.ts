@@ -1,4 +1,4 @@
-import { GENERAL, MAX, NUTCRACKER, type Horde } from "./horde";
+import { GENERAL, MAX, NUTCRACKER, rooted, type Horde } from "./horde";
 import { CRUMBS, type Crumbs } from "./cookies";
 import { START, type Wichtel } from "./walk";
 
@@ -6,17 +6,19 @@ import { START, type Wichtel } from "./walk";
 export const AINO = 0; // fetches crumbs
 export const EETU = 1; // his bells stop the grumps near the Wichtel
 export const LUMI = 2; // her ice shield takes a bump for him
-export const TAHTI = 3; // she brings him cocoa
-export const ALL = 4;
+export const PIPARI = 3; // hands him a tray of fresh cookies when grumps crowd him
+export const TAHTI = 4; // she brings him cocoa
+export const ALL = 5;
 
-const GAP = 16; // px each walks behind the one before
+export const GAP = 21; // px each walks behind the one before
 const TROT = 1.15; // times the Wichtel's speed, so they catch up
 const DASH = 170; // px/s Aino runs for a crumb
 const FETCH = 150; // px from the Wichtel she goes for one
 const HAND = 14; // px from him she hands it over
 export const HUSH_REACH = 72; // px around the Wichtel Eetu's bells stop grumps
 export const HUSH = 1.5; // s they stand
-export const WAITS = [10, 25, 110, 160]; // s between two helps, by elf; the first comes after one wait too
+export const TRAY = 4; // s he throws twice as fast from Pipari's tray
+export const WAITS = [10, 25, 110, 35, 160]; // s between two helps, by elf; the first comes after one wait too
 export const SHIELDED = 0.8; // s no grump costs cocoa after a bump the shield took
 
 /** The part of a night the elves read and change; `Night` fits it, without company.ts importing night.ts back. */
@@ -24,6 +26,7 @@ type Party = {
   wichtel: Wichtel;
   horde: Horde;
   dropped: Crumbs;
+  cookies: { hot: number };
   speed: number;
   pull: number;
   cocoa: number;
@@ -70,7 +73,9 @@ export class Company {
     this.prevX.set(this.x); // before anyone moves, or they are drawn a step ahead
     this.prevY.set(this.y);
     for (let k = 0; k < this.count; k++) this.wait[k] = Math.max(0, this.wait[k] - dt);
-    if (this.ready(EETU) && near(w, horde)) this.hush(w, horde);
+    const crowded = near(w, horde);
+    if (this.ready(EETU) && crowded) this.hush(w, horde);
+    else if (crowded && this.help(PIPARI)) n.cookies.hot = TRAY;
     if (n.cocoa < n.mugs && this.help(TAHTI)) n.cocoa++;
     if (this.count > 0) this.walk(n, dt);
     return this.held > 0 && this.off(w) < HAND ? this.give() : 0;
@@ -150,6 +155,7 @@ const hears = (w: Wichtel, horde: Horde, i: number) =>
   horde.grumpy(i) &&
   horde.kind[i] !== GENERAL &&
   horde.kind[i] !== NUTCRACKER &&
+  !rooted(horde.kind[i]) &&
   Math.hypot(horde.x[i] - w.x, horde.y[i] - w.y) < HUSH_REACH;
 
 const CROWDED = 3; // grumps near the Wichtel make Eetu ring: one alone is no trouble

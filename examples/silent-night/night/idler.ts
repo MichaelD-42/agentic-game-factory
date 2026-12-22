@@ -5,8 +5,8 @@ const SIP = [4, 9]; // s of standing still he drinks cocoa, from and to
 const FLAKE = [10, 13]; // a snowflake drifts down onto his tongue
 const BUILD = 14; // he starts a tiny snowman, a ball every second
 const DOZE = 19; // and nods off until he moves
-const FACE = 11; // px above his feet: his mouth
-const BESIDE = 15; // px ahead of him the snowman stands
+const FACE = 15; // px above his feet: his mouth
+const BESIDE = 20; // px ahead of him the snowman stands
 
 /** What the Wichtel does while he stands still, looks only: cocoa, a snowflake, a tiny snowman that stays, then a nap that leaves a snow angel. */
 export class Idler {
@@ -42,14 +42,14 @@ export class Idler {
     const raised = Math.floor(idle) % 2 === 1; // a sip every other second
     this.mug
       .setVisible(sips)
-      .setPosition(x + facing * 7, y - (raised ? 9 : 5))
+      .setPosition(x + facing * 10, y - (raised ? 14 : 7))
       .setFlipX(facing < 0)
       .setDepth(depth);
     const fall = (idle - FLAKE[0]) / (FLAKE[1] - FLAKE[0]);
     this.flake
       .setVisible(fall > 0 && fall < 1)
       .setPosition(
-        x + facing * 5 + Math.round(Math.sin(idle * 4) * 3 * (1 - fall)),
+        x + facing * 4 + Math.round(Math.sin(idle * 4) * 3 * (1 - fall)),
         y - FACE - 30 * (1 - fall),
       )
       .setDepth(depth);
@@ -60,7 +60,7 @@ export class Idler {
     const z = (idle / 1.5) % 1;
     this.nap
       .setVisible(idle > DOZE)
-      .setPosition(x + 6 + Math.round(z * 5), y - 28 - Math.round(z * 12))
+      .setPosition(x + 6 + Math.round(z * 5), y - 40 - Math.round(z * 12))
       .setAlpha(1 - z)
       .setDepth(depth);
   }

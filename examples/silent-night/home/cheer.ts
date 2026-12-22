@@ -1,11 +1,11 @@
 import Phaser from "phaser";
 import { play } from "../night/sound";
+import { FEET } from "./crowd";
 
-const PEEK = [296, 210, 303]; // px along the title's scene a grump peeks over the snow beside the firs
-const RIDGE = 206; // px down it, hidden
+const PEEK = [315, 229, 322]; // px along the title's scene a grump peeks over the snow beside the firs
+const RIDGE = 250; // px down it its feet are, hidden
 const PEEKS = 46; // px up from there it shows its scowl
 const SHY = 4200; // ms between two peeks
-const HEAD: [number, number, number, number] = [0, 0, 38, 44]; // px of the crowd's back row: its first grump
 
 /** A tap on the title's Wichtel: he hops, giggles, and hearts go up. */
 export function greet(
@@ -17,7 +17,7 @@ export function greet(
   scene.tweens.killTweensOf(wichtel);
   scene.tweens.add({
     targets: wichtel,
-    y: { from: 107, to: 97 },
+    y: { from: 87, to: 77 },
     duration: 160,
     ease: "Quad.easeOut",
     yoyo: true,
@@ -33,10 +33,7 @@ export function greet(
 
 /** Now and then a grump peeks over the snow between the firs, looks about and ducks again. */
 export function peeker(scene: Phaser.Scene) {
-  const grump = scene.add
-    .image(PEEK[0], RIDGE, "title-crowd-back")
-    .setOrigin(0)
-    .setCrop(...HEAD);
+  const grump = scene.add.image(PEEK[0], RIDGE, "title-crowd", 0).setOrigin(0.5, FEET);
   scene.tweens.add({
     targets: grump,
     y: RIDGE - PEEKS,

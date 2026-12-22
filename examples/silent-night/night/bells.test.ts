@@ -52,7 +52,7 @@ test("the jingle bells are in the pool only once Eetu is freed by a second won n
   expect(night(1, FAR, perks(), 2).pool).toContain("bells");
 });
 
-test("the jingle bells ring every 1.5 s: each grump within 40 px is pushed back 12 px and loses 4 grump points a tier", () => {
+test("the jingle bells ring every 1.5 s: each grump within 48 px is pushed back 15 px and loses 4 grump points a tier, less one", () => {
   const n = night(1, FAR, perks(), 2);
   n.tiers.bells = 2;
   n.safe = 999;
@@ -78,9 +78,9 @@ test("the jingle bells ring every 1.5 s: each grump within 40 px is pushed back 
   }
   expect(rings).toHaveLength(2);
   expect(rings[1] - rings[0]).toBeCloseTo(1.5, 1);
-  expect(n.horde.grump[near]).toBe(20 - 2 * 2 * 4);
+  expect(n.horde.grump[near]).toBe(20 - 2 * (2 * 4 - 1));
   expect(n.horde.grump[far]).toBe(20);
-  expect(pushed).toBeGreaterThan(12 - 1); // pushed out, less the step's waddle in
+  expect(pushed).toBeGreaterThan(15 - 1); // pushed out, less the step's waddle in
 });
 
 test("Sleigh bells: the ring reaches 1.5x as far and pushes each grump 24 px", () => {
@@ -122,11 +122,11 @@ test("Sleigh bells flash no grump white but a boss, where the plain bells flash 
     return slots.map((i) => [n.horde.flash[i] > 0, n.horde.grump[i]]);
   };
   expect(flashes(0)).toEqual([
-    [true, 979],
-    [true, 979],
+    [true, 980],
+    [true, 980],
   ]);
   expect(flashes(1)).toEqual([
-    [false, 979],
-    [true, 979],
+    [false, 980],
+    [true, 980],
   ]);
 });

@@ -2,6 +2,8 @@ import { hint, isGerman, switchLanguage, t } from "../lang";
 import { reachOut } from "../night/toggles";
 import Phaser from "phaser";
 import { bake } from "../night/art";
+import { board } from "../night/board";
+import { loadPainted } from "../night/atlas";
 import { pickKeys } from "../night/cards";
 import { music } from "../night/music";
 import { DEAF, STYLE, endCard } from "../night/sleepy";
@@ -46,6 +48,7 @@ export class MenuScene extends Phaser.Scene {
     loadTitle(this);
     loadBosses(this);
     loadRooms(this);
+    loadPainted(this);
   }
 
   create({ over = [] }: { over?: string[] }) {
@@ -62,7 +65,7 @@ export class MenuScene extends Phaser.Scene {
     this.language = this.add.text(0, 0, "", {
       ...STYLE,
       color: "#eef4f8",
-      backgroundColor: "#232f45",
+      backgroundColor: "#3f2818",
       padding: { x: 10, y: 14 },
     });
     if (!paused) this.language.setBackgroundColor("rgba(0,0,0,0)").setStroke("#0b1118", 4);
@@ -198,7 +201,8 @@ export class MenuScene extends Phaser.Scene {
     const top = (i: number) => first + i * (h + GAP);
     this.line.setText(line || (paused ? "" : t("Arrows + Enter, or tap")));
     if (!paused) this.line.setY(first - 5);
-    this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h, 0x232f45).setOrigin(0.5, 0));
+    this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h).setOrigin(0.5, 0));
+    const boards = entries.map((_, i) => board(this, W, h).setY(top(i)));
     this.names = entries.map(([label], i) =>
       this.add.text(0, top(i) + h / 2, label, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5),
     );
@@ -206,7 +210,7 @@ export class MenuScene extends Phaser.Scene {
     this.frames.forEach((frame, i) =>
       frame.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(i)),
     );
-    this.shown = [...this.frames, ...this.names];
+    this.shown = [...boards, ...this.frames, ...this.names];
     this.text.add(this.shown);
     this.choose(chosen);
   }
@@ -215,7 +219,7 @@ export class MenuScene extends Phaser.Scene {
     this.chosen = i;
     const says = this.entries[i][2];
     if (says) this.line.setText(t(says)); // English, so it follows a language switch
-    this.frames.forEach((frame, j) => frame.setStrokeStyle(1, j === i ? 0xfde68a : 0x6d84a8));
+    this.frames.forEach((frame, j) => frame.setStrokeStyle(j === i ? 2 : 0, 0xfde68a));
   }
 
   private take(i: number) {

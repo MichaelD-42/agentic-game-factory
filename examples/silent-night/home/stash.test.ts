@@ -13,7 +13,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     hung: 0,
     wear: 0,
     cosy: false,
-    best: [0, 0, 0, 0, 0],
+    best: [0, 0, 0, 0, 0, 0],
   });
   expect(parse('{"crumbs":7,"perks":{"cocoa":2,"boots":1}}')).toEqual({
     crumbs: 7,
@@ -25,7 +25,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     hung: 0,
     wear: 0,
     cosy: false,
-    best: [0, 0, 0, 0, 0],
+    best: [0, 0, 0, 0, 0, 0],
   });
   expect(parse('{"crumbs":7,"nights":1}').nights).toBe(1);
   expect(parse('{"nights":1,"met":1}').met).toBe(1); // the elves the hut has welcomed
@@ -43,14 +43,14 @@ test("a missing, corrupt or impossible save starts from 0", () => {
       hung: 0,
       wear: 0,
       cosy: false,
-      best: [0, 0, 0, 0, 0],
+      best: [0, 0, 0, 0, 0, 0],
     });
   for (const nights of ["-1", "1.5", '"1"', "null"]) expect(parse(`{"nights":${nights}}`).nights).toBe(0);
 });
 
 test("the nights played on Frost and won on Frost read back, an old or impossible save reads Frost off", () => {
   expect(parse('{"crumbs":7,"frost":5,"frosted":1}')).toMatchObject({ frost: 5, frosted: 1 }); // nights 1 and 3 on, night 1 won
-  for (const bits of ["-1", "1.5", '"1"', "32", "null"])
+  for (const bits of ["-1", "1.5", '"1"', "64", "null"])
     expect(parse(`{"frost":${bits},"frosted":${bits}}`)).toMatchObject({ frost: 0, frosted: 0 });
   expect(parse('{"crumbs":7,"nights":1,"met":1}')).toMatchObject({ frost: 0, frosted: 0 }); // a save from before Frost
 });
@@ -118,7 +118,7 @@ test("keeping a night returns the nights won it saved, or nothing when storage i
     hung: 0,
     wear: 0,
     cosy: false,
-    best: [0, 0, 0, 0, 0],
+    best: [0, 0, 0, 0, 0, 0],
   });
   vi.unstubAllGlobals();
 });
@@ -166,8 +166,41 @@ test("each night's fastest win is kept, and a slower one never replaces it", () 
     setItem: (k: string, v: string) => store.set(k, v),
   });
   for (const seconds of [230.9, 215.2, 260]) record(1, seconds);
-  expect(parse(store.get("silent-night") ?? null)).toMatchObject({ crumbs: 5, best: [0, 215, 0, 0, 0] });
-  expect(parse('{"best":[1.5,-2,"3",200]}').best).toEqual([0, 0, 0, 200, 0]);
-  expect(parse('{"best":7}').best).toEqual([0, 0, 0, 0, 0]);
+  expect(parse(store.get("silent-night") ?? null)).toMatchObject({ crumbs: 5, best: [0, 215, 0, 0, 0, 0] });
+  expect(parse('{"best":[1.5,-2,"3",200],"road":6}').best).toEqual([0, 0, 0, 200, 0, 0]);
+  expect(parse('{"best":7}').best).toEqual([0, 0, 0, 0, 0, 0]);
+  vi.unstubAllGlobals();
+});
+
+test("a save from before the bakery keeps every night it had: from the fourth on they move one further", () => {
+  const old = '{"crumbs":5,"nights":5,"met":4,"frost":24,"frosted":9,"hung":31,"best":[1,2,3,4,5]}';
+  expect(parse(old)).toMatchObject({
+    crumbs: 5,
+    nights: 6,
+    met: 5,
+    frost: 48, // the factory and the castle
+    frosted: 17, // night 1 and the factory
+    hung: 55, // all but the bakery's
+    best: [1, 2, 3, 0, 4, 5],
+  });
+  expect(parse('{"nights":3,"met":3,"frost":7}')).toMatchObject({ nights: 3, met: 3, frost: 7 });
+  expect(parse('{"nights":4,"best":[1,2,3,4,5,6],"road":6}')).toMatchObject({
+    nights: 4,
+    best: [1, 2, 3, 4, 5, 6],
+  });
+});
+
+test("a save is carried over once only", () => {
+  const store = new Map([["silent-night", '{"crumbs":5,"nights":4,"best":[1,2,3,4,5]}']]);
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+  });
+  for (let k = 0; k < 3; k++) keep(1, false);
+  expect(parse(store.get("silent-night") ?? null)).toMatchObject({
+    crumbs: 8,
+    nights: 5,
+    best: [1, 2, 3, 0, 4, 5],
+  });
   vi.unstubAllGlobals();
 });

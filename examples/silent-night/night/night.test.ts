@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { MARCH, NUTCRACKER, SPEED } from "./horde";
 import { HOLD } from "./chimneys";
 import { SAFE } from "./bump";
-import { CHEER, COCOA, SHOWER, night, pick, stepNight, type Night } from "./night";
+import { CHEER, SHOWER } from "./shower";
+import { COCOA, night, pick, stepNight, type Night } from "./night";
 import { levelUp } from "./gifts";
 import { marchRow } from "./waves";
 import { perks } from "../home/perks";
@@ -198,7 +199,7 @@ test("the factory's marches send wind-up squads; the woods' rows never stop", ()
       .filter((i) => n.horde.alive[i] && n.horde.kind[i] === NUTCRACKER)
       .map((i) => n.horde.wind[i]);
   };
-  const factory = winds(3);
+  const factory = winds(4);
   const woods = winds(0);
   expect(factory.length).toBeGreaterThan(0);
   expect(factory.every((s) => s >= 0)).toBe(true);

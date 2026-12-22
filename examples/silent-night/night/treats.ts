@@ -12,6 +12,11 @@ const HAND = 8; // px above the feet a cookie flies at: the Wichtel's mittens
 const LOB = 26; // px a delivery's crumb rises over its way out of the chimney
 const SPIN = 720; // degrees a cookie turns per second
 
+const KINDS = [0, 1, 2, 3, 4].map((k) => `crumb-${k}`); // a broken cookie, a star, a gingerbread man, an iced and a jam one, by slot
+const GLINTS = KINDS.map((key) => `${key}~1`);
+const TWINKLE = 0.7; // glints a second of each
+const GLINT = 0.16; // of that time it glints, and it hops a px as it does
+
 /** Draws cookies in the air, crumbs in the snow and what else lies there: one image per pool slot, made once. */
 export class Treats {
   private readonly cookies: Phaser.GameObjects.Image[] = [];
@@ -27,7 +32,8 @@ export class Treats {
     this.bath = new Bath(scene);
     this.toboggan = new Toboggan(scene);
     for (let i = 0; i < FLYING; i++) this.cookies.push(scene.add.image(0, 0, "cookie").setVisible(false));
-    for (let i = 0; i < CRUMBS; i++) this.crumbs.push(scene.add.image(0, 0, "crumb").setVisible(false));
+    for (let i = 0; i < CRUMBS; i++)
+      this.crumbs.push(scene.add.image(0, 0, KINDS[i % KINDS.length]).setVisible(false));
   }
 
   /** (x, y) is where the Wichtel is drawn this frame. */
@@ -54,8 +60,10 @@ export class Treats {
       const t = 1 - crumbs.air[i] / ARC; // 1 once it lies in the snow
       const x = Phaser.Math.Linear(crumbs.fromX + CHIMNEY_X, crumbs.x[i], t);
       const y = Phaser.Math.Linear(crumbs.fromY - CHIMNEY_Y, crumbs.y[i], t) - Math.sin(Math.PI * t) * LOB;
+      const glints = (time * TWINKLE + i * 0.37) % 1 < GLINT;
       image
-        .setPosition(Math.round(x), Math.round(y) - 1)
+        .setTexture((glints ? GLINTS : KINDS)[i % KINDS.length])
+        .setPosition(Math.round(x), Math.round(y) - (glints ? 2 : 1))
         .setDepth(Math.round(crumbs.y[i]) - top + (t < 1 ? 100 : 0)); // flying, over the hut
     }
   }

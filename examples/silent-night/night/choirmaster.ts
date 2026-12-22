@@ -5,16 +5,16 @@ import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
 export const PACE = 25; // px/s he walks in
-export const NEAR = 90; // px from the Wichtel he telegraphs
+export const NEAR = 110; // px from the Wichtel he telegraphs
 export const FAN = 5; // notes an attack sends
-const SPREAD = 0.3; // rad between two notes of the fan: 27 px apart at 90 px, so a still Wichtel is hit
+const SPREAD = 0.3; // rad between two notes of the fan: 33 px apart at 110 px, so a still Wichtel is hit
 export const NOTE_SPEED = 120; // px/s a note flies: faster than he walks, so the telegraph is the warning
 const NOTE_LIFE = 2; // s a note flies before it fades: 240 px, well past him
-export const NOTE_SIZE = 3; // px: a note's body for hits
+export const NOTE_SIZE = 5; // px: a note's body for hits
 export const NOTES = 2 * FAN; // notes in the air at once: an attack's fan fades before the next
 const CHOIR_GRUMP = 210; // grump points: 10 more or less moved his fight by 2 to 3 s (sim, 2026-12-13)
 const JOIN = 3; // carolers who step out beside him as he attacks
-const BESIDE = 22; // px from him they appear
+const BESIDE = 28; // px from him they appear
 
 /** A fan of FAN notes from (hx, hy), spread round the angle `aim`, into the free slots of `notes`. */
 export function fan(notes: Notes, hx: number, hy: number, aim: number) {

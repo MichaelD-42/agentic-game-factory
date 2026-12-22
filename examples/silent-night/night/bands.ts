@@ -127,6 +127,35 @@ export const LAKE: Band = {
   ],
 };
 
+/** The bakery: clarinet, bassoon and plucked strings round the oven, wooden spoons for a drum. */
+export const BAKERY: Band = {
+  verses: [
+    [
+      { lead: ["clarinet"], under: ["bassoon", "strum", "spoons"] },
+      {
+        lead: ["violins", "flute"],
+        under: ["pizz", "spoons"],
+        harp: "figure",
+        counter: ["clarinet", "A4:8 | F4:4 A4:4 | F4:8 | C5:8 | A4:8 | F4:8 | G4:8 | A4:8"],
+      },
+      { lead: ["flute", ["clarinet", -12]], under: ["bassoon", "cellos", "strum", "spoons"], harp: "figure" },
+    ],
+    [
+      { lead: [["clarinet", -12]], under: ["pad"], harp: "figure" },
+      { lead: ["violins", ["horn", -12]], under: ["cellos", "pizz", "spoons"], harp: "figure" },
+    ],
+    [
+      { lead: [["bassoon", -24], "kantele"], under: ["strum", "spoons"] },
+      { lead: ["flute"], under: ["bassoon", "pad", "chime"], harp: "figure" },
+      { lead: ["violins", "clarinet"], under: ["cellos", "bassoon", "horn", "spoons"], harp: "figure" },
+    ],
+    [
+      { lead: ["flute"], under: ["halo", "pizz"], harp: "figure" },
+      { lead: ["violins", ["clarinet", -12]], under: ["pad", "cellos", "chime", "spoons"], harp: "figure" },
+    ],
+  ],
+};
+
 /** The toy factory: a music box over bassoon, wood and springs. */
 export const FACTORY: Band = {
   level: 1.15,
@@ -180,96 +209,4 @@ export const CASTLE: Band = {
       { lead: ["violins"], under: ["pad", "cellos"], harp: "figure" },
     ],
   ],
-};
-
-const HUNT: readonly Role[] = ["snare"]; // what danger adds to a march
-
-/** The Grumpy General: horn and fiddles over short cellos, tuba and timpani. */
-export const GENERAL: Band = {
-  verses: [
-    [
-      { lead: [["horn", -12], "violins"], under: ["ostinato", "tuba", "timp", "cellos", "tubular"] },
-      { lead: ["violins", "flute", ["horn", -12]], under: ["ostinato", "tuba", "timp", "pad", "tubular"] },
-    ],
-    [
-      { lead: [["trumpet", -12], "vspic"], under: ["gallop", "tuba", "timp"] },
-      { lead: ["violins", ["horn", -12]], under: ["ostinato", "trombone", "tuba", "timp"] },
-    ],
-  ],
-  press: HUNT,
-};
-
-/** The Choirmaster: an organ that has lost its temper. */
-export const CHOIRMASTER: Band = {
-  verses: [
-    [
-      { lead: ["organ", "violins"], under: ["cellos", "timp", "tubular"] },
-      { lead: ["recorder", ["horn", -12]], under: ["organ", "ostinato", "timp"] },
-    ],
-    [
-      { lead: ["violins", ["trumpet", -12]], under: ["organ", "gallop", "timp"] },
-      { lead: ["organ", ["horn", -12]], under: ["ostinato", "trombone", "timp", "tubular"] },
-    ],
-  ],
-  press: HUNT,
-};
-
-/** The Frost Grump: shivering bows, chimes and a cold horn. */
-export const FROST: Band = {
-  verses: [
-    [
-      { lead: [["horn", -12]], under: ["shiver", "cellos", "timp", "chime"] },
-      { lead: ["violins", ["clarinet", -12]], under: ["ostinato", "tuba", "timp", "chime"] },
-    ],
-    [
-      { lead: ["flute", ["horn", -12]], under: ["shiver", "cellos", "trombone", "timp"] },
-      { lead: ["violins", ["trombone", -24]], under: ["ostinato", "halo", "timp", "gong"] },
-    ],
-  ],
-  press: HUNT,
-};
-
-/** The Clockwork Colonel: a music box wound too tight, with a toy trumpet. */
-export const COLONEL: Band = {
-  verses: [
-    [
-      { lead: ["glock", ["trumpet", -12]], under: ["bassoon", "ticks", "tuba", "crank"] },
-      { lead: ["violins", "glock"], under: ["ostinato", "ticks", "timp", "crank"] },
-    ],
-    [
-      { lead: [["clarinet", -12], "vspic"], under: ["gallop", "ticks", "tuba"] },
-      { lead: ["violins", ["trumpet", -12], "glock"], under: ["ostinato", "bassoon", "timp", "crank"] },
-    ],
-  ],
-  press: HUNT,
-};
-
-/** The Humbug King: everyone, the low brass first. */
-export const KING: Band = {
-  level: 1.35,
-  verses: [
-    [
-      {
-        lead: [
-          ["horn", -12],
-          ["violins", -12],
-          ["trombone", -24],
-        ],
-        under: ["ostinato", "tuba", "timp", "gong"],
-      },
-      { lead: ["violins", ["horn", -12]], under: ["organ", "ostinato", "tuba", "timp", "tubular"] },
-    ],
-    [
-      { lead: ["organ", "violins"], under: ["gallop", "trombone", "timp"] },
-      { lead: ["violins", ["trumpet", -12]], under: ["organ", "gallop", "tuba", "timp", "tubular"] },
-    ],
-    [
-      { lead: [["clarinet", 0], "vspic"], under: ["shiver", "cellos", "gong"] },
-      {
-        lead: ["violins", ["horn", -12], ["trumpet", -12]],
-        under: ["ostinato", "trombone", "tuba", "timp", "tubular"],
-      },
-    ],
-  ],
-  press: HUNT,
 };

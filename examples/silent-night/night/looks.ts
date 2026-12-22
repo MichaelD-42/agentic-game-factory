@@ -1,19 +1,32 @@
+import at from "./sheet.json";
 import { CROUCH } from "./acts";
 import type { General } from "./general";
 import {
+  BISCUIT,
   CALM,
   CAROLER,
   CHARGER,
+  DRUMMER,
+  ENGINE,
   GENERAL,
+  GINGER,
   GOLDEN,
+  GOOSE,
+  GOSLING,
   ICER,
+  JACK,
   JUMPER,
   NUTCRACKER,
   SHOOTER,
+  SLEEPYHEAD,
+  SMOKER,
   SNOWBALLER,
+  TIDDLER,
+  WAGON,
   type Horde,
 } from "./horde";
-import { LOOKS, STEPS } from "./humbugs";
+import { drawing } from "./smoke";
+import { RATTLE, popped } from "./visitors";
 import type { Night } from "./night";
 
 // Which picture each grump shows: its kind, how tough it is, its step, its warning and its smile.
@@ -27,14 +40,19 @@ const faces = (key: string) => [
   `${key}-1-shout`,
   `${key}-gape`,
 ];
-const SOLDIERS = ["nut", "nut-side", "guard", "guard-side"];
-const NUTS = SOLDIERS.map(looks);
-const WINDS = SOLDIERS.map((key) => [...looks(`wind-${key}`), `wind-${key}-turn-0`, `wind-${key}-turn-1`]); // and the key turning
-const ROYALS = ["royal", "royal-side"].map((key) => [
-  ...looks(`wind-${key}`),
-  `wind-${key}-turn-0`,
-  `wind-${key}-turn-1`,
-]); // the castle's Guards, always wind-up ones
+const LOOKS = 16; // of a Humbug: paint/grump.ts dresses each
+const STEPS = 4; // of toughness: a mild frown to bared teeth
+/** A soldier's looks, `count` of each cloth, from the front and the side; `wind` ones with their key, and it turning. */
+const troop = (cloth: string, count: number, wind: string) =>
+  Array.from({ length: count }, (_, k) =>
+    [`${wind}${cloth}-${k}`, `${wind}${cloth}-${k}-side`].map((key) => [
+      ...looks(key),
+      ...(wind ? [`${key}-turn-0`, `${key}-turn-1`] : []),
+    ]),
+  );
+const NUTS = [troop("nut", 15, ""), troop("guard", 5, "")];
+const WINDS = [troop("nut", 15, "wind-"), troop("guard", 5, "wind-")];
+const ROYALS = troop("royal", 5, "wind-"); // the castle's Guards, always wind-up ones
 const ICE = Array.from({ length: STEPS }, (_, step) => looks(`ice-humbug-${step}`));
 const TURN = 0.12; // s per quarter turn of a standing wind-up soldier's key
 const GUARD = 27; // grump points from which a nutcracker is of the black guard: minute three on
@@ -46,7 +64,23 @@ const STEP = 9; // grump points per step of a Humbug's toughness: a minute or tw
 const HUMBUGS = Array.from({ length: LOOKS }, (_, look) =>
   Array.from({ length: STEPS }, (_, step) => faces(`humbug-${look}-${step}`)),
 );
-const GOLD = looks("golden");
+const ICINGS = 3; // ways a gingerbread man is iced
+const SAME: Record<number, string[][]> = {
+  // kinds that look the same however tough they are
+  [GOLDEN]: [looks("golden")],
+  [TIDDLER]: Array.from({ length: 3 }, (_, k) => looks(`tiddler-${k}`)),
+  [SLEEPYHEAD]: [looks("sleepyhead")],
+  [DRUMMER]: [looks("drummer")],
+  [GOOSE]: [looks("goose")],
+  [GOSLING]: [looks("gosling")],
+  [ENGINE]: [looks("engine")],
+  [SMOKER]: [looks("smoker")],
+  [GINGER]: Array.from({ length: ICINGS }, (_, k) => looks(`ginger-${k}`)),
+  [BISCUIT]: Array.from({ length: ICINGS }, (_, k) => looks(`biscuit-${k}`)),
+};
+const WAGONS = [0, 1, 2].map((load) => looks(`wagon-${load}`));
+const JACKS = ["jester-0", "jester-1", "jester-2", "jester-3", "jester-0-calm", "jester-1-calm"];
+const SHAKES = 0.07; // s a rattling box leans to each side
 const CAROLERS = Array.from({ length: STEPS }, (_, step) => looks(`caroler-${step}`));
 const warned = (name: string) =>
   Array.from({ length: STEPS }, (_, step) => [
@@ -78,10 +112,26 @@ export function texture(n: Night, i: number, frame: number, calm: boolean, time:
   if (horde.kind[i] === GENERAL) return key(general.art, look(general, time, calm));
   if (horde.kind[i] === CAROLER)
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
-  if (horde.kind[i] === GOLDEN) return GOLD[frame + (calm ? 2 : 0)];
+  const same = visitor(horde, i, frame, calm, time);
+  if (same) return same;
   if (horde.kind[i] in OWN) return own(n, i, frame, calm);
   if (horde.kind[i] === NUTCRACKER) return trooper(horde, i, frame, calm, time);
   return humbug(horde, i)[horde.royal[i] ? frame + (calm ? 2 : 0) : face(n, i, frame, calm, time)];
+}
+
+/** The look of a visitor, or of a kind that looks the same however tough it is; undefined for every other. */
+function visitor(horde: Horde, i: number, frame: number, calm: boolean, time: number) {
+  if (horde.kind[i] === JACK) return JACKS[calm ? 4 + frame : leaning(horde.act[i], time)];
+  if (horde.kind[i] === SMOKER && !calm && drawing(horde.act[i])) return "smoker-2";
+  if (horde.kind[i] === WAGON) return WAGONS[horde.ahead[i] % WAGONS.length][frame + (calm ? 2 : 0)];
+  const same: string[][] | undefined = SAME[horde.kind[i]];
+  return same?.[i % same.length][frame + (calm ? 2 : 0)];
+}
+
+/** The box still, leaning to and fro as it rattles, or the jester out of it. */
+function leaning(act: number, time: number) {
+  if (popped(act)) return 3;
+  return act > 0 && act < RATTLE ? 1 + (Math.floor(time / SHAKES) % 2) : 0;
 }
 
 /** Which of a Humbug's `faces` shows: a gape as it is calmed, then its smile; a blink, a shout close to the Wichtel, or its scowl. */
@@ -124,8 +174,8 @@ function trooper(horde: Horde, i: number, frame: number, calm: boolean, time: nu
 }
 
 function soldier(horde: Horde, i: number) {
-  if (horde.royal[i]) return ROYALS[sideways(horde, i) ? 1 : 0];
-  return (horde.wind[i] >= 0 ? WINDS : NUTS)[(sideways(horde, i) ? 1 : 0) + (horde.full[i] >= GUARD ? 2 : 0)];
+  const cloth = horde.royal[i] ? ROYALS : (horde.wind[i] >= 0 ? WINDS : NUTS)[Number(horde.full[i] >= GUARD)];
+  return cloth[(i * 7) % cloth.length][Number(sideways(horde, i))];
 }
 
 function humbug({ full, royal }: Horde, i: number) {
@@ -152,3 +202,9 @@ function look(general: General, time: number, calm: boolean) {
 function cycle<T>(frames: readonly T[], time: number, s: number) {
   return frames[Math.floor(time / s) % frames.length];
 }
+
+/** How wide and tall a boss is painted, on his feet: far more than the body his hits and bumps read. */
+export const painted = (art: string) => {
+  const [, , wide, tall] = at[`${art}-grumpy-0` as keyof typeof at];
+  return { wide, tall };
+};

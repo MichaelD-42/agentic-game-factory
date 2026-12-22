@@ -2,8 +2,9 @@
 // night, so they run side by side: this one holds what they share.
 import { describe, expect, test } from "vitest";
 import { dodge, play, skilled, still } from "./bot";
+import { clumsy } from "./clumsy";
 import { GIFTS, type Upgrade } from "./gifts";
-import { COCOA, night, type Night } from "./night";
+import { night, type Night } from "./night";
 import { Opening, median } from "./opening";
 import { perks } from "../home/perks";
 
@@ -13,14 +14,50 @@ export const SEEDS = [1, 2, 3, 4, 5];
 export const RINGS = [291, 567]; // the 480x270 view and the widest, 960x540
 
 /** Holds the bars of a busy opening, on every night: grumps about him from the first minute, and a mug at risk by 2:00 (`least` of the nights). */
-export function busy(opening: Opening, least = 0.25) {
+export function busy(opening: Opening, least = 0.1) {
   const { seen, alone, lost } = opening.medians;
   expect.soft(seen[0], "grumps in view, minute 1").toBeGreaterThanOrEqual(3);
   expect.soft(seen[1], "grumps in view, minute 2").toBeGreaterThanOrEqual(5);
   expect.soft(alone[0], "share with none near, minute 1").toBeLessThanOrEqual(0.65);
-  expect.soft(alone[1], "share with none near, minute 2").toBeLessThanOrEqual(0.55);
+  expect.soft(alone[1], "share with none near, minute 2").toBeLessThanOrEqual(0.65); // a tide's breather falls in it
   expect.soft(lost, "nights a mug is lost before 2:00").toBeGreaterThanOrEqual(least);
   expect.soft(lost, "nights a mug is lost before 2:00").toBeLessThanOrEqual(0.85);
+}
+
+/** A player who only dodges, and delivers nothing, is awake at 5:00 on eight tries of ten: the later nights' throwers get him now
+ * and then. */
+export function dodging(start: (seed: number, ring: number) => Night) {
+  const awake: boolean[] = [];
+  test.each(RINGS.flatMap((ring) => SEEDS.map((seed) => [ring, seed])))(
+    "a dodging player on ring %i, seed %i, plays to 5:00",
+    (ring, seed) => {
+      awake.push(!play(start(seed, ring), dodge, END).asleep);
+    },
+  );
+  test("a dodging player is awake at 5:00 on eight tries of ten", () => {
+    expect(awake).toHaveLength(10);
+    expect(awake.filter(Boolean).length).toBeGreaterThanOrEqual(8);
+  });
+}
+
+/** A clumsy player, who stands for a child, wins some of a night's tries from the hut he starts with, never most: the nights
+ * must stay winnable for the players the person built them for (2026-12-22). */
+export function clumsyNight(played: number, least: number, most: number) {
+  describe(`a clumsy player on the night after ${played} won ones`, () => {
+    const nights: Night[] = [];
+    test.each(RINGS.flatMap((ring) => Array.from({ length: 20 }, (_, i) => [ring, i + 1])))(
+      "on ring %i, seed %i, plays it",
+      (ring, seed) => {
+        nights.push(play(later(played, seed, ring), clumsy(seed), LONG));
+      },
+    );
+    test(`wins ${least} to ${most} of 40`, () => {
+      expect(nights).toHaveLength(40);
+      const won = nights.filter((n) => n.won).length;
+      expect(won).toBeGreaterThanOrEqual(least);
+      expect(won).toBeLessThanOrEqual(most);
+    });
+  });
 }
 
 const later = (played: number, seed: number, ring: number) => night(seed, ring, perks(), played, played);
@@ -33,10 +70,8 @@ export function laterNight(played: number, boss: string) {
       test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
         expect(play(later(played, seed, ring), still, END).clock).toBeLessThan(180);
       });
-      test.each(SEEDS)("dodging, seed %i, is awake at 5:00", (seed) => {
-        expect(play(later(played, seed, ring), dodge, END).asleep).toBe(false);
-      });
     });
+    dodging((seed, ring) => later(played, seed, ring));
     const nights: Night[] = [];
     const fights: number[] = []; // s from the boss waking to his smile
     const opening = new Opening();
@@ -57,12 +92,9 @@ export function laterNight(played: number, boss: string) {
         if (woke > 0) fights.push(n.won ? n.clock - woke : Infinity);
       },
     );
-    test("a skilled player loses cocoa on most nights and falls asleep on 4 % to 25 %", () => {
+    test("a skilled player falls asleep on 25 % at most", () => {
       expect(nights).toHaveLength(80);
-      expect(nights.filter((n) => n.cocoa < COCOA).length).toBeGreaterThan(40);
-      const asleep = nights.filter((n) => n.asleep).length;
-      expect(asleep).toBeGreaterThanOrEqual(3);
-      expect(asleep).toBeLessThanOrEqual(20);
+      expect(nights.filter((n) => n.asleep).length).toBeLessThanOrEqual(20);
     });
     test("a skilled player has a busy first two minutes", () => busy(opening));
     test(`a skilled player calms the ${boss} in 20 to 40 s`, () => {

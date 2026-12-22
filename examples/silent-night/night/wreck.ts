@@ -1,14 +1,14 @@
 import Phaser from "phaser";
 import type { Chimney } from "./chimneys";
 
-const BESIDE = [-27, -5] as const; // px from the present to the sleigh's foot, behind it
+const BESIDE = [-40, -5] as const; // px from the present to the sleigh's foot, behind it
 const HOP = 1.5; // s between two hops of the present
 const HIGH = 5; // px
 const AIR = 0.45; // s a hop takes
 const GLINTS: [number, number][] = [
-  [-13, -20],
-  [12, -24],
-  [14, -7],
+  [-10, -17],
+  [9, -20],
+  [11, -6],
 ]; // px from the present's foot: where they twinkle, by turns
 const TWINKLE = 0.8; // s each
 
@@ -22,7 +22,7 @@ export class Wreck {
 
   constructor({ add }: Phaser.Scene) {
     this.spot = add.image(0, 0, "spot").setDepth(-1e5 + 2); // the hut's ring, so it reads as a goal
-    this.shadow = add.image(0, 0, "shadow").setScale(1.5, 1);
+    this.shadow = add.image(0, 0, "shadow").setScale(1.2, 1);
     this.sleigh = add.image(0, 0, "sleigh").setOrigin(0.5, 1);
     this.present = add.image(0, 0, "gift-big").setOrigin(0.5, 1);
     this.glints = GLINTS.map(() => add.image(0, 0, "spark").setBlendMode(Phaser.BlendModes.ADD));

@@ -2,8 +2,9 @@ import { describe, expect, test } from "vitest";
 import { CAROLER, GRUMP, HUMBUG, Horde, MARCH, MAX, NUTCRACKER, SNOWBALLER } from "./horde";
 import { night, stepNight } from "./night";
 import { random } from "./random";
+import { spawn } from "./spawn";
 import { wichtel } from "./walk";
-import { FLOOD, TIDE, WAVES, aimRow, humbug, marchRow, tide, wave, type Aim } from "./waves";
+import { CREST, FLOOD, TIDE, WAVES, aimRow, humbug, marchRow, side, tide, wave, type Aim } from "./waves";
 
 const STEP = 1 / 60;
 const RING = 300;
@@ -29,7 +30,7 @@ test("the table row by the minute, held after the last", () => {
   expect(wave(3600)).toBe(WAVES.length - 1);
 });
 
-test("a row of soldiers 14 px apart marches past the Wichtel's side", () => {
+test("a row of soldiers 18 px apart marches past the Wichtel's side", () => {
   const horde = new Horde();
   const w = wichtel(100, 50);
   const aim: Aim = { angle: 0, aside: 0 };
@@ -42,7 +43,7 @@ test("a row of soldiers 14 px apart marches past the Wichtel's side", () => {
   for (const i of row) expect([horde.vx[i], horde.vy[i]]).toEqual([vx, vy]);
   for (let k = 1; k < row.length; k++) {
     const gap = Math.hypot(horde.x[row[k]] - horde.x[row[k - 1]], horde.y[row[k]] - horde.y[row[k - 1]]);
-    expect(gap).toBeCloseTo(14);
+    expect(gap).toBeCloseTo(18);
   }
   const cx = row.reduce((sum, i) => sum + horde.x[i], 0) / row.length;
   const cy = row.reduce((sum, i) => sum + horde.y[i], 0) / row.length;
@@ -135,13 +136,37 @@ test("from minute 3 one Humbug in four appears on the ring ahead of his walk", (
     const horde = new Horde();
     const w = walking(0, 0, 1.5, 0); // walking right
     const rand = random(1);
-    for (let i = 0; i < MAX; i++) humbug(horde, w, RING, rand, wave);
+    for (let i = 0; i < MAX; i++) humbug(horde, w, RING, side(w, rand, wave));
     let count = 0;
     for (let i = 0; i < MAX; i++) if (horde.x[i] >= RING * Math.cos(Math.PI / 6) - 0.01) count++;
     return count / MAX; // within 30 degrees of his heading: 1 in 6 by chance
   };
   expect(ahead(2)).toBeLessThan(0.25);
   expect(ahead(3)).toBeGreaterThan(0.3);
+});
+
+test("later in the night Humbugs come in packs from one side, but at most two by two beside a boss", () => {
+  const came = (clock: number, boss: boolean) => {
+    const n = night(1, RING);
+    n.horde.alive.fill(0);
+    n.clock = clock;
+    n.spawnIn = 0;
+    n.marchIn = 1e9;
+    if (boss) n.general.slot = MAX - 1;
+    spawn(n, STEP);
+    const { x, y, alive } = n.horde;
+    const slots = [...alive.keys()].filter((i) => alive[i]);
+    for (const i of slots) {
+      expect(Math.hypot(x[i] - x[slots[0]], y[i] - y[slots[0]])).toBeLessThan(60);
+      expect(Math.hypot(x[i] - n.wichtel.x, y[i] - n.wichtel.y)).toBeGreaterThanOrEqual(RING - 0.01);
+    }
+    return slots.length;
+  };
+  expect(came(30, false)).toBe(1);
+  expect(came(6 * TIDE + CREST, false)).toBe(WAVES[4].pack + 1); // a spike's crest
+  expect(came(6 * TIDE + 5, false)).toBe(WAVES[4].pack);
+  expect(WAVES[4].pack).toBeGreaterThan(2);
+  expect(came(250, true)).toBe(2);
 });
 
 test("a fresh night starts at 0:00, wave 0", () => {
@@ -160,7 +185,7 @@ test("a grump that comes later in the night takes more grump points, the first m
     return n.horde.grump[0];
   };
   expect(newest(0)).toBe(GRUMP);
-  expect(newest(60)).toBe(GRUMP + WAVES[1].tough);
+  expect(newest(90)).toBe(GRUMP + WAVES[1].tough);
   expect(newest(240)).toBe(Math.ceil((GRUMP + WAVES[4].tough) * (night(1, RING).place.late / 100)));
   expect(WAVES[4].tough).toBeGreaterThan(WAVES[1].tough);
 });
@@ -186,10 +211,10 @@ function spawned(played: number, seed: number) {
   return kinds;
 }
 
-describe("night 5's waves", () => {
+describe("night 6's waves", () => {
   const kinds: string[] = [];
   test.each([1, 2, 3, 4, 5])("seed %i spawns its first 5 minutes", (seed) => {
-    kinds.push(...spawned(4, seed)); // one night a test: five took more than a test's time on a busy machine
+    kinds.push(...spawned(5, seed)); // one night a test: five took more than a test's time on a busy machine
   });
   test("mix every earlier kind with Ice Humbugs and Guards, 10 % to 40 % of the spawns each", () => {
     const share = (kind: string) => kinds.filter((k) => k === kind).length / kinds.length;
@@ -202,8 +227,8 @@ describe("night 5's waves", () => {
   });
 });
 
-test("before night 5 no grump is in the King's colours", () => {
-  const kinds = spawned(3, 1);
+test("before night 6 no grump is in the King's colours", () => {
+  const kinds = spawned(4, 1);
   expect(kinds.filter((k) => k.endsWith("royal"))).toEqual([]);
   expect(kinds.length).toBeGreaterThan(100); // a control: the count sees the factory's spawns
 });

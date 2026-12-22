@@ -12,11 +12,11 @@ const texts = (page: Page) =>
     }),
   );
 
-test("with night 5 won, E in the hut plays the ending's five beats, then the credits", async ({
+test("with night 6 won, E in the hut plays the ending's five beats, then the credits", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":1,"nights":5,"met":5}');
-  expect(await texts(page)).toContain("E: ending");
+  await hutWith(page, '{"crumbs":1,"nights":6,"met":6}');
+  expect(await texts(page)).toContain("Ending");
   await page.keyboard.press("e");
   await page.waitForFunction(() => window.game.scene.isActive("ending"));
   // each caption the scene shows, recorded as it changes
@@ -48,16 +48,16 @@ test("with night 5 won, E in the hut plays the ending's five beats, then the cre
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([
     "The King's snow globe cracks. He smiles!",
     "Santa steps out, laughing.",
-    "Aino, Eetu, Lumi and Tähti climb aboard.",
+    "The five elves climb aboard.",
     "A present lands at the Wichtel's door.",
     "Christmas Eve in Lapland. Silent night.",
   ]);
 });
 
-test("before night 5 is won, the hut offers no ending", async ({ page }) => {
-  await hutWith(page, '{"crumbs":1,"nights":4,"met":4}');
-  expect(await texts(page)).toContain("C: credits"); // a control: the search finds the hut's links
-  expect(await texts(page)).not.toContain("E: ending");
+test("before night 6 is won, the hut offers no ending", async ({ page }) => {
+  await hutWith(page, '{"crumbs":1,"nights":5,"met":5}');
+  expect(await texts(page)).toContain("Credits"); // a control: the search finds the hut's signs
+  expect(await texts(page)).not.toContain("Ending");
   await page.keyboard.press("e");
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.game.scene.isActive("ending"))).toBe(false);

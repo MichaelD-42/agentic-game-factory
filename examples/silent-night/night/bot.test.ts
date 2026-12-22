@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { gapTo, skilled } from "./bot";
+import { skilled } from "./bot";
+import { gapTo } from "./gaps";
 import { pace } from "./carolers";
 import { CAROLER, HUMBUG, STOP } from "./horde";
 import { night } from "./night";
@@ -14,10 +15,10 @@ test("given two equally good paths, the skilled bot takes the one outside a song
   n.chimney.lit = true;
   n.chimney.sleighX = w.x + 500 * Math.cos(goal);
   n.chimney.sleighY = w.y + 500 * Math.sin(goal);
-  // a caroler and a Humbug mirrored across his way to the sleigh, 45 px off: only the caroler sings over the 0-degree way
+  // a caroler and a Humbug mirrored across his way to the sleigh, 55 px off: only the caroler sings over the 0-degree way
   const off = Math.PI / 3;
-  n.horde.spawnAt(w.x + 45 * Math.cos(goal - off), w.y + 45 * Math.sin(goal - off), CAROLER);
-  n.horde.spawnAt(w.x + 45 * Math.cos(goal + off), w.y + 45 * Math.sin(goal + off), HUMBUG);
+  n.horde.spawnAt(w.x + 55 * Math.cos(goal - off), w.y + 55 * Math.sin(goal - off), CAROLER);
+  n.horde.spawnAt(w.x + 55 * Math.cos(goal + off), w.y + 55 * Math.sin(goal + off), HUMBUG);
   const [mx, my] = skilled()(n);
   expect(Math.atan2(my, mx)).toBeCloseTo(Math.PI / 8);
   const step = n.speed * 0.25; // px he walks before his next decision

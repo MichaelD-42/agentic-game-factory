@@ -1,12 +1,13 @@
 import { GENERAL, MARCH, type Horde } from "./horde";
+import type { Dough } from "./dough";
 import { Lobs } from "./lobs";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
-export const NEAR = 100; // px from the Wichtel he stops marching and telegraphs: near enough that the charge hits one who stands still
+export const NEAR = 120; // px from the Wichtel he stops marching and telegraphs: near enough that the charge hits one who stands still, far enough to see it coming
 export const FLAT = 1.3; // how much more a px up or down counts towards NEAR: the view is wider than tall, and his hat must stay below the clock
 export const TELEGRAPH = 1; // s he stands, flashing, his aim on the Wichtel
-export const CHARGE = 0.6; // s he dashes along that aim: 96 px, so he ends within cookie range (roast)
+export const CHARGE = 0.75; // s he dashes along that aim: 120 px, so he ends within cookie range (roast)
 export const DASH = 160; // px/s: faster than the Wichtel walks, so the telegraph is the warning to step aside
 export const FIGHT = 20; // s a boss's bar takes to empty at the fastest, evenly: gift cards melted the General in a median 10 s
 export const OPEN = 2; // s he stands dizzy after a charge, harmless to touch
@@ -81,6 +82,8 @@ export class General {
   readonly notes = new Notes(0); // what he sends flying; the General sends nothing
   readonly sent: string = "note"; // the texture of what `notes` holds
   readonly lobs = new Lobs(0, 0, 0); // what he lobs at a spot; the General lobs nothing
+  readonly lump: string = "snowball"; // the texture of what `lobs` holds
+  readonly dough?: Dough; // what lies where they landed, sticky: only the Baker's
 
   /** Only a charging General costs cocoa; every other grump always does. */
   bumps(i: number) {
@@ -171,6 +174,7 @@ export class General {
   wake(w: Wichtel, horde: Horde, ring: number, rand: Random) {
     this.slot = horde.spawn(w.x, w.y, ring, rand, GENERAL);
     if (this.slot < 0) return; // a full pool: he wakes on a later step
+    horde.mellow();
     horde.big = this.width / 2;
     this.state = "march";
     this.time = 0;

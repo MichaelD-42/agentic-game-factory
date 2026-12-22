@@ -4,17 +4,17 @@ import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
 export const PACE = 20; // px/s he marches in
-export const NEAR = 110; // px from the Wichtel he telegraphs: his cork takes 0.7 s, so a step aside after the "!" dodges it
+export const NEAR = 130; // px from the Wichtel he telegraphs: his cork takes 0.7 s, so a step aside after the "!" dodges it
 export const CORK_SPEED = 160; // px/s a cork flies
 const CORK_LIFE = 2; // s a cork flies before it drops: 320 px, well past him
-const CORK_SIZE = 3; // px: a cork's body for hits
+const CORK_SIZE = 5; // px: a cork's body for hits
 const CORKS = 2; // corks in the air at once: one an attack, and the last one still flying
 const SQUAD = 3; // wind-up soldiers who march out of him as he fires
-const AHEAD = 22; // px in front of him along his aim they appear
-const APART = 14; // px between two of them, side by side across his aim
+const AHEAD = 30; // px in front of him along his aim they appear
+const APART = 18; // px between two of them, side by side across his aim
 const COLONEL_GRUMP = 200; // grump points
 
-/** Night 4's boss, a big wind-up nutcracker with a toy cannon: he marches in, fires a cork at the Wichtel, a wind-up squad
+/** Night 5's boss, a big wind-up nutcracker with a toy cannon: he marches in, fires a cork at the Wichtel, a wind-up squad
  * marches out of him at the Wichtel, and he stands open while his key turns. */
 export class Colonel extends General {
   override readonly name = "Clockwork Colonel";

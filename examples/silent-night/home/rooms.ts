@@ -1,7 +1,5 @@
 import Phaser from "phaser";
 import { play } from "../night/sound";
-import type { Route } from "./route";
-import { Snowfall } from "./snowfall";
 import catUp from "./rooms/cat-1.webp";
 import cat from "./rooms/cat-0.webp";
 import fire0 from "./rooms/fire-0.webp";
@@ -13,6 +11,13 @@ import place1 from "./rooms/place-1.webp";
 import place2 from "./rooms/place-2.webp";
 import place3 from "./rooms/place-3.webp";
 import place4 from "./rooms/place-4.webp";
+import place5 from "./rooms/place-5.webp";
+import big0 from "./rooms/place-big-0.webp";
+import big1 from "./rooms/place-big-1.webp";
+import big2 from "./rooms/place-big-2.webp";
+import big3 from "./rooms/place-big-3.webp";
+import big4 from "./rooms/place-big-4.webp";
+import big5 from "./rooms/place-big-5.webp";
 import room from "./rooms/room.webp";
 import pane from "./rooms/window.webp";
 
@@ -29,10 +34,17 @@ const ART = {
   "place-2": place2,
   "place-3": place3,
   "place-4": place4,
+  "place-5": place5,
+  "place-big-0": big0,
+  "place-big-1": big1,
+  "place-big-2": big2,
+  "place-big-3": big3,
+  "place-big-4": big4,
+  "place-big-5": big5,
   room,
   window: pane,
 };
-type Card = Phaser.GameObjects.Container;
+export type Card = Phaser.GameObjects.Container;
 const ADD = Phaser.BlendModes.ADD;
 const PANES = [98, -50, 76, 76] as const; // the window's glass: x, y, width, height
 const HEARTH: [number, number] = [-159, 82];
@@ -41,7 +53,7 @@ const BREATH = 1100; // ms the cat breathes in, and out
 const BULB = 12; // px between two lights on the string
 const BULBS = [0xfde68a, 0xff6a5a, 0x7fd0ff, 0x7fe08a];
 const BLINK = 700; // ms between two changes of the lights
-const EDGE = 480; // px from the centre the pictures reach to each side
+export const EDGE = 480; // px from the centre the pictures reach to each side
 
 /** How far the string of lights hangs at x: as it is painted. */
 const sag = (x: number) => -60 + Math.sin(((((x % 60) + 60) % 60) / 60) * Math.PI) * 9;
@@ -126,128 +138,5 @@ export class Room {
     this.snow.setTilePosition(Math.round(Math.sin(now / 1700) * 5), Math.round(-now / 45));
     const beat = Math.floor(now / BLINK);
     this.bulbs.forEach((bulb, k) => bulb.setAlpha((k + beat) % 3 === 0 ? 0.35 : 1));
-  }
-}
-
-const CORNER = [
-  [1, 1],
-  [5, 12],
-  [-1, 9],
-  [7, 13],
-  [1, -1],
-]; // px each place's picture starts in from its 72 px of road
-const DARK = 0x50628c; // a place not open yet
-const ICED = 0x9fdcff; // one played on Frost
-const STACKS: [number, number][] = [
-  [-20, 14],
-  [-8, 20],
-]; // the factory's chimneys, px from its place's middle and top
-const PUFFS = 4;
-const CLIMB = 26; // px a puff of smoke rises
-const FLIGHT = 16000; // ms Santa's sleigh takes across the sky
-const PAUSE = 9000; // ms before it comes again
-
-/** The painted sky, its northern lights, returned to move, and the snowy land from `horizon` px below `card`'s centre, under
- * everything on it. */
-export function outdoors({ add }: Phaser.Scene, card: Card, horizon: number) {
-  const aurora = add
-    .tileSprite(-EDGE, horizon - 170, 2 * EDGE, 120, "aurora")
-    .setOrigin(0)
-    .setBlendMode(ADD);
-  const far = add.image(-EDGE, horizon - 526, "title-far").setOrigin(0);
-  const land = add.image(-EDGE, horizon - 14, "room-land").setOrigin(0);
-  card.addAt([far, aurora, land], 0);
-  return aurora;
-}
-
-/** The northern lights drift and breathe. */
-export function waver(aurora: Phaser.GameObjects.TileSprite, now: number) {
-  aurora.setTilePosition(Math.round(now / 80), 0).setAlpha(0.4 + 0.15 * Math.sin(now / 1900));
-}
-
-/** The road to Santa, under everything on `card`: the sky with the northern lights and Santa's sleigh, the snowy land, each
- * night's place where `way` has it, dark until its night is open, and the chosen one lit. */
-export class Road {
-  readonly places: Phaser.GameObjects.Image[]; // read by tests
-  private readonly aurora: Phaser.GameObjects.TileSprite;
-  private readonly light: Phaser.GameObjects.Image;
-  private readonly smoke: Phaser.GameObjects.Image[];
-  private readonly snow: Snowfall;
-  private readonly scene: Phaser.Scene;
-  private readonly way: Route;
-  private readonly open: boolean[];
-
-  constructor(scene: Phaser.Scene, card: Card, way: Route, open: boolean[]) {
-    const { add } = scene;
-    this.scene = scene;
-    this.way = way;
-    const { horizon, size } = way;
-    this.open = open;
-    const sleigh = add.image(-EDGE, horizon - 100, "title-sleigh").setScale(0.5);
-    scene.tweens.add({
-      targets: sleigh,
-      x: EDGE,
-      y: { value: horizon - 125, ease: "Sine.easeInOut" },
-      duration: FLIGHT,
-      repeat: -1,
-      repeatDelay: PAUSE,
-    });
-    this.light = add
-      .image(0, 0, "pool")
-      .setBlendMode(ADD)
-      .setTint(0xff9a30)
-      .setScale(1.1 * size, 0.8 * size);
-    this.places = way.places.map(({ x, y }, k) =>
-      add
-        .image(x + (CORNER[k][0] - 36) * size, y + CORNER[k][1] * size, `room-place-${k}`)
-        .setScale(size)
-        .setOrigin(0)
-        .setTint(open[k] ? 0xffffff : DARK),
-    );
-    this.smoke = open[3] ? Array.from({ length: PUFFS * STACKS.length }, () => add.image(0, 0, "smoke")) : [];
-    const painted = [sleigh, this.light, ...this.places, ...this.smoke];
-    card.addAt(painted, 0);
-    this.aurora = outdoors(scene, card, horizon);
-    this.snow = new Snowfall(scene, card, painted.length + 3); // over the land, under the signs and lines
-  }
-
-  /** Each open night's place iced over while it is played on Frost. */
-  frosted(frost: boolean[]) {
-    this.places.forEach((place, k) => {
-      if (this.open[k]) place.setTint(frost[k] ? ICED : 0xffffff);
-    });
-  }
-
-  /** Night k's place hops and is lit. */
-  choose(k: number) {
-    const { size, places } = this.way;
-    this.light.setPosition(places[k].x, places[k].y + 48 * size);
-    const place = this.places[k];
-    const y = places[k].y + CORNER[k][1] * size;
-    this.scene.tweens.killTweensOf(place);
-    this.scene.tweens.add({
-      targets: place,
-      y: { from: y - 4, to: y },
-      duration: 260,
-      ease: "Bounce.easeOut",
-    });
-  }
-
-  draw(now: number) {
-    waver(this.aurora, now);
-    this.light.setAlpha(0.42 + 0.06 * Math.sin(now / 260));
-    const { size, places } = this.way;
-    this.smoke.forEach((puff, i) => {
-      const [x, y] = STACKS[i % STACKS.length];
-      const rise = (now / 2600 + i / this.smoke.length) % 1;
-      puff
-        .setPosition(
-          Math.round(places[3].x + (x + rise * 8) * size + Math.sin(now / 500 + i) * 2),
-          Math.round(places[3].y + (y - rise * CLIMB) * size),
-        )
-        .setAlpha(0.9 * (1 - rise))
-        .setScale(size + rise);
-    });
-    this.snow.draw(now);
   }
 }

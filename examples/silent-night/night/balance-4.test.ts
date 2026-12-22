@@ -1,4 +1,6 @@
-import { laterGifts, laterNight } from "./balance";
+import { laterGifts, laterNight, clumsyNight } from "./balance";
 
-laterNight(3, "Clockwork Colonel"); // the toy factory, Aino, Eetu and Lumi freed; Tähti's wind-up toy
-laterGifts(3, "Clockwork Colonel", "toy");
+laterNight(3, "Grumpy Baker"); // the bakery, Aino, Eetu and Lumi freed; Pipari's rolling pin
+laterGifts(3, "Grumpy Baker", "pin");
+
+clumsyNight(3, 4, 24);

@@ -8,7 +8,7 @@ const READY = 0.3; // s after it was calmed: its gape is over
 const RUN = 0.25; // s it runs to him, and back
 const HOLDS = 0.8; // s it squeezes
 const LASTS = RUN + HOLDS + RUN; // it still waddles off afterwards
-const BESIDE = 9; // px from his middle it hugs
+const BESIDE = 14; // px from his middle it hugs
 const RISE = 14; // px the heart goes up
 
 /** Now and then a grump he has just calmed runs back for a quick squeeze. Looks only: the grump waddles off as ever. */
@@ -69,7 +69,7 @@ export class Hugs {
     this.shadows[this.slot].setPosition(x, y);
     const up = Phaser.Math.Clamp((this.t - RUN) / (LASTS - RUN), 0, 1);
     this.heart
-      .setPosition(Math.round((x + w.x) / 2), Math.round(w.y - 24 - up * RISE))
+      .setPosition(Math.round((x + w.x) / 2), Math.round(w.y - 36 - up * RISE))
       .setAlpha(1 - up ** 3)
       .setDepth(image.depth + 40);
   }

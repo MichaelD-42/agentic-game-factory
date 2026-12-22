@@ -1,6 +1,5 @@
 import Phaser from "phaser";
-import { moves } from "./motion";
-import { kindOf } from "./scenery";
+import { kindOf, moves } from "./scenery";
 
 const TOUCH = 8; // px beside a fir's trunk he brushes past it
 const SHAKE = 0.5; // s it shakes then
@@ -17,6 +16,7 @@ const RATE: Record<string, number> = {
   candles: FLICKER,
   banner: SWING,
   lamp: SWING,
+  fishrack: SWING,
 };
 const WADDLE = 7; // px a penguin waddles each way: it stays off the ice
 const SHY = 46; // px from him a hare hops off and a seal dives
@@ -28,9 +28,10 @@ const DIVE = 0.35; // s a seal takes to go under
 const GREETS = 60; // px from him a snowman lifts its hat
 const CHASE = [9, 6]; // s of the fox's day, and how long of it he runs after his tail
 const SPIN = 9; // radians a second
+const CATCH = [8, 4.5, 5.4, 6.4]; // s of a penguin's fishing, and when the float dips, the fish leaps and he holds it up
 const PUFFS = 24; // smoke over the cottages in view
 const EACH = 3; // puffs to a chimney
-const FLUE = 7; // px beside a cottage's middle its chimney stands
+const FLUE = 14; // px beside a cottage's middle its chimney stands
 const RISE = 16; // px its smoke climbs
 const SWINGS = [0, 1, 0, 2]; // the order its frames play in
 const beat = (t: number) => SWINGS[Math.floor(t) % 4];
@@ -89,6 +90,8 @@ export class Alive {
         return this.sway(i, image, wx, wy, time);
       case "penguin":
         return this.waddle(i, image, time);
+      case "angler":
+        return this.fish(i, image, time);
       case "hare":
         return this.hop(i, image, wx, wy);
       case "seal":
@@ -133,6 +136,14 @@ export class Alive {
     const t = time * 0.5 + i;
     image.setX(image.x + Math.round(Math.sin(t) * WADDLE)).setFlipX(Math.cos(t) > 0);
     this.show(i, image, beat(time * SWING + i));
+  }
+
+  /** A penguin waits at his hole, the float dips, a fish leaps and he holds it up. */
+  private fish(i: number, image: Phaser.GameObjects.Image, time: number) {
+    const t = (time + i * 1.7) % CATCH[0];
+    const [, dips, leaps, up] = CATCH;
+    if (t < leaps) return this.show(i, image, t < dips ? 0 : Math.floor(t * 8) % 2);
+    this.show(i, image, t < up ? 2 : 3);
   }
 
   private hop(i: number, image: Phaser.GameObjects.Image, wx: number, wy: number) {

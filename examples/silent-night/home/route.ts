@@ -1,11 +1,14 @@
 import { UPRIGHT } from "../view";
 import { NIGHTS } from "./nights";
 
-const WIDE = 72; // px between two signs' middles, one painted place wide: five fit an upright phone's 375 px view
-const ENDS = 72; // px of the view the outer two signs and he beside the first need past their middles
-const SIGNS_Y = 34; // px below the title's centre: the signs' top edge
-const HORIZON = 52; // px below it the snow begins: the signs stand just in front of it
-const PLACES_Y = 88; // px below it the places' tops are
+// On a lying view, px, all on one grid with everything else:
+const PLACED = 108; // a place is tall
+const BEFORE = 22; // of it its sign covers, in front of it
+const UNDER = 165; // from the lower places' tops to the view's bottom: a place, its best time and the lines
+const STAGGER = 0.23; // of the view's height the second and fourth places stand farther up the road
+const ENDS = 120; // of its width the outer two places take
+const WIDEST = 170; // between two places at most
+const LAND_OVER = 56; // from the farther places' tops down the snow begins
 // On an upright phone, px from the view's top or bottom:
 const HEAD = 14; // the title
 const ROAD = 62; // the first place's top at the earliest
@@ -14,11 +17,12 @@ const LAND = 640; // the painted snow reaches this far below the horizon
 const PLACE = 142; // px a place is tall there, twice its picture
 const STAND = 44; // px of it its sign covers, in front of it
 
-/** Where everything on the road to Santa is, px from its card's centre: along one line, or on an upright phone winding down
+/** Where everything on the road to Santa is, px from its card's centre: zigzagging along a road that fills the view, or on an upright phone winding down
  * the whole screen past places twice the size. */
 export type Route = {
   tall: boolean;
-  gap: number; // px between two signs side by side: how wide each one's tap target may be
+  gap: number; // px between two signs along the view
+  big: boolean; // the places are the bigger painted ones
   horizon: number;
   size: number; // how many times its size everything on it is drawn
   signs: { x: number; y: number }[]; // each sign's middle and top edge
@@ -30,16 +34,22 @@ export type Route = {
 export function route(width: number, height: number): Route {
   const last = NIGHTS.length - 1;
   if (height <= width * UPRIGHT) {
-    const gap = Math.min(WIDE, Math.floor((width - ENDS) / last)); // closer on the narrowest screens
-    const at = (y: number) => NIGHTS.map((_, k) => ({ x: (k - last / 2) * gap, y }));
+    const top = -Math.round(height / 4);
+    const gap = Math.min(WIDEST, Math.floor((width - ENDS) / last));
+    const low = top + height - UNDER;
+    const places = NIGHTS.map((_, k) => ({
+      x: Math.round((k - last / 2) * gap),
+      y: k % 2 ? low - Math.round(height * STAGGER) : low,
+    }));
     return {
       tall: false,
+      big: true,
       gap,
-      horizon: HORIZON,
+      horizon: places[1].y + LAND_OVER,
       size: 1,
-      signs: at(SIGNS_Y),
-      places: at(PLACES_Y),
-      lines: [-20, -4, 16, SIGNS_Y + 44],
+      signs: places.map(({ x, y }) => ({ x, y: y + PLACED - BEFORE })),
+      places,
+      lines: [top + 8, top + 22, top + height - 11, top + height - 22],
     };
   }
   const top = -Math.round(height / 4);
@@ -52,6 +62,7 @@ export function route(width: number, height: number): Route {
   }));
   return {
     tall: true,
+    big: false,
     gap: PLACE / 3,
     horizon: top + horizon,
     size: 2,

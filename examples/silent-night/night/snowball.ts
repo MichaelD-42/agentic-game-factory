@@ -7,12 +7,12 @@ const FIRST = 0.5; // s after the pick to the first throw, so a new gift shows a
 const EVERY = 2; // s between snowballs at tier 1
 const TIER = 0.25; // s less per tier
 export const FLIGHT = 0.5; // s a snowball arcs to where its grump stood
-export const BURST = 28; // px around the landing every grump gets a hug
-const POINTS = 6; // grump points a tier the burst takes from each grump in it: at a flat 2, winning Aino made the next nights harder (sim, 2026-12-04)
+export const BURST = 40; // px around the landing every grump gets a hug
+const POINTS = 4; // grump points a tier the burst takes from each grump in it: at a flat 2, winning Aino made the next nights harder (sim, 2026-12-04)
 const RETRY = 0.1; // s to the next look when no grump is in range
 
 export const LOB = 3; // snowballs a Snowball fight lobs at once
-const FIGHT = 4; // grump points a tier each of its snowballs takes: at 6, three snowballs calmed 3x the hug, past the 1.5x to 2.5x evolution bar (2026-12-13)
+const FIGHT = 3; // grump points a tier each of its snowballs takes: at 6, three snowballs calmed 3x the hug, past the 1.5x to 2.5x evolution bar (2026-12-13)
 
 /** Aino's snowball hug: lobbed at the nearest grump, it bursts on him and takes grump points off every grump nearby; the
  * Snowball fight lobs three, each at its own grump, nearest first. */

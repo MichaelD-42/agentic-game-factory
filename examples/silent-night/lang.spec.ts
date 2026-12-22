@@ -82,7 +82,7 @@ test("L in the menu over the hut says the hut's own texts again in German, and b
   await flip();
   await shot(page, info, "hut-de");
   expect(await texts()).toEqual([
-    "250 Krümel gespart",
+    "250 Krümel da",
     "In die Nacht",
     "Werkstatt",
     "Der König hat Eetu ins Dorf gebracht.",
@@ -97,7 +97,7 @@ for (const locale of ["en-US", "de-DE"])
 
     test("every level-up card's texts lie inside it, none over another", async ({ page }, info) => {
       test.setTimeout(60_000);
-      await hutWith(page, '{"crumbs":0,"nights":4,"met":4}');
+      await hutWith(page, '{"crumbs":0,"nights":5,"met":5}');
       await go(page);
       for (let k = 0; k < UPGRADES.length; k += 3) {
         await page.evaluate(
@@ -118,7 +118,7 @@ for (const locale of ["en-US", "de-DE"])
           window.game.scene.getScene("cards").children.list.flatMap((card) => {
             if (card.type !== "Container") return [];
             const { list } = card as Phaser.GameObjects.Container;
-            const frame = (list[0] as Phaser.GameObjects.Rectangle).getBounds();
+            const frame = (list[2] as Phaser.GameObjects.Rectangle).getBounds(); // past its rays and its paper
             const texts = list.filter((o) => o.type === "Text").map((o) => o as Phaser.GameObjects.Text);
             const boxes = texts.filter((o) => o.text).map((o) => ({ text: o.text, b: o.getBounds() }));
             return boxes
@@ -143,7 +143,7 @@ for (const locale of ["en-US", "de-DE"])
 test("a German hut fits the smallest view, its start button and prices included", async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem("silent-night-lang", "de"));
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await hutWith(page, '{"crumbs":500,"nights":5,"met":4}');
+  await hutWith(page, '{"crumbs":500,"nights":6,"met":5}');
   for (const key of ["ArrowRight", "ArrowDown", ...Array<string>(5).fill("ArrowRight")]) {
     await page.keyboard.press(key);
     const ok = await page.evaluate(() => {
@@ -152,7 +152,7 @@ test("a German hut fits the smallest view, its start button and prices included"
       const price = tell.buy.text.getBounds();
       const plate = tell.buy.plate.getBounds();
       const cards = shop.cards.every((card) => {
-        const frame = (card.list[0] as Phaser.GameObjects.Rectangle).getBounds();
+        const frame = (card.list[1] as Phaser.GameObjects.Rectangle).getBounds(); // over its paper
         return card.list.every((o) => {
           if (o.type !== "Text") return true;
           const b = (o as Phaser.GameObjects.Text).getBounds();

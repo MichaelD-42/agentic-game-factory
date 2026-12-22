@@ -51,6 +51,11 @@ export class Lobs {
     }
   }
 
+  /** Whether snowball k landed this step. */
+  fell(k: number) {
+    return this.landed[k] === 1;
+  }
+
   /** A snowball that landed this step on the Wichtel is spent on him: true once one does. */
   strike(w: Wichtel, body: number) {
     for (let k = 0; k < this.land.length; k++) {

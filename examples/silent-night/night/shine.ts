@@ -4,11 +4,12 @@ import { FLIGHT, LOB } from "./snowball";
 import { CHIMES, SLEIGH } from "./bells";
 import { PARADE } from "./toy";
 import { VOLLEY } from "./icicle";
+import { Poofs } from "./poofs";
 import { play } from "./sound";
 import type { Night } from "./night";
 
-const OUTER = 18; // sparkles on the aura's edge, where it calms
-const GLINTS = OUTER + 10; // and an inner ring, so the aura reads as a cloud of glitter, not a few specks
+const OUTER = 24; // sparkles on the aura's edge, where it calms
+const GLINTS = OUTER + 14; // and an inner ring, so the aura reads as a cloud of glitter, not a few specks
 const STRIPS = 60; // strips of the Northern lights' curtain, green and pink in bands
 const DRIFT = 0.3; // rad per second the curtain turns
 const SWAY = 3; // rad per second its strips rise, sink and glow
@@ -16,7 +17,7 @@ const ORBIT = 1.5; // rad per second the outer ring turns
 const SWIRL = -2.4; // rad per second the inner ring turns, the other way
 const INNER = 0.55; // share of the reach the inner ring circles at
 const TWINKLE = 8; // swaps a second between a big and a small glint
-const MIDDLE = 8; // px above the feet: the Wichtel's middle, where the aura circles and the cane flies
+const MIDDLE = 14; // px above the feet: the Wichtel's middle, where the aura circles and the cane flies
 const SPIN = 900; // degrees the cane turns per second
 const LOB_HEIGHT = 28; // px a snowball rises at the top of its arc
 const TRAIL = 60; // dots a second the flying cane leaves behind
@@ -46,7 +47,10 @@ export class Shine {
   private readonly popAt = new Float32Array(PARADE).fill(Infinity); // s since each toy last popped, last frame
   private burstAt = Infinity; // s since the last burst, last frame: it falls as a new one lands
 
+  private readonly poofs: Poofs;
+
   constructor(scene: Phaser.Scene) {
+    this.poofs = new Poofs(scene, LOB + PARADE);
     for (let i = 0; i < GLINTS; i++) this.glints.push(scene.add.image(0, 0, "sparkle").setVisible(false));
     for (let i = 0; i < STRIPS; i++)
       this.curtain.push(
@@ -80,11 +84,10 @@ export class Shine {
     }
     this.chime = scene.add.image(0, 0, CHIMES[0]).setVisible(false);
     this.trail = scene.add
-      .particles(0, 0, "puff", {
+      .particles(0, 0, "flake", {
         emitting: false,
         maxAliveParticles: 60,
         lifespan: 450,
-        scale: 3,
         tint: { onEmit: () => (this.dot % 4 < 2 ? 0xc8423b : 0xeef4f8) }, // the cane's red and white stripes
         alpha: { start: 1, end: 0 },
       })
@@ -104,7 +107,8 @@ export class Shine {
   /** (x, y) is where the Wichtel is drawn this frame, so the aura stays on him. */
   draw(n: Night, x: number, y: number, time: number, top: number) {
     this.cloud(n, x, y, time, top);
-    this.hug(n, top);
+    this.poofs.draw(time);
+    this.hug(n, time, top);
     this.ring(n, x, y);
     this.shard(n, x, y, top);
     this.wind(n, time, top);
@@ -191,7 +195,10 @@ export class Shine {
         if (x !== image.x) image.setFlipX(x < image.x); // facing the way it walks
         image.setPosition(x, y - (Math.floor(time / TOTTER) % 2)).setDepth(y - top + 0.5); // a hop every other step
       }
-      if (toy.since[k] < this.popAt[k]) this.snow.explode(POPS, toy.x[k], toy.y[k] - MIDDLE / 2);
+      if (toy.since[k] < this.popAt[k]) {
+        this.snow.explode(POPS, toy.x[k], toy.y[k] - MIDDLE / 2);
+        this.poofs.rise(toy.x[k], toy.y[k] - MIDDLE / 2, time, top);
+      }
       this.popAt[k] = toy.since[k];
       const t = toy.since[k] / POP_FOR;
       const popping = n.tiers.parade > 0 && t < 1 && !n.asleep && !n.won;
@@ -219,7 +226,7 @@ export class Shine {
   }
 
   /** Each lobbed snowball arcs from where it was thrown to where it lands, then its burst ring fades there. */
-  private hug(n: Night, top: number) {
+  private hug(n: Night, time: number, top: number) {
     const { hug } = n;
     const burst = hug.since < this.burstAt; // a new lob landed this frame
     this.burstAt = hug.since;
@@ -229,7 +236,10 @@ export class Shine {
       this.snowballs[k].setVisible(flying);
       this.landings[k].setVisible(flying);
       if (flying) this.arc(n, k, top);
-      if (burst && k < hug.landed) this.snow.explode(SNOW, hug.x[k], hug.y[k] - MIDDLE);
+      if (burst && k < hug.landed) {
+        this.snow.explode(SNOW, hug.x[k], hug.y[k] - MIDDLE);
+        this.poofs.rise(hug.x[k], hug.y[k] - 2, time, top);
+      }
       const ring = this.bursts[k].setVisible(bursting && k < hug.landed);
       if (ring.visible)
         ring

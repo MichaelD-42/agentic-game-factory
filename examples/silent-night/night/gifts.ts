@@ -11,6 +11,7 @@ export const UPGRADES = [
   "hug",
   "bells",
   "icicle",
+  "pin",
   "toy",
   "baubles",
   "star",
@@ -27,6 +28,7 @@ export const UPGRADES = [
   "herd",
   "northstar",
   "garland",
+  "double",
   "cocoa",
 ] as const;
 export type Upgrade = (typeof UPGRADES)[number];
@@ -37,6 +39,7 @@ export const GIFTS = [
   "hug",
   "bells",
   "icicle",
+  "pin",
   "toy",
   "baubles",
   "star",
@@ -54,6 +57,7 @@ export const EVOLUTIONS = {
   herd: ["reindeer", "scarf"],
   northstar: ["star", "lantern"],
   garland: ["baubles", "sock"],
+  double: ["pin", "scarf"],
 } as const;
 export type Evolution = keyof typeof EVOLUTIONS;
 export const TOP = 5; // tiers per upgrade; an evolution has one
@@ -80,6 +84,7 @@ export function tiers(): Tiers {
     hug: 0,
     bells: 0,
     icicle: 0,
+    pin: 0,
     toy: 0,
     baubles: 0,
     star: 0,
@@ -96,6 +101,7 @@ export function tiers(): Tiers {
     herd: 0,
     northstar: 0,
     garland: 0,
+    double: 0,
   };
 }
 
@@ -110,9 +116,11 @@ export function passives(w: Wichtel, crumbs: { luck: number }, t: Tiers) {
   return 1 + SCARF * t.scarf;
 }
 
-/** Crumbs that fill the joy bar at this level: the first card after 3 crumbs, each later one 3 crumbs further. */
+const STEEP = 5; // the level from which the bar grows twice as fast: the crowds of a night's later minutes leave crumbs enough
+
+/** Crumbs that fill the joy bar at this level: the first card after 3 crumbs, each later one 3 crumbs further, from STEEP on 6. */
 export function joyFor(level: number) {
-  return 3 * level;
+  return 3 * (level + Math.max(0, level - STEEP));
 }
 
 /** Gifts the Wichtel carries: cookies always, plus each new gift taken. */

@@ -3,9 +3,9 @@ import "../../tests/game";
 import { go, hutWith, open, shot } from "./steps";
 import type { NightScene } from "./night/scene";
 import { SETS } from "./night/furnish";
-import { SPRITES, kindOf } from "./night/scenery";
+import { kindOf, looksOf } from "./night/scenery";
 
-const GROUNDS = ["woods", "village", "lake", "factory", "castle"] as const;
+const GROUNDS = ["woods", "village", "lake", "bakery", "factory", "castle"] as const;
 
 for (const [night, ground] of GROUNDS.entries())
   test(`night ${night + 1} shows its own background props, at least four kinds in a view`, async ({
@@ -16,7 +16,7 @@ for (const [night, ground] of GROUNDS.entries())
       await hutWith(page, `{"crumbs":5,"nights":${night},"met":${night}}`);
       await go(page);
     }
-    const keys = Object.keys(SPRITES).filter((key) => SETS[ground].includes(kindOf(key)));
+    const keys = SETS[ground].flatMap(looksOf);
     const views = await page.evaluate(async (keys) => {
       const scene = window.game.scene.getScene("night") as NightScene;
       const { night: n } = scene;
@@ -25,8 +25,8 @@ for (const [night, ground] of GROUNDS.entries())
       n.horde.count = 0;
       n.spawnIn = n.marchIn = Infinity;
       const views: string[][] = [];
-      for (let y = 200; y < 1300; y += 300)
-        for (let x = 200; x < 1300; x += 400) {
+      for (let y = 100; y < 1536; y += 250)
+        for (let x = 200; x < 1536; x += 400) {
           n.wichtel.x = n.wichtel.prevX = x;
           n.wichtel.y = n.wichtel.prevY = y;
           for (let k = 0; k < 12; k++) await new Promise((done) => requestAnimationFrame(done));

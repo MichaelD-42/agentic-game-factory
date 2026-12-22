@@ -1,7 +1,6 @@
 import Phaser from "phaser";
 import { FLIGHT, GATHERINGS, GUESTS, RAISED, blocked, haul, volley } from "./gatherings";
 import { GENERAL, MAX } from "./horde";
-import { HATS } from "./humbugs";
 import type { Night } from "./night";
 import { play } from "./sound";
 
@@ -15,6 +14,7 @@ const NOTE = 1.4; // s a note rises
 const ARC = 16; // px a snowball flies up on its way
 const CHEST = 7; // px above a guest's feet it leaves and lands
 const SPLASH = 0.12; // of a volley a hit guest is white with snow
+const HATS = 4; // paint/night.ts paints a guest in each
 const FRAMES = Array.from({ length: GUESTS }, (_, k) => [0, 1].map((frame) => `party-${k % HATS}-${frame}`));
 const FIRE = ["campfire-0", "campfire-0~1", "campfire-0", "campfire-0~2"];
 

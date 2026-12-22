@@ -1,24 +1,13 @@
 // The balance sim's players, test code only: one stands still, one only dodges, and the skilled one sees grumps coming, walks round song rings, delivers, collects crumbs and fights the General.
-import { CHARGE, type Notes } from "./general";
+import type { Notes } from "./general";
 import type { Lobs } from "./lobs";
 import { NOTE_SIZE } from "./choirmaster";
 import type { Upgrade } from "./gifts";
-import {
-  CAROLER,
-  CHARGER,
-  ICER,
-  JUMPER,
-  MAX,
-  NUTCRACKER,
-  POP,
-  SHOOTER,
-  SPEED,
-  STOP,
-  THROW,
-  type Horde,
-} from "./horde";
-import { CROUCH, DASH, airLeft, aloft, dashLeft } from "./acts";
+import { JUMPER, MAX, type Horde } from "./horde";
+import { DASH, airLeft, dashLeft } from "./acts";
+import { SIGHT, acting, gapTo } from "./gaps";
 import { CORK } from "./poppers";
+import { HOLES, HOLE_X, HOLE_Y, OPEN, WARN } from "./cracks";
 import { pace } from "./carolers";
 import { BODY } from "./bump";
 import { pick, stepNight, type Night } from "./night";
@@ -28,15 +17,12 @@ const STEP = 1 / 60;
 const REACT = 15; // steps between decisions: 0.25 s, a person's reaction
 const EASE = REACT * STEP; // s: he slows to land on a goal within one decision
 const AHEAD = [0.15, 0.35, 0.6, 0.9]; // s ahead he checks for a bump
-const SIGHT = 180; // px within which he heeds a grump
 const SEES = 220; // px within which he heads for the sauna
 const CIRCLE = 90; // px he keeps from the General, near enough to draw the charge
 const WAYS = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)]);
 
 const REACH = 90; // px within which the dodging bot heeds a grump
 const SHADOW = 30; // px within which it heeds a snowball's landing shadow
-
-const HALTS: Record<number, number> = { [CAROLER]: STOP, [SHOOTER]: POP, [ICER]: THROW }; // px from him each kind stands
 
 export type Bot = (n: Night) => [number, number];
 
@@ -63,7 +49,7 @@ export const still: Bot = () => [0, 0];
 
 /** Walks away from every grumpy slot within REACH and every snowball shadow within SHADOW, each weighted by inverse squared
  * distance; stands when none is near. */
-export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, general }) => {
+export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, general, cracks }) => {
   let mx = 0;
   let my = 0;
   const away = (x: number, y: number, reach: number) => {
@@ -76,6 +62,8 @@ export const dodge: Bot = ({ wichtel: w, horde, throwers, icers, poppers, genera
   };
   for (let i = 0; i < MAX; i++) if (horde.grumpy(i)) away(horde.x[i], horde.y[i], REACH);
   warned(horde, w, away);
+  for (let k = 0; k < HOLES; k++)
+    if (cracks.age[k] < WARN + OPEN) away(cracks.x[k], cracks.y[k], HOLE_X + SHADOW);
   const { x, y, life } = poppers.corks;
   for (let k = 0; k < life.length; k++) if (life[k] > 0) away(x[k], y[k], SHADOW);
   for (const { land, toX, toY } of [throwers.lobs, icers.lobs, general.lobs])
@@ -172,7 +160,7 @@ function danger(n: Night, mx: number, my: number) {
   }
   sum += notes(n, g.notes, NOTE_SIZE, [mx, my]) + notes(n, n.poppers.corks, CORK, [mx, my]);
   for (const balls of [g.lobs, n.throwers.lobs, n.icers.lobs]) sum += lobs(n, balls, mx, my);
-  return sum;
+  return sum + holes(n, mx, my);
 }
 
 /** The danger of the snowballs coming down, each where its shadow lies, as he gets there walking by (mx, my). */
@@ -186,6 +174,20 @@ function lobs(n: Night, balls: Lobs, mx: number, my: number) {
     const gap = Math.hypot(w.x + ox - balls.toX[k], w.y + oy - balls.toY[k]);
     sum += weigh(gap - BODY - balls.size, t);
   }
+  return sum;
+}
+
+/** The danger of the lake's cracks and holes: none of one before it breaks or once it has frozen over. */
+function holes(n: Night, mx: number, my: number) {
+  const { wichtel: w, cracks: c } = n;
+  let sum = 0;
+  for (let k = 0; k < HOLES; k++)
+    for (const t of AHEAD) {
+      if (c.age[k] >= WARN + OPEN || c.age[k] + t < WARN - AHEAD[1]) continue;
+      const [ox, oy] = ahead(n, mx, my, t);
+      const out = Math.hypot((w.x + ox - c.x[k]) / HOLE_X, (w.y + oy - c.y[k]) / HOLE_Y) - 1;
+      sum += weigh(out * HOLE_Y, t);
+    }
   return sum;
 }
 
@@ -210,52 +212,6 @@ function notes(n: Night, flying: Notes, size: number, [mx, my]: [number, number]
     }
   }
   return sum;
-}
-
-/** px from (px, py) to where grump i will be in t s; for the General, to the line he charges along. */
-export function gapTo(
-  { wichtel: w, horde, general: g, place }: Night,
-  i: number,
-  px: number,
-  py: number,
-  t: number,
-) {
-  const x = horde.x[i];
-  const y = horde.y[i];
-  if (i === g.slot) {
-    const along = Math.max(
-      0,
-      Math.min(g.dash * (g.state === "charge" ? g.time : CHARGE), (px - x) * g.aimX + (py - y) * g.aimY),
-    );
-    return Math.hypot(px - x - g.aimX * along, py - y - g.aimY * along);
-  }
-  if (acting(horde, i)) return actGap(horde, i, [px, py], t);
-  const soldier = horde.kind[i] === NUTCRACKER;
-  const still = soldier && horde.turning(i) ? 0 : 1; // a wind-up soldier stands while its key turns
-  const d = Math.hypot(w.x - x, w.y - y) || 1;
-  const walks = d <= (HALTS[horde.kind[i]] ?? 0) ? 0 : SPEED / d; // at its stop it sings, throws or fires where it stands
-  const vx = (soldier ? horde.vx[i] * still : (w.x - x) * walks) + place.belt(x, y); // a belt carries it on
-  const vy = soldier ? horde.vy[i] * still : (w.y - y) * walks;
-  return Math.hypot(px - x - vx * t, py - y - vy * t);
-}
-
-/** Whether slot i is a jumper, or a charger past walking in. */
-function acting({ kind, act }: Horde, i: number) {
-  return kind[i] === JUMPER || (kind[i] === CHARGER && act[i] > 0);
-}
-
-/** As gapTo, for a jumper, a gap too wide to heed while it is in the air, and for a charger to the line of its dash. */
-function actGap({ kind, act, x, y, vx, vy }: Horde, i: number, [px, py]: [number, number], t: number) {
-  const left = kind[i] === JUMPER ? airLeft(act[i]) : dashLeft(act[i]);
-  if (kind[i] === JUMPER) {
-    if (aloft(act[i] + t)) return SIGHT;
-    const on = act[i] + t < CROUCH ? 0 : left; // crouching still, or landed
-    return Math.hypot(px - x[i] - vx[i] * on, py - y[i] - vy[i] * on);
-  }
-  const ux = vx[i] / DASH;
-  const uy = vy[i] / DASH;
-  const along = Math.max(0, Math.min(left * DASH, (px - x[i]) * ux + (py - y[i]) * uy));
-  return Math.hypot(px - x[i] - ux * along, py - y[i] - uy * along);
 }
 
 /** How far he will have gone in `t` s walking by (mx, my): there at once on snow; on the lake's ice his velocity eases to it over SLIDE;

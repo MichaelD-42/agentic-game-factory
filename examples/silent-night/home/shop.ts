@@ -1,7 +1,11 @@
 import { t } from "../lang";
 import Phaser from "phaser";
+import { fit } from "../night/faces";
+import { FAINT, INK, NOTES, RED_INK, paper } from "../night/paper";
 import { STYLE } from "../night/sleepy";
-import { THUMB, reachOut } from "../night/toggles";
+import { THUMB } from "../night/toggles";
+import { Jar } from "./jar";
+import { Tabs } from "./tabs";
 import { PERKS, SHOP, WORKSHOP, price, type Perk, type Perks } from "./perks";
 
 export const KEYS = Object.keys(PERKS) as Perk[];
@@ -10,24 +14,28 @@ export const SHELVES: [string, readonly Perk[]][] = [
   ["Workshop", WORKSHOP],
 ];
 const W = 72; // px: a perk card, 9 characters
-const H = 48;
+const H = 50;
 const GAP = 8;
-const TOP = 122; // px below the title's centre: the cards' top edge, under the shelves' names, where the view has no room for a thumb between
-const NAMES = 19; // px the names' tap targets are tall there
-const UNDER = 28; // px the card's line and the Buy button need under the cards
+const TOP = 139; // px below the title's centre: the cards' top edge, under the shelves' names, where the view has no room for a thumb between
+const NAMES = 34; // px the names' tap targets are tall there: their tabs and the air over and under them
+const FRAME = 8; // px of the pinboard round the cards
+const UNDER = 36; // px the card's line and the Buy button need under the cards
 const POP = 90; // ms a bought card grows, and as long back
 const FLASH = 300; // ms its candle-yellow flash fades
 const SPENT = 5; // crumbs that fly from the counter to a bought card
 const FLY = 250; // ms each one flies, 50 ms after the one before
 const NUDGE = 3; // px a refused card shakes to each side
 
-/** The hut's shelves under the yard, one shown at a time: each card's icon, name, tier and price; a buy pops
+/** The hut's shelves under the yard, one shown at a time, their cards a wish list's notes: each card's icon, name, tier and price; a buy pops
  * its card, a refusal shakes it. */
 export class Shop {
+  lift = 0; // px the yard moves up where the view is too low for all of it
   bottom = 0; // px below the title's centre: where the cards of the shelf shown end
   perRow = 1; // cards side by side on the shelf shown
   shelf = 0; // the shelf shown, read by tests
   readonly tabs: Phaser.GameObjects.Text[]; // each shelf's name, read by tests
+  private readonly signs: Tabs;
+  readonly jar: Jar; // read by tests
   readonly cards: Phaser.GameObjects.Container[] = []; // each perk's card, which pops or shakes, read by tests
   readonly flashes: Phaser.GameObjects.Rectangle[] = []; // each card's candle-yellow flash, read by tests
   readonly spent: Phaser.GameObjects.Image[]; // the crumbs a buy sends from the counter, read by tests
@@ -46,19 +54,20 @@ export class Shop {
   ) {
     this.scene = scene;
     this.count = count;
-    KEYS.forEach((k) => yard.add(this.card(k)));
-    this.tabs = SHELVES.map(([name], s) =>
-      scene.add
-        .text(0, 0, t(name), { ...STYLE, padding: { x: 4, y: 4 } })
-        .setOrigin(0.5)
-        .on("pointerdown", () => turn(s)),
+    this.signs = new Tabs(
+      scene,
+      yard,
+      [
+        ["Perks", "mug"],
+        ["Workshop", "gift"],
+      ],
+      turn,
     );
-    const [a, b] = this.tabs;
-    a.x = Math.round(-b.width / 2);
-    b.x = Math.round(a.width / 2); // side by side, the pair centred
-    yard.add(this.tabs);
-    this.spent = Array.from({ length: SPENT }, () =>
-      scene.add.image(0, 0, "crumb").setScale(2).setVisible(false),
+    this.tabs = this.signs.names;
+    this.jar = new Jar(scene, yard);
+    KEYS.forEach((k) => yard.add(this.card(k)));
+    this.spent = Array.from({ length: SPENT }, (_, k) =>
+      scene.add.image(0, 0, `crumb-${k}`).setVisible(false),
     );
     yard.add(this.spent);
   }
@@ -76,7 +85,9 @@ export class Shop {
     const keys = this.keys;
     this.perRow = keys.length * (W + GAP) - GAP <= width ? keys.length : Math.ceil(keys.length / 2);
     const rows = Math.ceil(keys.length / this.perRow) * (H + GAP) - GAP;
-    const spare = Math.max(0, height * 0.75 - TOP - rows - UNDER); // the title's centre is a quarter down
+    const left = Math.round(height * 0.75 - TOP - rows - UNDER); // px: the title's centre is a quarter down
+    const spare = Math.max(0, left);
+    this.lift = Math.max(0, -left);
     const names = Math.round(Phaser.Math.Clamp(THUMB / zoom, NAMES, NAMES + spare));
     const top = TOP + names - NAMES;
     KEYS.forEach((k, i) => {
@@ -88,12 +99,9 @@ export class Shop {
       this.rest[i] = [(at - row * this.perRow - (inRow - 1) / 2) * (W + GAP), top + H / 2 + row * (H + GAP)];
       this.settle(i);
     });
-    this.tabs.forEach((tab, t) =>
-      reachOut(tab.setY(Math.round(top - 2 - names / 2)), names)
-        .setColor(t === s ? "#fde68a" : "#a9bcd6")
-        .setBackgroundColor(t === s ? "#4a3a1c" : "#232f45"),
-    ); // both plates, so neither looks switched off
-    this.bottom = top + rows + 4;
+    const wide = Math.min(width - 2, this.perRow * (W + GAP) - GAP + 2 * FRAME);
+    this.signs.place(top - FRAME, [2 * Math.floor(wide / 2), rows + 2 * FRAME], s, [names, FRAME - 1]);
+    this.bottom = top + rows + FRAME + 2;
   }
 
   /** The choice a row up or down from `chosen`: over the top row is the door, the choice after the last card. */
@@ -111,20 +119,21 @@ export class Shop {
     const { add } = this.scene;
     const [icon, name] = SHOP[k];
     const top = -H / 2;
-    const frame = add.rectangle(0, top, W, H, 0x232f45).setOrigin(0.5, 0);
+    const frame = add.rectangle(0, top, W, H).setOrigin(0.5, 0);
     const flash = add.rectangle(0, top, W, H, 0xfde68a).setOrigin(0.5, 0).setAlpha(0);
     const tier = add
-      .text(0, top + 29, "", {
+      .text(0, top + 32, "", {
         ...STYLE,
-        color: "#f472b6",
+        color: RED_INK,
         wordWrap: { width: W - 2, useAdvancedWrap: true },
       }) // "In the pool" takes two lines
       .setOrigin(0.5, 0);
-    const cost = add.text(0, top + 38, "", STYLE).setOrigin(0.5, 0);
+    const cost = add.text(0, top + 41, "", STYLE).setOrigin(0.5, 0);
     const card = add.container(0, 0, [
+      paper(this.scene, W, H, NOTES[KEYS.indexOf(k) % NOTES.length]).setY(top),
       frame,
-      add.image(0, top + 10, icon).setScale(icon === "reindeer" ? 1 : 2),
-      add.text(0, top + 20, t(name), { ...STYLE, color: "#eef4f8" }).setOrigin(0.5, 0),
+      fit(add.image(0, top + 11, icon), icon, 20),
+      add.text(0, top + 23, t(name), { ...STYLE, color: INK }).setOrigin(0.5, 0),
       tier,
       cost,
       flash,
@@ -149,8 +158,10 @@ export class Shop {
       else
         cost
           .setText(next === undefined ? t("Max") : String(next))
-          .setColor(next === undefined ? "#f472b6" : next <= crumbs ? "#fde68a" : "#6d84a8");
+          .setColor(next === undefined ? RED_INK : next <= crumbs ? INK : FAINT);
     });
+    this.jar.show(crumbs);
+    this.signs.call(SHELVES.map(([, keys]) => keys.some((k) => (price(perks, k) ?? Infinity) <= crumbs)));
   }
 
   /** A bought card pops and flashes candle yellow as crumbs fly to it from the counter. */
@@ -162,7 +173,9 @@ export class Shop {
     tweens.add({ targets: this.flashes[i], alpha: 0, duration: FLASH });
     tweens.killTweensOf(this.spent);
     this.spent.forEach((crumb, k) => {
-      crumb.setVisible(false).setPosition((k - (SPENT - 1) / 2) * 6, this.count.y + this.count.height / 2);
+      crumb
+        .setVisible(false)
+        .setPosition(this.jar.image.x + (k - (SPENT - 1) / 2) * 4, this.count.y + this.count.height);
       tweens.add({
         targets: crumb,
         x: card.x,

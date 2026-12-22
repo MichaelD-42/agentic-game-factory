@@ -2,30 +2,34 @@ import { t } from "../lang";
 import Phaser from "phaser";
 import { ENTRANCE, enter } from "./entrance";
 import { plateBottom } from "./hud";
+import { Poofs } from "./poofs";
 import type { Night } from "./night";
 import { NOTES } from "./choirmaster";
 import { STYLE } from "./sleepy";
 import type { Juice } from "./juice";
 import { PLACES } from "./places";
 import { play } from "./sound";
+import { painted } from "./looks";
+import { eighth } from "./rolls";
 
 const BAR = 80; // px: the General's grump bar at full, bottom centre
 const PLATE = 120; // px wide at least: the Colonel's name is longer
 const UP = 19; // px from the bottom of the screen to his bar: at the top it hid him as he telegraphed from above (roast, 2026-12-04)
 export const PLATE_TOP = UP + 4; // px from the bottom of the screen to its plate's top edge
 const STARS_Y = 6; // px over his head his dizzy stars circle, over his hat
-const PUFFS = 40; // snow puffs a second his charge kicks up
-const BESIDE = 8; // px beside his body and below his top his "!" shows, next to his hat: over it, it slid under the clock
+const PUFFS = 40; // flakes a second his charge kicks up
+const CLOUD = 5; // of them to a cloud of snow
 const HAT = 14;
 const STARS = 2; // glints circling his hat while he stands dizzy
-const ORBIT = 13; // px out from the middle of his hat they circle
+const ORBIT = 20; // px out from the middle of his hat they circle
 const SPIN = 4; // radians a second they circle
 
 const RAGE = "Grr... still grumpy!"; // the King's shout between two phases
+const PIN_Y = 6; // and the Baker's rolling pin
 const NOTE_Y = 14; // px above the snow his notes fly, at his chest
 
 /** What only the night's boss has: his named grump bar in the HUD, a "!" before every attack, stars while he stands open,
- * snow kicked up as he charges, and the Choirmaster's notes or the Colonel's corks. */
+ * snow kicked up as he charges, and the Choirmaster's notes, the Baker's rolling pin or the Colonel's corks. */
 export class Boss {
   private readonly bar: Phaser.GameObjects.Container;
   private readonly fill: Phaser.GameObjects.Rectangle;
@@ -37,6 +41,7 @@ export class Boss {
   private lastX = 0; // where he stood last frame: snow kicks up only while he moves
   private lastY = 0;
   private readonly shout: Phaser.GameObjects.Text;
+  private readonly dust: Poofs;
   private readonly snow: Phaser.GameObjects.Particles.ParticleEmitter; // from under his charging boots
   private puff = 0; // the last puff, counted from the scene's start
   private readonly scene: Phaser.Scene;
@@ -87,6 +92,7 @@ export class Boss {
         tint: [0xeef4f8, 0xa9bcd6],
       })
       .setDepth(1e5 - 5);
+    this.dust = new Poofs(scene, 4);
     for (let i = 0; i < STARS; i++) this.stars.push(scene.add.image(0, 0, "star"));
     for (let i = 0; i < NOTES; i++) this.notes.push(scene.add.image(0, 0, "note").setVisible(false));
     this.hide();
@@ -94,6 +100,7 @@ export class Boss {
 
   draw(n: Night, time: number, top: number) {
     const { general: g, horde } = n;
+    this.dust.draw(time);
     this.shout.setVisible(
       (g.state === "march" || g.state === "shout") && !n.asleep && !n.won && n.offer.length === 0,
     ); // never over his "!", the cards or the sleepy screen
@@ -106,30 +113,32 @@ export class Boss {
     const y = Math.round(horde.y[g.slot]);
     const { width: across, height } = this.scene.scale;
     this.bar.setVisible(true).setPosition(Math.round(across / 2), height - UP);
+    const { wide, tall } = painted(g.art);
     const width = Math.max(1, Math.round((BAR * horde.grump[g.slot]) / horde.full[g.slot]));
     if (width !== this.filled) this.fill.setSize((this.filled = width), 3);
     const clear = top + plateBottom(across) + this.mark.height + 2; // never behind the HUD's strip
-    this.mark
-      .setVisible(g.state === "telegraph")
-      .setPosition(x + g.width / 2 + BESIDE, Math.max(y - g.height + HAT, clear));
-    this.kick(n, x, y, time);
+    this.mark.setVisible(g.state === "telegraph").setPosition(x + wide / 2, Math.max(y - tall + HAT, clear));
+    this.kick(n, x, y, time, top);
     for (let i = 0; i < STARS; i++) {
       const a = time * SPIN + (i * Math.PI * 2) / STARS;
       this.stars[i]
         .setVisible(g.state === "open")
         .setPosition(
           Math.round(x + Math.cos(a) * ORBIT),
-          Math.round(y - g.height - STARS_Y + 2 + Math.sin(a) * 2),
+          Math.round(y - tall - STARS_Y + 2 + Math.sin(a) * 2),
         )
         .setDepth(y - top + 0.5);
     }
   }
 
   /** Snow kicks up under his boots while he charges, if his charge moves him. */
-  private kick(n: Night, x: number, y: number, time: number) {
+  private kick(n: Night, x: number, y: number, time: number, top: number) {
     if (x === this.lastX && y === this.lastY) return; // a frame between two steps keeps its puff for the next step's frame
     const puff = Math.floor(time * PUFFS); // by time, so a fast display kicks up no more
-    if (n.general.state === "charge" && !n.asleep && puff !== this.puff) this.snow.emitParticleAt(x, y);
+    if (n.general.state === "charge" && !n.asleep && puff !== this.puff) {
+      this.snow.emitParticleAt(x, y);
+      if (puff % CLOUD === 0) this.dust.rise(x, y + 2, time, top);
+    }
     this.puff = puff;
     this.lastX = x;
     this.lastY = y;
@@ -143,9 +152,11 @@ export class Boss {
       this.notes[k].setVisible(on);
       if (!on) continue;
       const y = Math.round(notes.y[k]);
+      const pin = n.general.sent === "pin-boss"; // it rolls on the floor, across its way
       this.notes[k]
         .setTexture(n.general.sent)
-        .setPosition(Math.round(notes.x[k]), y - NOTE_Y)
+        .setPosition(Math.round(notes.x[k]), y - (pin ? PIN_Y : NOTE_Y))
+        .setRotation(pin ? eighth(notes.vx[k], notes.vy[k]) : 0)
         .setDepth(y - top + 1);
     }
   }

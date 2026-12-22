@@ -41,8 +41,8 @@ test("no hint names a partner or an evolution the night's pool does not hold", (
 test("every evolution's card says what it does and names its pair; cocoa hints at nothing", () => {
   for (const e of Object.keys(EVOLUTIONS) as Evolution[]) {
     const [gift, partner] = EVOLUTIONS[e];
-    expect(CARDS[e][3], e).not.toBe("");
-    expect(hint(e, at({}))).toBe(`${CARDS[gift][2]} ${TOP} + ${CARDS[partner][2]}`);
+    expect(CARDS[e][2], e).not.toBe("");
+    expect(hint(e, at({}))).toBe(`${CARDS[gift][1]} ${TOP} + ${CARDS[partner][1]}`);
   }
   expect(hint("cocoa", at({}))).toBe("");
 });

@@ -6,14 +6,14 @@ import type { Tiers } from "./gifts";
 const PULSE = 0.5; // s between the aura's sparkles landing
 export const LIGHTS = 1.5; // the Northern lights' reach, times the aura's
 const LIGHTS_PULSE = 0.4; // s between the Northern lights' pulses: calming faster
-const AURA = 28; // px the aura reaches at tier 1
-const AURA_TIER = 8; // px more per tier
+const AURA = 42; // px the aura reaches at tier 1: clear of his cap and of the grump pressing on him
+const AURA_TIER = 6; // px more per tier
 const CANE_FIRST = 0.5; // s after the pick to the first throw, so a new gift shows at once
 const CANE_EVERY = 2.4; // s between canes at tier 1
 const CANE_TIER = 0.3; // s less per tier
 const FLIGHT = 1.2; // s out and back
-const REACH = 100; // px the cane flies out
-const CANE_SIZE = 4; // px: the cane's body for hits
+const REACH = 100; // px the cane flies out: farther, its Candy whirl leaves the 1.5x to 2.5x evolution bar
+const CANE_SIZE = 4; // px: the cane's body for hits; at 5 the Candy whirl calmed 2.8x the cane, past the 1.5x to 2.5x evolution bar
 const CANE_POINTS = 7; // grump points a tier a cane takes from each grump it passes, once a flight
 
 /** The aura's reach at a tier. */
@@ -43,7 +43,7 @@ export class Aura {
 
 export const CANES = 2; // canes the Candy whirl circles him with
 const ORBIT = 2.2; // rad/s the Candy whirl's canes turn round him: at 1.5 only 1.3x the cane round a walking player, under the 1.5x floor
-const WHIRL = 3.6; // s a whirling cane takes out to the cane's reach and back
+const WHIRL = 3.6; // s a whirling cane takes out and back
 
 /** One candy cane: flies out at the nearest grump (or the way he faces) and back to him, taking points off each it passes;
  * the Candy whirl's two fly out and back without a pause while they turn round him. */

@@ -1,24 +1,40 @@
 import Phaser from "phaser";
-import { CAROLER, CHARGER, GENERAL, JUMPER, MAX, NUTCRACKER, STOP, type Horde } from "./horde";
+import {
+  CAROLER,
+  CHARGER,
+  GENERAL,
+  GOOSE,
+  GOSLING,
+  JUMPER,
+  MAX,
+  NUTCRACKER,
+  STOP,
+  type Horde,
+} from "./horde";
 import { AIM } from "./acts";
+import { trains } from "./visitors";
 import { Stunts, lift } from "./stunts";
 import type { Juice } from "./juice";
 import type { Smiles } from "./smiles";
 import type { General } from "./general";
 import type { Night } from "./night";
+import { Callers } from "./callers";
+import { Drums } from "./drums";
 import { Flights } from "./flights";
 import { texture } from "./looks";
 import { Hugs } from "./hugs";
 import { Quirks } from "./quirks";
 import { TUMBLE } from "./sled";
 import { Murmur } from "./murmur";
+import { Plunge } from "./plunge";
 import { Punch } from "./punch";
+import { Rolls } from "./rolls";
 import { play } from "./sound";
 
 const WADDLE = 0.2; // s per waddle frame
 const OVER = 3; // px over its head a grump's bar floats
 const BARS = Array.from({ length: 8 }, (_, fill) => `bar-${fill}`); // texture keys by eighths filled, made once
-const SING_Y = 22; // px above a singer's feet its note floats
+const SING_Y = 32; // px above a singer's feet its note floats
 const BOB = 3; // px the note bobs
 const BLINK = 0.1; // s per red blink while the General telegraphs
 const GLITTER = 10; // sparks a calmed grump bursts into
@@ -39,6 +55,10 @@ export class Crowd {
   readonly hugs: Hugs; // read by tests
   private readonly tossed = new Uint8Array(MAX); // still turned by the sled
   readonly punch: Punch; // read by tests
+  readonly rolls: Rolls; // read by tests
+  readonly drums: Drums; // read by tests
+  readonly callers: Callers; // read by tests
+  private readonly plunge: Plunge;
   private readonly murmur = new Murmur();
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
 
@@ -48,6 +68,10 @@ export class Crowd {
     this.punch = new Punch(scene);
     this.flights = new Flights(scene);
     this.stunts = new Stunts(scene);
+    this.plunge = new Plunge(scene);
+    this.rolls = new Rolls(scene, juice);
+    this.drums = new Drums(scene);
+    this.callers = new Callers(scene);
     for (let i = 0; i < MAX; i++) {
       this.shadows.push(
         scene.add
@@ -75,8 +99,10 @@ export class Crowd {
     const { horde, general } = n;
     this.smiles.begin(n);
     this.punch.step(time, top);
-    this.flights.draw(n, top);
+    this.flights.draw(n, time, top);
     this.stunts.draw(n, top);
+    this.drums.draw(n, time);
+    this.callers.draw(n, time, top);
     for (let i = 0; i < MAX; i++) {
       const image = this.images[i];
       const bar = this.bars[i];
@@ -118,6 +144,8 @@ export class Crowd {
     this.quirks.draw(n, time);
     this.hugs.draw(n, time);
     this.tumble(n);
+    this.plunge.draw(n, this.images, time, top);
+    this.rolls.draw(n, this.images, time, top);
     this.murmur.step(n, time);
   }
 
@@ -137,7 +165,7 @@ export class Crowd {
   /** A singing caroler's song ring round its feet, and a note bobbing over its head and over a grump Eetu's bells hold. */
   private sing(n: Night, i: number, time: number, top: number) {
     const sings = singing(n, i);
-    const on = sings || (n.horde.held[i] > 0 && n.horde.grumpy(i));
+    const on = sings || (n.horde.held[i] > 0 && n.pin.flat[i] === 0 && n.horde.grumpy(i));
     this.songs[i].setVisible(sings);
     this.notes[i].setVisible(on);
     if (!on) return;
@@ -178,10 +206,12 @@ function singing({ horde, wichtel: w }: Night, i: number) {
   );
 }
 
-/** Whether slot i faces left: a grumpy soldier the way it marches, everyone else as `left` says. */
+/** Whether slot i faces left: a train, a goose and a grumpy soldier the way they go, everyone else as `left` says. */
 function flipped({ horde, general }: Night, i: number, left: boolean) {
   if (i === general.slot && general.state === "charge") return general.aimX < 0; // he leans along his line, also past the Wichtel
-  return horde.kind[i] === NUTCRACKER && horde.calm[i] === 0 ? horde.vx[i] < 0 : left;
+  if (trains(horde.kind[i])) return horde.vx[i] < 0;
+  const ownWay = horde.kind[i] === NUTCRACKER || horde.kind[i] === GOOSE || horde.kind[i] === GOSLING;
+  return ownWay && horde.calm[i] === 0 ? horde.vx[i] < 0 : left;
 }
 
 /** The General's red blink before a charge. */
@@ -191,8 +221,8 @@ function warning(general: General, time: number) {
 
 /** Red while the General telegraphs, pink as it smiles, white after a hit, else its own colours. */
 function tint(image: Phaser.GameObjects.Image, warn: boolean, hit: boolean, pink: boolean) {
-  if (warn) image.setTint(0xc8423b).setTintMode(Phaser.TintModes.FILL);
-  else if (pink) image.setTint(0xfba6d2).setTintMode(Phaser.TintModes.FILL);
-  else if (hit) image.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+  if (warn) image.setTint(0xa81810).setTintMode(Phaser.TintModes.ADD);
+  else if (pink) image.setTint(0x903060).setTintMode(Phaser.TintModes.ADD);
+  else if (hit) image.setTint(0x8890a0).setTintMode(Phaser.TintModes.ADD);
   else image.clearTint();
 }

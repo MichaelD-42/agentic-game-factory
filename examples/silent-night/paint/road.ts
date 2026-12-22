@@ -15,12 +15,5 @@ export function land(b: Layer) {
         : 0.48 + fold - Math.min(0.22, t / 500) + Math.max(0, 1 - Math.hypot(x / 260, (y - 60) / 70)) * 0.18,
     );
   });
-  for (let x = -480; x < 480; x += 0.5) {
-    const y = 122 + Math.sin(x / 36) * 8,
-      w = 4.6;
-    b.fill(x, y - w, x, y + w, (p, q) =>
-      pick(ramp("3d5f92 587bb0 7797c6"), 0.5 + (q - y) / 12 + Math.sin(p * 1.7 + q) * 0.12),
-    );
-  }
   for (let i = 0; i < 260; i++) b.dot(-480 + rnd() * 960, 8 + rnd() * 560, hex("eef4f8"));
 }

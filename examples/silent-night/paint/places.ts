@@ -93,6 +93,47 @@ export const PLACE: ((b: Layer) => void)[] = [
     });
   },
   (b) => {
+    shadow(b, 36, 68, 32);
+    const wall = ramp("6b3a20 8f5530 b57a44 d9a262");
+    part(b, (l) => {
+      l.fill(50, 8, 58, 34, (x, y) =>
+        (y + 40) % 5 < 0.8 ? wall[0] : pick(ramp("6a2a2a 8f4038 b86050"), 0.7 - (x - 54) / 12),
+      );
+      l.box(49, 7, 59, 10, hex("fff8f0"));
+      l.fill(10, 36, 62, 68, (x) => pick(wall, 0.75 - (x - 10) / 90));
+      l.fill(4, 14, 68, 40, (x, y) => {
+        const half = ((y - 14) / 26) * 32;
+        if (Math.abs(x - 36) > half) return null;
+        const scallop = (Math.round(x) + (Math.floor(y / 5) % 2) * 4) % 8 < 1 || Math.floor(y) % 5 === 0;
+        return y > 36 + Math.sin(x * 1.1) * 1.6 || half - Math.abs(x - 36) < 3
+          ? hex("fff8f0")
+          : pick(ramp("7a2430 a83a42 d9606a f59a9a"), scallop ? 0.15 : 0.75 - (x - 4) / 110);
+      });
+    });
+    ["f472b6", "7ab86a", "fde68a", "7fb8f0"].forEach((c, k) =>
+      part(b, (l) => l.ball([16 + k * 13.4, 39], [2.6, 2.6], [hex(c), hex("ffffff")], [-0.6, -0.8])),
+    );
+    part(b, (l) => {
+      l.fill(15, 46, 33, 60, (x, y) =>
+        Math.abs(x - 24) < 0.7 ? hex("fff8f0") : pick(ramp("f59e42 fde68a fffbe0"), 0.9 - (y - 46) / 18),
+      );
+      l.fill(42, 46, 54, 68, (x, y) =>
+        y < 51 && Math.hypot((x - 48) / 6.4, (y - 52) / 6) > 1
+          ? null
+          : pick(ramp("3f2014 5c3420 7a4a2c"), 0.8 - (x - 42) / 16),
+      );
+      l.dot(51, 58, hex("fde68a"), 1.6);
+    });
+    part(b, (l) => {
+      l.ball([36, 25], [5.4, 4.4], ramp("8a5530 d9a262 f4d09a"), [-0.4, -0.7]);
+      for (const s of [-1, 1]) l.ball([36 + s * 2.2, 25], [1.3, 1.3], [hex("7a2430")]);
+    });
+    for (const x of [7, 65])
+      part(b, (l) =>
+        l.fill(x - 1.4, 50, x + 1.4, 68, (_, y) => ((y + x) % 5 < 2.5 ? hex("c8423b") : hex("eef4f8"))),
+      );
+  },
+  (b) => {
     shadow(b, 36, 66, 32);
     const BR = ramp("45181f 6a2a2a 8f4038 b86050");
     part(b, (l) => {

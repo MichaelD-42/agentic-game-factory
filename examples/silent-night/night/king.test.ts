@@ -11,7 +11,7 @@ const RING = 300;
 
 /** Night 5 with its last delivery just landed: the King wakes on the next step. Nothing else about, nothing costs cocoa. */
 function awake() {
-  const n = night(1, RING, perks(), 4, 4);
+  const n = night(1, RING, perks(), 5, 5);
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.joy = -Infinity;
@@ -50,7 +50,7 @@ function attack(n: Night) {
   return { seen: seen.join(" "), balls, notes };
 }
 
-test("night 5 ends on the Humbug King, who wakes after the last delivery and walks in at 25 px/s", () => {
+test("night 6 ends on the Humbug King, who wakes after the last delivery and walks in at 25 px/s", () => {
   const n = awake();
   expect(n.general).toBeInstanceOf(King);
   expect(n.general.name).toBe("Humbug King");

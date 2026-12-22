@@ -1,7 +1,9 @@
 import type Phaser from "phaser";
 import { UPRIGHT } from "../view";
+import { print, type Sheet } from "./paper";
 
-const W = 104; // px: a card, 12 characters with a margin; four fit the 480 px view
+const W = 112; // px: a card, 12 characters and MARGIN; four fit the 480 px view
+const MARGIN = 8; // px each side of its words, clear of the parchment's rolled ends
 export const H = 168; // an effect on four lines and its pair on three fit under its name
 const ROW = 100; // px a card is tall on a phone: a name on two lines, an effect and a pair on two each
 const WIDEST = 360; // px such a card is wide at most
@@ -12,6 +14,7 @@ export const GAP = 8;
 /** What a card is made of: its icon, name, tier, effect, and its hint or pair. */
 export type Parts = {
   rays: Phaser.GameObjects.Image;
+  paper: Phaser.GameObjects.Image;
   frame: Phaser.GameObjects.Rectangle;
   icon: Phaser.GameObjects.Image;
   name: Phaser.GameObjects.Text;
@@ -30,20 +33,22 @@ export function form(width: number, height: number, zoom: number) {
 
 /** Lays card's parts out in it, once their words are set: on a row, the icon left and a twice as big name with its lines right. */
 export function lay(
-  { rays, frame, icon, name, tier, effect, pair }: Parts,
+  { rays, paper, frame, icon, name, tier, effect, pair }: Parts,
   { across, w, h }: ReturnType<typeof form>,
+  sheet: Sheet,
 ) {
+  print(paper, w, h, sheet);
   frame.setSize(w, h).setOrigin(0.5, 0);
   if (frame.input) (frame.input.hitArea as Phaser.Geom.Rectangle).setSize(w, h);
   rays.setY(h / 2);
   const lines = [name, tier, effect, pair];
   if (across === 0) {
-    for (const line of lines) line.setAlign("center").setWordWrapWidth(w - 2, true); // 12 characters of 8 px fit on a line; the plain wrap leaves a space at its end, off centre
-    name.setFontSize(8).setOrigin(0.5, 1).setPosition(0, 60); // a two-line name grows up, clear of its tier
-    icon.setPosition(0, name.height > 10 ? 20 : 26);
-    tier.setOrigin(0.5, 0).setPosition(0, 64);
-    effect.setOrigin(0.5, 0).setPosition(0, 80);
-    pair.setOrigin(0.5, 1).setPosition(0, h - 4);
+    for (const line of lines) line.setAlign("center").setWordWrapWidth(w - 2 * MARGIN, true); // 12 characters of 8 px fit on a line; the plain wrap leaves a space at its end, off centre
+    name.setFontSize(8).setOrigin(0.5, 1).setPosition(0, 68); // a two-line name grows up, clear of its tier
+    icon.setPosition(0, name.height > 10 ? 25 : 30);
+    tier.setOrigin(0.5, 0).setPosition(0, 72);
+    effect.setOrigin(0.5, 0).setPosition(0, 88);
+    pair.setOrigin(0.5, 1).setPosition(0, h - MARGIN);
     return;
   }
   const left = Math.round(-w / 2) + ICON;
@@ -53,7 +58,7 @@ export function lay(
   for (const line of lines) {
     line
       .setAlign("left")
-      .setWordWrapWidth(w - ICON - 4, true)
+      .setWordWrapWidth(w - ICON - MARGIN, true)
       .setOrigin(0, 0)
       .setPosition(left, y);
     if (line.text) y += line.height + 4;

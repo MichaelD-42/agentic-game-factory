@@ -10,8 +10,8 @@ test("no elf comes along on a first night", async ({ page }) => {
   ).toBe(0);
 });
 
-test("four freed elves walk behind the Wichtel, and each helps him her own way", async ({ page }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
+test("the freed elves walk behind the Wichtel, and each helps him her own way", async ({ page }, info) => {
+  await hutWith(page, '{"crumbs":5,"nights":5,"met":5}');
   await go(page);
   await page.evaluate(() => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;
@@ -29,7 +29,7 @@ test("four freed elves walk behind the Wichtel, and each helps him her own way",
     const { night: n, troupe } = window.game.scene.getScene("night") as NightScene;
     return troupe.elves.map((elf, k) => elf.visible && Math.abs(elf.x - n.company.x[k]) < 3);
   });
-  expect(placed).toEqual([true, true, true, true]);
+  expect(placed).toEqual([true, true, true, true, true]);
   await page.evaluate(() => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;
     const { x, y } = n.wichtel;
@@ -48,7 +48,7 @@ test("four freed elves walk behind the Wichtel, and each helps him her own way",
     page.evaluate(() => [...(window.game.scene.getScene("night") as NightScene).night.company.helped]);
   await expect.poll(async () => (await helped())[2], { timeout: 10000 }).toBe(1); // a grump reaches him, and Lumi's shield takes it
   await shot(page, info, "elves-shield");
-  await expect.poll(helped).toEqual([1, 1, 1, 1]);
+  await expect.poll(helped).toEqual([1, 1, 1, 1, 1]);
   const { cocoa, mugs } = await page.evaluate(() => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;
     return { cocoa: n.cocoa, mugs: n.mugs };

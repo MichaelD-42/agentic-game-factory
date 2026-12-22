@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { AINO, EETU, HUSH, HUSH_REACH, LUMI, TAHTI, WAITS } from "./company";
+import { AINO, EETU, GAP, HUSH, HUSH_REACH, LUMI, PIPARI, TAHTI, TRAY, WAITS } from "./company";
 import { GENERAL, SPEED } from "./horde";
 import { night, stepNight, type Night } from "./night";
 
@@ -20,14 +20,14 @@ function run(n: Night, s: number, mx = 0) {
 }
 
 test("as many elves come along as nights are won, none on a first night", () => {
-  expect([0, 1, 4, 5].map((nights) => quiet(nights).company.count)).toEqual([0, 1, 4, 4]);
+  expect([0, 1, 5, 6].map((nights) => quiet(nights).company.count)).toEqual([0, 1, 5, 5]);
 });
 
 test("they walk after him in a row", () => {
   const n = quiet(4);
   run(n, 3, 1);
   const { x } = n.company;
-  for (let k = 0; k < 4; k++) expect((k ? x[k - 1] : n.wichtel.x) - x[k]).toBeCloseTo(16, 0);
+  for (let k = 0; k < 4; k++) expect((k ? x[k - 1] : n.wichtel.x) - x[k]).toBeCloseTo(GAP, 0);
 });
 
 test("Aino fetches a crumb he cannot reach; alone he leaves it", () => {
@@ -88,10 +88,22 @@ test("Lumi's shield takes one bump, then not the next until her wait is over", (
 });
 
 test("Tähti brings a mug only once one is lost", () => {
-  const n = quiet(4);
+  const n = quiet(5);
   run(n, WAITS[TAHTI] + 1);
   expect([n.cocoa, n.company.helped[TAHTI]]).toEqual([n.mugs, 0]);
   n.cocoa -= 2;
   run(n, 1);
   expect([n.cocoa, n.company.helped[TAHTI]]).toEqual([n.mugs - 1, 1]);
+});
+
+test("Pipari hands him a tray when grumps crowd him, and his cookies fly twice as fast while it lasts", () => {
+  const n = quiet(4);
+  n.company.wait.fill(999);
+  n.company.wait[PIPARI] = 0;
+  stepNight(n, 0, 0, DT);
+  expect(n.cookies.hot).toBe(0);
+  for (const y of [-40, 0, 40]) n.horde.spawnAt(n.wichtel.x + 60, n.wichtel.y + y);
+  stepNight(n, 0, 0, DT);
+  expect(n.cookies.hot).toBeGreaterThan(TRAY - 0.1);
+  expect(n.company.helped[PIPARI]).toBe(1);
 });

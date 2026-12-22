@@ -1,100 +1,7 @@
 // Every effect of the game: what each event sounds like, struck on the band's bells or made in code. `night/sound.ts` says when and where they play.
-import { sample } from "./samples";
-import { noise, speak, tone, type Out, type Syllable, type Voice } from "./synth";
-
-const FIVE = [0, 2, 4, 7, 9]; // semitones of the pentatonic scale: any two of its notes sound well together
-const HIGHEST = 11; // steps up: two octaves over C6
-/** The note `step` steps up from C6, in C major as every note here: `key` moves them with the music. */
-const scale = (step: number) => {
-  const k = Math.min(step, HIGHEST);
-  return 84 + 12 * Math.floor(k / 5) + FIVE[k % 5];
-};
-type Rung = { start?: number; step?: number; volume: number; ring?: number };
-/** Struck one after another, a little louder each. */
-const ring = (o: Out, who: string, notes: number[], { start = 0, step = 0, volume, ring = 1.6 }: Rung) =>
-  notes.forEach((note, i) =>
-    sample(o.to, who, note + (o.key ?? 0), o.at + start + i * step, {
-      volume: volume * (0.8 + (0.4 * i) / notes.length),
-      ring,
-    }),
-  );
-/** Struck without a pitch: wood, skin and small metal. */
-const knock = (o: Out, what: string, volume: number, start = 0, ring = 0.8) =>
-  sample(o.to, "perc", what, o.at + start, { volume, ring });
-/** `share` either way, so a sound heard hundreds of times a night varies. */
-const vary = (share: number) => 1 + (Math.random() * 2 - 1) * share;
-const one = <T>(of: readonly T[]) => of[Math.floor(Math.random() * of.length)];
-
-// What a grump mutters, and how it giggles once it is calm.
-const MUTTERS: Syllable[][] = [
-  [
-    ["m", 1, 0.8, 0.16],
-    ["u", 1.1, 0.7, 0.2],
-  ],
-  [
-    ["o", 0.9, 1.1, 0.1],
-    ["m", 1, 0.8, 0.1],
-    ["e", 1, 0.65, 0.18],
-  ],
-  [["u", 1, 0.6, 0.34]],
-];
-const GIGGLES: Syllable[][] = [
-  [
-    ["i", 1, 1.25, 0.06],
-    ["i", 1.1, 1.35, 0.07],
-  ],
-  [
-    ["e", 1, 1.2, 0.06],
-    ["i", 1.2, 1.4, 0.06],
-    ["i", 1.3, 1.1, 0.08],
-  ],
-  [["a", 1, 1.5, 0.1]],
-];
-
-/** How each night's boss speaks as he comes in: the General barks, the Choirmaster sings, the Frost Grump shivers, the
- * Colonel rattles like a toy, and the King laughs. */
-const BOSSES: [Syllable[], Voice][] = [
-  [
-    [
-      ["a", 1.1, 0.9, 0.13],
-      ["a", 1.1, 0.9, 0.13, 0.08],
-      ["o", 1.3, 0.8, 0.45],
-    ],
-    { pitch: 125, volume: 0.3 },
-  ],
-  [
-    [
-      ["a", 1, 1, 0.26, 0.01],
-      ["a", 1.26, 1.26, 0.26, 0.01],
-      ["a", 1.5, 1.5, 0.8],
-    ],
-    { pitch: 196, volume: 0.22, wobble: 0.035 },
-  ],
-  [
-    [
-      ["u", 1, 1.1, 0.4],
-      ["o", 1.2, 0.7, 0.7],
-    ],
-    { pitch: 150, volume: 0.28, wobble: 0.09, rate: 13 },
-  ],
-  [
-    [
-      ["e", 1, 1, 0.09],
-      ["a", 1.2, 1.2, 0.09],
-      ["e", 1, 1, 0.09],
-      ["a", 1.5, 1.5, 0.3],
-    ],
-    { pitch: 170, volume: 0.2, type: "square", size: 0.8 },
-  ],
-  [
-    [
-      ["o", 1.2, 1, 0.2, 0.07],
-      ["o", 1.1, 0.9, 0.2, 0.07],
-      ["o", 1, 0.6, 0.6],
-    ],
-    { pitch: 100, volume: 0.36, size: 1.1 },
-  ],
-];
+import { knock, one, ring, scale, vary } from "./strike";
+import { noise, speak, tone, type Out } from "./synth";
+import { BOSSES, GIGGLES, MUTTERS } from "./voices";
 
 // The last line of Silent Night (public domain): note, and when in sixteenths.
 // prettier-ignore
@@ -190,6 +97,63 @@ export const SFX = {
     noise(o, [5200, 3400], { seconds: 0.07, volume: 0.03 });
     ring(o, "glock", [100 + one([0, 3, 7])], { volume: 0.012, ring: 0.4 });
   },
+  snap: (o: Out) => {
+    for (let k = 0; k < 4; k++)
+      noise(o, [2400 * vary(0.3), 900], { start: k * 0.03, seconds: 0.05, volume: 0.1, q: 1.4 });
+    speak({ ...o, at: o.at + 0.1 }, one(GIGGLES), { pitch: 520, volume: 0.05, size: 0.6 });
+  }, // a gingerbread man breaks, and his pieces giggle
+  whistle: (o: Out) => {
+    for (const [start, seconds] of [
+      [0, 0.22],
+      [0.32, 0.6],
+    ])
+      for (const note of [880, 1109]) tone(o, [note * 0.94, note], { start, seconds, volume: 0.05 });
+    noise(o, [2600, 1800], { seconds: 0.7, volume: 0.03 });
+  }, // a toy steam whistle: a train comes
+  honk: (o: Out) => {
+    for (const start of [0, 0.2])
+      tone(o, [420 * vary(0.06), 300], { start, seconds: 0.13, volume: 0.045, type: "sawtooth" });
+  },
+  rattle: (o: Out) => {
+    for (let k = 0; k < 7; k++)
+      noise(o, [1500 * vary(0.2), 900], { start: k * 0.1, seconds: 0.04, volume: 0.09, q: 3 });
+  }, // wood shakes: keep away
+  boing: (o: Out) => {
+    for (let k = 0; k < 4; k++)
+      tone(o, [180 + k * 40, 420 + k * 40], {
+        start: k * 0.09,
+        seconds: 0.1,
+        volume: 0.07 / (k + 1),
+        type: "triangle",
+      });
+  }, // the spring
+  puff: (o: Out) => noise(o, [500, 1100], { seconds: 0.4, volume: 0.05, type: "lowpass" }),
+  drum: (o: Out, beat: number) => {
+    tone(o, [beat === 0 ? 190 : 230, 95], {
+      seconds: 0.12,
+      volume: beat === 0 ? 0.07 : 0.045,
+      type: "triangle",
+    });
+    noise(o, [1500, 500], { seconds: 0.05, volume: 0.05 });
+  }, // the Drummer's stroke, the first of four the deepest
+  roll: (o: Out) => {
+    for (let k = 0; k < 6; k++)
+      noise(o, [300 * vary(0.2), 160], { start: k * 0.07, seconds: 0.09, volume: 0.09, type: "lowpass" });
+  }, // wood rumbles over the floor
+  crack: (o: Out, stage: number) => {
+    for (let k = 0; k <= stage; k++)
+      noise(o, [3400 * vary(0.3), 900], {
+        start: k * 0.05,
+        seconds: 0.05,
+        volume: 0.09 + 0.03 * stage,
+        q: 2,
+      });
+    if (stage === 3) noise(o, [700, 120], { seconds: 0.35, volume: 0.16, type: "lowpass" });
+  }, // the lake's ice, louder each time, then it breaks
+  splash: (o: Out) => {
+    noise(o, [900, 240], { seconds: 0.3, volume: 0.16, type: "lowpass" });
+    noise(o, [2600, 1200], { start: 0.06, seconds: 0.4, volume: 0.06 });
+  }, // someone falls in
   hiss: (o: Out) => {
     noise(o, [2400, 5200], { seconds: 1.4, volume: 0.09 });
     noise(o, [5200, 3000], { start: 0.5, seconds: 1.3, volume: 0.06 });

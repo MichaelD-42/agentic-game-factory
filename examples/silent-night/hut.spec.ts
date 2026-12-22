@@ -240,15 +240,26 @@ for (const [width, height] of [
       await hutWith(page, '{"crumbs":0,"nights":3,"met":3}');
       await shot(page, info, `lumi-bubble-${width}x${height}`);
       const said = await bubble(page);
+      expect(said.text).toContain("Pipari");
+      expect(said.whole).toBe(true);
+      expect(said.clear).toBe(true);
+    });
+
+    test("Pipari, the newest elf after night 4, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
+      page,
+    }, info) => {
+      await hutWith(page, '{"crumbs":0,"nights":4,"met":4}');
+      await shot(page, info, `pipari-bubble-${width}x${height}`);
+      const said = await bubble(page);
       expect(said.text).toContain("Tähti");
       expect(said.whole).toBe(true);
       expect(said.clear).toBe(true);
     });
 
-    test("Tähti, the newest elf after night 4, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
+    test("Tähti, the newest elf after night 5, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":0,"nights":4,"met":4}');
+      await hutWith(page, '{"crumbs":0,"nights":5,"met":5}');
       await shot(page, info, `tahti-bubble-${width}x${height}`);
       const said = await bubble(page);
       expect(said.text).toContain("Santa");

@@ -114,6 +114,14 @@ export const ROLES = {
     ["tambs", 6, 0.24],
     ["tambs", 7, 0.18],
   ),
+  spoons: beat(
+    ["tap", 0, 0.4],
+    ["wood", 2, 0.24],
+    ["wood", 3, 0.18],
+    ["triangle", 4, 0.16],
+    ["wood", 6, 0.26],
+  ),
+  stamp: beat(["drum", 0, 1], ["snareb", 2, 0.3], ["drum", 4, 0.9], ["tamb", 4, 0.4], ["snareb", 6, 0.35]),
   tap: beat(["tap", 0, 0.5], ["tap", 3, 0.3], ["tap", 4, 0.4]),
   bells: beat(["sleigh", 0, 0.6], ["sleighb", 2, 0.38], ["sleigh", 4, 0.38], ["sleighb", 6, 0.38]),
   snare: beat(

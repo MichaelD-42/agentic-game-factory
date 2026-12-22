@@ -38,9 +38,9 @@ test("the night's hidden ornament, once walked onto, is told and kept at once", 
 test("the hut's tree shows the ornaments found", async ({ page }, info) => {
   for (const [hung, count] of [
     [0, 0],
-    [31, 5],
+    [63, 6],
   ]) {
-    await hutWith(page, `{"crumbs":100,"nights":5,"met":4,"hung":${hung}}`);
+    await hutWith(page, `{"crumbs":100,"nights":6,"met":5,"hung":${hung}}`);
     expect(
       await page.evaluate(
         () =>

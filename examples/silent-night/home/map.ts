@@ -8,21 +8,17 @@ import { play } from "../night/sound";
 import { PAUSER } from "../night/pause";
 import { Wear } from "../night/wear";
 import { THUMB, Toggle } from "../night/toggles";
-import { Road } from "./rooms";
+import { Road } from "./road";
 import { route, type Route } from "./route";
 import { NIGHTS, first, open } from "./nights";
-import { SIGN_TOP } from "./signs";
 import { kept, toggleFrost } from "./stash";
 
 const SIGN = 24; // px: the sign's texture, square
-const BOARD = SIGN_TOP + 5; // px below its top: the board's middle row, where its number or padlock sits
-const BESIDE = -26; // px from a sign's middle where he stands, left of its frame: under it his hat hit the board
+const BOARD = 8; // px below its top: the board's middle row, where its number or padlock sits
+const BESIDE = 31; // px right of a sign's middle he stands, clear of its frame
 const WALK = 220; // ms he walks to a newly chosen sign
 const STRIDE = 140; // ms per walk frame, as in the night
-const UNDER = 3; // px under a sign's post its snowflake starts
-const ASIDE = 54; // px beside a sign its snowflake is on an upright phone, where he stands on the other side
-const STEPS = 6; // px between two footprints of the path
-const PAST = 8; // px from a sign's middle they start
+const ASIDE = 27; // px left of a sign its snowflake is
 const FROSTY: [string, string] = ["F or tap the snowflake for Frost", "#cfdded"]; // the Frost line, off
 const FROSTED: [string, string] = ["Frost: tougher grumps, crumbs x1.5", "#fde68a"]; // and on
 
@@ -99,24 +95,25 @@ export class MapScene extends Phaser.Scene {
 
   /** Night k's Frost toggle; returns its tap target. */
   private flake(map: Phaser.GameObjects.Container, k: number) {
-    const { tall, gap, signs, size } = this.way;
-    const x = signs[k].x - (tall ? ASIDE : 0);
-    const y = signs[k].y + (tall ? 0 : SIGN); // from under the post down, or beside it
+    const { signs, size } = this.way;
+    const { y } = signs[k];
+    const x = signs[k].x - ASIDE * size;
     const thumb = Math.max(16, THUMB / this.scale.zoom); // art px: a thumb's tap target
     this.icons[k] = this.add
-      .image(x, y + (tall ? 8 : UNDER), "snowflake-off")
+      .image(x, y + 8, "snowflake-off")
       .setOrigin(0.5, 0)
       .setScale(size);
-    const zone = this.add.zone(x, y + 1, tall ? thumb : gap - 4, thumb).setOrigin(0.5, 0);
+    const right = signs[k].x - (SIGN / 2 + 4) * size; // the sign's own target starts there
+    const zone = this.add.zone(Math.min(x + thumb / 2, right), y + 1, thumb, thumb).setOrigin(1, 0);
     zone.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.freeze(k));
     map.add([this.icons[k], zone]);
     return zone;
   }
 
-  /** Night k's fastest win: under its place, or on an upright phone under its snowflake. */
+  /** Night k's fastest win: under its sign, or on an upright phone under its snowflake. */
   private best(map: Phaser.GameObjects.Container, k: number, seconds: number) {
-    const { tall, signs, places } = this.way;
-    const [x, y] = tall ? [signs[k].x - ASIDE, signs[k].y + 33] : [places[k].x, places[k].y + 74];
+    const { signs, size } = this.way;
+    const [x, y] = [signs[k].x - (size > 1 ? ASIDE * size : 0), signs[k].y + (size > 1 ? 33 : SIGN + 4)];
     const time = this.add
       .text(x, y, t("best\n{0}", minutes(seconds)), {
         ...STYLE,
@@ -152,19 +149,20 @@ export class MapScene extends Phaser.Scene {
   private fit() {
     this.way = route(this.scale.width, this.scale.height);
     const turned = () => {
-      const { tall, gap } = route(this.scale.width, this.scale.height);
-      if (tall || tall !== this.way.tall || gap !== this.way.gap) this.scene.restart({ bought: this.bought });
+      const { tall, gap, lines } = route(this.scale.width, this.scale.height);
+      if (tall || tall !== this.way.tall || gap !== this.way.gap || lines[2] !== this.way.lines[2])
+        this.scene.restart({ bought: this.bought });
     };
     this.scale.on("resize", turned);
     this.events.once("shutdown", () => this.scale.off("resize", turned));
   }
 
-  /** Where he stands at sign k: left of it, or on an upright phone right of it, its snowflake left. */
+  /** Where he stands at sign k: right of it, its snowflake left. */
   private besideX(k: number) {
-    return this.way.signs[k].x + (this.way.tall ? -1.8 * BESIDE : BESIDE);
+    return this.way.signs[k].x + (this.way.size > 1 ? 47 : BESIDE);
   }
 
-  /** The ground there: the post's foot, his and the path's. */
+  /** The ground there: the post's foot, his and the road's. */
   private feet(k: number) {
     return this.way.signs[k].y + SIGN * this.way.size;
   }
@@ -184,30 +182,14 @@ export class MapScene extends Phaser.Scene {
     );
   }
 
-  /** The trodden path from sign k to the next one, under the places. */
-  private path(map: Phaser.GameObjects.Container, k: number) {
-    const { signs, size } = this.way;
-    const { x, y } = signs[k];
-    const [dx, dy] = [signs[k + 1].x - x, signs[k + 1].y - y];
-    const long = Math.hypot(dx, dy);
-    for (let d = PAST, i = 0; d < long - PAST; d += STEPS * size, i++) {
-      const print = this.add
-        .image(x + (dx * d) / long, y + (SIGN - 2 - (i % 2)) * size + (dy * d) / long, "print")
-        .setScale(size)
-        .setAlpha(this.open[k + 1] ? 1 : 0.4);
-      map.addAt(print, map.getIndex(this.road.places[0]));
-    }
-  }
-
-  /** Sign k on its post, with the path to the next one; its number when open, else a padlock; a star once won. Returns its frame. */
+  /** Sign k on its post; its number when open, else a padlock; a star once won. Returns its frame. */
   private sign(map: Phaser.GameObjects.Container, k: number, won: boolean) {
     const { add } = this;
-    if (k < NIGHTS.length - 1) this.path(map, k);
     const frame = add.rectangle(0, -4, SIGN + 8, SIGN + 6).setOrigin(0.5, 0);
     const board = add.image(0, 0, "sign").setOrigin(0.5, 0);
     const mark = this.open[k]
       ? add.text(0, BOARD, String(k + 1), { ...STYLE, color: "#10141c" }).setOrigin(0.5)
-      : add.image(-3, BOARD - 4, "lock").setOrigin(0);
+      : add.image(0, BOARD, "lock");
     if (!this.open[k]) board.setTint(0x8ea0bc); // frozen shut
     const post = [frame, board, mark];
     if (won && this.open[k]) post.push(add.image(SIGN / 2 - 1, 1, "star"));
@@ -269,7 +251,7 @@ export class MapScene extends Phaser.Scene {
   private show() {
     const [number, where] = NIGHTS[this.chosen];
     this.name.setText(`${t(number)}: ${t(where)}`);
-    this.frames.forEach((frame, k) => frame.setStrokeStyle(1, k === this.chosen ? 0xfde68a : 0x6d84a8));
+    this.frames.forEach((frame, k) => frame.setStrokeStyle(k === this.chosen ? 1 : 0, 0xfde68a));
     this.road.choose(this.chosen);
     this.icons.forEach((icon, k) => icon?.setTexture(this.frost[k] ? "snowflake" : "snowflake-off"));
     this.road.frosted(this.frost);

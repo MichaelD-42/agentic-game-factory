@@ -6,7 +6,7 @@ import type { HomeScene } from "./home/scene";
 test("after the ending Santa stands in the yard, the newest elf says he is free, and nobody moves in again", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":0,"nights":5,"met":4}');
+  await hutWith(page, '{"crumbs":0,"nights":6,"met":5}');
   const santa = await page.evaluate(() => {
     type Shown = { list?: Shown[]; visible?: boolean; texture?: { key: string } };
     const all = (list: Shown[]): Shown[] => list.flatMap((o) => (o.list ? all(o.list) : [o]));

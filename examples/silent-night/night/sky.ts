@@ -3,8 +3,8 @@ import { ABREAST } from "./reindeer";
 import { bakeDrowsy } from "./drowsy";
 import type { Juice } from "./juice";
 import { bakeLight } from "./light";
-import { Moon, bakeMoon } from "./moon";
 import type { Night } from "./night";
+import { Poofs } from "./poofs";
 
 const GALE = 128; // px: the driving snow's texture, repeated over the view
 const DRIVE = [340, 520]; // px/s its two layers race, far then near
@@ -16,15 +16,14 @@ const AURORA_H = 120; // px it hangs down the screen
 const BANDS = 6; // steps it fades down in, so it stays pixel art
 const GLOW = 0.55; // its strength at the top
 const FAINT = 0.4; // share of it over the frozen lake, where the real ones show faintly every night
-const HOOVES = 0.05; // s between two hoofbeats
-const DUST = 5; // puffs of snow a hoofbeat throws up behind each reindeer
+const HOOVES = 0.09; // s between two hoofbeats
+const CLOUDS = 30; // of snow in the air behind them
 const QUAKE = 2; // px the ground shakes under a herd
 const FADE = 1.5; // per second the sky changes as an evolution is taken
 
 /** What lies over the whole screen, baked once: driving snow, the northern lights and his drowsy eyes. */
 export function bakeSky(scene: Phaser.Scene) {
   bakeDrowsy(scene);
-  bakeMoon(scene);
   bakeLight(scene);
   const gale = scene.textures.createCanvas("gale", GALE, GALE)!;
   const snow = gale.getContext();
@@ -56,9 +55,8 @@ export class Sky {
   readonly gale: Phaser.GameObjects.TileSprite[]; // read by tests
   readonly aurora: Phaser.GameObjects.TileSprite[]; // read by tests
   private readonly white: Phaser.GameObjects.Rectangle;
-  private readonly dust: Phaser.GameObjects.Particles.ParticleEmitter;
+  private readonly dust: Poofs;
   private readonly juice: Juice;
-  readonly moon: Moon; // read by tests
   private blown = 0; // how far each sky has come up, 0 to 1
   private lit = 0;
   private veil = 0; // how white the air is, 0 to 1
@@ -68,7 +66,6 @@ export class Sky {
 
   constructor(scene: Phaser.Scene, juice: Juice) {
     this.juice = juice;
-    this.moon = new Moon(scene);
     const sheet = (key: string, h: number, depth: number) =>
       scene.add.tileSprite(0, 0, 1, h, key).setOrigin(0).setScrollFactor(0).setDepth(depth).setVisible(false);
     this.aurora = [0, 1].map(() => sheet("aurora", AURORA_H, 1e5 - 4).setBlendMode(Phaser.BlendModes.ADD));
@@ -79,19 +76,7 @@ export class Sky {
       .setScrollFactor(0)
       .setDepth(1e5 - 3)
       .setAlpha(0);
-    this.dust = scene.add
-      .particles(0, 0, "puff", {
-        emitting: false,
-        maxAliveParticles: 240,
-        lifespan: { min: 400, max: 900 },
-        speed: { min: 10, max: 45 },
-        angle: { min: 200, max: 340 },
-        gravityY: 20,
-        scale: { start: 2, end: 6 },
-        tint: [0xeef4f8, 0xa9bcd6],
-        alpha: { start: 0.8, end: 0 },
-      })
-      .setDepth(1e5 - 5);
+    this.dust = new Poofs(scene, CLOUDS);
   }
 
   draw(n: Night, cam: Phaser.Cameras.Scene2D.Camera, time: number) {
@@ -103,8 +88,8 @@ export class Sky {
     this.lit += Phaser.Math.Clamp(aim - this.lit, -dt * FADE, dt * FADE);
     this.drive(n, cam, time, dt);
     this.glow(cam, time);
-    this.moon.draw(n, cam);
-    this.gallop(n, time, on);
+    this.dust.draw(time);
+    this.gallop(n, cam.scrollY, time, on);
   }
 
   private drive(n: Night, cam: Phaser.Cameras.Scene2D.Camera, time: number, dt: number) {
@@ -138,14 +123,14 @@ export class Sky {
   }
 
   /** Snow from under every reindeer's hooves, and the ground trembling while a herd runs. */
-  private gallop(n: Night, time: number, on: boolean) {
+  private gallop(n: Night, top: number, time: number, on: boolean) {
     const { reindeer: r } = n;
     const beat = Math.floor(time / HOOVES);
     if (!on || r.out < 0 || r.halt > 0 || beat === this.beat) return;
     this.beat = beat;
     for (let k = -r.side; k <= r.side; k++) {
       const beside = k * ABREAST;
-      this.dust.explode(DUST, r.x - r.dx * 8 - r.dy * beside, r.y - r.dy * 8 + r.dx * beside + 6);
+      this.dust.rise(r.x - r.dx * 16 - r.dy * beside, r.y - r.dy * 8 + r.dx * beside + 7, time, top);
     }
     if (r.side > 0) this.juice.shake(0.15, QUAKE);
   }

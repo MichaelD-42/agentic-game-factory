@@ -1,16 +1,16 @@
 import Phaser from "phaser";
 import { isGerman } from "../lang";
+import { helpers, stand } from "./crowd";
 import { greet, peeker } from "./cheer";
+import { Toss } from "./toss";
 import aurora from "./title/aurora.webp";
 import cookie from "./title/cookie.webp";
-import crowdBack from "./title/crowd-back.webp";
-import crowdFront from "./title/crowd-front.webp";
-import crowdMiddle from "./title/crowd-middle.webp";
+import crowd from "./title/crowd.webp";
 import elves from "./title/elves.webp";
 import far from "./title/far.webp";
+import gifts from "./title/gifts.webp";
 import halo from "./title/halo.webp";
 import heart from "./title/heart.webp";
-import kingBlink from "./title/king-blink.webp";
 import king from "./title/king.webp";
 import lantern from "./title/lantern.webp";
 import light from "./title/light.webp";
@@ -25,35 +25,37 @@ import wichtel from "./title/wichtel.webp";
 const ART = {
   aurora,
   cookie,
-  "crowd-back": crowdBack,
-  "crowd-front": crowdFront,
-  "crowd-middle": crowdMiddle,
-  elves,
   far,
+  gifts,
   halo,
   heart,
-  "king-blink": kingBlink,
-  king,
   lantern,
   light,
   near,
   sleigh,
   title,
   "title-de": titleDe,
-  wichtel,
 };
 type Key = keyof typeof ART;
+/** Those who move, each picture's frames side by side: as paint/cast.ts paints them. */
+const CAST = {
+  crowd: [crowd, 96, 104],
+  elves: [elves, 100, 110],
+  king: [king, 160, 184],
+  wichtel: [wichtel, 156, 186],
+} as const;
 const W = 480;
 const H = 270;
 const FRIENDS = 237; // px wide, the Wichtel's group
 const KING = 395; // the King's middle
 const PANEL = 130; // px kept free under the Wichtel on an upright screen, for the entries
-const THROW = 2600; // ms between two cookies
-const FLIGHT = 800;
 
 export function loadTitle(scene: Phaser.Scene) {
   for (const [key, url] of Object.entries(ART))
     if (!scene.textures.exists(`title-${key}`)) scene.load.image(`title-${key}`, url);
+  for (const [key, [url, frameWidth, frameHeight]] of Object.entries(CAST))
+    if (!scene.textures.exists(`title-${key}`))
+      scene.load.spritesheet(`title-${key}`, url, { frameWidth, frameHeight });
 }
 
 export class Title {
@@ -64,6 +66,7 @@ export class Title {
   friends: Phaser.GameObjects.Container;
   private name: Phaser.GameObjects.Image;
   readonly wichtel: Phaser.GameObjects.Image; // read by tests
+  readonly toss: Toss; // read by tests
   readonly peeker: Phaser.GameObjects.Image; // read by tests
 
   private scene: Phaser.Scene;
@@ -74,8 +77,8 @@ export class Title {
     const add = Phaser.BlendModes.ADD;
     const lights = at("aurora", -240, -7).setBlendMode(add);
     const sled = at("sleigh", -300, 60);
-    const ruler = at("king", 325, 62);
-    const crowd = [at("crowd-back", 345, 184), at("crowd-middle", 354, 192), at("crowd-front", 355, 204)];
+    const ruler = scene.add.image(KING, 43, "title-king", 0).setOrigin(0.5, 0);
+    const grumps = stand(scene);
     this.peeker = peeker(scene);
     this.world = scene.add.container(0, 0, [
       at("far", -240, -390),
@@ -84,25 +87,29 @@ export class Title {
       ruler,
       this.peeker,
       at("near", -240, 58),
-      ...crowd,
+      ...grumps,
     ]);
     const pool = at("light", 120, 248);
-    const helpers = at("elves", 4, 182);
     const glow = at("halo", 168, 115).setBlendMode(add);
-    this.wichtel = at("wichtel", 108, 107);
+    this.wichtel = scene.add.image(87, 87, "title-wichtel", 0).setOrigin(0);
     this.wichtel
       .setInteractive({ useHandCursor: true, pixelPerfect: true })
       .on("pointerdown", () => greet(scene, this.friends, this.wichtel));
-    this.friends = scene.add.container(0, 0, [pool, helpers, this.wichtel, at("lantern", 215, 153), glow]);
+    this.friends = scene.add.container(0, 0, [
+      pool,
+      ...helpers(scene),
+      at("gifts", 4, 247),
+      this.wichtel,
+      at("lantern", 215, 153),
+      glow,
+    ]);
     this.name = at("title", 0, 0);
     this.sway(lights, { alpha: 0.45, x: -222 }, 5200);
     this.sway(glow, { alpha: 0.6 }, 420);
     this.sway(pool, { alpha: 0.8 }, 420);
-    this.sway(helpers, { y: 180 }, 520);
-    crowd.forEach((row, i) => this.sway(row, { y: row.y + 2 }, 430 + i * 90));
     this.rise(ruler);
     this.fly(sled);
-    this.toss(crowd[0]);
+    this.toss = new Toss(scene, this.world, this.friends, this.wichtel, grumps);
     this.snow();
   }
 
@@ -117,18 +124,20 @@ export class Title {
     });
   }
 
-  /** The King comes up from behind the hill, then breathes, and blinks now and then. */
+  /** The King comes up from behind the hill, then breathes, and blinks now and then, or growls. */
   private rise(ruler: Phaser.GameObjects.Image) {
     const { y } = ruler;
     ruler.y = y + 130;
     const up = { targets: ruler, y, duration: 1300, ease: "Back.easeOut" };
     this.scene.tweens.add({ ...up, onComplete: () => this.sway(ruler, { y: y + 3 }, 1700) });
+    let turn = 0;
     this.scene.time.addEvent({
       delay: 3700,
       loop: true,
       callback: () => {
-        ruler.setTexture("title-king-blink");
-        this.scene.time.delayedCall(150, () => ruler.setTexture("title-king"));
+        turn = (turn + 1) % 3;
+        ruler.setFrame(turn === 0 ? 2 : 1); // every third time he growls
+        this.scene.time.delayedCall(turn === 0 ? 700 : 150, () => ruler.setFrame(0));
       },
     });
   }
@@ -136,51 +145,6 @@ export class Title {
   private fly(sled: Phaser.GameObjects.Image) {
     const across = { targets: sled, x: 760, duration: 17000, repeat: -1, repeatDelay: 5000 };
     this.scene.tweens.add({ ...across, onUpdate: () => (sled.y = 34 + ((sled.x - 380) / 90) ** 2 * 3) });
-  }
-
-  /** A cookie from the Wichtel's hand into the crowd, over and over; where it lands a heart goes up. */
-  private toss(row: Phaser.GameObjects.Image) {
-    const cookie = this.scene.add.image(0, 0, "title-cookie").setVisible(false);
-    const heart = this.scene.add.image(0, 0, "title-heart").setVisible(false);
-    this.world.addAt(cookie, this.world.getIndex(row));
-    this.world.add(heart);
-    const flight = { t: 0 };
-    const from = { x: 0, y: 0 };
-    const to = { x: 0, y: 200 };
-    this.scene.tweens.add({
-      targets: flight,
-      t: 1,
-      duration: FLIGHT,
-      delay: THROW,
-      repeat: -1,
-      repeatDelay: THROW - FLIGHT,
-      onStart: () => this.aim(from, to),
-      onRepeat: () => {
-        this.aim(from, to);
-        cookie.setVisible(false);
-      },
-      onUpdate: () => {
-        const { t } = flight;
-        cookie.setVisible(t > 0 && t < 1).setAngle(t * 540);
-        cookie.setPosition(
-          from.x + (to.x - from.x) * t,
-          from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 45,
-        );
-        if (t === 1 && !heart.visible) this.float(heart, to.x, to.y);
-      },
-    });
-  }
-
-  private aim(from: { x: number; y: number }, to: { x: number }) {
-    from.x = this.friends.x - this.world.x + 226;
-    from.y = this.friends.y - this.world.y + 160;
-    to.x = Phaser.Math.Between(360, 440);
-  }
-
-  private float(heart: Phaser.GameObjects.Image, x: number, y: number) {
-    heart.setPosition(x, y).setVisible(true).setAlpha(1);
-    const up = { targets: heart, y: y - 34, alpha: 0, duration: 1100, ease: "Sine.easeOut" };
-    this.scene.tweens.add({ ...up, onComplete: () => heart.setVisible(false) });
   }
 
   private snow() {

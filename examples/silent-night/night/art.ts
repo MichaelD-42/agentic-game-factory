@@ -1,52 +1,23 @@
+import { COUNTER } from "./sauna";
 import { RIPPLE } from "./smiles";
 import { festive } from "./trims";
 import { bakeSky } from "./sky";
 import Phaser from "phaser";
 import { REACH } from "./chimneys";
-import { carolers, humbugs, throwers } from "./humbugs";
-import { newcomers } from "./newcomers";
-import { scenery } from "./scenery";
 import { SLICK_X, SLICK_Y } from "./icers";
 import { huts } from "./huts";
-import { signs } from "../home/signs";
-import { general } from "./generals";
-import { NOTE, choir } from "./choirs";
-import { frost } from "./frosts";
-import { colonel } from "./colonels";
 import { SONG } from "./carolers";
-import { nutcrackers } from "./nutcrackers";
-import { motion } from "./motion";
 import { pack } from "./atlas";
 import { PALETTE } from "./palette";
-import { tonttu } from "./tonttu";
-import { woods } from "./woods";
-import { elves } from "./elves";
+import { trinkets } from "./trinkets";
 import { cups } from "./cups";
-import { kings } from "./kings";
-import { presents } from "./presents";
+import { BODY } from "./bump";
+import { DRUMMING } from "./horde";
+import { BIG } from "./frostgrump";
 import { BURST } from "./snowball";
 import { CHIMES, bellsReach } from "./bells";
 import { flakes, glow } from "./snow";
 import { toggles } from "./toggles";
-
-const MUG = [".kkkkk...", "kCCCCCk..", "kmmmmmkkk", "kmwmmmk.k", "kmwmmmkkk", "kmmmmmk..", ".kkkkk..."];
-
-const COOKIE = ["..kkk..", ".kuuuk.", "kuCuuuk", "kuuuCuk", "kuCuuuk", ".kuuuk.", "..kkk.."];
-const CRUMB = [".kkkk..", "kyyyyk.", "kyuyyyk", "kyyyuyk", ".kuuuk.", "..kkk.."]; // a broken-off chunk, unlike the round cookie, snow and glints
-const SPARKLE = ["..k..", ".kzk.", "kzwzk", ".kzk.", "..k.."]; // one glint of the glitter aura
-const GLINT = [".z.", "zwz", ".z."]; // its twinkle: a small bright cross
-const STAR = ["..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."]; // one of the stars circling the dizzy General
-const CARD = [
-  "kkkkkkk",
-  "kwwwwwk",
-  "kwwrwwk",
-  "kwrrrwk",
-  "krrrrrk",
-  "kwrrrwk",
-  "kwwrwwk",
-  "kwwwwwk",
-  "kkkkkkk",
-]; // the hut's fourth card: a diamond, never a first-aid cross
 
 /** A bar filled to 1 to 7 eighths, `<key>-<eighths>`, on a dark track: red for grump points, yellow for a delivery. */
 function bars(key: string, color: string): [string, string[]][] {
@@ -58,14 +29,11 @@ function bars(key: string, color: string): [string, string[]][] {
   return bars;
 }
 
-const PRINT = ["lp", "pl"]; // one boot's dent, the size of his 2 px boots
 const SHADOW = ["..oooooooo..", "oooooooooooo", "..oooooooo.."];
-const BIG_SHADOW = [4, 1, 0, 1, 4].map(
-  (edge) => ".".repeat(edge) + "o".repeat(28 - 2 * edge) + ".".repeat(edge),
-); // the General's
+const BIG_SHADOW = [12, 5, 2, 0, 2, 5, 12].map(
+  (edge) => ".".repeat(edge) + "o".repeat(52 - 2 * edge) + ".".repeat(edge),
+); // a boss's
 const PUFF = ["w"];
-const SMALL_BALL = [".kkk.", "kwwwk", "kwwSk", "kwSSk", ".kkk."]; // a snowball grump's snowball
-const FLAKE = ["ww", "ww"]; // the cane's trail and the snowball's burst
 
 // The touch stick in the game's style: a 1 px snow ring with a dark outline, and a filled knob.
 function ring(scene: Phaser.Scene, key: string, radius: number, filled: boolean) {
@@ -86,14 +54,38 @@ function ring(scene: Phaser.Scene, key: string, radius: number, filled: boolean)
   texture.refresh();
 }
 
+const SNOWY = ["#ffffff", "#d5e1ee", "#a9bcd6"];
+const LILAC = ["#e8dcf4", "#a89ac4", "#7d6f9c"];
+const EMBER = ["#ffd8c0", "#f08a5c", "#c8503c"];
+const GOLDEN = ["#fffbe0", "#fde68a", "#f0c050"];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+/** A wave running outwards: bright at its front, `tones` thinning out behind it. */
+function wave(scene: Phaser.Scene, key: string, radius: number, tones: string[]) {
+  const size = 2 * radius + 3;
+  const texture = scene.textures.createCanvas(key, size, size)!;
+  const ctx = texture.getContext();
+  const deep = Math.min(9, radius * 0.6); // px behind its front it reaches
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const behind = (radius - Math.hypot(x - radius - 1, y - radius - 1)) / deep;
+      if (behind < -0.1 || behind > 1) continue;
+      if (behind > 0.2 && behind > (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16) continue;
+      ctx.fillStyle = tones[Math.min(2, Math.floor(Math.max(0, behind) * 3.5))];
+      ctx.fillRect(x, y, 1, 1);
+    }
+  texture.refresh();
+}
+
 // Where he stands to deliver: a candle-yellow ellipse on the snow, as wide as the chimney's reach.
-function spot(scene: Phaser.Scene, key: string, [rx, ry]: [number, number], colour: string) {
+function spot(scene: Phaser.Scene, key: string, [rx, ry]: [number, number], colour: string, filled = false) {
   const texture = scene.textures.createCanvas(key, 2 * rx + 3, 2 * ry + 3)!;
   const ctx = texture.getContext();
   for (let y = 0; y <= 2 * ry + 2; y++) {
     for (let x = 0; x <= 2 * rx + 2; x++) {
       const d = Math.hypot((x - rx - 1) / rx, (y - ry - 1) / ry);
-      if (Math.abs(d - 1) * rx > 1.2) continue; // as fine a line whatever its size
+      const line = Math.abs(d - 1) * rx <= 1.2; // as fine whatever its size
+      if (!line && !(filled && d < 1 && (x + 2 * y) % 4 === 0)) continue;
       ctx.fillStyle = PALETTE[colour];
       ctx.fillRect(x, y, 1, 1);
     }
@@ -109,75 +101,30 @@ function slick(scene: Phaser.Scene) {
     for (let x = 0; x <= 2 * SLICK_X; x++) {
       const d = Math.hypot((x - SLICK_X) / SLICK_X, (y - SLICK_Y) / SLICK_Y);
       if (d > 1) continue;
-      ctx.fillStyle = d > 0.9 ? PALETTE.w : (x + 2 * y) % 23 < 2 ? PALETTE.w : PALETTE.S;
+      const lit = 0.75 - y / (3 * SLICK_Y) + (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) / 34; // paler at its far side
+      const glare = (x + 2 * y) % 23 < 2 && d < 0.8;
+      ctx.fillStyle =
+        d > 0.93 ? "#5f86b8" : d > 0.84 || glare ? "#ffffff" : lit > 0.55 ? "#bcd8f0" : "#8fb4dc";
       ctx.fillRect(x, y, 1, 1);
     }
   texture.refresh();
 }
 
-/** A grumpy grump gets a pale rim round its outline, so a dark one reads on the night's snow; a calmed one glows already. */
-function rimmed(sprites: [string, string[]][]): [string, string[]][] {
-  return sprites.map(([key, rows]) => {
-    if (key.endsWith("-calm")) return [key, rows];
-    const pad = [".".repeat(rows[0].length + 2)];
-    const grid = [...pad, ...rows.map((row) => `.${row}.`), ...pad];
-    const ink = (x: number, y: number) => grid[y]?.[x] === "k";
-    return [
-      key,
-      grid.map((row, y) =>
-        Array.from(row, (c, x) =>
-          c === "." && (ink(x - 1, y) || ink(x + 1, y) || ink(x, y - 1) || ink(x, y + 1)) ? "l" : c,
-        ).join(""),
-      ),
-    ];
-  });
-}
-
-/** Every sprite set made in its own file: the woods, the grumps, the bosses, the elves and the icons. */
+/** Every sprite set made in its own file: the bosses, the elves' and the grumps' things and the icons. */
 function sets(): [string, string[]][] {
-  return [
-    ...tonttu(),
-    ...woods(),
-    ...scenery(),
-    ...motion(),
-    ...rimmed([...humbugs(), ...carolers(), ...throwers(), ...newcomers()]),
-    ...festive(),
-    ...nutcrackers(),
-    ...general(),
-    ...choir(),
-    ...frost(),
-    ...colonel(),
-    ...elves(),
-    ...kings(),
-    ...presents(),
-    ...cups(),
-    ...toggles(),
-  ];
+  return [...festive(), ...trinkets(), ...cups(), ...toggles()];
 }
 
 /** Draws every code sprite into a texture, once per game: a restarted scene finds them made. */
 /** The small things: what lies about, flies or marks a spot. */
 function things(): [string, string[]][] {
   return [
-    ["mug", MUG],
-    ["print", PRINT],
-    ["cookie", COOKIE],
-    ["crumb", CRUMB],
-    ["sparkle", SPARKLE],
-    ["glint", GLINT],
-    ["star", STAR],
-    ["note", NOTE],
-    ["card", CARD],
     ["puff", PUFF],
-    ["flake", FLAKE],
-    ["snowball-small", SMALL_BALL],
     ["shadow", SHADOW],
+    ["aim", [".kk.", "krrk", "krrk", ".kk."]], // a dot of a charger's line
     ["shadow-big", BIG_SHADOW],
-    ["spark", GLINT.map((row) => row.replace(/z/g, "w"))], // white, so a burst tints it
-    ["cookies", COOKIE.map((row) => `${row}.${row}`)], // the more-cookies card: two side by side
     ...bars("bar", "r"),
     ...huts(),
-    ...signs(),
   ];
 }
 
@@ -185,15 +132,18 @@ export function bake(scene: Phaser.Scene, stickRadius: number) {
   if (scene.textures.exists("sprites")) return;
   pack(scene, [...sets(), ...things()]);
   spot(scene, "spot", [REACH, REACH / 2], "y");
-  spot(scene, "landing", [9, 5], "r"); // where a jumper will land
+  spot(scene, "counter", [COUNTER, COUNTER / 2], "y"); // before the cocoa stand
+  spot(scene, "landing", [9, 5], "r", true); // where a jumper will land
+  spot(scene, "target", [BIG + BODY, (BIG + BODY) / 2], "r", true); // and a boss's big snowball, as wide as it hits
   slick(scene);
   ring(scene, "ring", stickRadius, false);
   ring(scene, "knob", 4, true);
-  ring(scene, "burst", BURST, false); // the snowball hug's burst, as wide as it reaches
-  [7, 12, 16].forEach((radius, k) => ring(scene, `pop-${k}`, radius, false)); // a Toy parade's pop, growing
-  ring(scene, "ripple", RIPPLE, false); // the finale's wave of smiles
-  ring(scene, "song", SONG, false); // a singing caroler's song ring, where the Wichtel wades
-  CHIMES.forEach((key, tier) => ring(scene, key, bellsReach(tier + 1), false)); // the jingle bells' ring, as wide as it reaches at each tier
+  wave(scene, "burst", BURST, SNOWY); // the snowball hug's burst, as wide as it reaches
+  [10, 16, 22].forEach((radius, k) => wave(scene, `pop-${k}`, radius, SNOWY)); // a Toy parade's pop, growing
+  wave(scene, "ripple", RIPPLE, SNOWY); // the finale's wave of smiles
+  wave(scene, "song", SONG, LILAC); // a singing caroler's song ring, where the Wichtel wades
+  wave(scene, "drumming", DRUMMING, EMBER); // inside it the Drummer hurries the grumps
+  CHIMES.forEach((key, tier) => wave(scene, key, bellsReach(tier + 1), GOLDEN)); // the jingle bells' ring, as wide as it reaches at each tier
   bakeSky(scene);
   flakes(scene);
   glow(scene);

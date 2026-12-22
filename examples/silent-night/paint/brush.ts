@@ -127,6 +127,12 @@ export const shadow = (b: Layer, x: number, y: number, r: number) =>
     const c = b.px[view.dy * view.w + view.dx];
     return c < 0 ? null : mix(c, hex("1b2a52"), 0.45);
   });
+/** A see-through shadow on whatever the night draws under it, only where the picture is empty. */
+export const SHADE: C = 0x1000000;
+export const shade = (b: Layer, x: number, y: number, r: number) =>
+  b.fill(x - r, y - 3, x + r, y + 2, (p, q) =>
+    b.px[view.dy * view.w + view.dx] < 0 && Math.hypot((p - x) / r, (q - y + 0.5) / 2.6) < 1 ? SHADE : null,
+  );
 export const GREEN = ramp("26352d 3f5542 5d7a56 84a072 b0c894"),
   BROWN = ramp("3f2e20 634a34 8a6c4c b59468 d9bc8c"),
   LILA = ramp("37304c 564b70 7d6f9c a89ac4 cfc4e2"),

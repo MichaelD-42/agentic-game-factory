@@ -5,11 +5,11 @@ import type { NightScene } from "./night/scene";
 import type { EndingScene } from "./night/ending";
 import type { King } from "./night/king";
 
-/** Night 5, the ice castle, from a save with `nights` won: the map chooses it first. No grump comes, no cookie flies. */
+/** Night 6, the ice castle, from a save with `nights` won: the map chooses it first. No grump comes, no cookie flies. */
 async function castle(page: Page, nights: number) {
-  await hutWith(page, `{"crumbs":5,"nights":${nights},"met":4}`);
+  await hutWith(page, `{"crumbs":5,"nights":${nights},"met":5}`);
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(4);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(5);
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.horde.alive.fill(0);
@@ -30,7 +30,7 @@ const pacify = (page: Page) =>
 test("after the 4th delivery the Humbug King wakes and passes through all three phases, each with its attack", async ({
   page,
 }, info) => {
-  await castle(page, 4);
+  await castle(page, 5);
   await wake(page);
   await page.waitForTimeout(300); // his name pops in
   await shot(page, info, "castle-king-wakes");
@@ -77,8 +77,8 @@ test("after the 4th delivery the Humbug King wakes and passes through all three 
   await attack(3, 0.3);
 });
 
-test("the first win of night 5 plays the ending, and saves the night won", async ({ page }, info) => {
-  await castle(page, 4);
+test("the first win of night 6 plays the ending, and saves the night won", async ({ page }, info) => {
+  await castle(page, 5);
   await wake(page);
   await pacify(page);
   await page.waitForTimeout(600); // he turns pink and smiles
@@ -95,11 +95,11 @@ test("the first win of night 5 plays the ending, and saves the night won", async
   const saved = await page.evaluate(
     () => JSON.parse(localStorage.getItem("silent-night") ?? "{}") as { nights: number },
   );
-  expect(saved.nights).toBe(5);
+  expect(saved.nights).toBe(6);
 });
 
-test("a replayed night 5 win shows the win card, not the ending", async ({ page }, info) => {
-  await castle(page, 5);
+test("a replayed night 6 win shows the win card, not the ending", async ({ page }, info) => {
+  await castle(page, 6);
   await wake(page);
   await pacify(page);
   await page.waitForFunction(

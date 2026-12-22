@@ -1,7 +1,7 @@
 import type { Bumped } from "./bump";
 import type { Chimney } from "./chimneys";
 import { calmBy, type Crumbs } from "./cookies";
-import { GENERAL, MAX, type Horde } from "./horde";
+import { GENERAL, MAX, WAGON, type Horde } from "./horde";
 import type { Wichtel } from "./walk";
 
 const AFTER = 1; // deliveries made before it stands: on the way to the second sleigh
@@ -80,7 +80,8 @@ export class Sled {
   }
 
   private bowl(n: Rider, i: number) {
-    n.pacified += calmBy(n.horde, n.dropped, i, n.horde.grump[i]);
+    const head = n.horde.kind[i] === WAGON ? n.horde.head[i] : i; // a wagon goes with its engine
+    n.pacified += calmBy(n.horde, n.dropped, i, n.horde.grump[head]);
     this.tumbles[i] = TUMBLE;
   }
 }

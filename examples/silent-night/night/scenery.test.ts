@@ -3,7 +3,7 @@ import { onBelt } from "./belts";
 import { onIce } from "./ice";
 import { random } from "./random";
 import { AFLOAT, SETS, belongs, furnish } from "./furnish";
-import { SPRITES, kindOf, scenery } from "./scenery";
+import { kindOf, looksOf } from "./scenery";
 
 const PERIOD = 1536;
 
@@ -19,11 +19,7 @@ function stood(ground: Parameters<typeof furnish>[0], seed: number) {
   return at;
 }
 
-test("every prop is an even grid", () => {
-  for (const [key, rows] of scenery()) expect(new Set(rows.map((row) => row.length)).size, key).toBe(1);
-});
-
-const GROUNDS = ["woods", "village", "lake", "factory", "castle"] as const;
+const GROUNDS = ["woods", "village", "lake", "bakery", "factory", "castle"] as const;
 
 test.each(GROUNDS)("the %s gets at least ten kinds of props, every one in every look", (ground) => {
   const seen = new Set(
@@ -31,11 +27,7 @@ test.each(GROUNDS)("the %s gets at least ten kinds of props, every one in every 
   );
   const kinds = new Set(SETS[ground]);
   expect(kinds.size).toBeGreaterThanOrEqual(10);
-  expect([...seen].sort()).toEqual(
-    Object.keys(SPRITES)
-      .filter((key) => kinds.has(kindOf(key)))
-      .sort(),
-  );
+  expect([...seen].sort()).toEqual([...kinds].flatMap(looksOf).sort());
 });
 
 test.each(GROUNDS)(

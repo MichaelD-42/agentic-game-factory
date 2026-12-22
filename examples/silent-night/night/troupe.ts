@@ -1,13 +1,13 @@
 import Phaser from "phaser";
 import { ELVES } from "../home/elves";
-import { AINO, ALL, EETU, LUMI, TAHTI } from "./company";
+import { AINO, ALL, EETU, LUMI, PIPARI, TAHTI } from "./company";
 import { CHIMES } from "./bells";
 import type { Figure } from "./figure";
 import type { Juice } from "./juice";
 import type { Night } from "./night";
 import { play } from "./sound";
 
-const ICONS = ["crumb", "bell", "shield", "mug"]; // by elf: over her head while she can help, over Aino's while she holds a crumb
+const ICONS = ["crumb", "bell", "shield", "cookie", "mug"]; // by elf: over her head while she can help, over Aino's while she holds a crumb
 const ICON_Y = 24; // px above her feet it floats
 const BOB = 1.5; // px it bobs
 const STEP = 0.15; // s per bob of a walking elf
@@ -18,7 +18,7 @@ const JIG = 5; // px they hop as they dance at a delivery
 const REST = 1.5; // s the row stands before a snowball flies
 const LOB = 0.6; // s it flies
 const RING = 0.5; // s the bells' ring and the shield's ice show
-const MIDDLE = 8; // px above the Wichtel's feet: his middle
+const MIDDLE = 14; // px above the Wichtel's feet: his middle
 const ICE = 24; // ice sparks a shield breaks into
 
 /** Draws the elves who come along, what each has ready, and each help as it happens. */
@@ -123,6 +123,10 @@ export class Troupe {
   private show(k: number, x: number, y: number, time: number) {
     this.waving[k] = time + WAVE;
     if (k === EETU) play("hush");
+    if (k === PIPARI) {
+      play("gift");
+      this.figure.take("cookies");
+    }
     if (k === TAHTI) {
       play("cocoa");
       this.figure.take("mug");

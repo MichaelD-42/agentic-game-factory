@@ -1,35 +1,43 @@
 import type { Random } from "./random";
-import { SLIDE } from "./walk";
-import { aloft, dash, dashing, hop, type Way } from "./acts";
+import { spread } from "./crowding";
+import {
+  AWAY,
+  BISCUIT,
+  CALM,
+  CHARGER,
+  DRUMMER,
+  DRUMMING,
+  ENGINE,
+  FLASH,
+  GAITS,
+  GENERAL,
+  GINGER,
+  GOSLING,
+  GRUMPS,
+  HUMBUG,
+  HURRIES,
+  JACK,
+  JUMPER,
+  KEY,
+  MARCH,
+  MAX,
+  MILD,
+  NUTCRACKER,
+  RADII,
+  SPEED,
+  SPRUNG,
+  STOPS,
+  TIMES,
+  WAGON,
+  WOUND,
+  meek,
+  rooted,
+} from "./kinds";
+import { popped, visits } from "./visitors";
+import { closeUp, crumble, depart } from "./partings";
+import { aloft, dash, dashing, hop, slide, type Way } from "./acts";
 
-export const MAX = 200; // Humbugs alive at once: the pool, made once
-export const SPEED = 40; // px/s: under half the Wichtel's 90, so he can always walk away
-export const RADIUS = 6; // px: a Humbug's body for bumps and crowding
-export const GRUMP = 4; // grump points before the spawn table's `tough`: two plain cookies
-export const HUMBUG = 0;
-export const NUTCRACKER = 1; // a wooden toy soldier that marches a straight line in a row
-export const NUT_GRUMP = 6; // grump points before `tough`: three plain cookies
-export const MARCH = 30; // px/s a nutcracker marches: a third of the Wichtel's walk, so a row can be dodged
-export const WOUND = 2; // s a wind-up soldier marches before it stops
-export const KEY = 1.5; // s it then stands while its key turns
-export const GENERAL = 2; // the night's boss, whichever `General` subclass his night has; general.ts moves him
-export const GENERAL_GRUMP = 140; // grump points: a median 20 to 40 s with the boss waking 2:30 to 4:00 (sim, 2026-12-20)
-export const CAROLER = 3; // a Humbug in a scarf who stops short of the Wichtel and sings: night 2's grump
-export const STOP = 60; // px from the Wichtel a caroler stands to sing
-export const SNOWBALLER = 4; // a Humbug in a bobble toque who stops short of the Wichtel and lobs snowballs: night 3's grump
-export const THROW = 100; // px from the Wichtel a snowball grump stands to throw
-export const JUMPER = 5; // a Humbug in a hare hood that hops at the Wichtel: night 1's own (acts.ts)
-export const CHARGER = 6; // a Humbug on a sledge that takes aim and dashes past him: night 2's own (acts.ts)
-export const SHOOTER = 7; // a tin soldier who stops short of him and fires corks: night 4's own (poppers.ts)
-export const POP = 120; // px from the Wichtel he stands to fire
-export const ICER = 8; // a guard who stops THROW px short of him and lobs ice: night 5's own (icers.ts)
-export const GOLDEN = 9; // a big golden Humbug who carries Santa's lost sack (finds.ts)
-export const CALM = 2.5; // s a calmed Humbug waddles off before its slot frees
-const AWAY = 30; // px/s a calmed Humbug waddles away from the Wichtel
-const FLASH = 0.1; // s a Humbug flashes white after a hit
-const GRUMPS = [GRUMP, NUT_GRUMP, GENERAL_GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, GRUMP, 40]; // by kind
-const RADII = [RADIUS, RADIUS, 0, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS, RADIUS, 10]; // by kind; the boss's is `big`
-const STOPS = [0, 0, 0, STOP, THROW, 0, 0, POP, THROW, 0]; // by kind: px from the Wichtel it stands, 0 for one that walks into him
+export * from "./kinds";
 
 /** The Humbugs, pure TypeScript: a fixed pool in typed arrays, so a step allocates nothing. */
 export class Horde {
@@ -46,11 +54,17 @@ export class Horde {
   readonly wind = new Float32Array(MAX); // s into a wind-up soldier's march and stop; -1 for one that never stops
   readonly held = new Float32Array(MAX); // s left standing still: Eetu's bells stopped it
   readonly royal = new Uint8Array(MAX); // in the King's colours: an Ice Humbug that slides on ice, a Guard who turns to the Wichtel
+  readonly head = new Int16Array(MAX); // the slot of a gosling's mother, a wagon's engine, an engine itself
+  readonly ahead = new Int16Array(MAX); // the slot a gosling walks behind; how many wagons ahead a wagon is
   readonly act = new Float32Array(MAX); // s into a jumper's or a charger's act; 0 before it
   count = 0;
+  broken = 0; // gingerbread men broken this night, and where the last one was
+  brokeX = 0;
+  brokeY = 0;
   private readonly way: Way = { ux: 0, uy: 0, d: 0 }; // reused each step
   big = 14; // px: the boss's body, half his width, set as he wakes
   least = 0; // grump points the boss keeps through any hit: a bar falls only so fast
+  drum = -1; // the slot the night's last Drummer came in
   dizzy = -1; // the General's slot while he stands dizzy: a throw aims at him first
   wound = false; // new soldiers are wind-up ones: they march WOUND s, stand KEY s while their keys turn, and march again
   crowned = false; // new grumps are in the King's colours
@@ -87,10 +101,10 @@ export class Horde {
     return i;
   }
 
-  /** A new grump's grump points by its kind: a boss's own, else its kind's and the spawn table's, more by `late` and on Frost, each rounded up. */
+  /** A new grump's grump points by its kind: a boss's and the smallest ones' own, else its kind's and the spawn table's, more by `late` and on Frost, each rounded up. */
   points(kind: number) {
-    if (kind === GENERAL) return GRUMPS[kind];
-    const plain = Math.ceil(((GRUMPS[kind] + this.tough) * this.late) / 100);
+    if (kind === GENERAL || meek(kind)) return GRUMPS[kind];
+    const plain = Math.ceil(((TIMES[kind] ?? 1) * (GRUMPS[kind] + this.tough) * this.late) / 100);
     return Math.ceil((plain * this.frost) / 100);
   }
 
@@ -101,6 +115,7 @@ export class Horde {
 
   /** Slot i's body for hits and bumps. */
   radius(i: number) {
+    if (this.kind[i] === JACK && popped(this.act[i])) return SPRUNG;
     return this.kind[i] === GENERAL ? this.big : RADII[this.kind[i]];
   }
 
@@ -109,9 +124,9 @@ export class Horde {
     return this.kind[i] === JUMPER && this.calm[i] === 0 && aloft(this.act[i]);
   }
 
-  /** Whether slot i keeps its line through a crowd: the boss, a jumper in the air and a dashing charger. */
-  private steady(i: number) {
-    if (this.kind[i] === GENERAL) return true;
+  /** Whether slot i keeps its line through a crowd: the boss, a train, a box, a jumper in the air and a dashing charger. */
+  steady(i: number) {
+    if (this.kind[i] === GENERAL || rooted(this.kind[i])) return true;
     return this.calm[i] === 0 && (this.aloft(i) || (this.kind[i] === CHARGER && dashing(this.act[i])));
   }
 
@@ -124,10 +139,33 @@ export class Horde {
 
   /** Jumper's or charger's step; false for every other grump, and for a charger still walking in. */
   private acts(i: number, dt: number) {
+    if (this.kind[i] >= JACK) return visits(this, i, this.way, dt);
     if (this.kind[i] === CHARGER) return dash(this, i, this.way, dt);
     if (this.kind[i] !== JUMPER) return false;
     hop(this, i, this.way, dt);
     return true;
+  }
+
+  /** Whether a grumpy Drummer is near enough to slot i to hurry it. */
+  private hurried(i: number) {
+    const k = this.drum;
+    if (k < 0 || this.kind[k] !== DRUMMER || !this.grumpy(k)) return false;
+    return Math.hypot(this.x[i] - this.x[k], this.y[i] - this.y[k]) < DRUMMING;
+  }
+
+  /** Slot i's fresh Humbug is one of `kind` instead. */
+  become(i: number, kind: number) {
+    this.kind[i] = kind;
+    this.full[i] = this.grump[i] = this.points(kind);
+    this.royal[i] = 0;
+    if (kind === DRUMMER) this.drum = i;
+  }
+
+  /** Grumpy ones of `kind` about. */
+  about(kind: number) {
+    let count = 0;
+    for (let i = 0; i < MAX; i++) if (this.kind[i] === kind && this.grumpy(i)) count++;
+    return count;
   }
 
   /** A grumpy Humbug alive at i: the one cookies aim at and bumps come from. */
@@ -135,13 +173,18 @@ export class Horde {
     return this.alive[i] === 1 && this.calm[i] === 0;
   }
 
-  /** A hit of `points` on grumpy Humbug i; true when that hit calmed it. */
-  hit(i: number, points = 1) {
+  /** A hit of `points` on grumpy Humbug i, or for a wagon on its engine; true when that hit calmed it. */
+  hit(slot: number, points = 1) {
+    const i = this.kind[slot] === WAGON ? this.head[slot] : slot;
+    if (slot !== i) this.flash[slot] = FLASH; // the wagon he hit flashes with its engine
+    if (this.kind[i] === BISCUIT && this.flash[i] > FLASH) return false;
     this.flash[i] = FLASH;
     const least = this.kind[i] === GENERAL ? Math.min(this.least, this.grump[i]) : 0;
     this.grump[i] = Math.max(least, this.grump[i] - points);
     if (this.grump[i] > 0) return false;
-    this.calm[i] = CALM;
+    if (this.kind[i] === GINGER) crumble(this, i);
+    else this.calm[i] = CALM;
+    closeUp(this, i);
     return true;
   }
 
@@ -149,7 +192,7 @@ export class Horde {
    * every calm one walks away; crowds push apart; a Humbug left far behind returns to the ring, a nutcracker far past
    * leaves the pool. */
   step(tx: number, ty: number, dt: number, ring: number, rand: Random) {
-    const { x, y, alive, calm } = this;
+    const { x, y, alive } = this;
     const walk = SPEED * this.pace;
     this.fade(dt);
     for (let i = 0; i < MAX; i++) {
@@ -160,20 +203,27 @@ export class Horde {
       this.way.ux = dx / d;
       this.way.uy = dy / d;
       this.way.d = d;
-      if (calm[i] > 0) this.waddleOff(i, dx / d, dy / d, dt);
-      else if (this.holds(i, dt)) continue;
-      else if (this.kind[i] === NUTCRACKER) this.march(i, dx / d, dy / d, dt);
-      else if (this.kind[i] === GENERAL || d <= STOPS[this.kind[i]])
-        continue; // he sings, throws or fires where he stands
-      else if (this.acts(i, dt)) continue;
-      else if (this.royal[i]) this.slide(i, (dx / d) * walk, (dy / d) * walk, dt);
-      else {
-        x[i] += (dx / d) * walk * dt;
-        y[i] += (dy / d) * walk * dt;
-      }
-      if (d > 2 * ring) this.away(i, tx, ty, ring, rand);
+      if (this.strides(i, walk, dt) && d > 2 * ring) this.away(i, tx, ty, ring, rand);
     }
-    this.spread();
+    spread(this);
+  }
+
+  /** Slot i's own step along `way`; false for one that stands, acts or is calm, which never returns to the ring. */
+  private strides(i: number, walk: number, dt: number) {
+    const { ux, uy, d } = this.way;
+    if (this.calm[i] > 0) this.waddleOff(i, ux, uy, dt);
+    if (!this.grumpy(i) || this.holds(i, dt)) return false;
+    if (this.kind[i] === NUTCRACKER) this.march(i, ux, uy, dt);
+    else if (this.kind[i] === GENERAL || d <= STOPS[this.kind[i]])
+      return false; // he sings, throws or fires where he stands
+    else if (this.acts(i, dt)) return this.kind[i] >= JACK;
+    else if (this.royal[i]) slide(this, i, ux * walk, uy * walk, dt);
+    else {
+      const own = walk * GAITS[this.kind[i]] * (this.hurried(i) ? HURRIES : 1) * dt;
+      this.x[i] += ux * own;
+      this.y[i] += uy * own;
+    }
+    return true;
   }
 
   /** Nutcracker i marches its line, or stands while its key turns; a Guard whose key stops turns to march at the Wichtel,
@@ -194,25 +244,20 @@ export class Horde {
    * back on the ring. */
   private away(i: number, tx: number, ty: number, ring: number, rand: Random) {
     if (!this.grumpy(i) || this.kind[i] === GENERAL) return;
+    if (this.kind[i] === GOSLING || this.kind[i] === WAGON) return; // where its leader goes, it goes
     if (this.kind[i] === NUTCRACKER) return this.free(i);
+    if (this.kind[i] === ENGINE) return depart(this, i);
     const angle = rand() * Math.PI * 2;
     this.x[i] = tx + Math.cos(angle) * ring;
     this.y[i] = ty + Math.sin(angle) * ring;
     this.vx[i] = this.vy[i] = this.act[i] = 0; // an Ice Humbug, a jumper and a charger start afresh
   }
 
-  /** An Ice Humbug's step at (wx, wy) px/s: on ice its velocity eases there over SLIDE s, as the Wichtel's does, so it
-   * overshoots when he steps aside; off it, at once. */
-  private slide(i: number, wx: number, wy: number, dt: number) {
-    const ex = wx - this.vx[i];
-    const ey = wy - this.vy[i];
-    const share = this.ice(this.x[i], this.y[i])
-      ? Math.min(1, (SPEED * dt) / SLIDE / (Math.hypot(ex, ey) || 1))
-      : 1;
-    this.vx[i] += ex * share;
-    this.vy[i] += ey * share;
-    this.x[i] += this.vx[i] * dt;
-    this.y[i] += this.vy[i] * dt;
+  /** As a boss wakes, every other grump turns mild, but on Frost. */
+  mellow() {
+    if (this.frost > 100) return;
+    for (let i = 0; i < MAX; i++)
+      if (this.kind[i] !== GENERAL) this.grump[i] = Math.min(this.grump[i], GRUMPS[this.kind[i]] + MILD);
   }
 
   /** A won night calms every grump still about; none drops a crumb for it. */
@@ -226,54 +271,15 @@ export class Horde {
   }
 
   private waddleOff(i: number, nx: number, ny: number, dt: number) {
-    this.x[i] -= nx * AWAY * dt;
-    this.y[i] -= ny * AWAY * dt;
+    const speed = rooted(this.kind[i]) ? 0 : AWAY;
+    this.x[i] -= nx * speed * dt;
+    this.y[i] -= ny * speed * dt;
     this.calm[i] = Math.max(0, this.calm[i] - dt);
     if (this.calm[i] === 0) this.free(i);
   }
 
-  private free(i: number) {
+  free(i: number) {
     this.alive[i] = 0;
     this.count--;
-  }
-
-  /** Pushes every overlapping pair apart by half the overlap each. */
-  private spread() {
-    const { alive } = this;
-    for (let i = 0; i < MAX; i++) {
-      if (!alive[i]) continue;
-      for (let j = i + 1; j < MAX; j++) {
-        if (alive[j]) this.part(i, j);
-      }
-    }
-  }
-
-  /** Slots i and j, (dx, dy) from i to j, overlap: both give way by half, or one for both. */
-  private push(i: number, j: number, dx: number, dy: number) {
-    const { x, y } = this;
-    const d = Math.hypot(dx, dy);
-    const apart = this.radius(i) + this.radius(j);
-    // The General and a dashing charger are not pushed: they keep the line their warning showed, and the grump gives way for both.
-    const gi = this.steady(i);
-    const gj = this.steady(j);
-    if ((gi && gj) || this.aloft(i) || this.aloft(j)) return; // a jumper passes over them
-    const push = apart - d;
-    const pi = gi ? 0 : gj ? push : push / 2;
-    const pj = gj ? 0 : gi ? push : push / 2;
-    const nx = d > 0 ? dx / d : 1; // exactly on top of each other: part sideways
-    const ny = d > 0 ? dy / d : 0;
-    x[i] -= nx * pi;
-    y[i] -= ny * pi;
-    x[j] += nx * pj;
-    y[j] += ny * pj;
-  }
-
-  private part(i: number, j: number) {
-    const { x, y } = this;
-    const dx = x[j] - x[i];
-    const dy = y[j] - y[i];
-    const apart = this.radius(i) + this.radius(j);
-    if (Math.abs(dx) >= apart || Math.abs(dy) >= apart) return; // most pairs: hypot on each took half the step
-    if (Math.hypot(dx, dy) < apart) this.push(i, j, dx, dy);
   }
 }

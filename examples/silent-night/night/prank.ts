@@ -7,13 +7,13 @@ const TAP = 350; // ms at most, and
 const STILL = 10; // px at most the thumb moves in a tap: more walks him
 const AIM = 20; // px round a snowman's middle a tap still means it
 const REACH = 150; // px within which Space finds one
-const MIDDLE = 10; // px above its foot
+const MIDDLE = 13; // px above its foot
 const FLY = 0.35; // s the snowball flies
 const OFF = FLY + 0.7; // s: the hat has landed beside it
 const BACK = OFF + 1.6; // it has been cross long enough and puts it on again
 const DONE = BACK + 0.35;
-const HEAD = 15; // px above its foot the hat sits
-const ASIDE = 16; // px beside it the hat lands
+const HEAD = 21; // px above its foot the hat sits
+const ASIDE = 20; // px beside it the hat lands
 
 /** A tap on a snowman, or Space near one, throws a snowball at it: its hat flies off, it looks cross, and puts it on again. Looks only. */
 export class Prank {

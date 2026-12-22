@@ -54,7 +54,7 @@ test("the hut's door glows candle yellow and the Wichtel steps through it to the
       const { glow, wichtel } = window.game.scene.getScene("home") as HomeScene;
       return [glow.alpha, wichtel.x, wichtel.alpha];
     });
-  expect(await door()).toEqual([0, 16, 1]); // before the key: beside the hut, the door dark
+  expect(await door()).toEqual([0, 31, 1]); // before the key: beside the door, which is dark
   const leaving = page.evaluate(
     () =>
       new Promise<[number, number, number][]>((resolve) => {

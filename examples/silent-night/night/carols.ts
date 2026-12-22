@@ -52,3 +52,12 @@ export const SHCHEDRYK: Tune = {
     | F5:2 E5:1 F5:1 D5:2 | F5:2 E5:1 F5:1 D5:2 | F5:2 E5:1 F5:1 D5:2 | F5:2 E5:1 F5:1 D5:2
     | A5:2 G5:1 A5:1 F5:2 | A5:2 G5:1 A5:1 F5:2 | A5:2 G5:1 E5:1 C#5:2 | D5:6`,
 };
+
+/** The bakery: Ihr Kinderlein, kommet. */
+export const KINDER: Tune = {
+  chords: list("F F C F F F C F C C F Bb F F C F"),
+  melody: `C6:4 A5:2 C6:2 | C6:4 A5:2 C6:2 | Bb5:4 G5:2 Bb5:2 | A5:6 C6:2
+    | C6:4 A5:2 C6:2 | C6:4 A5:2 C6:2 | Bb5:4 G5:2 Bb5:2 | A5:6 A5:2
+    | G5:4 G5:2 G5:2 | Bb5:4 Bb5:2 Bb5:2 | A5:4 A5:2 A5:2 | D6:6 D6:2
+    | C6:4 C6:2 C6:2 | F6:4 C6:2 A5:2 | Bb5:4 G5:2 E5:2 | F5:6 C6:2`,
+};
