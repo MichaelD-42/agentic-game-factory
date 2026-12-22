@@ -1,4 +1,5 @@
 import { parse } from "./home/stash";
+import { planted } from "./planted";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
@@ -105,10 +106,10 @@ export async function sleepWith(page: Page, crumbs: number) {
   return shown(page);
 }
 
-/** Opens the hut on a save, past its deaf moment. */
+/** Opens the hut on a save as `planted` takes it, past its deaf moment. */
 export async function hutWith(page: Page, save: string) {
   await page.goto("/examples/silent-night/");
-  await page.evaluate((save) => localStorage.setItem("silent-night", save), save.replace("{", '{"road":6,')); // a save of today's six nights
+  await page.evaluate((save) => localStorage.setItem("silent-night", save), planted(save));
   await page.reload();
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores keys for a moment

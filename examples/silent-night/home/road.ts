@@ -34,15 +34,17 @@ const FLIGHT = 16000; // ms Santa's sleigh takes across the sky
 const PAUSE = 9000; // ms before it comes again
 
 /** The painted sky, its northern lights, returned to move, and the snowy land from `horizon` px below `card`'s centre, under
- * everything on it. */
-export function outdoors({ add }: Phaser.Scene, card: Card, horizon: number) {
+ * everything on it; the land under everything on `road` instead, where the road moves. */
+export function outdoors({ add }: Phaser.Scene, card: Card, horizon: number, road?: Card) {
   const aurora = add
     .tileSprite(-EDGE, horizon - 170, 2 * EDGE, 120, "aurora")
     .setOrigin(0)
     .setBlendMode(ADD);
   const far = add.image(-EDGE, horizon - 526, "title-far").setOrigin(0);
   const land = add.image(-EDGE, horizon - 14, "room-land").setOrigin(0);
-  card.addAt([far, aurora, land], 0);
+  card.addAt([far, aurora], 0);
+  if (road) road.addAt(land, 0);
+  else card.addAt(land, 2);
   return aurora;
 }
 
@@ -54,6 +56,7 @@ export function waver(aurora: Phaser.GameObjects.TileSprite, now: number) {
 /** The road to Santa, under everything on `card`: the sky with the northern lights and Santa's sleigh, the snowy land, each
  * night's place where `way` has it, dark until its night is open, and the chosen one lit. */
 export class Road {
+  readonly track: Phaser.GameObjects.Container; // all that moves when the road scrolls
   readonly places: Phaser.GameObjects.Image[]; // read by tests
   private readonly aurora: Phaser.GameObjects.TileSprite;
   private readonly light: Phaser.GameObjects.Image;
@@ -99,9 +102,10 @@ export class Road {
       : [];
     const far = [...this.places].sort((a, b) => a.y + a.displayHeight - b.y - b.displayHeight); // the nearer over the farther
     const painted = [sleigh, trail(scene, way, open), this.light, ...far, ...this.smoke];
-    card.addAt(painted, 0);
-    this.aurora = outdoors(scene, card, horizon);
-    this.snow = new Snowfall(scene, card, painted.length + 3); // over the land, under the signs and lines
+    this.track = add.container(0, 0, painted);
+    card.addAt(this.track, 0);
+    this.aurora = outdoors(scene, card, horizon, this.track);
+    this.snow = new Snowfall(scene, this.track, painted.length + 1); // over the land, under the signs
   }
 
   /** Each open night's place iced over while it is played on Frost. */

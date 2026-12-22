@@ -65,14 +65,18 @@ const rows = (page: Page) =>
     return names.map((name) => [name.style.fontSize, name.parentContainer.x === Math.round(scale.width / 2)]);
   });
 
-/** px the map's signs and places have to the view's nearest edge, and how far down the last sign reaches. */
+/** px the map's signs and places have to the view's nearest edge, along a road that scrolls only the chosen one's, and how far down
+ * the last sign reaches. */
 const road = (page: Page) =>
   page.evaluate(() => {
-    const { frames, road, scale } = window.game.scene.getScene("map") as MapScene;
-    const shown = [...frames, ...road.places].map((o) => o.getBounds());
+    const { frames, road, scale, way, chosen } = window.game.scene.getScene("map") as MapScene;
+    const across = [...frames, ...road.places].map((o) => o.getBounds());
+    const along = way.scroll > 0 ? [frames[chosen].getBounds()] : across;
+    const [wide, high] = way.tall ? [across, along] : [along, across];
     return {
       room: Math.min(
-        ...shown.flatMap((b) => [b.left, b.top, scale.width - b.right, scale.height - b.bottom]),
+        ...wide.flatMap((b) => [b.left, scale.width - b.right]),
+        ...high.flatMap((b) => [b.top, scale.height - b.bottom]),
       ),
       last: frames.at(-1)!.getBounds().bottom / scale.height,
     };

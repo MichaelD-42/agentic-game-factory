@@ -9,6 +9,7 @@ import { PAUSER } from "../night/pause";
 import { Wear } from "../night/wear";
 import { THUMB, Toggle } from "../night/toggles";
 import { Road } from "./road";
+import { Scroll } from "./scroll";
 import { route, type Route } from "./route";
 import { NIGHTS, first, open } from "./nights";
 import { kept, toggleFrost } from "./stash";
@@ -43,7 +44,8 @@ export class MapScene extends Phaser.Scene {
   private wichtel!: Phaser.GameObjects.Image;
   private wear!: Wear;
   private walking = false;
-  private way!: Route;
+  way!: Route; // read by tests
+  private scroll!: Scroll;
 
   constructor() {
     super("map");
@@ -76,11 +78,13 @@ export class MapScene extends Phaser.Scene {
       .text(0, this.way.lines[3], "", { ...STYLE, stroke: INK, strokeThickness: 3 })
       .setOrigin(0.5, 0); // under the snowflakes, clear of the signs
     text.add(this.frosty);
-    this.frames = NIGHTS.map((_, k) => this.sign(text, k, (won & (1 << k)) !== 0));
+    const { track } = this.road;
+    this.frames = NIGHTS.map((_, k) => this.sign(track, k, (won & (1 << k)) !== 0));
     this.icons = [];
-    this.flakes = NIGHTS.map((_, k) => (this.open[k] ? this.flake(text, k) : undefined)); // a locked night has no Frost to turn on
-    this.times = kept().best.flatMap((s, k) => (s > 0 && this.open[k] ? this.best(text, k, s) : []));
-    this.stand(text);
+    this.flakes = NIGHTS.map((_, k) => (this.open[k] ? this.flake(track, k) : undefined)); // a locked night has no Frost to turn on
+    this.times = kept().best.flatMap((s, k) => (s > 0 && this.open[k] ? this.best(track, k, s) : []));
+    this.stand(track);
+    this.scroll.show(this.chosen, true);
     this.pauser = new Toggle(this, PAUSER);
     this.show();
     this.cameras.main.fadeIn(FADE, ...DARK);
@@ -105,7 +109,7 @@ export class MapScene extends Phaser.Scene {
       .setScale(size);
     const right = signs[k].x - (SIGN / 2 + 4) * size; // the sign's own target starts there
     const zone = this.add.zone(Math.min(x + thumb / 2, right), y + 1, thumb, thumb).setOrigin(1, 0);
-    zone.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.freeze(k));
+    this.scroll.tap(zone, () => this.freeze(k));
     map.add([this.icons[k], zone]);
     return zone;
   }
@@ -177,9 +181,20 @@ export class MapScene extends Phaser.Scene {
   private paint(card: Phaser.GameObjects.Container) {
     for (const line of card.list as Phaser.GameObjects.Text[]) line.setStroke(INK, 3);
     this.road = new Road(this, card, this.way, this.open);
-    this.road.places.forEach((place, k) =>
-      place.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(k)),
-    );
+    if (this.way.tall && this.way.scroll > 0) this.shade(card);
+    this.scroll = new Scroll(this, this.road.track, this.way);
+    this.road.places.forEach((place, k) => this.scroll.tap(place, () => this.take(k)));
+  }
+
+  /** Behind the lines where the places pass under them. */
+  private shade(card: Phaser.GameObjects.Container) {
+    const { width, height } = this.scale;
+    const [top, , , frost] = this.way.lines;
+    const over = -Math.round(height / 4);
+    const band = (y: number, h: number) =>
+      this.add.rectangle(0, y, width, h, 0x0b1118, 0.75).setOrigin(0.5, 0);
+    const at = card.getIndex(this.road.track) + 1;
+    card.addAt([band(over, top - over + 34), band(frost - 6, over + height - frost + 6)], at);
   }
 
   /** Sign k on its post; its number when open, else a padlock; a star once won. Returns its frame. */
@@ -196,7 +211,7 @@ export class MapScene extends Phaser.Scene {
     if (this.starred[k] && this.open[k]) post.push(add.image(1 - SIGN / 2, 1, "frost-star"));
     const { x, y } = this.way.signs[k];
     map.add(add.container(x, y, post).setScale(this.way.size));
-    frame.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.take(k)); // no hover: Enter keeps its choice
+    this.scroll.tap(frame, () => this.take(k)); // no hover: Enter keeps its choice
     return frame;
   }
 
@@ -220,6 +235,7 @@ export class MapScene extends Phaser.Scene {
         this.wichtel.setTexture("wichtel-idle");
       },
     });
+    this.scroll.show(k);
     this.show();
   }
 

@@ -4,7 +4,7 @@ import { hut } from "./steps";
 import type { CreditsScene } from "./home/credits";
 
 test("the hut opens the credits, their link shows the licences, and a key goes back", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":1}')); // a save, so the menu continues to the hut
+  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":1,"places":{}}')); // a save, so the menu continues to the hut
   await page.goto("/examples/silent-night/");
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
@@ -35,7 +35,7 @@ for (const [width, height] of [
     test.describe(`${width}x${height} in ${locale}`, () => {
       test.use({ viewport: { width, height }, locale });
       test("the credits and their link lie on the screen", async ({ page }) => {
-        await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":1}'));
+        await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":1,"places":{}}'));
         await page.goto("/examples/silent-night/");
         await hut(page);
         await page.waitForTimeout(800); // the hut ignores input for a moment

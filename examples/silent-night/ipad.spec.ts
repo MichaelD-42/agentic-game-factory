@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
 import { hutWith, shot } from "./steps";
+import { planted } from "./planted";
 import type { HomeScene } from "./home/scene";
 import type { MapScene } from "./home/map";
 import type { MenuScene } from "./home/menu";
@@ -155,8 +156,9 @@ test.describe("on a screen without a mouse", () => {
       await active(page, scene);
     };
     await page.goto("/examples/silent-night/");
-    await page.evaluate(() =>
-      localStorage.setItem("silent-night", '{"crumbs":250,"nights":6,"met":5,"road":6}'),
+    await page.evaluate(
+      (save) => localStorage.setItem("silent-night", save),
+      planted('{"crumbs":250,"nights":6,"met":5}'),
     );
     await page.reload();
     await active(page, "menu");

@@ -30,7 +30,7 @@ test("a Workshop unlock sells once at its one price, then stays bought in the sa
     expect(buy(stash, k)).toBe(true);
     expect(stash.crumbs).toBe(1000 - PERKS[k][0]);
     expect(buy(stash, k)).toBe(false);
-    expect(parse(JSON.stringify(stash)).perks[k]).toBe(1);
+    expect(parse(JSON.stringify({ ...stash, places: {} })).perks[k]).toBe(1);
   }
   expect(parse('{"crumbs":5,"perks":{"cocoa":1}}').perks.baubles).toBe(0); // an old save holds none
 });

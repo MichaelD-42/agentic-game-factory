@@ -8,7 +8,7 @@ const tonight = (page: Page) =>
 
 test("the hut shows +N tonight above the total, which counts up to it", async ({ page }, info) => {
   await page.goto("/examples/silent-night/");
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":40}'));
+  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":40,"places":{}}'));
   await page.reload();
   await hut(page);
   expect(await tonight(page)).toBe(""); // no night played yet
@@ -45,7 +45,7 @@ test("the hut's door glows candle yellow and the Wichtel steps through it to the
   page,
 }, info) => {
   await page.goto("/examples/silent-night/");
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":12}'));
+  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":12,"places":{}}'));
   await page.reload();
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores keys for a moment

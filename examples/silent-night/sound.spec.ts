@@ -110,7 +110,7 @@ test("a hit crunches, a grump near him mutters, and the music steps back for a b
 });
 
 test("the hut clicks on a choice, a buy, a refused buy and its door", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":150}'));
+  await page.addInitScript(() => localStorage.setItem("silent-night", '{"crumbs":150,"places":{}}'));
   await page.goto("/examples/silent-night/");
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
@@ -143,7 +143,7 @@ test("M mutes, and the mute survives a reload; the hut's speaker unmutes", async
   expect(await page.evaluate(() => window.sound.muted)).toBe(false);
   await page.keyboard.press("m");
   expect(await page.evaluate(() => window.sound.muted)).toBe(true);
-  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":1}')); // a save, so the menu continues to the hut
+  await page.evaluate(() => localStorage.setItem("silent-night", '{"crumbs":1,"places":{}}')); // a save, so the menu continues to the hut
   await page.reload();
   await hut(page);
   expect(await page.evaluate(() => window.sound.muted)).toBe(true);

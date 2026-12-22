@@ -191,3 +191,47 @@ test.describe("on a 390x844 phone", () => {
     );
   });
 });
+
+/** Where the road lies, and whether the chosen night's sign is whole in the view. */
+const lies = (page: Page) =>
+  page.evaluate(() => {
+    const { road, frames, chosen, scale } = window.game.scene.getScene("map") as MapScene;
+    const { left, right, top, bottom } = frames[chosen].getBounds();
+    return {
+      at: road.track.x + road.track.y,
+      whole: left >= 0 && top >= 0 && right <= scale.width && bottom <= scale.height,
+    };
+  });
+
+for (const [width, height, dx, dy] of [
+  [960, 540, -90, 0],
+  [320, 568, 0, -90],
+])
+  test(`on a ${width}x${height} screen the road scrolls to the chosen night, and a drag moves it and starts none`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await hutWith(page, '{"crumbs":5,"nights":6,"met":6}');
+    await door(page);
+    await page.waitForTimeout(400); // the map fades in
+    for (let k = 0; k < 9; k++) {
+      expect((await lies(page)).whole).toBe(true);
+      await page.keyboard.press("ArrowLeft");
+      await page.waitForTimeout(350); // the road slides there
+    }
+    const before = (await lies(page)).at;
+    const { x, y } = await page.evaluate(() => {
+      const { road, scale } = window.game.scene.getScene("map") as MapScene;
+      const { centerX, centerY } = road.places[1].getBounds();
+      return { x: centerX * scale.zoom, y: centerY * scale.zoom };
+    });
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    expect((await lies(page)).at).toBeLessThan(before - 20);
+    expect(await page.evaluate(() => window.game.scene.isActive("map"))).toBe(true);
+    await page.mouse.click(x + dx, y + dy);
+    await page.waitForFunction(() => window.game.scene.isActive("night"));
+  });

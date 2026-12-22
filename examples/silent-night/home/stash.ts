@@ -11,29 +11,6 @@ const MARKS = ["won", "frost", "frosted", "hung"] as const; // the stash holds a
 const whole = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const object = (v: unknown) => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
 
-const BEFORE = ["woods", "village", "lake", "bakery", "factory", "castle"]; // the road while a save knew nights only by number
-/** The places of a save from then: `nights` won in a row, a bit a night for the rest. Without `road` 6 it knew no bakery, and who had
- * won the night after it has won it too, so no elf is lost. */
-function placed(saved: Record<string, unknown>) {
-  const road = saved.road === BEFORE.length ? BEFORE : BEFORE.filter((place) => place !== "bakery");
-  const bits = (v: unknown) => (whole(v) && v < 1 << road.length ? v : 0);
-  const nights = whole(saved.nights) ? saved.nights : 0;
-  const places: Record<string, Kept> = {};
-  road.forEach((place, k) => {
-    const has = (v: unknown) => (bits(v) & (1 << k)) !== 0;
-    const best: unknown = Array.isArray(saved.best) ? saved.best[k] : 0;
-    places[place] = {
-      won: k < nights,
-      frost: has(saved.frost),
-      frosted: has(saved.frosted),
-      hung: has(saved.hung),
-      best,
-    };
-  });
-  places.bakery ??= { won: places.factory.won };
-  return places;
-}
-
 /** Reads each night's state from the save's `places` into `stash`. */
 function settle(stash: Stash, places: Record<string, unknown>) {
   NIGHTS.forEach(({ place }, k) => {
@@ -43,13 +20,7 @@ function settle(stash: Stash, places: Record<string, unknown>) {
   });
 }
 
-/** How many elves the hut has welcomed; before the bakery its elf, the fourth, was not among them. */
-function welcomed({ met, places, road }: Record<string, unknown>) {
-  if (!whole(met)) return 0;
-  return places === undefined && road === undefined && met > 3 ? met + 1 : met;
-}
-
-/** A saved stash; anything missing, corrupt or impossible reads as 0 crumbs, a night not won, a perk not bought, or Frost off. */
+/** A saved stash; one from before the nights were kept by place starts afresh (the person's call, 2026-12-22), and anything missing, corrupt or impossible reads as 0 crumbs, a night not won, a perk not bought, or Frost off. */
 export function parse(raw: string | null): Stash {
   const stash = {
     crumbs: 0,
@@ -65,12 +36,12 @@ export function parse(raw: string | null): Stash {
   };
   try {
     const saved = object(JSON.parse(raw ?? ""));
+    if (saved.places === undefined) return stash;
     if (whole(saved.crumbs)) stash.crumbs = saved.crumbs;
-    stash.met = welcomed(saved);
+    if (whole(saved.met)) stash.met = saved.met;
     stash.cosy = saved.cosy === true;
     if (whole(saved.wear) && saved.wear < WEARS.length) stash.wear = saved.wear;
-    const places = saved.places === undefined ? placed(saved) : object(saved.places);
-    settle(stash, places);
+    settle(stash, object(saved.places));
     const bought = object(saved.perks);
     for (const k of Object.keys(PERKS) as Perk[]) {
       const tier = bought[k];

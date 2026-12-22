@@ -17,7 +17,10 @@ async function menu(page: Page) {
 
 async function openWith(page: Page, crumbs: number) {
   await page.goto("/examples/silent-night/");
-  await page.evaluate((crumbs) => localStorage.setItem("silent-night", JSON.stringify({ crumbs })), crumbs);
+  await page.evaluate(
+    (crumbs) => localStorage.setItem("silent-night", JSON.stringify({ crumbs, places: {} })),
+    crumbs,
+  );
   await page.evaluate(() => localStorage.setItem("silent-night-muted", "1"));
   await page.reload();
   await menu(page);
