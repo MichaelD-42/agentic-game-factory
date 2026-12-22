@@ -1,6 +1,7 @@
 import { hint, isGerman, switchLanguage, t } from "../lang";
 import { reachOut } from "../night/toggles";
 import Phaser from "phaser";
+import { UPRIGHT } from "../view";
 import { bake } from "../night/art";
 import { board } from "../night/board";
 import { loadPainted } from "../night/atlas";
@@ -18,6 +19,7 @@ import { loadRooms } from "./rooms";
 import { loadBosses } from "../night/entrance";
 
 const W = 136; // px: an entry, 17 characters
+const BIG = 272; // px: on an upright phone, 16 characters at twice the size
 const H = 20; // at least; on a phone an entry is as tall as a thumb needs
 const GAP = 6;
 const TOP = 40; // px below the title's centre: the first entry's top edge over a night
@@ -104,7 +106,7 @@ export class MenuScene extends Phaser.Scene {
       align: "center",
       wordWrap: { callback: (text: string) => text.replace(", ", ",\n") },
     });
-    this.line.setOrigin(0.5, 1).setStroke("#0b1118", 4).setLineSpacing(3);
+    this.line.setOrigin(0.5, 1).setLineSpacing(3).setPadding(6, 5).setBackgroundColor("#0b1118"); // a plate: it lies over the art
     this.text = this.add.container(0, 0, [this.line]);
     this.place = () => {
       const { width, height } = this.scale;
@@ -195,16 +197,21 @@ export class MenuScene extends Phaser.Scene {
     this.modes = false;
     this.entries = entries;
     this.labels = entries.map(([label]) => label);
+    const upright = this.scale.height > this.scale.width * UPRIGHT;
+    const w = upright ? BIG : W;
     const h = Math.max(H, Math.ceil(THUMB / this.scale.zoom));
     const paused = this.over.length > 0;
     const first = paused ? TOP : GAP - entries.length * (h + GAP); // on the start screen they stand on its lower edge
     const top = (i: number) => first + i * (h + GAP);
     this.line.setText(line || (paused ? "" : t("Arrows + Enter, or tap")));
     if (!paused) this.line.setY(first - 5);
-    this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), W, h).setOrigin(0.5, 0));
-    const boards = entries.map((_, i) => board(this, W, h).setY(top(i)));
+    this.frames = entries.map((_, i) => this.add.rectangle(0, top(i), w, h).setOrigin(0.5, 0));
+    const boards = entries.map((_, i) => board(this, w, h).setY(top(i)));
     this.names = entries.map(([label], i) =>
-      this.add.text(0, top(i) + h / 2, label, { ...STYLE, color: "#eef4f8" }).setOrigin(0.5),
+      this.add
+        .text(0, top(i) + h / 2, label, { ...STYLE, color: "#eef4f8" })
+        .setFontSize(upright ? 16 : 8)
+        .setOrigin(0.5),
     );
     // no hover: a resting mouse must not move what Enter takes
     this.frames.forEach((frame, i) =>

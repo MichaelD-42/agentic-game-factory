@@ -5,12 +5,13 @@ import { DELIVERIES } from "./chimneys";
 import { TELEGRAPH } from "./general";
 import { BISCUIT, GINGER } from "./horde";
 import { night, stepNight, type Night } from "./night";
+import { nth } from "../home/nights";
 
 const DT = 1 / 60;
 
 /** Night 4 with its last delivery just landed: the Baker wakes on the next step, 100 px beside the Wichtel, nobody else about. */
 function fight() {
-  const n = night(1, 300, perks(), 3, 3);
+  const n = night(1, 300, perks(), 3, nth("bakery"));
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.spawnIn = n.marchIn = 999;

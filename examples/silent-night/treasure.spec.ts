@@ -40,7 +40,7 @@ test("the hut's tree shows the ornaments found", async ({ page }, info) => {
     [0, 0],
     [63, 6],
   ]) {
-    await hutWith(page, `{"crumbs":100,"nights":6,"met":5,"hung":${hung}}`);
+    await hutWith(page, `{"crumbs":100,"nights":"all","met":5,"hung":${hung}}`);
     expect(
       await page.evaluate(
         () =>

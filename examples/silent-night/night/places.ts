@@ -3,6 +3,7 @@ import { General } from "./general";
 import { Choirmaster } from "./choirmaster";
 import { aimRow, marchRow, tray, type Aim } from "./waves";
 import { choir } from "./carolers";
+import { GrumpyFir } from "./grumpyfir";
 import { FrostGrump } from "./frostgrump";
 import { Baker } from "./baker";
 import { Colonel } from "./colonel";
@@ -11,8 +12,10 @@ import { onIce } from "./ice";
 import { onBelt } from "./belts";
 import { pair } from "./throwers";
 import {
+  BISCUIT,
   CHARGER,
   ENGINE,
+  FIR,
   GINGER,
   GOOSE,
   ICER,
@@ -21,6 +24,7 @@ import {
   SHOOTER,
   SMOKER,
   SNOWBALLER,
+  SPRIG,
   DRUMMER,
   SLEEPYHEAD,
   type Horde,
@@ -43,7 +47,7 @@ type Marching = {
 export type Place = {
   boss: () => General;
   march: (n: Marching, soldiers: number) => void;
-  ground: Ground; // the woods, cottages along snowy lanes, a frozen lake, a bakery's tiles, a toy factory's floor, or the ice castle's
+  ground: Ground; // the woods, cottages along snowy lanes, an enchanted forest, a frozen lake, a bakery's tiles, a toy factory's floor, or the ice castle's
   ice: (x: number, y: number) => boolean; // whether he slides at (x, y)
   belt: (x: number, y: number) => number; // px/s along x a conveyor belt carries what stands at (x, y)
   wound: boolean; // its soldiers are wind-up ones, who stop while their keys turn
@@ -112,6 +116,22 @@ export const PLACES: readonly Place[] = [
     late: 125,
   },
   {
+    boss: () => new GrumpyFir(),
+    march: (n, soldiers) => tray(n, soldiers, SPRIG),
+    ground: "forest",
+    ice: () => false,
+    belt: () => 0,
+    wound: false,
+    icy: 0,
+    own: [FIR],
+    share: 0.2,
+    crew: [SLEEPYHEAD],
+    visitors: [],
+    pace: 0.85,
+    crowd: 110,
+    late: 180,
+  },
+  {
     boss: () => new FrostGrump(),
     march: (n) => pair(n.horde, n.wichtel, n.ring, n.rand, n.wave),
     ground: "lake",
@@ -129,7 +149,7 @@ export const PLACES: readonly Place[] = [
   },
   {
     boss: () => new Baker(),
-    march: (n, soldiers) => tray(n.horde, n.wichtel, n.ring, n.rand, soldiers),
+    march: (n, soldiers) => tray(n, soldiers, BISCUIT),
     ground: "bakery",
     ice: () => false,
     belt: () => 0,

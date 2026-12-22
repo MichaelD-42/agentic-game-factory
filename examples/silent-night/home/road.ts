@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { nth } from "./nights";
 import { type Card, EDGE } from "./rooms";
 import type { Route } from "./route";
 import { Snowfall } from "./snowfall";
@@ -8,6 +9,7 @@ const ADD = Phaser.BlendModes.ADD;
 const CORNER = [
   [1, 1],
   [5, 12],
+  [-1, -1],
   [-1, 9],
   [0, 6],
   [7, 13],
@@ -16,6 +18,7 @@ const CORNER = [
 const BIG = [
   [-52, 3],
   [-47, 19],
+  [-55, 0],
   [-54, 15],
   [-54, 9],
   [-43, 20],
@@ -23,7 +26,7 @@ const BIG = [
 ]; // the lying map's bigger ones, from their place's middle
 const DARK = 0x50628c; // a place not open yet
 const ICED = 0x9fdcff; // one played on Frost
-const FACTORY = 4; // night 5, counted from 0
+const FACTORY = nth("factory");
 const STACKS: [number, number][] = [
   [-20, 14],
   [-8, 20],

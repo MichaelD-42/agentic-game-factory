@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
 import { go, hutWith, open, shot } from "./steps";
 import type { NightScene } from "./night/scene";
+import { nth } from "./home/nights";
 
 /** An empty night in which nobody comes, the Wichtel at (x, y). */
 const calm = (page: Page, x: number, y: number) =>
@@ -47,7 +48,7 @@ const stand = (page: Page, x: number, y: number) =>
 
 for (const [nights, kind, young] of [
   [0, "hare", "leveret"],
-  [2, "penguin", "chick"],
+  [nth("lake"), "penguin", "chick"],
 ] as const)
   test(`three little ones follow a ${kind}`, async ({ page }, info) => {
     if (nights === 0) await open(page);

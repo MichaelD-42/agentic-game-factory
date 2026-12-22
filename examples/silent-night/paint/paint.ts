@@ -10,6 +10,7 @@ import { type Box, CAST } from "./cast";
 import type { Frame } from "./tones";
 import { COLONEL, GENERAL } from "./court";
 import { officer } from "./officer";
+import { grumpyFir } from "./grumpyfir";
 import { frostGrump } from "./rime";
 import { halo, lantern, LX, LY } from "./wichtel";
 import { sleigh, word } from "./logo";
@@ -136,6 +137,7 @@ function bosses() {
   };
   bust("general", 1.8, 150, (l) => officer(l, { ...GENERAL, face: "grumpy" }));
   bust("choir", 1.8, 150, (l) => choirmaster(l, {}));
+  bust("grumpyfir", 1.7, 148, (l) => grumpyFir(l, { arms: 0.5 }));
   bust("frost", 1.8, 142, (l) => frostGrump(l, {}));
   bust("colonel", 1.8, 150, (l) => officer(l, { ...COLONEL, face: "grumpy", key: "flat" }));
   bust("baker", 1.35, 122, (l) => baker(l, { tool: "up" }));

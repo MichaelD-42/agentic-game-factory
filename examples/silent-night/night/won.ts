@@ -1,8 +1,11 @@
 import { t } from "../lang";
 import Phaser from "phaser";
-import { DEAF, STYLE, endCard } from "./sleepy";
+import { DEAF, STYLE, endCard, roomy } from "./sleepy";
 import { fireworks } from "./fireworks";
-import { ELVES } from "../home/elves";
+import { ELVES, freed } from "../home/elves";
+import { PETS } from "../home/pets";
+import { kept } from "../home/stash";
+import type { Night } from "./night";
 import { play } from "./sound";
 
 const COUNTS = 900; // ms the night's crumbs take to count up
@@ -14,6 +17,15 @@ const HIGH = 14; // px
 /** The dancers' textures, arms down and up: his, then each elf's in the order they are freed. */
 const UP = [["wichtel-idle", "wichtel-throw"], ...ELVES.map(({ sprite }) => [sprite, `${sprite}-up`])];
 
+type Win = { freed?: string; night: Night; fresh: boolean; tonight: number };
+
+/** What the win brings: an elf, a pet, or the boss's smile alone. */
+function news({ freed, night, fresh }: Win) {
+  if (freed) return t("Four gifts, and Elf {0} is free!", freed);
+  const pet = fresh && PETS[night.place.ground];
+  return pet ? t(pet) : t("Four gifts, and the {0} smiles.", night.general.called);
+}
+
 /** Over the paused night: the night's boss smiles, the night is won and an elf is freed; fireworks, the free elves dance and
  * the crumbs count up; a new key or a tap opens the hut. */
 export class WonScene extends Phaser.Scene {
@@ -24,31 +36,33 @@ export class WonScene extends Phaser.Scene {
     super("won");
   }
 
-  /** `freed`: the elf this win frees, if one is left; `boss`: what the end screens call the boss; `tonight`: the crumbs the night kept, for the hut;
-   * `free`: how many elves are free by now. */
-  create({ freed, boss, tonight, free }: { freed?: string; boss: string; tonight: number; free: number }) {
+  /** `freed`: the elf this win frees, if one is; `fresh`: the night was never won before; `tonight`: the crumbs it kept, for the hut. */
+  create(win: Win) {
+    const { tonight } = win;
     fireworks(this);
     const { text } = endCard(
       this,
       0.4, // light enough to see who is free
       [
         ["Silent night!", "#fde68a"],
-        [
-          freed ? t("Four gifts, and Elf {0} is free!", freed) : t("Four gifts, and the {0} smiles.", boss),
-          "#eef4f8",
-        ],
+        [news(win), "#eef4f8"],
         ["A key or a tap: home", "#a9bcd6"],
       ],
       DEAF,
       { tonight },
     );
-    this.tally = this.add.text(8, 34, "", { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
+    this.tally = this.add.text(8, 0, "", { ...STYLE, color: "#fde68a" }).setOrigin(0.5, 0);
     (text.first as Phaser.GameObjects.Text).setFontSize(16).setY(-30);
-    text.add([this.add.image(-18, 38, "crumb"), this.tally]);
+    const wide = roomy(this, text);
+    const last = text.last as Phaser.GameObjects.Text;
+    const foot = last.y + last.height + 10;
+    text.add([this.add.image(-18, foot + 4, "crumb"), this.tally.setY(foot)]);
     for (const line of text.list as Phaser.GameObjects.Text[])
-      if (line.type === "Text") line.setStroke("#0b1118", 3); // read over the grumps behind
+      if (line.type === "Text") line.setStroke("#0b1118", 3);
+    const plate = this.add.rectangle(0, -38, wide + 24, foot + 54, 0x0b1118, 0.72).setOrigin(0.5, 0);
+    text.addAt(plate, 0); // the lines read over the grumps, and the boss, behind
     this.count(tonight);
-    this.dance(free);
+    this.dance(freed(kept().won));
   }
 
   private count(tonight: number) {

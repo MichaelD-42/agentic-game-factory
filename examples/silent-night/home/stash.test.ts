@@ -17,7 +17,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     hung: 0,
     wear: 0,
     cosy: false,
-    best: [0, 0, 0, 0, 0, 0],
+    best: NIGHTS.map(() => 0),
   });
   expect(parse('{"crumbs":7,"perks":{"cocoa":2,"boots":1}}')).toEqual({
     crumbs: 7,
@@ -29,7 +29,7 @@ test("a saved stash reads back its crumbs, perks and nights won", () => {
     hung: 0,
     wear: 0,
     cosy: false,
-    best: [0, 0, 0, 0, 0, 0],
+    best: NIGHTS.map(() => 0),
   });
   expect(parse('{"crumbs":7,"nights":1}').won).toBe(1);
   expect(parse('{"nights":1,"met":1}').met).toBe(1); // the elves the hut has welcomed
@@ -56,7 +56,7 @@ test("a missing, corrupt or impossible save starts from 0", () => {
       hung: 0,
       wear: 0,
       cosy: false,
-      best: [0, 0, 0, 0, 0, 0],
+      best: NIGHTS.map(() => 0),
     });
 });
 
@@ -128,7 +128,7 @@ test("keeping a night returns the nights won it saved, or nothing when storage i
     hung: 0,
     wear: 0,
     cosy: false,
-    best: [0, 0, 0, 0, 0, 0],
+    best: NIGHTS.map(() => 0),
   });
   vi.unstubAllGlobals();
 });
@@ -176,7 +176,10 @@ test("each night's fastest win is kept, and a slower one never replaces it", () 
     setItem: (k: string, v: string) => store.set(k, v),
   });
   for (const seconds of [230.9, 215.2, 260]) record(1, seconds);
-  expect(parse(store.get("silent-night") ?? null)).toMatchObject({ crumbs: 5, best: [0, 215, 0, 0, 0, 0] });
+  expect(parse(store.get("silent-night") ?? null)).toMatchObject({
+    crumbs: 5,
+    best: NIGHTS.map((_, k) => (k === 1 ? 215 : 0)),
+  });
   vi.unstubAllGlobals();
 });
 
@@ -186,7 +189,7 @@ test("a save from before the nights were kept by place starts afresh", () => {
 
 test("every night's state is saved under its place, so a night added to the road later moves nothing", () => {
   const store = new Map([
-    ["silent-night", '{"crumbs":5,"nights":4,"met":4,"road":6,"best":[90,0,0,100,0,0],"hung":9}'],
+    ["silent-night", planted('{"crumbs":5,"nights":4,"met":3,"best":[90,0,0,100],"hung":9}')],
   ]);
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => store.get(k) ?? null,
@@ -198,8 +201,8 @@ test("every night's state is saved under its place, so a night added to the road
   expect(places).toMatchObject({
     woods: { won: true, hung: true, best: 90 },
     village: { won: true },
-    lake: { won: true },
-    bakery: { won: true, hung: true, best: 100 },
+    forest: { won: true },
+    lake: { won: true, hung: true, best: 100 },
   });
   expect(Object.keys(places)).toHaveLength(4);
   expect(parse(store.get("silent-night") ?? null)).toEqual(before);

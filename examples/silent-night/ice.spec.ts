@@ -6,7 +6,7 @@ import type { NightScene } from "./night/scene";
 test("the lake's ice cracks under him, he splashes in it, and comes ashore blue with every mug", async ({
   page,
 }, info) => {
-  await hutWith(page, `{"crumbs":5,"nights":2,"met":2}`);
+  await hutWith(page, `{"crumbs":5,"nights":"lake","met":2}`);
   await go(page);
   await page.evaluate(() => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;

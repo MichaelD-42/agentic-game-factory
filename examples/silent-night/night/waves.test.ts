@@ -1,3 +1,4 @@
+import { nth } from "../home/nights";
 import { describe, expect, test } from "vitest";
 import { CAROLER, GRUMP, HUMBUG, Horde, MARCH, MAX, NUTCRACKER, SNOWBALLER } from "./horde";
 import { night, stepNight } from "./night";
@@ -211,10 +212,10 @@ function spawned(played: number, seed: number) {
   return kinds;
 }
 
-describe("night 6's waves", () => {
+describe("the castle's waves", () => {
   const kinds: string[] = [];
   test.each([1, 2, 3, 4, 5])("seed %i spawns its first 5 minutes", (seed) => {
-    kinds.push(...spawned(5, seed)); // one night a test: five took more than a test's time on a busy machine
+    kinds.push(...spawned(nth("castle"), seed)); // one night a test: five took more than a test's time on a busy machine
   });
   test("mix every earlier kind with Ice Humbugs and Guards, 10 % to 40 % of the spawns each", () => {
     const share = (kind: string) => kinds.filter((k) => k === kind).length / kinds.length;
@@ -227,8 +228,8 @@ describe("night 6's waves", () => {
   });
 });
 
-test("before night 6 no grump is in the King's colours", () => {
-  const kinds = spawned(4, 1);
+test("before the castle no grump is in the King's colours", () => {
+  const kinds = spawned(nth("factory"), 1);
   expect(kinds.filter((k) => k.endsWith("royal"))).toEqual([]);
   expect(kinds.length).toBeGreaterThan(100); // a control: the count sees the factory's spawns
 });

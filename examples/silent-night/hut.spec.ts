@@ -234,10 +234,10 @@ for (const [width, height] of [
       expect(said.clear).toBe(true);
     });
 
-    test("Lumi, the newest elf after night 3, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
+    test("Lumi, the newest elf after the lake, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":0,"nights":3,"met":3}');
+      await hutWith(page, '{"crumbs":0,"nights":"bakery","met":3}');
       await shot(page, info, `lumi-bubble-${width}x${height}`);
       const said = await bubble(page);
       expect(said.text).toContain("Pipari");
@@ -245,10 +245,10 @@ for (const [width, height] of [
       expect(said.clear).toBe(true);
     });
 
-    test("Pipari, the newest elf after night 4, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
+    test("Pipari, the newest elf after the bakery, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":0,"nights":4,"met":4}');
+      await hutWith(page, '{"crumbs":0,"nights":"factory","met":4}');
       await shot(page, info, `pipari-bubble-${width}x${height}`);
       const said = await bubble(page);
       expect(said.text).toContain("Tähti");
@@ -256,10 +256,10 @@ for (const [width, height] of [
       expect(said.clear).toBe(true);
     });
 
-    test("Tähti, the newest elf after night 5, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
+    test("Tähti, the newest elf after the factory, speaks in a bubble inside the screen, clear of the cards and the elves", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":0,"nights":5,"met":5}');
+      await hutWith(page, '{"crumbs":0,"nights":"castle","met":5}');
       await shot(page, info, `tahti-bubble-${width}x${height}`);
       const said = await bubble(page);
       expect(said.text).toContain("Santa");

@@ -5,12 +5,13 @@ import { perks } from "../home/perks";
 import { SPEED } from "./horde";
 import { FIRST, DOOR } from "./chimneys";
 import { random } from "./random";
+import { nth } from "../home/nights";
 
 const STEP = 1 / 60;
 
 /** Night 4, the factory, with nothing about: no grump, no bump, no card. */
 function factory() {
-  const n = night(1, 2000, perks(), 4, 4);
+  const n = night(1, 2000, perks(), 4, nth("factory"));
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.safe = 1e9;

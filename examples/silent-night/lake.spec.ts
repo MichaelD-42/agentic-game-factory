@@ -5,12 +5,15 @@ import type { NightScene } from "./night/scene";
 import { SNOWBALLER, THROW } from "./night/horde";
 import { AFLOAT } from "./night/furnish";
 import { looksOf } from "./night/scenery";
+import { nth } from "./home/nights";
 
-/** Night 3, the frozen lake, from a save with nights 1 and 2 won: the map chooses it first. No grump comes. */
+/** The frozen lake, from a save with every night before it won: the map chooses it first. No grump comes. */
 async function lake(page: Page) {
-  await hutWith(page, '{"crumbs":5,"nights":2,"met":2}');
+  await hutWith(page, '{"crumbs":5,"nights":"lake","met":2}');
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(2);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(
+    nth("lake"),
+  );
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.horde.alive.fill(0);
@@ -70,7 +73,7 @@ test("on the lake's ice the Wichtel slides on 0.3 s after the keys are released;
   }
 });
 
-test("no tree on night 3's lake hangs any of its image over the ice", async ({ page }) => {
+test("no tree on the lake hangs any of its image over the ice", async ({ page }) => {
   await lake(page);
   const afloat = AFLOAT.flatMap(looksOf); // these lie on the ice: night/scenery.test.ts holds them there
   const [standing, wet] = await page.evaluate((afloat) => {

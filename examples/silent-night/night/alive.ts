@@ -17,6 +17,9 @@ const RATE: Record<string, number> = {
   banner: SWING,
   lamp: SWING,
   fishrack: SWING,
+  branch: SWING,
+  candlestump: FLICKER,
+  hollow: SWING, // its eyes blink
 };
 const WADDLE = 7; // px a penguin waddles each way: it stays off the ice
 const SHY = 46; // px from him a hare hops off and a seal dives

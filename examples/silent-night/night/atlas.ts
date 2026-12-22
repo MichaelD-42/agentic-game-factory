@@ -3,7 +3,7 @@ import { PALETTE } from "./palette";
 import at from "./sheet.json";
 import painted from "./sheet.webp";
 
-const WIDE = 1024; // px across the one texture all sprites share
+const WIDE = 2048; // px across the one texture all sprites share
 const GAP = 1; // px between two, so none shows its neighbour's edge
 
 /** `#rrggbb` as a pixel of ImageData read as 32 bits. */

@@ -95,7 +95,7 @@ export function sample(
   if (dull === undefined) source.connect(touch);
   else {
     const soft = context.createBiquadFilter(); // softer notes are duller, as on the real instrument
-    soft.frequency.value = dull;
+    soft.frequency.value = Math.min(dull, context.sampleRate / 2); // the most a filter takes, or it logs a warning
     source.connect(soft).connect(touch);
   }
   touch.connect(to);

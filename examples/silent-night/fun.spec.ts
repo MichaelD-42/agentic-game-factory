@@ -133,7 +133,7 @@ for (const locale of ["en-GB", "de-DE"])
     test("the hut's signs leave its title and each other free after six won nights, whatever he wears", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":900,"nights":6,"met":5}');
+      await hutWith(page, '{"crumbs":900,"nights":"all","met":5}');
       const covered = () =>
         page.evaluate(() => {
           const texts: Phaser.GameObjects.Text[] = [];

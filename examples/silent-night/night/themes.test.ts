@@ -1,3 +1,4 @@
+import { NIGHTS, nth } from "../home/nights";
 import { expect, test } from "vitest";
 import { calmBy } from "./cookies";
 import { DRUMMER, HUMBUG, LEAD, MAX, SLEEPYHEAD, TIDDLER } from "./horde";
@@ -9,7 +10,7 @@ import { FLOOD, TIDE } from "./waves";
 const STEP = 1 / 60;
 
 /** Night 4 at a clock time with nothing about, no row due, and `about` grumps far off. */
-function at(clock: number, about = 0, played = 3) {
+function at(clock: number, about = 0, played = nth("bakery")) {
   const n = night(1, 300, undefined, played, played);
   n.horde.alive.fill(0);
   n.clock = clock;
@@ -79,15 +80,16 @@ test("from the fifth tide one Drummer leads each, and grumps near him walk faste
   expect(walked(i)).toBeCloseTo(plain, 0);
 });
 
-test("each night brings only a few new faces: a Sleepyhead from night 2, a Drummer from night 4", () => {
+test("each night brings only a few new faces: a Sleepyhead from night 2, a Drummer from the bakery", () => {
   const comes = (played: number, clock: number, kind: number) => {
     const n = at(clock, 0, played);
     for (let t = 0; t < 4; t += STEP) spawn(n, STEP);
     return n.horde.about(kind) > 0;
   };
-  const nights = [0, 1, 2, 3, 4, 5];
-  expect(nights.map((k) => comes(k, 3 * TIDE, SLEEPYHEAD))).toEqual([false, true, true, true, true, true]);
-  expect(nights.map((k) => comes(k, 6 * TIDE, DRUMMER))).toEqual([false, false, false, true, true, true]);
+  const from = (clock: number, kind: number) =>
+    NIGHTS.filter((_, k) => comes(k, clock, kind)).map((n) => n.place);
+  expect(from(3 * TIDE, SLEEPYHEAD)).toEqual(NIGHTS.slice(1).map((n) => n.place));
+  expect(from(6 * TIDE, DRUMMER)).toEqual(NIGHTS.slice(nth("bakery")).map((n) => n.place));
 });
 
 test("a spike's packs hurry while few grumps are about, and never in a breather or beside a boss", () => {

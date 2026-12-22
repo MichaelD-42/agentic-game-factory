@@ -19,7 +19,7 @@ function stood(ground: Parameters<typeof furnish>[0], seed: number) {
   return at;
 }
 
-const GROUNDS = ["woods", "village", "lake", "bakery", "factory", "castle"] as const;
+const GROUNDS = ["woods", "village", "forest", "lake", "bakery", "factory", "castle"] as const;
 
 test.each(GROUNDS)("the %s gets at least ten kinds of props, every one in every look", (ground) => {
   const seen = new Set(

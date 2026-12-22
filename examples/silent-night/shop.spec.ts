@@ -57,7 +57,7 @@ for (const [width, height] of [
     test("a tap on a card says what it does and buys nothing, the Buy button buys it, Start starts", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":250,"nights":4,"met":4}');
+      await hutWith(page, '{"crumbs":250,"nights":"factory","met":4}');
       for (const k of ["cocoa", "magnet", "boots", "cards", "banish"] as const) {
         await tap(page, KEYS.indexOf(k));
         expect(await line(page)).toBe(SHOP[k][2]);

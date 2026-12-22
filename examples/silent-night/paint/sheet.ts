@@ -5,7 +5,7 @@ import { EFFECTS } from "./effects";
 import { PICTURES } from "./night";
 
 const [W, H, FOOT] = [180, 140, 128]; // the canvas each picture is painted on, and the row its feet stand on
-const WIDE = 1024; // px across the sheet
+const WIDE = 2048; // px across the sheet
 type Cut = { w: number; h: number; px: Uint32Array };
 
 const rgba = (p: number) =>

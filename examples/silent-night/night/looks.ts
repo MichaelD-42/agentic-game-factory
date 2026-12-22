@@ -8,6 +8,7 @@ import {
   CHARGER,
   DRUMMER,
   ENGINE,
+  FIR,
   GENERAL,
   GINGER,
   GOLDEN,
@@ -21,10 +22,12 @@ import {
   SLEEPYHEAD,
   SMOKER,
   SNOWBALLER,
+  SPRIG,
   TIDDLER,
   WAGON,
   type Horde,
 } from "./horde";
+import { WAKE, asleep, peeks } from "./firs";
 import { drawing } from "./smoke";
 import { RATTLE, popped } from "./visitors";
 import type { Night } from "./night";
@@ -74,6 +77,8 @@ const SAME: Record<number, string[][]> = {
   [GOOSE]: [looks("goose")],
   [GOSLING]: [looks("gosling")],
   [ENGINE]: [looks("engine")],
+  [FIR]: [looks("sneaky")],
+  [SPRIG]: Array.from({ length: 3 }, (_, k) => looks(`sprig-${k}`)),
   [SMOKER]: [looks("smoker")],
   [GINGER]: Array.from({ length: ICINGS }, (_, k) => looks(`ginger-${k}`)),
   [BISCUIT]: Array.from({ length: ICINGS }, (_, k) => looks(`biscuit-${k}`)),
@@ -112,6 +117,7 @@ export function texture(n: Night, i: number, frame: number, calm: boolean, time:
   if (horde.kind[i] === GENERAL) return key(general.art, look(general, time, calm));
   if (horde.kind[i] === CAROLER)
     return CAROLERS[Math.min(STEPS - 1, Math.floor(horde.full[i] / STEP))][frame + (calm ? 2 : 0)];
+  if (horde.kind[i] === FIR && !calm && horde.act[i] < WAKE) return napping(horde, i, time);
   const same = visitor(horde, i, frame, calm, time);
   if (same) return same;
   if (horde.kind[i] in OWN) return own(n, i, frame, calm);
@@ -126,6 +132,12 @@ function visitor(horde: Horde, i: number, frame: number, calm: boolean, time: nu
   if (horde.kind[i] === WAGON) return WAGONS[horde.ahead[i] % WAGONS.length][frame + (calm ? 2 : 0)];
   const same: string[][] | undefined = SAME[horde.kind[i]];
   return same?.[i % same.length][frame + (calm ? 2 : 0)];
+}
+
+/** A sneaky fir that stands like a tree, peeking now and then, or wide awake at once. */
+function napping(horde: Horde, i: number, time: number) {
+  if (!asleep(horde, i)) return "sneaky-4";
+  return peeks(i, time) ? "sneaky-3" : "sneaky-2";
 }
 
 /** The box still, leaning to and fro as it rattles, or the jester out of it. */

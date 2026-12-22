@@ -1,3 +1,4 @@
+import { nth } from "../home/nights";
 import { expect, test } from "vitest";
 import { Horde } from "./horde";
 import { random } from "./random";
@@ -48,8 +49,8 @@ test("on the lake's ice the Wichtel slides on after the keys are released; on it
     return n.wichtel.x - n.wichtel.prevX;
   };
   const { ice, snow } = spots();
-  expect(glide(2, ice)).toBeGreaterThan(0);
-  expect(glide(2, snow)).toBe(0);
+  expect(glide(nth("lake"), ice)).toBeGreaterThan(0);
+  expect(glide(nth("lake"), snow)).toBe(0);
   expect(glide(0, ice)).toBe(0); // the woods have no ice
 });
 

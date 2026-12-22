@@ -47,6 +47,7 @@ export class HomeScene extends Phaser.Scene {
   bubble?: Phaser.GameObjects.Container; // the newest elf's speech bubble, read by tests
   says?: Phaser.GameObjects.Text; // and her lines in it, read by tests
   trimmings!: Trimmings; // read by tests
+  owl?: Phaser.GameObjects.Image; // read by tests
   lodgers!: Phaser.GameObjects.Image[]; // the grumps who moved in, read by tests
   wear!: Wear; // read by tests
   corner!: Corner; // read by tests
@@ -84,8 +85,7 @@ export class HomeScene extends Phaser.Scene {
       DEAF,
     );
     [this.heading, this.tonight, this.count] = text.list as Phaser.GameObjects.Text[];
-    this.tonight.setY(-11); // clear of the count under it
-    this.count.setY(1); // its outline clear of the Start button
+    [-27, -13, 1].forEach((y, k) => (text.list[k] as Phaser.GameObjects.Text).setY(y)); // each clear of the next one's outline
     this.yard = text;
     this.inside(text);
     this.trimmings = new Trimmings(this, text, this.stash, freed(this.stash.won));
@@ -195,7 +195,7 @@ export class HomeScene extends Phaser.Scene {
     const free = ELVES.slice(0, freed(this.stash.won));
     this.elves = free.map((elf) => elf.name);
     this.bubble = this.says = undefined;
-    this.lodgers = household(this, yard, this.stash.won);
+    ({ lodgers: this.lodgers, owl: this.owl } = household(this, yard, this.stash.won));
     const newest = free.at(-1);
     if (!newest) return;
     const first = this.stash.met < free.length;

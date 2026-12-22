@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import { play } from "../night/sound";
 import { ELVES, freed, visit, wonAt } from "./elves";
 import { count } from "./nights";
+import { owl } from "./pets";
 
 const GUESTS: [number, number][] = [
   [162, 106],
@@ -10,6 +11,7 @@ const GUESTS: [number, number][] = [
   [-190, 110],
   [214, 105],
   [-151, 109],
+  [236, 109],
 ]; // px from the title's centre to each lodger's feet, beside the elves and by the fire: one more after every won night
 const SIP = 1400; // ms between two sips
 /** What each elf is busy with, px from her feet. */
@@ -22,7 +24,7 @@ const CHORES: { key: string; at: [number, number]; to: object }[] = [
 ];
 
 /** Everyone at home in the hut: the freed elves at their chores, Santa once he is free, and a calmed grump more for each won
- * night, in a woolly hat with a mug. A tap makes any of them hop and giggle. Returns the lodgers, read by tests. */
+ * night, in a woolly hat with a mug. A tap makes any of them hop and giggle. The enchanted forest's owl sits on the wall. Returns the lodgers and the owl, read by tests. */
 export function household(scene: Phaser.Scene, yard: Phaser.GameObjects.Container, won: number) {
   const heart = scene.add.image(0, 0, "heart").setAlpha(0);
   const lives = (x: number, y: number, key: string) => {
@@ -55,7 +57,7 @@ export function household(scene: Phaser.Scene, yard: Phaser.GameObjects.Containe
     return lodger;
   });
   yard.add(heart);
-  return lodgers;
+  return { lodgers, owl: wonAt("forest", won) ? owl(scene, yard) : undefined };
 }
 
 /** Whoever is tapped hops and giggles, and a heart goes up. */

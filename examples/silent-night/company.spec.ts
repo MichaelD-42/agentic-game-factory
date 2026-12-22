@@ -11,7 +11,7 @@ test("no elf comes along on a first night", async ({ page }) => {
 });
 
 test("the freed elves walk behind the Wichtel, and each helps him her own way", async ({ page }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":5,"met":5}');
+  await hutWith(page, '{"crumbs":5,"nights":"castle","met":5}');
   await go(page);
   await page.evaluate(() => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;

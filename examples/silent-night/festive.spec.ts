@@ -151,7 +151,7 @@ for (const [where, at, quirks] of [
 test("the elves lob snowballs at each other while he stands, and dance at a delivery", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
+  await hutWith(page, '{"crumbs":5,"nights":"factory","met":4}');
   await go(page);
   await quiet(page);
   await page.waitForFunction(

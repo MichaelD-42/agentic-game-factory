@@ -5,11 +5,13 @@ import type { NightScene } from "./night/scene";
 import type { EndingScene } from "./night/ending";
 import type { King } from "./night/king";
 
-/** Night 6, the ice castle, from a save with `nights` won: the map chooses it first. No grump comes, no cookie flies. */
+/** The ice castle, from a save with `nights` won: the map chooses it first. No grump comes, no cookie flies. */
 async function castle(page: Page, nights: number) {
   await hutWith(page, `{"crumbs":5,"nights":${nights},"met":5}`);
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(5);
+  expect(
+    await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.place.ground),
+  ).toBe("castle");
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.horde.alive.fill(0);
@@ -77,7 +79,7 @@ test("after the 4th delivery the Humbug King wakes and passes through all three 
   await attack(3, 0.3);
 });
 
-test("the first win of night 6 plays the ending, and saves the night won", async ({ page }, info) => {
+test("the first win of the castle plays the ending, and saves the night won", async ({ page }, info) => {
   await castle(page, 5);
   await wake(page);
   await pacify(page);
@@ -95,7 +97,7 @@ test("the first win of night 6 plays the ending, and saves the night won", async
   expect((await stashed(page)).won).toBe(63);
 });
 
-test("a replayed night 6 win shows the win card, not the ending", async ({ page }, info) => {
+test("a replayed castle win shows the win card, not the ending", async ({ page }, info) => {
   await castle(page, 6);
   await wake(page);
   await pacify(page);

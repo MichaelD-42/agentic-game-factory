@@ -10,10 +10,10 @@ type Plant = (x: number, y: number, key: string) => void;
 type Random = Pick<Phaser.Math.RandomDataGenerator, "between" | "pick">;
 
 /** Flat on the ground: whoever walks there is drawn over it. */
-const FLAT = ["hole", "angel"];
+const FLAT = ["hole", "angel", "fairyring"];
 /** Tall enough to hide a boss: these fade near him. */
 const HIGH =
-  "lamp well statue banner signpost feeder stall xmas-tree igloo fishtent fishrack oven shelf startree heartsign armour throne candles".split(
+  "lamp well statue banner signpost feeder stall xmas-tree igloo fishtent fishrack oven shelf startree heartsign armour throne candles treehouse branch wishwell runestone".split(
     " ",
   );
 export const flat = (key: string) => FLAT.includes(kindOf(key));
@@ -26,6 +26,10 @@ export const SETS: Record<Ground, string[]> = {
   ),
   village:
     "snowman snowchild lamp lamp fence fence well gingerbread stall stall xmas-tree bench mailbox cart snowfort barrels".split(
+      " ",
+    ),
+  forest:
+    "treehouse treehouse treehouse glowcaps glowcaps glowcaps fairyring roots roots branch branch candlestump fern fern fern wishwell hollow runestone picnic owl hare".split(
       " ",
     ),
   lake: "reeds reeds reeds hole angler angler fishtent fishrack catch boat canoe igloo penguin penguin seal seal stool crystals iceblocks warning skates".split(
@@ -85,7 +89,7 @@ const LOOKS = Object.fromEntries(
 
 /** What floats or sits on the ice lies wholly on it, reeds grow on its shore, all else keeps off ice and belts. */
 export function belongs(ground: Ground, key: string, x: number, y: number) {
-  if (ground === "woods" || ground === "village" || ground === "bakery") return true;
+  if (ground !== "lake" && ground !== "factory" && ground !== "castle") return true;
   const kind = kindOf(key);
   const [w, h] = sizeOf(key);
   const corners = [x - w / 2, x, x + w / 2].flatMap((cx) => [y - h, y].map((cy) => [cx, cy] as const));

@@ -196,6 +196,7 @@ const KING: Piece = {
 export const TUNES: readonly { night: Piece; boss: Piece }[] = [
   { night: WOODS, boss: GENERAL },
   { night: VILLAGE, boss: CHOIRMASTER },
+  { night: WOODS, boss: GENERAL },
   { night: LAKE, boss: FROST },
   { night: BAKERY, boss: BAKER },
   { night: FACTORY, boss: COLONEL },

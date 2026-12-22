@@ -4,6 +4,7 @@ import { go, hutWith, open, shot } from "./steps";
 import { AIM_FROM } from "./night/acts";
 import { CHARGER, ICER, JUMPER, POP, SHOOTER, THROW } from "./night/horde";
 import type { NightScene } from "./night/scene";
+import { nth } from "./home/nights";
 
 /** Night `played` with three grumps of `kind`, of rising toughness, about a Wichtel nothing bumps; no other comes. */
 async function meet(page: Page, played: number, kind: number, away: number) {
@@ -43,8 +44,8 @@ const count = (page: Page, prefix: string) =>
 for (const [name, played, kind, away, warning, sent] of [
   ["jumper", 0, JUMPER, 90, "landing", "jumper-0-3"],
   ["charger", 1, CHARGER, AIM_FROM - 5, "aim", "aim"],
-  ["shooter", 3, SHOOTER, POP - 5, "shooter-0-2", "popcork"],
-  ["icer", 4, ICER, THROW - 5, "icer-0-2", "slick"],
+  ["shooter", nth("factory"), SHOOTER, POP - 5, "shooter-0-2", "popcork"],
+  ["icer", nth("castle"), ICER, THROW - 5, "icer-0-2", "slick"],
 ] as const)
   test(`night ${played + 1}'s ${name} shows its warning, then what it does`, async ({ page }, info) => {
     await meet(page, played, kind, away);

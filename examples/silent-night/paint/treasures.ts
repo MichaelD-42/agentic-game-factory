@@ -2,7 +2,7 @@ import { GOLD, type Layer, RED, SNOWR, WOOD, heart, hex, part, pick, ramp } from
 import { FROM } from "./faces";
 import { whisk } from "./ginger";
 
-// The hidden ornaments, one a night: a straw goat, a gingerbread heart, an ice star, a whisk, a tin drum, a golden crown.
+// The hidden ornaments, one a night: a straw goat, a gingerbread heart, an owl's feather, an ice star, a whisk, a tin drum, a golden crown.
 
 type Paint = (l: Layer) => void;
 const CRUST = ramp("8a5a24 c08a3c e8bc6a fbe2a0");
@@ -35,6 +35,24 @@ const lebkuchen: Paint = (b) => {
     [0, -3],
   ])
     b.dot(x, y, hex("ffffff"));
+};
+
+const feather: Paint = (b) => {
+  part(b, (l) => {
+    for (let t = 0; t <= 1; t += 0.02) {
+      const [x, y] = [-6 + 11 * t, -1 - 16 * t - Math.sin(t * Math.PI) * 1.6];
+      const half = Math.sin(Math.min(1, t * 1.15) * Math.PI) ** 0.6 * 4.2;
+      if (t > 0.16)
+        for (const s of [-1, 1])
+          l.line(
+            [x, y],
+            [x + s * half * 0.8, y - half * 0.2 + s * half * 0.55],
+            1.2,
+            Math.floor(t * 9) % 3 === 0 ? FUR[1] : FUR[s > 0 ? 3 : 2],
+          );
+    }
+    l.line([-7, 0], [5, -17], 1.2, hex("fff4e0"));
+  });
 };
 
 const iceStar: Paint = (b) =>
@@ -83,7 +101,6 @@ const crown: Paint = (b) => {
     b.box(x - 1, -4, x, -3, hex(c));
 };
 
-export const TREASURES = [goat, lebkuchen, iceStar, whisk, drum, crown].map((paint, k): [string, Paint] => [
-  `treasure-${k}`,
-  paint,
-]);
+export const TREASURES = [goat, lebkuchen, feather, iceStar, whisk, drum, crown].map(
+  (paint, k): [string, Paint] => [`treasure-${k}`, paint],
+);

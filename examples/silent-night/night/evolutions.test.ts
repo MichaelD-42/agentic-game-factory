@@ -11,6 +11,7 @@ import { Baubles } from "./baubles";
 import { wichtel } from "./walk";
 import { TOP, banish, levelUp, owned, tiers, type Evolution, type GIFTS, type Tiers } from "./gifts";
 import { perks } from "../home/perks";
+import { nth } from "../home/nights";
 
 const FAR = 2000; // the ring: the night's first Humbugs stay out of the way
 
@@ -205,7 +206,7 @@ function walking(
 
 describe.each(PAIRS)("%s, round a walking player", (...pair) => {
   const sums = [0, 0]; // plain, evolved
-  const nights = [0, 5].flatMap((played) =>
+  const nights = [0, nth("castle")].flatMap((played) =>
     [291, 567].flatMap((ring) =>
       [1, 2, 3, 4].flatMap((seed) => [false, true].map((evolved) => [played, ring, seed, evolved] as const)),
     ),

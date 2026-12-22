@@ -5,11 +5,12 @@ import type { King } from "./king";
 import { night, type Night } from "./night";
 import { Opening, median } from "./opening";
 import { perks } from "../home/perks";
+import { nth } from "../home/nights";
 
-// Night 6, the ice castle, with all five elves freed and no perks: it must pass night 1's bars, and the King's three phases
+// The last night, the ice castle, with all five elves freed and no perks: it must pass night 1's bars, and the King's three phases
 // make the longest fight of the game.
-describe("night 6, against the Humbug King", () => {
-  const castle = (seed: number, ring: number) => night(seed, ring, perks(), 5, 5);
+describe("the castle, against the Humbug King", () => {
+  const castle = (seed: number, ring: number) => night(seed, ring, perks(), 5, nth("castle"));
   describe.each(RINGS)("on ring %i", (ring) => {
     test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
       expect(play(castle(seed, ring), still, END).clock).toBeLessThan(180);
@@ -52,4 +53,4 @@ describe("night 6, against the Humbug King", () => {
   });
 });
 
-clumsyNight(5, 3, 16);
+clumsyNight("castle", 3, 16);

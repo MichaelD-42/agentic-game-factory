@@ -1,5 +1,6 @@
 import {
   BISCUIT,
+  SPRIG,
   DRUMMER,
   ENGINE,
   GENERAL,
@@ -30,7 +31,7 @@ const SWEEP = 0.92; // share of its way to him each crumb has left after a step 
 const CAUGHT = 4; // px from him a crumb counts
 export const CRUMBS = 200; // crumbs lying in the snow at once
 const LUCKY = 4; // px beside the first a lucky second crumb lies, so both show
-const SHARED: Record<number, number> = { [TIDDLER]: 2, [BISCUIT]: 3 }; // how many of a kind leave one crumb between them
+const SHARED: Record<number, number> = { [TIDDLER]: 2, [BISCUIT]: 3, [SPRIG]: 3 }; // how many of a kind leave one crumb between them
 const MORE: Record<number, number> = {
   [SLEEPYHEAD]: 3,
   [DRUMMER]: 2,

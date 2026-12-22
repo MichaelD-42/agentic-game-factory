@@ -252,9 +252,9 @@ export class NightScene extends Phaser.Scene {
       if (this.fresh && this.played === PLACES.length - 1) return this.scene.start("ending"); // the first win of the last night: Santa is free
       this.scene.launch("won", {
         freed: this.freed?.name,
-        boss: this.night.general.called,
+        night: this.night,
+        fresh: this.fresh,
         tonight: this.tonight,
-        free: freed(kept().won),
       });
       this.scene.pause();
     });

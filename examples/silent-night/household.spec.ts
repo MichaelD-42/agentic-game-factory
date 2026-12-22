@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
+import { NIGHTS } from "./home/nights";
 import type { MenuScene } from "./home/menu";
 import type { HomeScene } from "./home/scene";
 import { go, hutWith, shot } from "./steps";
@@ -24,10 +25,10 @@ test("a grump more lives in the hut for each won night, and a tap makes an elf h
   await tap(page, "home", two[0].x + two[0].width / 2, two[0].y + two[0].height / 2);
   await page.waitForTimeout(90);
   expect((await lodgers())[0].y).toBeLessThan(two[0].y);
-  await hutWith(page, '{"crumbs":5,"nights":6,"met":6}');
+  await hutWith(page, '{"crumbs":5,"nights":"all","met":6}');
   await page.waitForTimeout(600);
   await shot(page, info, "household");
-  expect(await lodgers()).toHaveLength(6);
+  expect(await lodgers()).toHaveLength(NIGHTS.length);
 });
 
 test("what he wears is chosen in the hut, by key or tap, kept, and worn at night", async ({ page }, info) => {

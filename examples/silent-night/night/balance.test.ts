@@ -60,4 +60,4 @@ describe("a skilled player", () => {
   });
 });
 
-clumsyNight(0, 14, 36);
+clumsyNight("woods", 14, 36);

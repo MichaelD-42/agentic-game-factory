@@ -158,7 +158,7 @@ test.describe("on a screen without a mouse", () => {
     await page.goto("/examples/silent-night/");
     await page.evaluate(
       (save) => localStorage.setItem("silent-night", save),
-      planted('{"crumbs":250,"nights":6,"met":5}'),
+      planted('{"crumbs":250,"nights":"all","met":5}'),
     );
     await page.reload();
     await active(page, "menu");

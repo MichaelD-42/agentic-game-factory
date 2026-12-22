@@ -3,6 +3,7 @@ import "../../tests/game";
 import { go, hut, hutWith, open, shot, win } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
+import { nth } from "./home/nights";
 
 const pool = (page: Page) =>
   page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.pool);
@@ -49,12 +50,14 @@ test("winning night 2 frees Elf Eetu: he joins Aino in the hut, and his jingle b
   await shot(page, info, "card-bells");
 });
 
-test("winning night 3 frees Elf Lumi: she joins Aino and Eetu in the hut, and her icicle joins the pool", async ({
+test("winning the lake frees Elf Lumi: she joins Aino and Eetu in the hut, and her icicle joins the pool", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":2,"met":2}');
+  await hutWith(page, '{"crumbs":5,"nights":"lake","met":2}');
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(2);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(
+    nth("lake"),
+  );
   expect(await pool(page)).not.toContain("icicle");
   await win(page);
   await page.reload(); // a won night is saved
@@ -77,12 +80,14 @@ test("winning night 3 frees Elf Lumi: she joins Aino and Eetu in the hut, and he
   await shot(page, info, "card-icicle");
 });
 
-test("winning night 5 frees Elf Tähti: she joins the other four in the hut, and her wind-up toy joins the pool", async ({
+test("winning the factory frees Elf Tähti: she joins the other four in the hut, and her wind-up toy joins the pool", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
+  await hutWith(page, '{"crumbs":5,"nights":"factory","met":4}');
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(4);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(
+    nth("factory"),
+  );
   expect(await pool(page)).not.toContain("toy");
   await win(page);
   await page.reload(); // a won night is saved

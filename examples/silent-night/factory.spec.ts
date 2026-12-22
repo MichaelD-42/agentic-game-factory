@@ -3,12 +3,15 @@ import "../../tests/game";
 import { go, hutWith, near, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import { KEY, MARCH, NUTCRACKER } from "./night/horde";
+import { nth } from "./home/nights";
 
-/** Night 5, the toy factory, from a save with nights 1 to 4 won: the map chooses it first. No grump comes. */
+/** The toy factory, from a save with every night before it won: the map chooses it first. No grump comes. */
 async function factory(page: Page) {
-  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
+  await hutWith(page, '{"crumbs":5,"nights":"factory","met":4}');
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(4);
+  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(
+    nth("factory"),
+  );
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.horde.alive.fill(0);

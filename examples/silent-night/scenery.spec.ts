@@ -5,7 +5,7 @@ import type { NightScene } from "./night/scene";
 import { SETS } from "./night/furnish";
 import { kindOf, looksOf } from "./night/scenery";
 
-const GROUNDS = ["woods", "village", "lake", "bakery", "factory", "castle"] as const;
+const GROUNDS = ["woods", "village", "forest", "lake", "bakery", "factory", "castle"] as const;
 
 for (const [night, ground] of GROUNDS.entries())
   test(`night ${night + 1} shows its own background props, at least four kinds in a view`, async ({
@@ -27,6 +27,8 @@ for (const [night, ground] of GROUNDS.entries())
       const views: string[][] = [];
       for (let y = 100; y < 1536; y += 250)
         for (let x = 200; x < 1536; x += 400) {
+          n.clock = 0; // no house lights: it would hide the lake's only tent where it lands on it
+          n.chimney.lit = false;
           n.wichtel.x = n.wichtel.prevX = x;
           n.wichtel.y = n.wichtel.prevY = y;
           for (let k = 0; k < 12; k++) await new Promise((done) => requestAnimationFrame(done));

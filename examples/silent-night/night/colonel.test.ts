@@ -4,13 +4,14 @@ import { Colonel, CORK_SPEED, NEAR, PACE } from "./colonel";
 import { MAX, NUTCRACKER } from "./horde";
 import { COCOA, night, stepNight, type Night } from "./night";
 import { perks } from "../home/perks";
+import { nth } from "../home/nights";
 
 const STEP = 1 / 60;
 const RING = 300;
 
 /** Night 5 with its last delivery just landed: the Colonel wakes on the next step. Nothing else about. */
 function awake() {
-  const n = night(1, RING, perks(), 4, 4);
+  const n = night(1, RING, perks(), 4, nth("factory"));
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.joy = -Infinity;

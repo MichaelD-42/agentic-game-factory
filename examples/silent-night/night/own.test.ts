@@ -3,6 +3,7 @@ import { AIM, AIM_FROM, CROUCH, DASH, FLY, HOP, RUN } from "./acts";
 import { gapTo } from "./gaps";
 import {
   CHARGER,
+  FIR,
   GRUMP,
   GINGER,
   Horde,
@@ -24,6 +25,7 @@ import { CREST, TIDE } from "./waves";
 import { CORK_SPEED } from "./poppers";
 import { WINDUP } from "./throwers";
 import { perks } from "../home/perks";
+import { nth } from "../home/nights";
 
 const STEP = 1 / 60;
 
@@ -106,7 +108,7 @@ describe("a sledge charger", () => {
 
 describe("a tin soldier", () => {
   test("stops 120 px off, and half a second later fires a cork straight at the Wichtel, which costs a mug", () => {
-    const { n } = alone(SHOOTER, POP, 4);
+    const { n } = alone(SHOOTER, POP, nth("factory"));
     n.place = { ...n.place, belt: () => 0 };
     run(n, WINDUP - 2 * STEP);
     expect(n.poppers.corks.life.some((l) => l > 0)).toBe(false);
@@ -118,7 +120,7 @@ describe("a tin soldier", () => {
     expect(byBoss(n)).toBe(false);
   });
   test("misses a Wichtel who walks on", () => {
-    const { n } = alone(SHOOTER, POP, 4);
+    const { n } = alone(SHOOTER, POP, nth("factory"));
     n.place = { ...n.place, belt: () => 0 };
     run(n, WINDUP + 1.5, 1);
     expect(n.cocoa).toBe(COCOA);
@@ -127,7 +129,7 @@ describe("a tin soldier", () => {
 
 describe("an ice guard", () => {
   test("lobs ice that leaves a patch the Wichtel slides on until it melts", () => {
-    const { n, i } = alone(ICER, THROW, 5);
+    const { n, i } = alone(ICER, THROW, nth("castle"));
     n.place = { ...n.place, ice: () => false };
     n.safe = 1e9;
     run(n, WINDUP + 1 + 3 * STEP);
@@ -153,23 +155,27 @@ test("the bot sees a jumper's landing spot and a charger's line, not where they 
   expect(gapTo(sledge.n, sledge.i, w.x - 40, w.y, 0.15)).toBeLessThan(1);
 });
 
-// Each night's own kind comes only there, from 1:00 on; night 5 mixes them all.
+// Each night's own kind comes only there, from 1:00 on; the castle mixes them all.
 test.each([
-  [0, [JUMPER]],
-  [1, [CHARGER]],
-  [2, [SNOWBALLER]],
-  [3, [GINGER]],
-  [4, [SHOOTER]],
-  [5, [JUMPER, CHARGER, SNOWBALLER, GINGER, SHOOTER, ICER]],
-] as const)("night %i + 1 has its own enemies from 1:00 on", (played, own) => {
-  const n = night(1, 291, perks(), played, played);
+  ["woods", [JUMPER]],
+  ["village", [CHARGER]],
+  ["forest", [FIR]],
+  ["lake", [SNOWBALLER]],
+  ["bakery", [GINGER]],
+  ["factory", [SHOOTER]],
+  ["castle", [JUMPER, CHARGER, SNOWBALLER, GINGER, SHOOTER, ICER]],
+] as const)("the %s has its own enemies from 1:00 on", (place, own) => {
+  const n = night(1, 291, perks(), nth(place), nth(place));
   n.safe = 1e9;
   n.joy = -Infinity;
   const seen = new Set<number>();
   while (n.clock < 240) {
     stepNight(n, 0, 0, STEP);
     for (let i = 0; i < n.horde.x.length; i++)
-      if (n.horde.alive[i] && [JUMPER, CHARGER, SNOWBALLER, GINGER, SHOOTER, ICER].includes(n.horde.kind[i]))
+      if (
+        n.horde.alive[i] &&
+        [JUMPER, CHARGER, FIR, SNOWBALLER, GINGER, SHOOTER, ICER].includes(n.horde.kind[i])
+      )
         seen.add(n.horde.kind[i]);
     if (n.clock < 59) expect(seen.size).toBe(0);
   }
@@ -201,7 +207,7 @@ test("a night's own grumps come more often later in the night, and most often on
 test("those who hit from afar never grow more, however late", () => {
   const horde = new Horde();
   const rand = random(1);
-  for (let k = 0; k < 150; k++) enlist(horde, horde.spawnAt(0, 0), PLACES[4], 310, rand);
+  for (let k = 0; k < 150; k++) enlist(horde, horde.spawnAt(0, 0), PLACES[nth("factory")], 310, rand);
   expect(horde.about(SHOOTER)).toBe(MOST[SHOOTER]);
 });
 

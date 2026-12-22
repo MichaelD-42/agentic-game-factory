@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { HUMBUG } from "./horde";
 import { COCOA, night, stepNight } from "./night";
 import { BATH, COUNTER, POUR } from "./sauna";
+import { nth } from "../home/nights";
 
 const DT = 1 / 60;
 /** A quiet night whose third sleigh has just crashed, `cocoa` mugs left. */
@@ -56,7 +57,7 @@ test("with every mug full he walks past it, and it waits", () => {
 });
 
 test("in the factory it stands off the belts", () => {
-  const n = third(2, 4);
+  const n = third(2, nth("factory"));
   expect(n.place.belt(n.sauna.x, n.sauna.y)).toBe(0);
 });
 

@@ -12,10 +12,10 @@ const texts = (page: Page) =>
     }),
   );
 
-test("with night 6 won, E in the hut plays the ending's five beats, then the credits", async ({
+test("with the castle won, E in the hut plays the ending's five beats, then the credits", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":1,"nights":6,"met":6}');
+  await hutWith(page, '{"crumbs":1,"nights":"all","met":6}');
   expect(await texts(page)).toContain("Ending");
   await page.keyboard.press("e");
   await page.waitForFunction(() => window.game.scene.isActive("ending"));
@@ -54,8 +54,8 @@ test("with night 6 won, E in the hut plays the ending's five beats, then the cre
   ]);
 });
 
-test("before night 6 is won, the hut offers no ending", async ({ page }) => {
-  await hutWith(page, '{"crumbs":1,"nights":5,"met":5}');
+test("before the castle is won, the hut offers no ending", async ({ page }) => {
+  await hutWith(page, '{"crumbs":1,"nights":"castle","met":5}');
   expect(await texts(page)).toContain("Credits"); // a control: the search finds the hut's signs
   expect(await texts(page)).not.toContain("Ending");
   await page.keyboard.press("e");

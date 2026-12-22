@@ -3,13 +3,14 @@ import { DELIVERIES } from "./chimneys";
 import { FrostGrump, NEAR, SLIDE_BY } from "./frostgrump";
 import { COCOA, night, stepNight, type Night } from "./night";
 import { perks } from "../home/perks";
+import { nth } from "../home/nights";
 
 const STEP = 1 / 60;
 const RING = 300;
 
 /** Night 3 with its last delivery just landed: the Frost Grump wakes on the next step. No Humbugs about. */
 function awake() {
-  const n = night(1, RING, perks(), 2, 2);
+  const n = night(1, RING, perks(), 2, nth("lake"));
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.joy = -Infinity;

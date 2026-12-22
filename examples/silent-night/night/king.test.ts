@@ -5,13 +5,14 @@ import { FIGHT, King, PACE, SHOUT } from "./king";
 import { night, stepNight, type Night } from "./night";
 import { NEAR } from "./general";
 import { perks } from "../home/perks";
+import { nth } from "../home/nights";
 
 const STEP = 1 / 60;
 const RING = 300;
 
 /** Night 5 with its last delivery just landed: the King wakes on the next step. Nothing else about, nothing costs cocoa. */
 function awake() {
-  const n = night(1, RING, perks(), 5, 5);
+  const n = night(1, RING, perks(), 5, nth("castle"));
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.joy = -Infinity;

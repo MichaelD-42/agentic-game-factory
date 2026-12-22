@@ -1,3 +1,4 @@
+import { PETS } from "./pets";
 import { FOX, HARE, fox, hare, leveret, owl } from "./animals";
 import { type C, GOLD, OUT, RED, SNOWR, hex, part, pick, ramp, shade } from "./brush";
 import { HAT, melted } from "./snowmen";
@@ -221,6 +222,7 @@ export const WOODS: [string, Paint][] = [
   ]),
   ...looks("hare", HARE.map(hare)),
   ["leveret", leveret],
+  ...PETS,
   ...looks("owl", [owl(ramp("5a3a24 7a5234 a87850 cfa070")), owl(ramp("9fb2d2 c3cede e6edf4 ffffff"))]),
   ...melted("snowman", REDS[2], HAT),
   ...melted("snowman-1", GREENS[2], HAT),

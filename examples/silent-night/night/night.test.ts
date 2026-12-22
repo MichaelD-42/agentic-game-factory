@@ -1,3 +1,4 @@
+import { nth } from "../home/nights";
 import { expect, test } from "vitest";
 import { MARCH, NUTCRACKER, SPEED } from "./horde";
 import { HOLD } from "./chimneys";
@@ -199,7 +200,7 @@ test("the factory's marches send wind-up squads; the woods' rows never stop", ()
       .filter((i) => n.horde.alive[i] && n.horde.kind[i] === NUTCRACKER)
       .map((i) => n.horde.wind[i]);
   };
-  const factory = winds(4);
+  const factory = winds(nth("factory"));
   const woods = winds(0);
   expect(factory.length).toBeGreaterThan(0);
   expect(factory.every((s) => s >= 0)).toBe(true);

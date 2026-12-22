@@ -92,11 +92,11 @@ test("the music waits for the first input, then plays", async ({ page }) => {
   await hears(page, "harp");
 });
 
-test("night 5 plays its own music box, its Colonel his own march, and the hut its few players", async ({
+test("the factory plays its own music box, its Colonel his own march, and the hut its few players", async ({
   page,
 }) => {
   const playing = () => page.evaluate(() => [window.sound.night, window.sound.mood]);
-  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
+  await hutWith(page, '{"crumbs":5,"nights":"factory","met":4}');
   expect(await playing()).toEqual([0, "home"]);
   await hears(page, "harp", "pad");
   await go(page);
@@ -106,4 +106,18 @@ test("night 5 plays its own music box, its Colonel his own march, and the hut it
   await wake(page);
   await expect.poll(playing).toEqual([4, "boss"]);
   await hears(page, "trumpet", "tuba", "glock");
+});
+
+test("the loudest note a player can strike logs no warning", async ({ page }) => {
+  const warned: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning") warned.push(message.text());
+  });
+  await page.addInitScript(() => (Math.random = () => 0.999)); // every note as hard as it comes
+  await hutWith(page, '{"crumbs":5,"nights":"factory","met":4}');
+  await go(page);
+  await wake(page);
+  await expect.poll(() => mood(page)).toBe("boss");
+  await page.waitForTimeout(6000);
+  expect(warned).toEqual([]);
 });

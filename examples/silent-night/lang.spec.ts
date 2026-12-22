@@ -97,7 +97,7 @@ for (const locale of ["en-US", "de-DE"])
 
     test("every level-up card's texts lie inside it, none over another", async ({ page }, info) => {
       test.setTimeout(60_000);
-      await hutWith(page, '{"crumbs":0,"nights":5,"met":5}');
+      await hutWith(page, '{"crumbs":0,"nights":"castle","met":5}');
       await go(page);
       for (let k = 0; k < UPGRADES.length; k += 3) {
         await page.evaluate(
@@ -143,7 +143,7 @@ for (const locale of ["en-US", "de-DE"])
 test("a German hut fits the smallest view, its start button and prices included", async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem("silent-night-lang", "de"));
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await hutWith(page, '{"crumbs":500,"nights":6,"met":5}');
+  await hutWith(page, '{"crumbs":500,"nights":"all","met":5}');
   for (const key of ["ArrowRight", "ArrowDown", ...Array<string>(5).fill("ArrowRight")]) {
     await page.keyboard.press(key);
     const ok = await page.evaluate(() => {

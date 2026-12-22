@@ -8,6 +8,7 @@ import {
   DRUMMER,
   DRUMMING,
   ENGINE,
+  FIR,
   FLASH,
   GAITS,
   GENERAL,
@@ -26,6 +27,7 @@ import {
   RADII,
   SPEED,
   SPRUNG,
+  SPRIG,
   STOPS,
   TIMES,
   WAGON,
@@ -33,6 +35,7 @@ import {
   meek,
   rooted,
 } from "./kinds";
+import { lurk } from "./firs";
 import { popped, visits } from "./visitors";
 import { closeUp, crumble, depart } from "./partings";
 import { aloft, dash, dashing, hop, slide, type Way } from "./acts";
@@ -137,9 +140,10 @@ export class Horde {
     return true;
   }
 
-  /** Jumper's or charger's step; false for every other grump, and for a charger still walking in. */
+  /** The step of a grump that does more than walk; false for every other, a charger walking in and a fir awake. */
   private acts(i: number, dt: number) {
-    if (this.kind[i] >= JACK) return visits(this, i, this.way, dt);
+    if (this.kind[i] === FIR) return lurk(this, i, this.way, dt);
+    if (this.kind[i] >= JACK && this.kind[i] !== SPRIG) return visits(this, i, this.way, dt);
     if (this.kind[i] === CHARGER) return dash(this, i, this.way, dt);
     if (this.kind[i] !== JUMPER) return false;
     hop(this, i, this.way, dt);

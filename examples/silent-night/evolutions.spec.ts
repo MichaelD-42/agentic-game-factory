@@ -7,7 +7,7 @@ import { EVOLUTIONS, TOP, type Evolution, type Tiers, type Upgrade } from "./nig
 test("with the icicle at tier 5 and Quick hands taken the next offer holds Blizzard, which throws three icicles a throw", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":0,"nights":3}'); // Lumi freed: the icicle is in the pool
+  await hutWith(page, '{"crumbs":0,"nights":"bakery"}'); // Lumi freed: the icicle is in the pool
   await go(page);
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;

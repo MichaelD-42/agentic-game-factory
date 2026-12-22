@@ -174,7 +174,7 @@ for (const [width, height] of [
     test("the hut's shelf names fit a thumb and cover no card, and the map's signs lie whole in the view", async ({
       page,
     }, info) => {
-      await hutWith(page, '{"crumbs":301,"nights":5,"met":4,"best":[201,222,243,264,285,306]}');
+      await hutWith(page, '{"crumbs":301,"nights":"castle","met":4,"best":[201,222,243,264,285,306,327]}');
       await shot(page, info, "hut");
       const { tall, covered } = await page.evaluate(() => {
         const { shop, scale } = window.game.scene.getScene("home") as HomeScene;

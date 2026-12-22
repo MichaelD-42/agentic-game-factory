@@ -1,6 +1,7 @@
 import { t } from "../lang";
 import Phaser from "phaser";
 import type { Night } from "./night";
+import { UPRIGHT } from "../view";
 
 const SETTLE = 700; // ms the Wichtel lies in the snow before the screen dims and the text shows
 export const DEAF = 600; // ms an end screen ignores input, so a tap or key meant for the night can't skip it
@@ -67,6 +68,25 @@ export function endCard(
   return { dim, text };
 }
 
+/** On an upright phone, where there is room, an end card's lines at twice the size, one under the other. Returns how wide the
+ * widest line is. */
+export function roomy({ scale: { width, height } }: Phaser.Scene, text: Phaser.GameObjects.Container) {
+  const lines = text.list as Phaser.GameObjects.Text[];
+  if (height > width * UPRIGHT) {
+    let y = lines[0].y;
+    for (const line of lines) {
+      line
+        .setFontSize(16)
+        .setAlign("center")
+        .setLineSpacing(4)
+        .setWordWrapWidth(width - 24)
+        .setY(y);
+      y += line.height + 12;
+    }
+  }
+  return Math.max(...lines.map((line) => line.width));
+}
+
 /** Over the paused night: the Wichtel is too sleepy, an elf carries him home; a new key or a tap opens the hut. */
 export class SleepyScene extends Phaser.Scene {
   constructor() {
@@ -89,6 +109,7 @@ export class SleepyScene extends Phaser.Scene {
       SETTLE + DEAF,
       { tonight },
     );
+    roomy(this, text);
     dim.setAlpha(0);
     text.setAlpha(0);
     // He sleeps above the dim, so the one thing worth seeing stays bright.

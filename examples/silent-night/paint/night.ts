@@ -20,6 +20,8 @@ import { VISITORS } from "./visitors";
 import { GINGERS } from "./ginger";
 import { FACTORY } from "./factory";
 import { FISHING } from "./fishing";
+import { SPRIGS } from "./sprigs";
+import { FOREST } from "./forest";
 import { LAKE } from "./lake";
 
 /** Every picture of the night's sheet by texture key, painted with its feet at (0, 0). */
@@ -246,9 +248,9 @@ export const PICTURES: Picture[] = (
     ["santa", (l) => santa(l)],
     ["santa-laugh", (l) => santa(l, true)],
     ...grumps(),
-    ...[...GINGERS, ...VISITORS].map(([key, paint]): Picture => [
+    ...[...GINGERS, ...SPRIGS, ...VISITORS].map(([key, paint]): Picture => [
       key,
-      key.endsWith("-calm") ? paint : rimmed(paint),
+      key.endsWith("-calm") || /^sneaky-[23]$/.test(key) ? paint : rimmed(paint),
     ]),
     ...soldiers(),
     ...COURT,
@@ -256,6 +258,7 @@ export const PICTURES: Picture[] = (
     ...houses(),
     ...WOODS,
     ...VILLAGE,
+    ...FOREST,
     ...LAKE,
     ...FISHING,
     ...BAKERY,

@@ -2,7 +2,7 @@ import type Phaser from "phaser";
 import { INK, paper } from "../night/paper";
 import { STYLE } from "../night/sleepy";
 
-const LEFT = 61; // px from the title's centre: the bubble's left edge, clear of the Start button
+const LEFT = 67; // px from the title's centre: the bubble's left edge, clear of the crumbs kept
 const BOTTOM = 59; // px below it: its lower edge, over the elves' caps
 const WRAP = 160; // px: 20 characters, fewer where the view is narrower
 const PAD = 5; // px between its edge and the lines

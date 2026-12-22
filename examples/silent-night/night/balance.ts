@@ -7,6 +7,8 @@ import { GIFTS, type Upgrade } from "./gifts";
 import { night, type Night } from "./night";
 import { Opening, median } from "./opening";
 import { perks } from "../home/perks";
+import { freed } from "../home/elves";
+import { nth, type Ground } from "../home/nights";
 
 export const END = 300; // s: the night a dodging player must reach
 export const LONG = 600; // s: long enough to win or fall asleep
@@ -42,13 +44,13 @@ export function dodging(start: (seed: number, ring: number) => Night) {
 
 /** A clumsy player, who stands for a child, wins some of a night's tries from the hut he starts with, never all: the nights
  * must stay winnable for the players the person built them for (2026-12-22). */
-export function clumsyNight(played: number, least: number, most: number) {
-  describe(`a clumsy player on the night after ${played} won ones`, () => {
+export function clumsyNight(place: Ground, least: number, most: number) {
+  describe(`a clumsy player in the ${place}`, () => {
     const nights: Night[] = [];
     test.each(RINGS.flatMap((ring) => Array.from({ length: 20 }, (_, i) => [ring, i + 1])))(
       "on ring %i, seed %i, plays it",
       (ring, seed) => {
-        nights.push(play(later(played, seed, ring), clumsy(seed), LONG));
+        nights.push(play(later(place, seed, ring), clumsy(seed), LONG));
       },
     );
     test(`wins ${least} to ${most} of 40`, () => {
@@ -60,18 +62,20 @@ export function clumsyNight(played: number, least: number, most: number) {
   });
 }
 
-const later = (played: number, seed: number, ring: number) => night(seed, ring, perks(), played, played);
+/** The night in `place` with the elves the nights before it free, and `more`. */
+const later = (place: Ground, seed: number, ring: number, more = 0) =>
+  night(seed, ring, perks(), freed((1 << nth(place)) - 1) + more, nth(place));
 
 /** Each later night, with the elves the nights before it freed and no perks: it must pass night 1's bars. Its newest elf's
  * gift must hold its own against the cookie cards, or its card is a trap: a replay with her freed takes it whenever offered. */
-export function laterNight(played: number, boss: string) {
-  describe(`the night after ${played} won ones, against the ${boss}`, () => {
+export function laterNight(place: Ground, boss: string) {
+  describe(`the ${place}, against the ${boss}`, () => {
     describe.each(RINGS)("on ring %i", (ring) => {
       test.each(SEEDS)("standing still, seed %i, falls asleep before 3:00", (seed) => {
-        expect(play(later(played, seed, ring), still, END).clock).toBeLessThan(180);
+        expect(play(later(place, seed, ring), still, END).clock).toBeLessThan(180);
       });
     });
-    dodging((seed, ring) => later(played, seed, ring));
+    dodging((seed, ring) => later(place, seed, ring));
     const nights: Night[] = [];
     const fights: number[] = []; // s from the boss waking to his smile
     const opening = new Opening();
@@ -81,7 +85,7 @@ export function laterNight(played: number, boss: string) {
         const bot = opening.watch(skilled());
         let woke = 0;
         const n = play(
-          later(played, seed, ring),
+          later(place, seed, ring),
           (m) => {
             if (m.general.slot >= 0) woke ||= m.clock;
             return bot(m);
@@ -105,20 +109,20 @@ export function laterNight(played: number, boss: string) {
 }
 
 /** And its gifts: new ones first, and the elf's own it frees. */
-export function laterGifts(played: number, boss: string, gift: Exclude<Upgrade, "cocoa">) {
-  describe(`the gifts of the night after ${played} won ones, against the ${boss}`, () => {
+export function laterGifts(place: Ground, boss: string, gift: Exclude<Upgrade, "cocoa">) {
+  describe(`the gifts of the ${place}, against the ${boss}`, () => {
     const gifted: Night[] = [];
     const taken: Night[] = [];
     // One night a test: three under one timeout ran past it on a busy machine.
     describe.each(RINGS)("on ring %i", (ring) => {
       const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
       test.each(seeds)("a skilled player who takes new gifts first, seed %i, plays the night", (seed) => {
-        gifted.push(play(later(played, seed, ring), skilled(), LONG, GIFTS));
+        gifted.push(play(later(place, seed, ring), skilled(), LONG, GIFTS));
       });
       test.each(seeds)(
         `a skilled player who takes the ${gift}, seed %i, replays the night, her freed`,
         (seed) => {
-          taken.push(play(night(seed, ring, perks(), played + 1, played), skilled(), LONG, [gift]));
+          taken.push(play(later(place, seed, ring, 1), skilled(), LONG, [gift]));
         },
       );
     });

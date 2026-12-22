@@ -27,10 +27,17 @@ export function fir(
   cx: number,
   foot: number,
   h: number,
-  { far = false, snow = 0.46, lights = false, lean = 0, ground = false } = {},
+  {
+    far = false,
+    snow = 0.46,
+    lights = false,
+    lean = 0,
+    ground = false,
+    needles = ramp("10261f 1a3d2a 2a5f3a 3f8048 5a9c58"),
+  } = {},
 ) {
   const w = h * 0.64;
-  const G = far ? ramp("0e1830 13203c 1a2c4a 22385c") : ramp("10261f 1a3d2a 2a5f3a 3f8048 5a9c58");
+  const G = far ? ramp("0e1830 13203c 1a2c4a 22385c") : needles;
   const SN = far ? ramp("22365c 2d4470 3d5890") : SNOWR;
   const T = 4;
   part(

@@ -4,11 +4,13 @@ import { go, hutWith, near, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import { BISCUIT, GINGER } from "./night/horde";
 
-/** Night 4, the Christmas bakery, from a save with nights 1 to 3 won: the map chooses it first. No grump comes. */
+/** The Christmas bakery, from a save with every night before it won: the map chooses it first. No grump comes. */
 async function bakery(page: Page) {
-  await hutWith(page, '{"crumbs":5,"nights":3,"met":3}');
+  await hutWith(page, '{"crumbs":5,"nights":"bakery","met":3}');
   await go(page);
-  expect(await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).played)).toBe(3);
+  expect(
+    await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.place.ground),
+  ).toBe("bakery");
   await page.evaluate(() => {
     const { night } = window.game.scene.getScene("night") as NightScene;
     night.horde.alive.fill(0);
@@ -78,10 +80,10 @@ test("after the 4th delivery the Grumpy Baker wakes, throws his dough and leaves
     .toMatch(/telegraph charge open.* true$/);
 });
 
-test("winning night 4 frees Elf Pipari, whose rolling pin joins the pool and rolls out to flatten a grump", async ({
+test("winning the bakery frees Elf Pipari, whose rolling pin joins the pool and rolls out to flatten a grump", async ({
   page,
 }, info) => {
-  await hutWith(page, '{"crumbs":5,"nights":4,"met":4}');
+  await hutWith(page, '{"crumbs":5,"nights":"factory","met":4}');
   await go(page);
   await page.evaluate(() => {
     const { night: n } = window.game.scene.getScene("night") as NightScene;

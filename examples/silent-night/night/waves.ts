@@ -1,4 +1,4 @@
-import { BISCUIT, MARCH, NUTCRACKER, type Horde } from "./horde";
+import { MARCH, NUTCRACKER, type Horde } from "./horde";
 import type { Random } from "./random";
 import type { Wichtel } from "./walk";
 
@@ -97,16 +97,17 @@ export function marchRow(horde: Horde, w: Wichtel, ring: number, aim: Aim, soldi
   return spawned;
 }
 
+type Sending = { horde: Horde; wichtel: Wichtel; ring: number; rand: Random };
 const TRAY = 5; // biscuits at most that come in together
 const SPACED = 16; // px between two
 
-/** A tray of biscuits comes running from one side of the ring, half as many as a row has soldiers. */
-export function tray(horde: Horde, w: Wichtel, ring: number, rand: Random, soldiers: number) {
+/** Small ones of `kind`, biscuits or little firs, come running from one side of the ring, half as many as a row has soldiers. */
+export function tray({ horde, wichtel: w, ring, rand }: Sending, soldiers: number, kind: number) {
   const angle = rand() * Math.PI * 2;
   const [ox, oy] = [Math.cos(angle), Math.sin(angle)];
   const count = Math.min(TRAY, Math.ceil(soldiers / 2));
   for (let k = 0; k < count; k++) {
     const along = (k - (count - 1) / 2) * SPACED;
-    horde.spawnAt(w.x + ox * ring - oy * along, w.y + oy * ring + ox * along, BISCUIT);
+    horde.spawnAt(w.x + ox * ring - oy * along, w.y + oy * ring + ox * along, kind);
   }
 }

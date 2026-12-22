@@ -31,6 +31,10 @@ const HAPPY = ["child-0", "child-1"];
 const GREET = 150; // px from him the child comes out and waves
 const DECKED = ["hut-decked-0", "hut-decked-1"]; // its two blinks
 
+/** How solid the house at (hx, hy) is drawn: he shows through one he stands behind. */
+const solid = (x: number, y: number, hx: number, hy: number) =>
+  y < hy - STEP && Math.abs(x - hx) < HALF ? BEHIND : 1;
+
 /** Draws the chimney's hut with its smoke, its crashed sleigh, the warm bar while he stands in it, the delivered houses with their lights up, and the way to the sleigh, the hut, then the General. */
 export class Hut {
   private readonly hut: Phaser.GameObjects.Image;
@@ -95,9 +99,9 @@ export class Hut {
       .setVisible(c.lit)
       .setPosition(hx, hy - STEP)
       .setDepth(hy - STEP - top)
-      .setAlpha(y < hy - STEP && Math.abs(x - hx) < HALF ? BEHIND : 1);
+      .setAlpha(solid(x, y, hx, hy));
     this.glow.setVisible(c.lit).setPosition(hx, hy);
-    this.deck(n, top, time);
+    this.deck(n, x, y, top, time);
     this.deliver(n, x, y, top);
     this.spot.setVisible(c.lit).setPosition(hx, hy);
     this.wreck.draw(c, top, time);
@@ -138,20 +142,23 @@ export class Hut {
   }
 
   /** Every house delivered to stands decorated for the rest of the night; the last flashes as its gift lands. */
-  private deck({ chimney: c, cheer, wichtel: w }: Night, top: number, time: number) {
+  private deck({ chimney: c, cheer }: Night, wx: number, wy: number, top: number, time: number) {
     const texture = DECKED[Math.floor(time * BLINK) % DECKED.length];
     for (let k = 0; k < c.delivered; k++) {
       const x = Math.round(c.doneX[k]);
       const y = Math.round(c.doneY[k]);
       this.warmth[k].setVisible(true).setPosition(x, y);
       const house = this.decked[k].setVisible(true).setTexture(texture);
-      house.setPosition(x, y - STEP).setDepth(y - STEP - top);
+      house
+        .setPosition(x, y - STEP)
+        .setDepth(y - STEP - top)
+        .setAlpha(solid(wx, wy, x, y));
       if (k === c.delivered - 1 && cheer > CHEER - FLASH)
         house.setTint(0xfde68a).setTintMode(Phaser.TintModes.FILL);
       else house.clearTint();
       const beat = Math.floor(time * 5) % 2;
       this.folk[k]
-        .setVisible(Math.hypot(x - w.x, y - w.y) < GREET)
+        .setVisible(Math.hypot(x - wx, y - wy) < GREET)
         .setTexture(HAPPY[beat])
         .setPosition(x + ASIDE, y + 1 - beat * 2)
         .setDepth(y + 1 - top);

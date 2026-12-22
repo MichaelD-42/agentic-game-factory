@@ -8,6 +8,7 @@ import { BELT } from "./belts";
 import { FLOORS } from "./floor";
 import { ground as tile } from "./grounds";
 import { Fairy } from "./fairy";
+import { Fireflies } from "./fireflies";
 import { Shades } from "./shades";
 import { Robin } from "./robin";
 import { Light, REACH, shines } from "./light";
@@ -46,6 +47,7 @@ export class Forest {
   private readonly baseY: number[] = [];
   readonly fairy: Fairy; // read by tests
   readonly light: Light; // read by tests
+  readonly fireflies?: Fireflies; // the enchanted forest's, read by tests
   readonly party: Party; // read by tests
   readonly robin?: Robin; // under an open sky, read by tests
   readonly families: Families; // read by tests
@@ -55,13 +57,13 @@ export class Forest {
   private readonly period: number;
   private readonly factory: boolean; // the floor's belts run: its tile steps through FLOORS
 
-  /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; night 3's lake, firs on the
-   * snow between its ice; night 4's bakery tiles; night 5's factory floor, bare but for its belts; or night 6's castle
-   * floor, ice pillars where the woods' trees stand, off its ice. */
+  /** Night 1's woods; night 2's village, cottages along snowy lanes, a few firs between; the enchanted
+   * forest's moss, as wooded; the lake, firs on the snow between its ice; the bakery's tiles; the factory's floor, bare but for
+   * its belts; or the castle's floor, ice pillars where the woods' trees stand, off its ice. */
   constructor(scene: Phaser.Scene, startX: number, startY: number, ground: Place["ground"] = "woods") {
     this.factory = ground === "factory";
     const indoors = this.factory || ground === "bakery"; // no tree grows there
-    this.period = ground === "woods" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
+    this.period = ground === "woods" || ground === "forest" ? PERIOD : VILLAGE; // the village's and the lake's repeat with their tile
     this.snow = scene.add
       .tileSprite(0, 0, 1, 1, tile(scene, ground))
       .setOrigin(0)
@@ -98,6 +100,7 @@ export class Forest {
     this.shades = new Shades(scene);
     this.fairy = new Fairy(scene);
     if (!indoors && ground !== "castle") this.robin = new Robin(scene, startX, startY);
+    if (ground === "forest") this.fireflies = new Fireflies(scene);
     this.party = new Party(scene);
     this.light = new Light(scene, [...this.trees, this.party.tree, this.party.fire]);
     this.alive = new Alive(scene, this.trees);
@@ -148,6 +151,7 @@ export class Forest {
     if (this.factory) this.snow.setTexture(FLOORS[Math.floor(n.clock * BELT) % FLOORS.length]); // a tread a px each 1/40 s: 40 px/s
     const time = this.scene.time.now / 1000;
     this.robin?.draw(wx, wy, cam.scrollY, time);
+    this.fireflies?.draw(cam, time);
     const left = cam.scrollX - MARGIN;
     const top = cam.scrollY - MARGIN;
     const { alive } = this;

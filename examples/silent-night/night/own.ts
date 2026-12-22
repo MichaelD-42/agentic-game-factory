@@ -1,5 +1,5 @@
 import { FROST_OWN } from "./frost";
-import { CHARGER, GINGER, ICER, JUMPER, SHOOTER, SNOWBALLER, type Horde } from "./horde";
+import { CHARGER, FIR, GINGER, ICER, JUMPER, SHOOTER, SNOWBALLER, type Horde } from "./horde";
 import { Icers } from "./icers";
 import { Poppers } from "./poppers";
 import { Throwers } from "./throwers";
@@ -16,6 +16,7 @@ export const MOST = {
   [SHOOTER]: 2,
   [ICER]: 3,
   [GINGER]: 2,
+  [FIR]: 3,
 } as const;
 
 export const MORE = 2; // of a kind late in the night beyond MOST

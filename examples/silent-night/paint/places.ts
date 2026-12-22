@@ -1,4 +1,5 @@
 import { type C, GOLD, INK, Layer, OUT, RED, SNOWR, hex, part, pick, ramp, shadow } from "./brush";
+import { den } from "./den";
 import { fir } from "./things";
 
 export const PLACE: ((b: Layer) => void)[] = [
@@ -51,6 +52,7 @@ export const PLACE: ((b: Layer) => void)[] = [
       l.ball([62.8, 46], [3, 3.6], ramp("f59e42 fde68a fffbe0"), [0, 0]);
     });
   },
+  den,
   (b) => {
     part(
       b,

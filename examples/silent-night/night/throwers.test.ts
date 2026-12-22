@@ -6,6 +6,7 @@ import { Lobs } from "./lobs";
 import { wichtel } from "./walk";
 import { COCOA, byBoss, night, stepNight, type Night } from "./night";
 import { perks } from "../home/perks";
+import { nth } from "../home/nights";
 
 const STEP = 1 / 60;
 
@@ -22,7 +23,7 @@ test("a snowball grump walks in like a Humbug, as tough, and stops 100 px from t
 
 /** The lake with one snowball grump standing `away` px right of a still Wichtel, nothing else about. */
 function lake(away: number) {
-  const n = night(1, 2000, perks(), 2, 2);
+  const n = night(1, 2000, perks(), 2, nth("lake"));
   n.horde.alive.fill(0);
   n.horde.count = 0;
   n.joy = -Infinity;

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { open, wake } from "./steps";
+import { go, hutWith, open, shot, wake } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
 import { DELIVERIES } from "./night/chimneys";
@@ -97,4 +97,29 @@ test("the edge arrow points to the General while he is off screen", async ({ pag
     horde.y[general.slot] = wichtel.y;
   });
   await expect.poll(pointing).toBe(false);
+});
+
+test("the head of a boss who stands over the Wichtel shows under the strip", async ({ page }, info) => {
+  await hutWith(page, '{"crumbs":5,"nights":"castle","met":5}');
+  await go(page);
+  await wake(page);
+  await page.evaluate(() => {
+    const { night: n } = window.game.scene.getScene("night") as NightScene;
+    n.horde.x[n.general.slot] = n.wichtel.x;
+    n.horde.y[n.general.slot] = n.wichtel.y - 80;
+    n.general.state = "open"; // he stands
+    n.general.time = 60;
+  });
+  const clear = () =>
+    page.evaluate(() => {
+      const scene = window.game.scene.getScene("night") as NightScene;
+      const { general, horde } = scene.night;
+      const king = (scene.children.list as Phaser.GameObjects.Image[]).find(
+        (o) => o.visible && o.texture?.key.startsWith("king-") && Math.abs(o.x - horde.x[general.slot]) < 2,
+      )!;
+      const strip = scene.hud.strip.getBounds();
+      return king.getBounds().top - scene.cameras.main.scrollY - strip.bottom;
+    });
+  await expect.poll(clear).toBeGreaterThanOrEqual(0);
+  await shot(page, info, "crown");
 });

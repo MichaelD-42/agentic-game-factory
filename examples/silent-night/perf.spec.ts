@@ -19,6 +19,7 @@ import {
   SNOWBALLER,
   TIDDLER,
 } from "./night/horde";
+import { nth } from "./home/nights";
 
 const KINDS = [
   HUMBUG,
@@ -106,8 +107,8 @@ test("200 grumps and every gift stay within the frame budget", ({ page }) => hol
 test.describe("on an iPad's screen", () => {
   test.use({ viewport: { width: 1194, height: 834 }, deviceScaleFactor: 2 });
 
-  // the lake's northern lights, and the castle with all four elves
-  for (const nights of [2, 4])
+  // the forest's lights and fireflies, the lake's northern lights, and the castle with every elf
+  for (const nights of [nth("forest"), nth("lake"), nth("castle")])
     test(`night ${nights + 1} with them and its elves stays within it too`, ({ page }) =>
       holds(page, nights));
 });

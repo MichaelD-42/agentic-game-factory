@@ -71,10 +71,16 @@ export const hare =
     });
   };
 
+/** `turn`: 0 its face to us, 1 to its side, 2 its back; `indoors`: on a wall's perch, not a snowy stump. */
 export const owl =
-  (coat: C[]): Paint =>
+  (coat: C[], { turn = 0, shut = false, indoors = false } = {}): Paint =>
   (b) => {
     part(b, (l) => {
+      if (indoors) {
+        l.box(-9, -8, 9, -6, PLANKS[2]);
+        for (const s of [-1, 1]) l.line([s * 6, -6], [s * 3, -1], 2, PLANKS[1]);
+        return;
+      }
       boards(l, [-7, -7, 7, 0], PLANKS, 9);
       l.ball([0, -7], [7.4, 2.4], ramp("b98a58 dcb27c f0d4a4"));
       capped(l, -7, 7, -7, 2);
@@ -91,13 +97,18 @@ export const owl =
         [2, -10],
       ])
         l.dot(x, y, coat[1]);
-      for (const s of [-1, 1]) {
-        l.ball([s * 3, -19], [3, 3], [hex("fff6d6"), hex("ffffff")]);
-        l.box(s * 3 - 1, -20, s * 3, -18, OUT);
-        l.dot(s * 3, -20, hex("ffffff"));
-        l.line([s * 6.4, -17], [s * 6, -11], 2.4, coat[0]);
+      for (const s of [-1, 1]) l.line([s * 6.4, -17], [s * 6, -11], 2.4, coat[0]);
+      if (turn === 2) return l.ball([0, -19], [5, 3], [coat[1], coat[2]], FROM); // the back of its head
+      for (const s of turn ? [1] : [-1, 1]) {
+        const x = s * 3 + turn;
+        l.ball([x, -19], [3, 3], [hex("fff6d6"), hex("ffffff")]);
+        if (shut) l.box(x - 2, -19, x + 1, -18, OUT);
+        else {
+          l.box(x - 1, -20, x, -18, OUT);
+          l.dot(x, -20, hex("ffffff"));
+        }
       }
-      l.box(-1, -17, 0, -16, hex("f5a43a"));
+      l.box(-1 + turn * 7, -17, turn * 7, -16, hex("f5a43a"));
     });
   };
 

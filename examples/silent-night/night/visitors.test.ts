@@ -4,6 +4,7 @@ import { calmBy } from "./cookies";
 import { ENGINE, GOOSE, GOSLING, JACK, MAX, PUFF, SMOKER, WAGON } from "./horde";
 import { COCOA, night, stepNight, type Night } from "./night";
 import { COUPLED, OUT, RATTLE, WHISTLE } from "./visitors";
+import { NIGHTS, nth } from "../home/nights";
 
 const STEP = 1 / 60;
 const RING = 300;
@@ -27,7 +28,7 @@ const slots = ({ horde }: Night, kind: number) =>
 
 describe("the toy train", () => {
   test("whistles outside the view, then runs straight through where he stood and costs a mug", () => {
-    const n = empty(4);
+    const n = empty(nth("factory"));
     arrive(n, ENGINE);
     const [engine] = slots(n, ENGINE);
     const x = n.horde.x[engine];
@@ -38,7 +39,7 @@ describe("the toy train", () => {
     expect(n.horde.y[engine]).toBeCloseTo(night(1, RING).wichtel.y, 0);
   });
   test("misses him once he steps off its line, and is gone past the view", () => {
-    const n = empty(4);
+    const n = empty(nth("factory"));
     arrive(n, ENGINE);
     run(n, 0.6, 1);
     run(n, 12);
@@ -46,7 +47,7 @@ describe("the toy train", () => {
     expect([...slots(n, ENGINE), ...slots(n, WAGON)]).toEqual([]);
   });
   test("its wagons keep their distance; a cookie on any counts for the engine, and calm it stops whole", () => {
-    const n = empty(4);
+    const n = empty(nth("factory"));
     arrive(n, ENGINE);
     run(n, WHISTLE + 0.5);
     const { horde } = n;
@@ -105,7 +106,7 @@ describe("the geese", () => {
 
 describe("a jack-in-the-box", () => {
   const box = (away: number) => {
-    const n = empty(5);
+    const n = empty(nth("castle"));
     return { n, i: n.horde.spawnAt(n.wichtel.x + away, n.wichtel.y, JACK) };
   };
   test("never moves, and does nothing while he keeps away", () => {
@@ -152,14 +153,8 @@ test("visitors come from 1:00, in spikes and never beside a boss, one night its 
     visit(n, boss, STEP);
     return n.horde.count > 0;
   };
-  expect([0, 1, 2, 3, 4, 5].map((played) => comes(played, 81))).toEqual([
-    false,
-    true,
-    true,
-    false,
-    true,
-    true,
-  ]);
+  const visited = NIGHTS.filter((_, k) => comes(k, 81)).map(({ place }) => place);
+  expect(visited).toEqual(["village", "lake", "factory", "castle"]);
   expect(comes(1, 41)).toBe(false); // the first minute
   expect(comes(1, 110)).toBe(false); // a breather
   expect(comes(1, 81, true)).toBe(false);

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { perks } from "../home/perks";
+import { NIGHTS, nth } from "../home/nights";
 import { GENERAL, HUMBUG } from "./horde";
 import { onIce } from "./ice";
 import { night, stepNight, type Night } from "./night";
@@ -28,7 +29,7 @@ function until(n: Night, done: () => boolean, most = 40, way: readonly [number, 
 const cracked = (n: Night) => () => n.cracks.age.some((age) => age < WARN);
 
 test("the lake's ice cracks under him 1.5 s before it breaks, and he falls in, comes ashore and shivers without losing a mug", () => {
-  const n = quiet(2);
+  const n = quiet(nth("lake"));
   until(n, cracked(n));
   expect(until(n, () => n.cracks.dunks > 0)).toBeCloseTo(WARN, 1);
   until(n, () => n.cracks.bath === 0);
@@ -47,14 +48,14 @@ test("the lake's ice cracks under him 1.5 s before it breaks, and he falls in, c
 });
 
 test("walking on as it cracks, he stays dry", () => {
-  const n = quiet(2);
+  const n = quiet(nth("lake"));
   until(n, cracked(n));
   until(n, () => false, WARN + 0.2, [1, 0]);
   expect(n.cracks.dunks).toBe(0);
 });
 
 test("a grump in a hole falls in and climbs out calmed; the boss does not", () => {
-  const n = quiet(2);
+  const n = quiet(nth("lake"));
   n.safe = 1e9;
   until(n, cracked(n));
   const [x, y] = MIDDLE;
@@ -68,9 +69,12 @@ test("a grump in a hole falls in and climbs out calmed; the boss does not", () =
   expect(n.horde.grumpy(boss)).toBe(true);
 });
 
-test.each([0, 1, 3, 4, 5])("no ice cracks on night index %i", (played) => {
-  const n = quiet(played);
-  n.safe = 1e9;
-  until(n, cracked(n));
-  expect(n.cracks.age.every((age) => age > WARN)).toBe(true);
-});
+test.each(NIGHTS.map((_, k) => k).filter((k) => k !== nth("lake")))(
+  "no ice cracks on night index %i",
+  (played) => {
+    const n = quiet(played);
+    n.safe = 1e9;
+    until(n, cracked(n));
+    expect(n.cracks.age.every((age) => age > WARN)).toBe(true);
+  },
+);

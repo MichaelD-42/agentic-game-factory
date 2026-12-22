@@ -3,6 +3,7 @@ import { t } from "../lang";
 import baker from "./bosses/baker.webp";
 import choir from "./bosses/choir.webp";
 import colonel from "./bosses/colonel.webp";
+import fir from "./bosses/grumpyfir.webp";
 import frost from "./bosses/frost.webp";
 import general from "./bosses/general.webp";
 import king from "./bosses/king.webp";
@@ -11,6 +12,7 @@ import { STYLE } from "./sleepy";
 const ART = {
   "Grumpy General": general,
   Choirmaster: choir,
+  "Grumpy Fir": fir,
   "Frost Grump": frost,
   "Grumpy Baker": baker,
   "Clockwork Colonel": colonel,

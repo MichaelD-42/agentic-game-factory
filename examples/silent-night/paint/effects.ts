@@ -1,3 +1,4 @@
+import { HUNG } from "./grumpyfir";
 import { CRACKS } from "./cracks";
 import { SIGNS } from "./signs";
 import { DOUGHS } from "./ginger";
@@ -203,6 +204,7 @@ export const EFFECTS: Picture[] = [
   ...CRUMBS,
   ...CRACKS,
   ...DOUGHS,
+  ...HUNG,
   ...SIGNS,
   ["badge-cap", (l) => HATS.cap!(l, 0, 8)], // the hut's outfit sign
   ["gift", present(15)],
