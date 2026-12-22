@@ -41,14 +41,17 @@ for (const [width, height] of [
         await page.waitForTimeout(800); // the hut ignores input for a moment
         await page.keyboard.press("c");
         await page.waitForFunction(() => window.game.scene.isActive("credits"));
-        const { left, right, bottom, view } = await page.evaluate(() => {
+        const { left, right, bottom, thumb, view } = await page.evaluate(() => {
           const { link, scale } = window.game.scene.getScene("credits") as CreditsScene;
           const list = link.parentContainer.list[2] as typeof link;
           const { left, right } = list.getBounds();
-          return { left, right, bottom: link.getBounds().bottom, view: [scale.width, scale.height] };
+          const area = link.input!.hitArea as Phaser.Geom.Rectangle;
+          const thumb = Math.min(area.width, area.height) * scale.zoom;
+          return { left, right, bottom: link.getBounds().bottom, thumb, view: [scale.width, scale.height] };
         });
         expect(left).toBeGreaterThanOrEqual(0);
         expect(right).toBeLessThanOrEqual(view[0]);
         expect(bottom).toBeLessThanOrEqual(view[1]);
+        expect(thumb).toBeGreaterThanOrEqual(43.5);
       });
     });

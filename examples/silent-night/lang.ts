@@ -39,6 +39,9 @@ export function t(en: string, ...values: (string | number)[]): string {
   return text;
 }
 
+/** A boss's name in capitals; as written in German, where the font has only a small umlaut to put among them. */
+export const loud = (name: string) => (german ? t(name) : t(name).toUpperCase());
+
 /** Switches the language, remembers it, and says what `scenes` show again in it. */
 export function switchLanguage(scenes: Phaser.Scene[]) {
   const back = new Map<string, string>(); // what is on screen, to its English

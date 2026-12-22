@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { t } from "../lang";
+import { loud } from "../lang";
 import baker from "./bosses/baker.webp";
 import carousel from "./bosses/carousel.webp";
 import choir from "./bosses/choir.webp";
@@ -41,7 +41,7 @@ export function enter(scene: Phaser.Scene, name: string) {
   const add = scene.add;
   const band = add.rectangle(0, 0, width, BAND, 0x0b1118, 0.92).setOrigin(0, 0.5).setStrokeStyle(2, 0xc8423b);
   const who = add.image(0, BAND / 2, name).setOrigin(0.5, 1);
-  const called = add.text(0, 0, t(name).toUpperCase(), { ...STYLE, fontSize: "16px", color: "#fde68a" });
+  const called = add.text(0, 0, loud(name), { ...STYLE, fontSize: "16px", color: "#fde68a" });
   const room = width - who.width - 3 * SIDE;
   if (called.width > room) called.setFontSize(8); // an upright phone
   called.setOrigin(0.5).setStroke("#0b1118", 4);

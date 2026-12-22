@@ -1,20 +1,15 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { go, hutWith, open, shot, wake } from "./steps";
+import { go, hutWith, near, open, shot, wake } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { NightScene } from "./night/scene";
-import { DELIVERIES } from "./night/chimneys";
 
 test("after the last delivery the General telegraphs, charges and stands open, and pacifying him wins the night", async ({
   page,
 }) => {
   await open(page);
-  await page.evaluate((delivered) => {
-    const { night } = window.game.scene.getScene("night") as NightScene;
-    night.safe = 1e9; // bumps stay out of this rule
-    night.joy = -Infinity; // so do level-ups
-    night.chimney.delivered = delivered;
-  }, DELIVERIES);
+  await wake(page);
+  await near(page);
   const seen: string[] = [];
   await expect
     .poll(

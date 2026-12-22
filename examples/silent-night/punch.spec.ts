@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { open, shot } from "./steps";
+import { near, open, shot, wake } from "./steps";
 import type { NightScene } from "./night/scene";
 import type { Punch } from "./night/punch";
 
@@ -42,4 +42,34 @@ test("a cookie makes a grump wobble and stand still again, and however many smil
   );
   expect(seen).toEqual({ wobbled: true, still: true, hearts: 24 });
   await shot(page, info, "hearts");
+});
+
+test("a boss under a hail of cookies flashes white now and then, but his face shows most of the time", async ({
+  page,
+}, info) => {
+  await open(page);
+  await wake(page);
+  await near(page);
+  await page.waitForTimeout(2500); // his entrance holds the night
+  const white = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const { night: n, crowd } = window.game.scene.getScene("night") as NightScene;
+        const { images } = crowd as unknown as { images: Phaser.GameObjects.Image[] };
+        const { slot } = n.general;
+        n.cookies.wait = 1e9;
+        let [frames, white] = [0, 0];
+        const look = () => {
+          if (frames > 0 && images[slot].tintTopLeft === 0x8890a0) white++;
+          if (frames++ % 3 === 0) n.horde.hit(slot, 0.01);
+          if (frames <= 120) return;
+          window.game.events.off("postrender", look);
+          resolve(white / 120);
+        };
+        window.game.events.on("postrender", look);
+      }),
+  );
+  await shot(page, info, "boss");
+  expect(white).toBeGreaterThan(0.1);
+  expect(white).toBeLessThan(0.5);
 });

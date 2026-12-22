@@ -1,4 +1,4 @@
-import { t } from "../lang";
+import { loud, t } from "../lang";
 import Phaser from "phaser";
 import { ENTRANCE, enter } from "./entrance";
 import { plateBottom } from "./hud";
@@ -166,7 +166,7 @@ export class Boss {
 
   /** His name pops into the HUD and he comes in across the screen. */
   private wake(name: string) {
-    this.name.setText(t(name).toUpperCase());
+    this.name.setText(loud(name));
     const wide = Math.max(PLATE, this.name.width + 8);
     this.plate.setSize(wide, 19).setOrigin(0.5, 0);
     this.scene.tweens.add({

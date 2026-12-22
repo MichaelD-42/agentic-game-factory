@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import "../../tests/game";
-import { go, hutWith, shot } from "./steps";
+import { go, hutWith, shot, wake } from "./steps";
 import type { HomeScene } from "./home/scene";
 import type { MenuScene } from "./home/menu";
 import type { NightScene } from "./night/scene";
@@ -171,4 +171,28 @@ test("a German hut fits the smallest view, its start button and prices included"
     expect(ok, key).toBe(true);
   }
   await shot(page, info, "hut-de-1920");
+});
+
+test("a German boss's name shows its umlaut as a proper letter, not a small one among capitals", async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => localStorage.setItem("silent-night-lang", "de"));
+  await hutWith(page, '{"crumbs":5,"nights":"castle","met":5}');
+  await go(page);
+  await wake(page);
+  await page.waitForTimeout(900);
+  await shot(page, info, "king-de");
+  const names = await page.evaluate(() => {
+    const { children } = window.game.scene.getScene("night");
+    const texts = (list: Phaser.GameObjects.GameObject[]): string[] =>
+      list.flatMap((o) =>
+        o.type === "Container"
+          ? texts((o as Phaser.GameObjects.Container).list)
+          : o.type === "Text"
+            ? [(o as Phaser.GameObjects.Text).text]
+            : [],
+      );
+    return texts(children.list).filter((text) => /humbugk/i.test(text));
+  });
+  expect(names).toEqual(["Humbugkönig", "Humbugkönig"]); // on the band and over his bar
 });

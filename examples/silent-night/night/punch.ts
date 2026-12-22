@@ -1,8 +1,10 @@
 import Phaser from "phaser";
 import { GENERAL, MAX, type Horde } from "./horde";
+import { FLASH } from "./kinds";
 import { play } from "./sound";
 
 const SPRING = 0.28; // s a hit grump wobbles
+const SEEN = 0.35; // s from one white flash of a boss to the next: hit after hit, his face would never show
 const SQUASH = 0.34; // how far it squashes at first; a boss a quarter of that
 const SHOVE = 4; // px the hit throws its picture back: looks only, its place in the night stays
 const POP = 0.3; // s a calmed grump pops up
@@ -19,6 +21,7 @@ const FLYING = 100; // of them at once
 export class Punch {
   dx = 0; // px slot i's picture is off its place, after `at`
   pink = false; // whether it is all pink
+  white = false; // whether it is white from a hit
   readonly hearts: Phaser.GameObjects.Image[]; // read by tests
   private readonly left = new Float32Array(HEARTS); // s each heart still rises
   private readonly fromX = new Float32Array(HEARTS);
@@ -30,6 +33,7 @@ export class Punch {
   private readonly flash = new Float32Array(MAX); // last frame's
   private readonly chips: Phaser.GameObjects.Particles.ParticleEmitter;
   private last = 0;
+  private blinked = -SEEN; // when a boss last went white
   private dt = 0;
 
   constructor(scene: Phaser.Scene) {
@@ -74,8 +78,10 @@ export class Punch {
       this.side[i] = horde.x[i] < wx ? -1 : 1;
       this.chips.explode(CHIPS, horde.x[i] - this.side[i] * 4, horde.y[i] - 8);
       play("hit", 0, horde.x[i] - wx);
+      if (boss && this.last - this.blinked > SEEN) this.blinked = this.last;
     }
     this.flash[i] = horde.flash[i];
+    this.white = boss ? this.last - this.blinked < FLASH : horde.flash[i] > 0;
     const wasMoving = this.hit[i] > 0 || this.pop[i] > 0;
     this.hit[i] = Math.max(0, this.hit[i] - this.dt);
     this.pop[i] = Math.max(0, this.pop[i] - this.dt);

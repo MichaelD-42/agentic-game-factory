@@ -2,6 +2,7 @@ import { t } from "../lang";
 import { ground } from "../night/grounds";
 import Phaser from "phaser";
 import { DEAF, STYLE, endCard } from "../night/sleepy";
+import { reachOut } from "../night/toggles";
 import { MAX_VIEW } from "../view";
 
 // The licences and sources are in CREDITS.md; the build writes the full licence texts to licenses.md.
@@ -50,11 +51,10 @@ export class CreditsScene extends Phaser.Scene {
       .text(0, list.y + list.height + 4, t("Full licence texts"), {
         ...STYLE,
         color: "#fde68a",
-        padding: { x: 16, y: 8 }, // room for a thumb
+        padding: { x: 16, y: 8 },
       })
-      .setOrigin(0.5, 0)
-      .setInteractive({ useHandCursor: true });
-    text.add(this.link);
+      .setOrigin(0.5, 0);
+    text.add(reachOut(this.link));
     this.link.on(
       "pointerdown",
       (_pointer: unknown, _x: number, _y: number, event: { stopPropagation(): void }) => {

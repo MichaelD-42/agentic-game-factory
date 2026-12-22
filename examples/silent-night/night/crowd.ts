@@ -141,7 +141,7 @@ export class Crowd {
       tint(
         image,
         !calm && (boss ? warning(general, time) : aiming(horde, i, time)),
-        horde.flash[i] > 0,
+        this.punch.white,
         this.punch.pink,
       );
       this.smile(n, i, calm, boss);
