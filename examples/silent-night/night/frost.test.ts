@@ -36,11 +36,13 @@ test("on Frost he sets out with three mugs fewer, and night 1 has the Drummer an
     n.safe = 1e9;
     n.joy = -Infinity;
     const kinds = new Set<number>();
-    while (n.clock < 240) {
+    const crew = () => [DRUMMER, SLEEPYHEAD].map((kind) => kinds.has(kind));
+    const { cocoa: mugs } = n;
+    while (n.clock < 240 && crew().includes(false)) {
       stepNight(n, 0, 0, 1 / 60);
       n.horde.kind.forEach((kind, i) => n.horde.alive[i] && kinds.add(kind));
     }
-    return { mugs: n.cocoa, crew: [DRUMMER, SLEEPYHEAD].map((kind) => kinds.has(kind)) };
+    return { mugs, crew: crew() };
   };
   const plain = met(false);
   expect(plain.crew).toEqual([false, false]);
