@@ -69,7 +69,7 @@ const crag =
     for (const [cx, tall, half] of tops)
       part(b, (l) =>
         l.fill(cx - half, -tall, cx + half, 0, (x, y) => {
-          const t = (y + tall) / tall;
+          const t = Math.max(0, (y + tall) / tall); // a scaled picture samples a little above the top
           const u = (x - cx) / half;
           const edge = 0.16 + t ** 0.7 * 0.84 + Math.sin(y * 0.7 + cx) * 0.05;
           if (Math.abs(u) > edge) return null;
