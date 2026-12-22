@@ -5,6 +5,7 @@ import { choirmaster, king } from "./beasts";
 import { type Face, type Stance, leaning } from "./faces";
 import { officer } from "./officer";
 import { grumpyFir } from "./grumpyfir";
+import { yeti } from "./yeti";
 import { frostGrump } from "./rime";
 
 /** How many px a boss's px is painted: he towers over the Wichtel, the King over them all. */
@@ -16,6 +17,7 @@ const SCALE = {
   frost: 1.25,
   carousel: 1.25,
   baker: 1.25,
+  yeti: 1.2,
   king: 1.4,
 };
 type Paint = (l: Layer) => void;
@@ -139,6 +141,27 @@ export const COURT: Picture[] = [
       lean: [CHOMP[1], CHOMP[2]].map((s) => ({ ...s, tool: "none" as const, lean: 9 })),
       dizzy: DIZZY.map((s) => ({ ...s, tool: "none" as const })),
       calm: [CALM, { ...CALM, tool: "up" }, { ...CALM, tool: "up", legs: 1 }],
+    },
+  ),
+  ...frames(
+    "yeti",
+    yeti,
+    {},
+    {
+      warn: [0, 1, 2, 3].map((k) =>
+        k % 2 ? { ...CHOMP[0], arms: "up" as const } : { ...GRUMPY, legs: 1 + (k >> 1), arms: "up" as const },
+      ),
+      lean: [
+        { ...CHOMP[1], arms: "chest" },
+        { ...CHOMP[2], arms: "down" },
+      ],
+      dizzy: DIZZY.map((s) => ({ ...s, capped: true })),
+      calm: [CALM, { ...CALM, arms: "ears" as const }, { ...CALM, arms: "ears" as const, legs: 1 }].map(
+        (s) => ({
+          ...s,
+          hat: true,
+        }),
+      ),
     },
   ),
   ...frames(

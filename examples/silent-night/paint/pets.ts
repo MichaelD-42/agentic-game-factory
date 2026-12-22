@@ -1,4 +1,5 @@
 import { owl } from "./animals";
+import { babyYeti } from "./babyyeti";
 import { type Layer, part, ramp } from "./brush";
 import { horse } from "./carousel";
 import { leaning } from "./faces";
@@ -24,5 +25,7 @@ const rocker =
 export const PETS: [string, Paint][] = [
   ...[0, 1, 2].map((turn): [string, Paint] => [`pet-owl-${turn}`, owl(COAT, { turn, indoors: true })]),
   ...[0, 1, -1].map((way, k): [string, Paint] => [`pet-horse-${k}`, leaning(rocker(way), way * 5)]),
+  ...[0, 1, 2, 3].map((turn): [string, Paint] => [`pet-yeti-${turn}`, babyYeti({ turn })]),
+  ["pet-yeti-peek", babyYeti({ peek: true })],
   ["pet-owl-blink", owl(COAT, { shut: true, indoors: true })],
 ];
