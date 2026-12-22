@@ -50,7 +50,7 @@ Outer loop, between nights, in the Wichtel's hut:
 - The hut: an arrow or a tap chooses a card and says what it does; Enter or the Buy button buys it; the Start button
   starts the night.
 - German or English: L or a tap on the switch in the menu.
-- Escape on any screen, or a tap on the night's pause icon: the menu, which pauses the game. Menu: arrows plus Enter or Space, or a tap.
+- Escape on any screen, or a tap on the night's pause icon: the menu, which pauses the game and, in a night, offers the way home. Menu: arrows plus Enter or Space, or a tap.
 
 ## Art direction
 

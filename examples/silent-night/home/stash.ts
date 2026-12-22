@@ -155,16 +155,17 @@ export function find(n: number) {
   return count(parts | (1 << n));
 }
 
-/** Keeps night k's win (0 for night 1) after `seconds`, if it is its fastest. */
+/** Keeps night k's win (0 for night 1) after `seconds`, if it is its fastest. Returns whether it beat an earlier one. */
 export function record(k: number, seconds: number) {
   try {
     const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
     const time = Math.floor(seconds);
-    if (stash.best[k] > 0 && stash.best[k] <= time) return;
+    const was = stash.best[k];
+    if (was > 0 && was <= time) return false;
     stash.best[k] = time;
-    save(stash);
+    return save(stash) && was > 0;
   } catch {
-    // blocked storage: the map shows no time
+    return false; // blocked storage: the map shows no time
   }
 }
 

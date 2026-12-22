@@ -60,7 +60,7 @@ test("a boss under a hail of cookies flashes white now and then, but his face sh
         n.cookies.wait = 1e9;
         let [frames, white] = [0, 0];
         const look = () => {
-          if (frames > 0 && images[slot].tintTopLeft === 0x8890a0) white++;
+          if (frames > 0 && images[slot].tintTopLeft === 0x40444c) white++;
           if (frames++ % 3 === 0) n.horde.hit(slot, 0.01);
           if (frames <= 120) return;
           window.game.events.off("postrender", look);

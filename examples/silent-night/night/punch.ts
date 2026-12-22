@@ -4,6 +4,8 @@ import { FLASH } from "./kinds";
 import { play } from "./sound";
 
 const SPRING = 0.28; // s a hit grump wobbles
+const BRIGHT = 0x8890a0; // a hit's white, added to the picture
+const DIM = 0x40444c; // a boss's: his face still shows, the Yeti's white fur too
 const SEEN = 0.35; // s from one white flash of a boss to the next: hit after hit, his face would never show
 const SQUASH = 0.34; // how far it squashes at first; a boss a quarter of that
 const SHOVE = 4; // px the hit throws its picture back: looks only, its place in the night stays
@@ -21,7 +23,7 @@ const FLYING = 100; // of them at once
 export class Punch {
   dx = 0; // px slot i's picture is off its place, after `at`
   pink = false; // whether it is all pink
-  white = false; // whether it is white from a hit
+  white = 0; // the light a hit throws on it, 0 for none
   readonly hearts: Phaser.GameObjects.Image[]; // read by tests
   private readonly left = new Float32Array(HEARTS); // s each heart still rises
   private readonly fromX = new Float32Array(HEARTS);
@@ -81,7 +83,7 @@ export class Punch {
       if (boss && this.last - this.blinked > SEEN) this.blinked = this.last;
     }
     this.flash[i] = horde.flash[i];
-    this.white = boss ? this.last - this.blinked < FLASH : horde.flash[i] > 0;
+    this.white = this.glow(boss, horde.flash[i]);
     const wasMoving = this.hit[i] > 0 || this.pop[i] > 0;
     this.hit[i] = Math.max(0, this.hit[i] - this.dt);
     this.pop[i] = Math.max(0, this.pop[i] - this.dt);
@@ -91,6 +93,11 @@ export class Punch {
     const swell = Math.sin((this.pop[i] / POP) * Math.PI) * SWELL * (boss ? 0.25 : 1);
     this.dx = boss ? 0 : Math.round(this.side[i] * SHOVE * h * h);
     if (wasMoving) image.setScale(1 + wobble + swell * 0.6, 1 - wobble + swell); // else a quirk may hold its scale
+  }
+
+  private glow(boss: boolean, flash: number) {
+    if (boss) return this.last - this.blinked < FLASH ? DIM : 0;
+    return flash > 0 ? BRIGHT : 0;
   }
 
   /** Slot i smiles: it pops, and a heart goes up. */

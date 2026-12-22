@@ -235,9 +235,9 @@ function warning(general: General, time: number) {
 }
 
 /** Red while the General telegraphs, pink as it smiles, white after a hit, else its own colours. */
-function tint(image: Phaser.GameObjects.Image, warn: boolean, hit: boolean, pink: boolean) {
+function tint(image: Phaser.GameObjects.Image, warn: boolean, white: number, pink: boolean) {
   if (warn) image.setTint(0xa81810).setTintMode(Phaser.TintModes.ADD);
   else if (pink) image.setTint(0x903060).setTintMode(Phaser.TintModes.ADD);
-  else if (hit) image.setTint(0x8890a0).setTintMode(Phaser.TintModes.ADD);
+  else if (white > 0) image.setTint(white).setTintMode(Phaser.TintModes.ADD);
   else image.clearTint();
 }

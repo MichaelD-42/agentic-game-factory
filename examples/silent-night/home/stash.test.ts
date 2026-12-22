@@ -187,7 +187,7 @@ test("each night's fastest win is kept, and a slower one never replaces it", () 
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => store.set(k, v),
   });
-  for (const seconds of [230.9, 215.2, 260]) record(1, seconds);
+  expect([230.9, 215.2, 260].map((seconds) => record(1, seconds))).toEqual([false, true, false]); // a first win beats nothing
   expect(parse(store.get("silent-night") ?? null)).toMatchObject({
     crumbs: 5,
     best: NIGHTS.map((_, k) => (k === 1 ? 215 : 0)),

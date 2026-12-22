@@ -5,6 +5,7 @@ import { fireworks } from "./fireworks";
 import { ELVES, freed } from "../home/elves";
 import { PETS } from "../home/pets";
 import { kept } from "../home/stash";
+import { minutes } from "./hud";
 import type { Night } from "./night";
 import { play } from "./sound";
 
@@ -17,7 +18,7 @@ const HIGH = 14; // px
 /** The dancers' textures, arms down and up: his, then each elf's in the order they are freed. */
 const UP = [["wichtel-idle", "wichtel-throw"], ...ELVES.map(({ sprite }) => [sprite, `${sprite}-up`])];
 
-type Win = { freed?: string; night: Night; fresh: boolean; tonight: number };
+type Win = { freed?: string; night: Night; fresh: boolean; best: boolean; tonight: number };
 
 /** What the win brings: an elf, a pet, or the boss's smile alone. */
 function news({ freed, night, fresh }: Win) {
@@ -31,12 +32,13 @@ function news({ freed, night, fresh }: Win) {
 export class WonScene extends Phaser.Scene {
   dancers: Phaser.GameObjects.Image[] = []; // read by tests
   tally!: Phaser.GameObjects.Text; // the night's crumbs, read by tests
+  clock!: Phaser.GameObjects.Text; // how long the night took, read by tests
 
   constructor() {
     super("won");
   }
 
-  /** `freed`: the elf this win frees, if one is; `fresh`: the night was never won before; `tonight`: the crumbs it kept, for the hut. */
+  /** `freed`: the elf this win frees, if one is; `fresh`: the night was never won before; `best`: it beat its fastest win; `tonight`: the crumbs it kept, for the hut. */
   create(win: Win) {
     const { tonight } = win;
     fireworks(this);
@@ -56,10 +58,21 @@ export class WonScene extends Phaser.Scene {
     const wide = roomy(this, text);
     const last = text.last as Phaser.GameObjects.Text;
     const foot = last.y + last.height + 10;
-    text.add([this.add.image(-18, foot + 4, "crumb"), this.tally.setY(foot)]);
+    const size = parseInt(String(last.style.fontSize)); // twice as big on an upright phone
+    const took = minutes(Math.floor(win.night.clock));
+    this.clock = this.add
+      .text(0, foot + size + 6, win.best ? t("New best: {0}!", took) : t("Time {0}", took), {
+        ...STYLE,
+        color: win.best ? "#fde68a" : "#a9bcd6",
+      })
+      .setOrigin(0.5, 0);
+    text.add([this.add.image(-10 - size, foot + size / 2, "crumb"), this.tally.setY(foot), this.clock]);
     for (const line of text.list as Phaser.GameObjects.Text[])
       if (line.type === "Text") line.setStroke("#0b1118", 3);
-    const plate = this.add.rectangle(0, -38, wide + 24, foot + 54, 0x0b1118, 0.72).setOrigin(0.5, 0);
+    const plate = this.add
+      .rectangle(0, -38, wide + 24, foot + 52 + 2 * size, 0x0b1118, 0.72)
+      .setOrigin(0.5, 0);
+    for (const line of [this.tally, this.clock]) line.setFontSize(size);
     text.addAt(plate, 0); // the lines read over the grumps, and the boss, behind
     this.count(tonight);
     this.dance(freed(kept().won));

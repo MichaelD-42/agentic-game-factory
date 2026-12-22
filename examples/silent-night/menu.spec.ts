@@ -88,7 +88,7 @@ test("Escape pauses the night, and Continue goes on where it stopped", async ({ 
   await open(page);
   await page.keyboard.press("Escape");
   await menu(page);
-  expect(await labels(page)).toEqual(["Continue", "New game"]);
+  expect(await labels(page)).toEqual(["Continue", "Home to the hut", "New game"]);
   const stopped = await clock(page);
   await page.waitForTimeout(500);
   expect(await clock(page)).toBe(stopped);
@@ -117,11 +117,11 @@ test("a tap on the pause icon opens the menu, and a tap on New game asks before 
   const icon = await at(...pause);
   await page.mouse.click(icon.x, icon.y);
   await menu(page);
-  const second = await page.evaluate(() => {
-    const { x, y } = (window.game.scene.getScene("menu") as MenuScene).frames[1].getBounds();
+  const third = await page.evaluate(() => {
+    const { x, y } = (window.game.scene.getScene("menu") as MenuScene).frames[2].getBounds();
     return [x + 10, y + 5] as const;
   });
-  const newGame = await at(...second);
+  const newGame = await at(...third);
   await page.mouse.click(newGame.x, newGame.y);
   expect(await labels(page)).toEqual(["No", "Yes, start over"]);
 });

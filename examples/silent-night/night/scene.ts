@@ -69,7 +69,7 @@ export class NightScene extends Phaser.Scene {
   played!: number; // which night this is, 0 for night 1, read by tests
   private fresh!: boolean; // never won before: a win counts in the nights won and frees an elf
   private tonight = 0; // the crumbs this night kept, once they are saved: the hut counts them up
-  private frost!: number; // this night's number if played on Frost, as the map's snowflake says, else -1
+  frost!: number; // this night's number if played on Frost, as the map's snowflake says, else -1; read by the pause menu
 
   constructor() {
     super("night");
@@ -245,17 +245,13 @@ export class NightScene extends Phaser.Scene {
   /** The General smiles: a moment to see it, then the win screen over the paused night. */
   private cheer() {
     this.cheering = true;
-    record(this.played, this.night.clock);
+    const best = record(this.played, this.night.clock);
     play("win");
     this.figure.squash(0.75, 1.3);
     this.time.delayedCall(finale(this, this.night, this.juice, this.freed?.sprite), () => {
       if (this.fresh && this.played === PLACES.length - 1) return this.scene.start("ending"); // the first win of the last night: Santa is free
-      this.scene.launch("won", {
-        freed: this.freed?.name,
-        night: this.night,
-        fresh: this.fresh,
-        tonight: this.tonight,
-      });
+      const { night, fresh, tonight } = this;
+      this.scene.launch("won", { freed: this.freed?.name, night, fresh, best, tonight });
       this.scene.pause();
     });
   }

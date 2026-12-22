@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import "../../tests/game";
-import { open, wake, win } from "./steps";
+import { hutWith, open, wake, win, shot } from "./steps";
 import type { NightScene } from "./night/scene";
 import type { CardsScene } from "./night/cards";
 import type { WonScene } from "./night/won";
@@ -67,3 +67,35 @@ test("the win counts the night's crumbs up while the Wichtel and the freed elf d
   await expect.poll(async () => (await won()).crumbs).toBeGreaterThanOrEqual(321);
   expect((await won()).dancers.map((key) => key.split("-")[0])).toEqual(["wichtel", "aino"]); // their arms go up and down
 });
+
+for (const [width, height] of [
+  [960, 540],
+  [320, 568],
+])
+  test.describe(`at ${width}x${height}`, () => {
+    test.use({ viewport: { width, height }, locale: "de-DE" });
+    test("the win says how long the night took, and that it beat the fastest one before", async ({
+      page,
+    }, info) => {
+      for (const [best, says] of [
+        [290, "Neuer Rekord: 3:24!"],
+        [200, "Zeit 3:24"],
+      ] as const) {
+        await hutWith(page, `{"crumbs":5,"nights":1,"met":1,"best":[${best}]}`);
+        await page.evaluate(() => window.game.scene.getScene("home").scene.start("night", { played: 0 }));
+        await page.waitForFunction(() => window.game.scene.isActive("night"));
+        await page.evaluate(() => {
+          (window.game.scene.getScene("night") as NightScene).night.clock = 204;
+        });
+        await win(page);
+        await page.waitForTimeout(1200);
+        await shot(page, info, `won-${best}`);
+        const { text, clear } = await page.evaluate(() => {
+          const { clock, tally, scale } = window.game.scene.getScene("won") as WonScene;
+          const [a, b] = [clock.getBounds(), tally.getBounds()];
+          return { text: clock.text, clear: a.top >= b.bottom && a.left >= 0 && a.right <= scale.width };
+        });
+        expect({ text, clear }).toEqual({ text: says, clear: true });
+      }
+    });
+  });

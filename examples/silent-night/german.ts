@@ -6,6 +6,7 @@ export const GERMAN: Record<string, string> = {
   // the menu
   Paused: "Pause",
   Continue: "Weiter",
+  "Home to the hut": "Heim zur Hütte",
   "New game": "Neues Spiel",
   No: "Nein",
   "Yes, start over": "Ja, von vorn",
@@ -147,6 +148,8 @@ export const GERMAN: Record<string, string> = {
   "A true Christmas night, as the elves tell it": "Echte Weihnachten, wie Elfen sie erzählen",
   "Bitter frost, for brave Wichtels only": "Klirrender Frost, nur für mutige Wichtel",
   "best\n{0}": "Rekord\n{0}",
+  "New best: {0}!": "Neuer Rekord: {0}!",
+  "Time {0}": "Zeit {0}",
   on: "an",
   off: "aus",
   "Cosy mode: once a night,\nfresh cocoa wakes him.":

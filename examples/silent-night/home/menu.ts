@@ -6,14 +6,16 @@ import { bake } from "../night/art";
 import { board } from "../night/board";
 import { loadPainted } from "../night/atlas";
 import { pickKeys } from "../night/cards";
+import { haul } from "../night/frost";
 import { music } from "../night/music";
+import type { NightScene } from "../night/scene";
 import { DEAF, STYLE, endCard } from "../night/sleepy";
 import { play, sound } from "../night/sound";
 import { RADIUS } from "../night/stick";
 import { THUMB } from "../night/toggles";
 import { freed } from "./elves";
 import { NIGHTS } from "./nights";
-import { forget, kept, parse, save, saved } from "./stash";
+import { forget, keep, kept, parse, save, saved } from "./stash";
 import { Title, loadTitle } from "./title";
 import { loadRooms } from "./rooms";
 import { loadBosses } from "../night/entrance";
@@ -40,7 +42,7 @@ export class MenuScene extends Phaser.Scene {
   private place = () => {}; // the start screen fitted to the window
   title!: Title; // the start screen's picture, read by tests
   language!: Phaser.GameObjects.Text; // the switch, read by tests
-  private names!: Phaser.GameObjects.Text[]; // the entries' texts
+  names!: Phaser.GameObjects.Text[]; // the entries' texts, read by tests
 
   constructor() {
     super("menu");
@@ -142,7 +144,24 @@ export class MenuScene extends Phaser.Scene {
         : t(`{0} crumbs kept, {1} ${elves > 1 ? "elves" : "elf"} free`, crumbs, elves);
     const goOn: Entry = [t("Continue"), () => this.goOn()];
     const fresh: Entry = [t("New game"), () => (this.over.length > 0 || saved() ? this.ask() : this.pick())];
-    this.show(saved() ? summary : "", this.over.length > 0 || saved() ? [goOn, fresh] : [fresh]);
+    const home: Entry[] = this.running() ? [[t("Home to the hut"), () => this.home()]] : [];
+    this.show(saved() ? summary : "", this.over.length > 0 || saved() ? [goOn, ...home, fresh] : [fresh]);
+  }
+
+  /** The night under the menu, or under its cards or sack, until it is won or he sleeps. */
+  private running() {
+    const scene = this.scene.get<NightScene>("night");
+    const on = scene.scene.isActive() || scene.scene.isPaused(); // it pauses only after the menu opens
+    return on && !scene.night.asleep && !scene.night.won ? scene : undefined;
+  }
+
+  /** Leaves the night, which keeps its crumbs as if he had fallen asleep. */
+  private home() {
+    const { night, frost } = this.running()!;
+    const crumbs = haul(night.crumbs, frost >= 0);
+    const tonight = keep(crumbs, -1) ? crumbs : 0;
+    for (const key of [...this.over, "night"]) this.scene.stop(key);
+    this.scene.start("home", { tonight });
   }
 
   private ask() {
