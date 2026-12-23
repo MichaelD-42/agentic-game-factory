@@ -63,6 +63,7 @@
     "vitest": "5.1.2"
   },
   "overrides": {
+    "domutils": "4.1.2",
     "minimatch@10": "11.0.18",
     "typed-rest-client>qs": "6.17.2"
   }
