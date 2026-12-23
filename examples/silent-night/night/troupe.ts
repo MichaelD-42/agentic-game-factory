@@ -2,7 +2,9 @@ import Phaser from "phaser";
 import { ELVES } from "../home/elves";
 import { AINO, ALL, EETU, LUMI, PIPARI, TAHTI } from "./company";
 import { CHIMES } from "./bells";
+import { Capers } from "./capers";
 import type { Figure } from "./figure";
+import { Habits } from "./habits";
 import type { Juice } from "./juice";
 import type { Night } from "./night";
 import { play } from "./sound";
@@ -33,8 +35,11 @@ export class Troupe {
   private readonly waving = new Float64Array(ALL); // s until when each has her arms up
   private readonly helped = new Uint16Array(ALL); // helps shown so far
   readonly ball: Phaser.GameObjects.Image; // their snowball fight's, read by tests
+  readonly capers: Capers; // read by tests
+  readonly habits: Habits; // read by tests
   private to = 1; // who it flies at
   private thrown = 0; // s the last one landed, or the row last walked
+  private walked = 0; // s any of them last took a step
   private broke = -Infinity; // s the shield last broke
 
   constructor(scene: Phaser.Scene, figure: Figure, juice: Juice, count: number) {
@@ -42,6 +47,8 @@ export class Troupe {
     this.figure = figure;
     this.juice = juice;
     this.elves = ELVES.slice(0, count).map((elf) => scene.add.image(0, 0, elf.sprite).setOrigin(0.5, 1));
+    this.capers = new Capers(scene, figure, count);
+    this.habits = new Habits(scene, juice, count);
     this.icons = this.elves.map((_, k) => scene.add.image(0, 0, ICONS[k]).setVisible(false));
     this.ball = scene.add.image(0, 0, "snowball-small").setVisible(false);
     const ring = (key: string, tint: number) =>
@@ -62,10 +69,11 @@ export class Troupe {
     for (let k = 0; k < this.elves.length; k++) {
       const ex = Math.round(Phaser.Math.Linear(c.prevX[k], c.x[k], t));
       const ey = Math.round(Phaser.Math.Linear(c.prevY[k], c.y[k], t));
-      const walks = c.prevX[k] !== c.x[k] || c.prevY[k] !== c.y[k];
+      const walks = c.moves(k);
+      if (walks) this.walked = time;
       const dances = n.cheer > 0;
       this.elves[k]
-        .setTexture(this.pose(k, time, walks, dances))
+        .setTexture(this.pose(k, time, walks, dances || n.sled.riding > 0 || n.romp.flies))
         .setFlipX(dances && Math.floor(time * 6 + k) % 2 === 1);
       const lift = dances
         ? Math.round(Math.abs(Math.sin(time * 12 + k)) * JIG)
@@ -73,16 +81,27 @@ export class Troupe {
           ? (Math.floor(time / STEP) + k) % 2
           : 0;
       this.elves[k].setPosition(ex, ey - lift).setDepth(ey - top);
-      this.icons[k]
-        .setVisible(!n.asleep && !n.won && (k === AINO ? c.held > 0 : c.ready(k)))
-        .setPosition(ex, ey - ICON_Y - Math.round((Math.sin(time * 4 + k) + 1) * BOB))
-        .setDepth(ey - top + 0.5);
-      if (c.helped[k] !== this.helped[k]) this.show(k, x, y, time);
-      this.helped[k] = c.helped[k];
     }
+    this.capers.draw(n, this.elves, x, y, time);
+    this.habits.draw(n, this.elves, [x, y], time - this.walked, time);
+    this.help(n, x, y, time);
     this.play(n, time);
     fade(this.ring, c.since / RING, x, y - MIDDLE);
     fade(this.ice, (time - this.broke) / RING, x, y - MIDDLE);
+  }
+
+  /** Each help as it happens, and an icon over whoever can help now. */
+  private help(n: Night, x: number, y: number, time: number) {
+    const { company: c } = n;
+    for (let k = 0; k < this.elves.length; k++) {
+      const elf = this.elves[k];
+      this.icons[k]
+        .setVisible(!n.asleep && !n.won && !n.romp.flies && (k === AINO ? c.held > 0 : c.ready(k)))
+        .setPosition(elf.x, elf.y - ICON_Y - Math.round((Math.sin(time * 4 + k) + 1) * BOB))
+        .setDepth(elf.depth + 0.5);
+      if (c.helped[k] !== this.helped[k]) this.show(k, x, y, time);
+      this.helped[k] = c.helped[k];
+    }
   }
 
   /** Elf k's texture: her arms up as she helps, throws or dances, else stepping, or standing with a blink now and then. */
@@ -96,7 +115,7 @@ export class Troupe {
   /** While the row stands, one elf lobs a snowball at the next, who shakes it off. */
   private play(n: Night, time: number) {
     const { company: c } = n;
-    if (c.prevX[1] !== c.x[1] || n.asleep || n.won) this.thrown = time;
+    if (c.prevX[1] !== c.x[1] || n.asleep || n.won || this.habits.own(time - this.walked)) this.thrown = time;
     const t = (time - this.thrown - REST) / LOB;
     const on = this.elves.length > 1 && t > 0 && t < 1;
     this.ball.setVisible(on);

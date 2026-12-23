@@ -61,6 +61,11 @@ export class Company {
     return k < this.count && this.wait[k] <= 0;
   }
 
+  /** Whether elf k took a step just now. */
+  moves(k: number) {
+    return this.prevX[k] !== this.x[k] || this.prevY[k] !== this.y[k];
+  }
+
   private help(k: number) {
     if (!this.ready(k)) return false;
     this.wait[k] = WAITS[k];

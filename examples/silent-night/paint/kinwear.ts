@@ -3,8 +3,15 @@ import { type At, type C, type Layer, hex, pick, ramp } from "./brush";
 // What the elves' painting shares: their colours, pointed hats and bands.
 
 /** How she stands: her feet's step, eyes shut, arms up, or each hand somewhere of its own beside her head's middle; `fly`: px her
- * locks lift as she drops. */
-export type Pose = { step?: 0 | 1; blink?: boolean; up?: boolean; hands?: readonly [At, At]; fly?: number };
+ * locks lift as she drops; `bare`: without her hat. */
+export type Pose = {
+  step?: 0 | 1;
+  blink?: boolean;
+  up?: boolean;
+  hands?: readonly [At, At];
+  fly?: number;
+  bare?: boolean;
+};
 export type Kin = {
   wide: number; // px from her coat's middle to its hem
   tall: number; // px her head is over the snow

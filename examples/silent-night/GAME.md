@@ -276,4 +276,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 - [x] 32. A child's wish: a sled on the way to every sleigh but the first, with a longer ride, and three more toys like it
       on the way to the huts: a cocoa that makes the Wichtel a giant, a snowball that picks up grumps, a present to jump
       off. Done when: their tests pass, screenshots show each, the balance holds, and it is published. Closed again after.
+- [x] 33. The freed elves keep up with the Wichtel however fast he goes, and play along, looks only: on the sled, with
+      the three toys, each with a habit of her own while he stands, and with him in a lost mug, a delivery, a boss and
+      a win. Done when: their tests pass, screenshots show each, and it is published. Closed again after.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

@@ -247,10 +247,15 @@ export function kin(b: Layer, who: string, pose: Pose = {}) {
         ? pick(e.hair, 0.6 + x / 18)
         : null,
     );
+    if (pose.bare) l.ball([0, y - 4.4], [7.4, 3.6], e.hair, [0.4, -0.6]);
     face(l, y + 1, who, pose);
   });
-  part(b, (l) => {
-    e.crown(l, y - 4, lean);
-    band(l, y - 4, 7.5, e.brim);
-  });
+  if (!pose.bare) hat(b, who, y - 4, lean);
 }
+
+/** Her hat, its brim at `y`. */
+export const hat = (b: Layer, who: string, y = -1, lean = 0) =>
+  part(b, (l) => {
+    KIN[who].crown(l, y, lean);
+    band(l, y, 7.5, KIN[who].brim);
+  });

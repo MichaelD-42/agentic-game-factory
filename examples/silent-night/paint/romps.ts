@@ -1,5 +1,6 @@
-import { GOLD, type Layer, SNOWR, part, pick, ramp, shade, view } from "./brush";
+import { GOLD, type Layer, SNOWR, hex, part, pick, ramp, shade, view } from "./brush";
 import { mug } from "./cocoa";
+import { kidsled } from "./folk";
 import { FROM, REDS, SILK, TIN, type Paint } from "./tones";
 import { present } from "./parcel";
 
@@ -84,7 +85,24 @@ const lifted =
     view.oy += 20;
   };
 
+/** Lumi's frost flower, lying in the snow. */
+const frostflower: Paint = (b) =>
+  part(b, (l) => {
+    const ice = ramp("5f8fd0 9cc8f4 e8f6ff");
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3 + 0.26;
+      const [x, y] = [Math.cos(a) * 9, Math.sin(a) * 5.4]; // seen from above and before
+      l.line([0, 0], [x, y], 1.4, ice[1]);
+      l.dot(x, y, ice[2], 2);
+      l.dot(x * 0.55 - y * 0.4, y * 0.55 + x * 0.2, ice[2]);
+      l.dot(x * 0.55 + y * 0.4, y * 0.55 - x * 0.2, ice[2]);
+    }
+    l.ball([0, 0], [2, 1.6], [ice[2], hex("ffffff")], FROM);
+  });
+
 export const ROMPS: Picture[] = [
+  ["elfsled", kidsled],
+  ["frostflower", frostflower],
   ["bigmug", bigMug],
   ["bouncer-0", bouncer(0)],
   ["bouncer-1", bouncer(5)],

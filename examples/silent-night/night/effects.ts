@@ -38,6 +38,7 @@ export const SFX = {
     noise(o, [500, 2000], { seconds: 0.9, volume: 0.1, q: 0.8 });
     for (let k = 0; k < 7; k++) knock(o, k % 2 ? "sleighb" : "sleigh", 0.05, k * 0.13);
   }, // off it whizzes, jingling
+  jingle: (o: Out, step: number) => ring(o, "glock", [scale(step) - 12], { volume: 0.026, ring: 0.9 }), // a note of Eetu's tune
   grow: (o: Out) => {
     tone(o, [110, 440], { seconds: 0.5, volume: 0.07, type: "triangle" });
     ring(o, "harp", [48, 55, 60, 67, 72, 79], { step: 0.05, volume: 0.05 });

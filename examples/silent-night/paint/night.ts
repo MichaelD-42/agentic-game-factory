@@ -5,7 +5,7 @@ import { drummer } from "./drummer";
 import { type Look, LOOKS, RUST, TEAL, grump, sledge } from "./grump";
 import { cocoaStand } from "./cocoa";
 import { PAINTS, bakery, barn, chapel, house, sauna, townhouse } from "./house";
-import { KIN, kin } from "./kin";
+import { KIN, hat, kin } from "./kin";
 import type { Pose } from "./kinwear";
 import { santa } from "./santa";
 import { CLOTHS, GEARS, type Drill, soldier } from "./soldier";
@@ -57,17 +57,19 @@ function wichtel(): Picture[] {
 }
 
 const elves = () =>
-  Object.keys(KIN).flatMap((who) =>
-    (
+  Object.keys(KIN).flatMap((who) => [
+    [`${who}-hat`, (l: Layer) => hat(l, who)] as Picture,
+    ...(
       [
         ["", {}],
         ["-step-0", { step: 0 }],
         ["-step-1", { step: 1 }],
         ["-blink", { blink: true }],
         ["-up", { up: true }],
+        ["-bare", { up: true, bare: true }],
       ] as [string, Pose][]
     ).map(([act, pose]): Picture => [`${who}${act}`, (l) => kin(l, who, pose)]),
-  );
+  ]);
 
 const STEPS = [0, 1, 2, 3]; // of toughness
 const FRAMES = [0, 1];

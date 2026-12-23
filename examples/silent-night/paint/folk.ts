@@ -44,7 +44,7 @@ const puller =
     );
     head(b, k, [2.4, -15], 1);
   };
-const kidsled: Paint = (b) => {
+export const kidsled: Paint = (b) => {
   part(b, (l) => {
     l.line([-12, -1], [13, -1], 1.6, TIN[3]);
     l.line([13, -1], [16, -6], 1.6, TIN[3]);
