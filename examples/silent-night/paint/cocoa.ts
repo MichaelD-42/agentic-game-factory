@@ -8,7 +8,7 @@ const CUP = ramp("8a1c20 c8303a e8584e");
 const [HALF, COUNTER, ROOF] = [31, 21, 52]; // px: half its width, and how high its counter and its awning's edge are
 
 /** A mug of cocoa with a marshmallow, `w` px wide, standing at (x, y). */
-function mug(l: Layer, x: number, y: number, w: number) {
+export function mug(l: Layer, x: number, y: number, w: number) {
   const h = w * 0.95;
   for (let a = -1.5; a < 1.6; a += 0.08)
     l.dot(x + w / 2 + (Math.cos(a) * w) / 4, y - h / 2 + (Math.sin(a) * w) / 4, CUP[1], Math.max(1, w / 9));

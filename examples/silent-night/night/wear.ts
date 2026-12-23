@@ -9,6 +9,7 @@ const VIEWS = ["side", "front", "back"];
 export class Wear {
   readonly image: Phaser.GameObjects.Image; // read by tests
   private keys: string[] = [];
+  private giants: string[] = []; // for the giant
 
   constructor(scene: Phaser.Scene, kind: number) {
     this.image = scene.add.image(0, 0, "wear-scarf-side").setOrigin(0.5, 1);
@@ -17,6 +18,7 @@ export class Wear {
 
   pick(kind: number) {
     this.keys = kind > 0 ? VIEWS.map((view) => `wear-${WEARS[kind]}-${view}`) : [];
+    this.giants = this.keys.map((key) => key.replace("wear-", "wear-giant-"));
     this.image.setVisible(false);
   }
 
@@ -24,12 +26,13 @@ export class Wear {
   draw(sprite: Phaser.GameObjects.Image) {
     if (this.keys.length === 0) return;
     const { key } = sprite.texture;
-    const view = key.startsWith("wichtel-front") ? 1 : key.startsWith("wichtel-back") ? 2 : 0;
-    const bent = key.endsWith("-carry"); // his head a px lower, and from the side two further ahead
+    const giant = key.startsWith("wichtel-giant");
+    const view = key.includes("-front-") ? 1 : key.includes("-back-") ? 2 : 0;
+    const bent = key.endsWith("-carry") ? (giant ? 2.5 : 1) : 0; // his head a px lower, and from the side two further ahead
     this.image
-      .setTexture(this.keys[view])
+      .setTexture((giant ? this.giants : this.keys)[view])
       .setVisible(sprite.visible)
-      .setPosition(sprite.x + (bent && view === 0 ? (sprite.flipX ? -2 : 2) : 0), sprite.y + Number(bent))
+      .setPosition(sprite.x + (view === 0 ? (sprite.flipX ? -2 : 2) * bent : 0), sprite.y + Math.floor(bent))
       .setFlipX(sprite.flipX)
       .setScale(sprite.scaleX, sprite.scaleY)
       .setAlpha(sprite.alpha)

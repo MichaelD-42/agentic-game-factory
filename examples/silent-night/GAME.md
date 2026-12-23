@@ -273,4 +273,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
       nights' snow, the shape of the cookie the Wichtel throws, a music box with the carols of the nights won, and a
       little scene in the background of every place. Done when: their tests pass, screenshots show each, and the
       balance is what it was. The last new things: from here on only fixes, balance, review and the video.
+- [x] 32. A child's wish: a sled on the way to every sleigh but the first, with a longer ride, and three more toys like it
+      on the way to the huts: a cocoa that makes the Wichtel a giant, a snowball that picks up grumps, a present to jump
+      off. Done when: their tests pass, screenshots show each, the balance holds, and it is published. Closed again after.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

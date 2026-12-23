@@ -28,6 +28,7 @@ type Skater = Bumped & {
   pacified: number;
   place: { ground: string };
   sled: { riding: number };
+  romp: { left: number };
   sauna: { inside: number };
 };
 
@@ -116,7 +117,7 @@ export class Cracks {
       n.pacified += calmBy(horde, n.dropped, i, horde.grump[i]);
       this.wet[i] = 1;
     }
-    if (this.bath > 0 || this.cold > 0 || n.sled.riding > 0 || n.sauna.inside > 0) return;
+    if (this.bath > 0 || this.cold > 0 || n.sled.riding + n.romp.left + n.sauna.inside > 0) return;
     if (!this.within(k, w.x, w.y, EDGE)) return;
     this.dunks++;
     this.bath = UNDER + LEAP;

@@ -1,9 +1,9 @@
-// Night 1's balance; balance.ts says how it is measured, balance-gifts and balance-frost have the rest of night 1.
+// Night 1's balance; balance.ts says how it is measured, balance-opening, balance-gifts and balance-frost have the rest of night 1.
 import { describe, expect, test } from "vitest";
-import { END, LONG, RINGS, SEEDS, busy, clumsyNight } from "./balance";
+import { END, LONG, RINGS, SEEDS, clumsyNight } from "./balance";
 import { dodge, play, skilled, still } from "./bot";
 import { night, type Night } from "./night";
-import { Opening, median } from "./opening";
+import { median } from "./opening";
 import { PERKS, WORKSHOP, type Perk } from "../home/perks";
 
 describe.each(RINGS)("on ring %i", (ring) => {
@@ -20,11 +20,10 @@ describe.each(RINGS)("on ring %i", (ring) => {
 describe("a skilled player", () => {
   const nights: Night[] = [];
   const fights: number[] = []; // s from the General waking to his smile
-  const opening = new Opening();
   test.each(RINGS.flatMap((ring) => Array.from({ length: 15 }, (_, i) => [ring, i + 1])))(
     "on ring %i, seed %i, plays the night",
     (ring, seed) => {
-      const bot = opening.watch(skilled());
+      const bot = skilled();
       let woke = 0;
       const n = play(
         night(seed, ring),
@@ -43,7 +42,6 @@ describe("a skilled player", () => {
     const asleep = nights.filter((n) => n.asleep).length;
     expect(asleep).toBeLessThanOrEqual(3);
   });
-  test("has a busy first two minutes", () => busy(opening, 0.05));
   // The person's call (2026-12-04): one night's crumbs bought far too much in the hut.
   test("buys everything in the hut in 15 to 25 nights of his median crumbs, the Workshop alone in 4 to 8", () => {
     const kept = median(nights.map((n) => n.crumbs + (n.won ? n.dropped.lying : 0))); // a won night's still flying to him count

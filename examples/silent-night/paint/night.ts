@@ -22,6 +22,8 @@ import { TREATS } from "./treats";
 /** Every picture of the night's sheet by texture key, painted with its feet at (0, 0). */
 export type Picture = [key: string, paint: (l: Layer) => void, scale?: number];
 
+const GIANT = 2.5; // times as big as he is, painted finer rather than blown up
+
 function wichtel(): Picture[] {
   const pictures: Picture[] = [
     ["wichtel-idle", (l) => walker(l)],
@@ -37,9 +39,20 @@ function wichtel(): Picture[] {
       pictures.push([`${key}-throw`, (l) => walker(l, { view, step, thrown: true })]);
       pictures.push([`${key}-carry`, (l) => walker(l, { view, step, carry: true })]);
     }
+  pictures.push(["wichtel-giant", (l) => walker(l), GIANT]);
+  for (const view of ["side", "front", "back"] as View[])
+    for (let step = 0; step < 4; step++)
+      for (const carry of [false, true])
+        pictures.push([
+          `wichtel-giant-${view}-${step}${carry ? "-carry" : ""}`,
+          (l) => walker(l, { view, step, carry }),
+          GIANT,
+        ]);
   for (const [name, worn] of Object.entries(WORN))
-    for (const view of ["side", "front", "back"] as View[])
+    for (const view of ["side", "front", "back"] as View[]) {
       pictures.push([`wear-${name}-${view}`, (l) => worn(l, view)]);
+      pictures.push([`wear-giant-${name}-${view}`, (l) => worn(l, view), GIANT]);
+    }
   return pictures;
 }
 

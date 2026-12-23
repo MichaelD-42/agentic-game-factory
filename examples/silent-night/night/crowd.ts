@@ -23,6 +23,7 @@ import type { Night } from "./night";
 import { Callers } from "./callers";
 import { Drums } from "./drums";
 import { Flights } from "./flights";
+import { Frolic } from "./frolic";
 import { Garland } from "./garland";
 import { texture } from "./looks";
 import { Merry } from "./merry";
@@ -66,6 +67,7 @@ export class Crowd {
   readonly garland: Garland; // read by tests
   readonly merry: Merry; // read by tests
   readonly slopes: Slopes; // read by tests
+  readonly frolic: Frolic; // read by tests
   private readonly plunge: Plunge;
   private readonly murmur = new Murmur();
   private readonly flights: Flights; // what the snowball grumps, and a boss, lob
@@ -80,6 +82,7 @@ export class Crowd {
     this.garland = new Garland(scene);
     this.merry = new Merry(scene);
     this.slopes = new Slopes(scene);
+    this.frolic = new Frolic(scene, juice);
     this.rolls = new Rolls(scene, juice);
     this.drums = new Drums(scene);
     this.callers = new Callers(scene);
@@ -155,6 +158,7 @@ export class Crowd {
     this.quirks.draw(n, time);
     this.hugs.draw(n, time);
     this.tumble(n);
+    this.frolic.draw(n, this.images, time, top);
     this.plunge.draw(n, this.images, time, top);
     this.rolls.draw(n, this.images, time, top);
     this.garland.draw(n, this.images, time, top);

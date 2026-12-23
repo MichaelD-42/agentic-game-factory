@@ -38,6 +38,14 @@ export const SFX = {
     noise(o, [500, 2000], { seconds: 0.9, volume: 0.1, q: 0.8 });
     for (let k = 0; k < 7; k++) knock(o, k % 2 ? "sleighb" : "sleigh", 0.05, k * 0.13);
   }, // off it whizzes, jingling
+  grow: (o: Out) => {
+    tone(o, [110, 440], { seconds: 0.5, volume: 0.07, type: "triangle" });
+    ring(o, "harp", [48, 55, 60, 67, 72, 79], { step: 0.05, volume: 0.05 });
+  }, // up he shoots
+  stomp: (o: Out) => {
+    tone(o, [120, 42], { seconds: 0.2, volume: 0.1, type: "triangle" });
+    noise(o, [380, 110], { seconds: 0.18, volume: 0.13, type: "lowpass" });
+  }, // a giant's boot in the snow
   bump: (o: Out) => {
     tone(o, [230, 70], { seconds: 0.22, volume: 0.07, type: "triangle" });
     noise(o, [900, 250], { seconds: 0.2, volume: 0.07, type: "lowpass" });

@@ -26,15 +26,30 @@ const hopOn = (n: Night) => {
   stepNight(n, 0, 0, STEP);
 };
 
-test("the sled stands on the way to the second sleigh, once a night", () => {
+test("a sled stands on the way to every sleigh after the first, each for one ride", () => {
   const n = second();
   const { sled: s, chimney: c, wichtel: w } = n;
   expect(s.stands).toBe(true);
   const toSled = Math.atan2(s.y - w.y, s.x - w.x);
   expect(toSled).toBeCloseTo(Math.atan2(c.sleighY - w.y, c.sleighX - w.x), 1);
-  hopOn(n);
-  run(n, RIDE + 1);
-  expect([s.stands, s.used, s.riding]).toEqual([false, true, 0]);
+  for (const delivered of [1, 2, 3]) {
+    if (delivered > 1) {
+      c.delivered = delivered;
+      stepNight(n, 0, 0, STEP);
+    }
+    expect(s.stands).toBe(true);
+    hopOn(n);
+    run(n, RIDE + 1);
+    expect([s.stands, s.riding]).toEqual([false, 0]);
+  }
+});
+
+test("before the first present is home, no sled stands", () => {
+  const n = second();
+  const first = night(3, 291);
+  first.clock = 200;
+  for (let k = 0; k < 3; k++) stepNight(first, 0, 0, STEP);
+  expect([n.sled.stands, first.chimney.lit, first.sled.stands]).toEqual([true, true, false]);
 });
 
 test("it never stands on one of the factory's belts", () => {

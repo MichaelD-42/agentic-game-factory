@@ -38,6 +38,7 @@ export class Figure {
   private walked = 0;
   private idle = 0;
   private bathing = false;
+  private giant = false;
   private warmed = false; // whether he has had the night's mug
   private view = SIDE;
   private step = 0; // of his walk
@@ -92,20 +93,20 @@ export class Figure {
   /** (x, y) is where his feet are drawn this frame. */
   draw(n: Night, x: number, y: number, moving: boolean, delta: number) {
     const { safe } = n;
-    const rides = n.sled.riding > 0;
-    if (rides) moving = false; // he sits
+    if (n.sled.riding > 0 || n.romp.flies) moving = false; // he sits, or sails through the air
+    this.grow(n.romp.giant);
     this.bathe(n);
-    if (this.bathing || rides) this.idle = 0; // no nap in there or on the sled
+    if (this.bathing || n.sled.riding + n.romp.left > 0) this.idle = 0; // no nap in there, on the sled or with a toy
     const depth = y - this.scene.cameras.main.scrollY;
     const view = moving ? this.look(n) : SIDE;
     this.view = view;
     const left = view === SIDE && n.wichtel.facing < 0;
     if (this.sprite.flipX !== left && !this.scene.tweens.isTweening(this.sprite)) this.squash(TURN, 1.1);
     const pose = this.pose(n, moving, delta / 1000);
-    const lift = rides ? SEAT : moving && this.step % 2 === 1 ? BOB : 0;
+    const lift = this.lift(n, moving);
     this.sprite
       .setPosition(x, y - lift)
-      .setTexture(pose)
+      .setTexture(this.giant ? GIANTS[pose] : pose)
       .setFlipX(left)
       .setDepth(depth + (safe > 0 ? 1000 : 0)); // safe, he stays in sight above the crowd
     const hit = this.shade(n);
@@ -120,11 +121,27 @@ export class Figure {
     this.prints.follow(x, y, depth, delta);
   }
 
-  /** Red as he is hit, pink from the sauna, blinking while safe but not on the sled; returns whether he is hit. */
-  private shade({ safe, sauna, sled, cracks }: Night) {
+  /** px his boots are over the snow. */
+  private lift({ sled, romp }: Night, moving: boolean) {
+    if (sled.riding > 0) return SEAT;
+    if (romp.flies) return Math.round(romp.up);
+    return moving && this.step % 2 === 1 ? BOB : 0;
+  }
+
+  /** The giant cocoa makes him pop up, and shrink again. */
+  private grow(giant: boolean) {
+    if (giant !== this.giant) this.squash(giant ? 0.4 : 2, giant ? 0.4 : 2);
+    this.giant = giant;
+  }
+
+  /** Red as he is hit, pink from the sauna, blinking while safe but not on the sled or with a toy; returns whether he is hit. */
+  private shade({ safe, sauna, sled, cracks, romp }: Night) {
     const hit = safe > SAFE - HIT;
     this.sprite.setAlpha(
-      sled.riding + cracks.bath + sauna.inside === 0 && Math.floor(safe / BLINK) % 2 === 1 ? 0.35 : 1,
+      sled.riding + romp.left + romp.after + cracks.bath + sauna.inside === 0 &&
+        Math.floor(safe / BLINK) % 2 === 1
+        ? 0.35
+        : 1,
     );
     if (hit) this.sprite.setTint(0xa02018).setTintMode(Phaser.TintModes.ADD);
     else if (cracks.bath + cracks.cold > 0) this.sprite.setTint(CHILL).setTintMode(Phaser.TintModes.MULTIPLY);
@@ -148,12 +165,14 @@ export class Figure {
 
   /** The gift on his back while he carries one: it blinks and flashes with him. */
   private carry(n: Night, x: number, y: number, hit: boolean) {
+    const size = this.giant ? 2.5 : 1; // as paint/night.ts paints him
     this.gift
       .setVisible(n.chimney.carrying && n.chimney.tossed === 0 && !this.bathing)
       .setPosition(
-        this.view === SIDE ? x - n.wichtel.facing * BACK_X : x,
-        y - (this.view === SIDE ? BACK_Y : HIGH),
+        this.view === SIDE ? x - n.wichtel.facing * BACK_X * size : x,
+        y - Math.round((this.view === SIDE ? BACK_Y : HIGH) * size),
       )
+      .setTexture(this.giant ? "gift-giant" : "gift")
       .setDepth(this.sprite.depth + (this.view === BACK ? 0.5 : -0.5)) // on his back: before him only as he walks away
       .setAlpha(this.sprite.alpha);
     if (hit) this.gift.setTint(0xa02018).setTintMode(Phaser.TintModes.ADD);
@@ -191,3 +210,13 @@ const WALKS = ["side", "front", "back"].map((view) =>
     Array.from({ length: STEPS }, (_, k) => `wichtel-${view}-${k}${act}`),
   ),
 );
+/** The giant's texture for each of his own; he throws and blinks as he stands or walks. */
+const GIANTS: Record<string, string> = Object.fromEntries<string>([
+  ...["idle", "bob", "blink", "throw"].map((pose) => [`wichtel-${pose}`, "wichtel-giant"] as const),
+  ...WALKS.flatMap(([plain, thrown, carried]) =>
+    plain.flatMap((key, k) => {
+      const big = key.replace("wichtel-", "wichtel-giant-");
+      return [[key, big] as const, [thrown[k], big] as const, [carried[k], `${big}-carry`] as const];
+    }),
+  ),
+]);
