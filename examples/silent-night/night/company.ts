@@ -11,8 +11,8 @@ export const TAHTI = 4; // she brings him cocoa
 export const ALL = 5;
 
 export const GAP = 21; // px each walks behind the one before
-const TROT = 1.15; // times the Wichtel's speed, so they catch up
-const DASH = 170; // px/s Aino runs for a crumb
+const TROT = 1.15; // times as fast as the Wichtel goes, by scarf, sled or jump too, so they catch up
+const DASH = 170; // px/s Aino runs for a crumb, or as fast as the row
 const FETCH = 150; // px from the Wichtel she goes for one
 const HAND = 14; // px from him she hands it over
 export const HUSH_REACH = 72; // px around the Wichtel Eetu's bells stop grumps
@@ -45,6 +45,8 @@ export class Company {
   since = Infinity; // s since Eetu last rang, for drawing it
   held = 0; // crumbs in Aino's hands
   private sought = -1; // the crumb she runs for
+  private fromX: number = START[0]; // where the Wichtel was a step ago: a sled moves him after they have walked
+  private fromY: number = START[1];
 
   constructor(count: number) {
     this.count = Math.min(count, ALL);
@@ -84,10 +86,13 @@ export class Company {
   /** Aino runs for a crumb if one lies about; the others, and she with none, walk in their row. */
   private walk(n: Party, dt: number) {
     const { wichtel: w } = n;
-    const out = this.fetch(w, n.dropped, n.pull, dt);
+    const pace = Math.max(n.speed * dt, Math.hypot(w.x - this.fromX, w.y - this.fromY)) * TROT; // px this step
+    this.fromX = w.x;
+    this.fromY = w.y;
+    const out = this.fetch(w, n.dropped, n.pull, Math.max(DASH * dt, pace));
     for (let k = out ? 1 : 0; k < this.count; k++) {
       const first = k === (out ? 1 : 0);
-      this.follow(k, first ? w.x : this.x[k - 1], first ? w.y : this.y[k - 1], n.speed * TROT * dt);
+      this.follow(k, first ? w.x : this.x[k - 1], first ? w.y : this.y[k - 1], pace);
     }
   }
 
@@ -105,16 +110,16 @@ export class Company {
     return this.help(LUMI);
   }
 
-  /** Aino's run: to the nearest crumb his pull does not reach, then back to him; false while there is none. */
-  private fetch(w: Wichtel, crumbs: Crumbs, pull: number, dt: number) {
+  /** Aino's run, at most `most` px this step: to the nearest crumb his pull does not reach, then back to him; false while there is none. */
+  private fetch(w: Wichtel, crumbs: Crumbs, pull: number, most: number) {
     if (this.held > 0) {
-      this.go(AINO, w.x, w.y, DASH * dt);
+      this.go(AINO, w.x, w.y, most);
       return true;
     }
     if (!this.ready(AINO)) return false; // she rests between two runs
     if (!wanted(w, crumbs, pull, this.sought)) this.sought = nearest(w, crumbs, pull);
     if (this.sought < 0) return false;
-    if (this.go(AINO, crumbs.x[this.sought], crumbs.y[this.sought], DASH * dt)) {
+    if (this.go(AINO, crumbs.x[this.sought], crumbs.y[this.sought], most)) {
       crumbs.alive[this.sought] = 0;
       this.sought = -1;
       this.held = 1;

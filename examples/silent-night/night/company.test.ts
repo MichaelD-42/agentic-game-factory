@@ -2,6 +2,8 @@ import { expect, test } from "vitest";
 import { AINO, EETU, GAP, HUSH, HUSH_REACH, LUMI, PIPARI, TAHTI, TRAY, WAITS } from "./company";
 import { GENERAL, SPEED } from "./horde";
 import { night, stepNight, type Night } from "./night";
+import { perks } from "../home/perks";
+import { BOUNCE } from "./romp";
 
 const DT = 1 / 60;
 
@@ -28,6 +30,45 @@ test("they walk after him in a row", () => {
   run(n, 3, 1);
   const { x } = n.company;
   for (let k = 0; k < 4; k++) expect((k ? x[k - 1] : n.wichtel.x) - x[k]).toBeCloseTo(GAP, 0);
+});
+
+/** px the last of the row is behind where she would walk. */
+const behind = ({ company: c, wichtel: w }: Night) =>
+  Math.hypot(c.x[c.count - 1] - w.x, c.y[c.count - 1] - w.y) - c.count * GAP;
+
+test("they keep up with him in the warmest scarf and boots", () => {
+  const n = night(1, 291, { ...perks(), boots: 3 }, 5);
+  n.horde.step = () => {};
+  n.spawnIn = n.marchIn = n.cookies.wait = Infinity;
+  n.horde.alive.fill(0);
+  n.tiers.scarf = 5;
+  run(n, 10, 1);
+  expect(behind(n)).toBeLessThan(5);
+});
+
+test("they keep up with the sled and the giant jump", () => {
+  for (const ride of [
+    (n: Night) => Object.assign(n.sled, { riding: 3 }),
+    (n: Night) => Object.assign(n.romp, { kind: BOUNCE, left: 1.5 }),
+  ]) {
+    const n = quiet(5);
+    run(n, 3, 1);
+    ride(n);
+    run(n, 1.4, 1);
+    expect(n.sled.riding + n.romp.left).toBeGreaterThan(0); // a control: he still rides
+    expect(behind(n)).toBeLessThan(30);
+    run(n, 3, 1);
+    expect(behind(n)).toBeLessThan(5);
+  }
+});
+
+test("Aino, a crumb in her hands, catches up with the sled", () => {
+  const n = quiet(1);
+  n.company.held = 1;
+  n.company.x[AINO] = n.wichtel.x - 60;
+  n.sled.riding = 3.6;
+  run(n, 3, 1);
+  expect(n.crumbs).toBe(1);
 });
 
 test("Aino fetches a crumb he cannot reach; alone he leaves it", () => {
