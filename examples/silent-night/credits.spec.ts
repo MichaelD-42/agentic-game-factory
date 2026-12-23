@@ -50,7 +50,7 @@ for (const [width, height] of [
           const view = [scale.width, scale.height];
           return { left, right, bottom: link.getBounds().bottom, thumb, view, words: list.text };
         });
-        expect(words).toMatch(/^© 2026 Michael Dold, MIT/);
+        expect(words).toMatch(/^© 2026 Michael Dold, MIT.*Claude/);
         expect(left).toBeGreaterThanOrEqual(0);
         expect(right).toBeLessThanOrEqual(view[0]);
         expect(bottom).toBeLessThanOrEqual(view[1]);

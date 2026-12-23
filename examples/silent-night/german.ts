@@ -237,7 +237,8 @@ export const GERMAN: Record<string, string> = {
   Credits: "Abspann",
   "A key or a tap: back": "Taste oder Tippen: zurück",
   "Full licence texts": "Alle Lizenztexte",
-  "© 2026 Michael Dold, MIT licence": "© 2026 Michael Dold, MIT-Lizenz",
+  "© 2026 Michael Dold, MIT licence. Co-authored by Claude":
+    "© 2026 Michael Dold, MIT-Lizenz. Mit Claude als Co-Autor",
   "Carols varied in the music: Silent Night (Franz Xaver Gruber), Jingle Bells (James Lord Pierpont), We Three Kings (John Henry Hopkins Jr.), Hark! The Herald Angels Sing (Felix Mendelssohn), Ihr Kinderlein, kommet (Johann Abraham Peter Schulz), Morgen, Kinder, wird's was geben (Carl Gottlieb Hering), Shchedryk (Mykola Leontovych)":
     "Weihnachtslieder, in der Musik variiert: Stille Nacht (Franz Xaver Gruber), Jingle Bells (James Lord Pierpont), We Three Kings (John Henry Hopkins Jr.), Hark! The Herald Angels Sing (Felix Mendelssohn), Ihr Kinderlein, kommet (Johann Abraham Peter Schulz), Morgen, Kinder, wird's was geben (Carl Gottlieb Hering), Schtschedryk (Mykola Leontowytsch)",
   "Traditional: We Wish You a Merry Christmas, Jolly Old Saint Nicholas, God Rest Ye Merry, Gentlemen, Greensleeves, Good King Wenceslas, Deck the Halls, O Christmas Tree, The First Noel, The Holly and the Ivy, Kling, Glöckchen, Lasst uns froh und munter sein, Leise rieselt der Schnee, Schneeflöckchen, Weißröckchen, O du lieber Augustin":
