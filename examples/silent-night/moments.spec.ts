@@ -74,13 +74,11 @@ for (const [width, height] of [
 ])
   test.describe(`at ${width}x${height}`, () => {
     test.use({ viewport: { width, height }, locale: "de-DE" });
-    test("the win says how long the night took, and that it beat the fastest one before", async ({
-      page,
-    }, info) => {
-      for (const [best, says] of [
-        [290, "Neuer Rekord: 3:24!"],
-        [200, "Zeit 3:24"],
-      ] as const) {
+    for (const [best, says] of [
+      [290, "Neuer Rekord: 3:24!"],
+      [200, "Zeit 3:24"],
+    ] as const)
+      test(`the win says how long the night took: ${says}`, async ({ page }, info) => {
         await hutWith(page, `{"crumbs":5,"nights":1,"met":1,"best":[${best}]}`);
         await page.evaluate(() => window.game.scene.getScene("home").scene.start("night", { played: 0 }));
         await page.waitForFunction(() => window.game.scene.isActive("night"));
@@ -96,6 +94,5 @@ for (const [width, height] of [
           return { text: clock.text, clear: a.top >= b.bottom && a.left >= 0 && a.right <= scale.width };
         });
         expect({ text, clear }).toEqual({ text: says, clear: true });
-      }
-    });
+      });
   });

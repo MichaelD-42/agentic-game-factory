@@ -165,7 +165,8 @@ test("a house delivered to is decorated, and stays so as the next ones light", a
     await expect.poll(async () => (await shown(page, "hut-decked")).length).toBe(houses);
   }
   await page.evaluate(() => {
-    const { chimney: c, wichtel: w } = (window.game.scene.getScene("night") as NightScene).night;
+    const { chimney: c, wichtel: w, romp } = (window.game.scene.getScene("night") as NightScene).night;
+    romp.left = 0; // the toy on the way there, which may have thrown him on
     w.x = w.prevX = c.doneX[1] + 50; // beside it, so the picture shows the house
   });
   await page.waitForTimeout(700);
