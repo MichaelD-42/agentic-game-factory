@@ -3,7 +3,34 @@ import { ALL, COOKIES, SLOTS, has, partOf } from "./dress";
 import { NIGHTS, count } from "./nights";
 import { PERKS, perks, type Perk, type Stash } from "./perks";
 
-const KEY = "silent-night"; // one localStorage entry, JSON: { crumbs, perks, met, wear, cosy, cookie, parts, snowman, places }, places holding each night's state by its place
+const KEYS = ["silent-night", "silent-night-2", "silent-night-3"]; // a localStorage entry a game, JSON: { crumbs, perks, met, wear, cosy, cookie, parts, snowman, places }, places holding each night's state by its place
+
+const LAST = "silent-night-game"; // the game played last, 0 for Game 1
+export const GAMES = KEYS.map((_, n) => n); // the three games
+
+let playing = last(); // not read again: another tab may play another game
+
+function last() {
+  try {
+    const n = Number(localStorage.getItem(LAST));
+    return n in KEYS ? n : 0;
+  } catch {
+    return 0; // storage blocked, or none
+  }
+}
+
+/** The game being played, 0 for Game 1. */
+export const game = () => playing;
+
+/** From now on game `n` is played, and read and saved below. */
+export function play(n: number) {
+  playing = n;
+  try {
+    localStorage.setItem(LAST, String(n));
+  } catch {
+    // storage blocked: Continue forgets which it was
+  }
+}
 
 /** What the save says of a place; a night that has none yet is left out. */
 type Kept = { won?: unknown; frost?: unknown; frosted?: unknown; hung?: unknown; best?: unknown };
@@ -70,24 +97,24 @@ export function parse(raw: string | null): Stash {
 }
 
 /** The hut's stash: crumbs kept over every night so far, and the perks bought with them. */
-export function kept() {
+export function kept(n = playing) {
   try {
-    return parse(localStorage.getItem(KEY));
+    return parse(localStorage.getItem(KEYS[n]));
   } catch {
     return parse(null); // storage can be missing or blocked (private mode): a fresh hut
   }
 }
 
-/** Whether the hut holds anything yet. */
-export function saved() {
-  const { crumbs, perks, won } = kept();
-  return crumbs > 0 || won > 0 || Object.values(perks).some((tier) => tier > 0);
+/** Whether game `n` holds anything yet: then it is only ever continued. */
+export function saved(n = playing) {
+  const { crumbs, perks, won, hung, parts } = kept(n);
+  return crumbs + won + hung + parts > 0 || Object.values(perks).some((tier) => tier > 0);
 }
 
-/** A new game: erases the stash, never the mute and shake choices. */
-export function forget() {
+/** Empties game `n`, a grown-up's reset. */
+export function forget(n: number) {
   try {
-    localStorage.removeItem(KEY);
+    localStorage.removeItem(KEYS[n]);
   } catch {
     // storage blocked: nothing was saved
   }
@@ -105,7 +132,7 @@ export function save(stash: Stash) {
       if (Object.keys(kept).length > 0) places[place] = kept;
     });
     localStorage.setItem(
-      KEY,
+      KEYS[playing],
       JSON.stringify({ crumbs, perks, met, wear, cosy, cookie, parts, snowman, places }),
     );
     return true;
@@ -117,7 +144,7 @@ export function save(stash: Stash) {
 /** Turns Frost on or off for night k (0 for night 1) in the stash; returns whether it was saved. */
 export function toggleFrost(k: number) {
   try {
-    const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
+    const stash = parse(localStorage.getItem(KEYS[playing])); // not through kept(), as in keep()
     stash.frost ^= 1 << k;
     if (stash.frost > 0) stash.cosy = false;
     return save(stash);
@@ -130,7 +157,7 @@ export function toggleFrost(k: number) {
 export function hang(k: number) {
   const { hung } = kept();
   try {
-    const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
+    const stash = parse(localStorage.getItem(KEYS[playing])); // not through kept(), as in keep()
     stash.hung |= 1 << k;
     save(stash);
   } catch {
@@ -144,7 +171,7 @@ export function hang(k: number) {
 export function find(n: number) {
   const { parts } = kept();
   try {
-    const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
+    const stash = parse(localStorage.getItem(KEYS[playing])); // not through kept(), as in keep()
     const { slot, k } = partOf(n);
     stash.parts |= 1 << n;
     if (stash.snowman[slot] === 0) stash.snowman[slot] = k;
@@ -158,7 +185,7 @@ export function find(n: number) {
 /** Keeps night k's win (0 for night 1) after `seconds`, if it is its fastest. Returns whether it beat an earlier one. */
 export function record(k: number, seconds: number) {
   try {
-    const stash = parse(localStorage.getItem(KEY)); // not through kept(), as in keep()
+    const stash = parse(localStorage.getItem(KEYS[playing])); // not through kept(), as in keep()
     const time = Math.floor(seconds);
     const was = stash.best[k];
     if (was > 0 && was <= time) return false;
@@ -174,7 +201,7 @@ export function record(k: number, seconds: number) {
 export function keep(crumbs: number, won: number, frosted = -1) {
   try {
     // read here, not through kept(): a failed read must skip the save, never overwrite the stash with one night
-    const stash = parse(localStorage.getItem(KEY));
+    const stash = parse(localStorage.getItem(KEYS[playing]));
     stash.crumbs += crumbs;
     if (won >= 0) stash.won |= 1 << won;
     if (frosted >= 0) stash.frosted |= 1 << frosted;

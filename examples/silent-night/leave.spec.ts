@@ -27,7 +27,7 @@ test("Home to the hut ends the night from its cards too, and the hut keeps its c
   await page.waitForFunction(() => window.game.scene.isActive("cards"));
   await page.waitForTimeout(600);
   await menu(page);
-  expect(await labels(page)).toEqual(["Continue", "Home to the hut", "New game"]);
+  expect(await labels(page)).toEqual(["Continue", "Home to the hut", "Choose game"]);
   await shot(page, info, "home");
   const crumbs = await page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.crumbs);
   await page.keyboard.press("ArrowDown");
@@ -39,7 +39,7 @@ test("Home to the hut ends the night from its cards too, and the hut keeps its c
   ).toEqual(["home"]);
   expect(await stashed(page)).toMatchObject({ crumbs: 5 + crumbs, won: 0b11 });
   await menu(page); // in the hut there is no night to leave
-  expect(await labels(page)).toEqual(["Continue", "New game"]);
+  expect(await labels(page)).toEqual(["Continue", "Choose game"]);
 });
 
 for (const [width, height] of [

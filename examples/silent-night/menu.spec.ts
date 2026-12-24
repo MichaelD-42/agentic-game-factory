@@ -8,7 +8,6 @@ import type { NightScene } from "./night/scene";
 const labels = (page: Page) => page.evaluate(() => (window.game.scene.getScene("menu") as MenuScene).labels);
 const clock = (page: Page) =>
   page.evaluate(() => (window.game.scene.getScene("night") as NightScene).night.clock);
-const save = (page: Page) => page.evaluate(() => localStorage.getItem("silent-night"));
 
 /** Waits for the menu, past the moment it ignores keys. */
 async function menu(page: Page) {
@@ -62,33 +61,15 @@ test("a new game's mode says what it does, Escape goes back, and Cosy or Frost i
 
 test("with a save, Continue comes first and opens the hut", async ({ page }) => {
   await openWith(page, 12);
-  expect(await labels(page)).toEqual(["Continue", "New game"]);
+  expect(await labels(page)).toEqual(["Continue: Game 1", "Choose game"]);
   await hut(page);
-});
-
-test("a new game asks first: No keeps the save, Yes erases it but not the mute choice", async ({ page }) => {
-  await openWith(page, 12);
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  expect(await labels(page)).toEqual(["No", "Yes, start over"]);
-  await page.keyboard.press("Enter"); // No is chosen first
-  expect(await labels(page)).toEqual(["Continue", "New game"]);
-  expect(await save(page)).toContain("12");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter"); // Merry
-  await page.waitForFunction(() => window.game.scene.isActive("intro"));
-  expect(await stashed(page)).toMatchObject({ crumbs: 0 });
-  expect(await page.evaluate(() => localStorage.getItem("silent-night-muted"))).toBe("1");
 });
 
 test("Escape pauses the night, and Continue goes on where it stopped", async ({ page }) => {
   await open(page);
   await page.keyboard.press("Escape");
   await menu(page);
-  expect(await labels(page)).toEqual(["Continue", "Home to the hut", "New game"]);
+  expect(await labels(page)).toEqual(["Continue", "Home to the hut", "Choose game"]);
   const stopped = await clock(page);
   await page.waitForTimeout(500);
   expect(await clock(page)).toBe(stopped);
@@ -97,9 +78,7 @@ test("Escape pauses the night, and Continue goes on where it stopped", async ({ 
   expect(await clock(page)).toBeLessThan(stopped + 5); // the same night, not a new one
 });
 
-test("a tap on the pause icon opens the menu, and a tap on New game asks before it leaves the night", async ({
-  page,
-}) => {
+test("a tap on the pause icon opens the menu, and a tap on Choose game shows the games", async ({ page }) => {
   await open(page);
   const at = (x: number, y: number) =>
     page.evaluate(
@@ -121,9 +100,9 @@ test("a tap on the pause icon opens the menu, and a tap on New game asks before 
     const { x, y } = (window.game.scene.getScene("menu") as MenuScene).frames[2].getBounds();
     return [x + 10, y + 5] as const;
   });
-  const newGame = await at(...third);
-  await page.mouse.click(newGame.x, newGame.y);
-  expect(await labels(page)).toEqual(["No", "Yes, start over"]);
+  const choose = await at(...third);
+  await page.mouse.click(choose.x, choose.y);
+  expect(await labels(page)).toEqual(["Game 1", "Game 2", "Game 3"]);
 });
 
 test("an arrow let go while paused does not keep the Wichtel walking", async ({ page }) => {
@@ -186,16 +165,18 @@ test("Escape opens the menu over the story, the level-up cards and the sleepy sc
   await pauses(page, ["sleepy"]);
 });
 
-test("Escape opens the menu in the hut, and a new game from there starts over", async ({ page }) => {
+test("Escape opens the menu in the hut, and a new game from there starts beside the old one", async ({
+  page,
+}) => {
   await openWith(page, 12);
   await hut(page);
   await page.waitForTimeout(800); // the hut ignores input for a moment
   await pauses(page, ["home"]);
   await page.keyboard.press("Escape");
   await menu(page);
-  for (const key of ["ArrowDown", "Enter", "ArrowDown", "Enter", "Enter"]) await page.keyboard.press(key);
+  for (const key of ["ArrowDown", "Enter", "ArrowRight", "Enter", "Enter"]) await page.keyboard.press(key);
   await expect.poll(() => active(page)).toEqual(["intro"]);
-  expect(await stashed(page)).toMatchObject({ crumbs: 0 });
+  expect(await stashed(page)).toMatchObject({ crumbs: 12 });
 });
 
 for (const [shape, width, height] of [

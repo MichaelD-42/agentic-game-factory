@@ -75,7 +75,7 @@ film.
 
 - Nights 2 to 5 and the Humbug King finale (later quests below).
 - Gift evolutions, Banish, an opt-in difficulty for more crumbs.
-- Settings beyond mute and shake, more than one save slot, online leaderboards.
+- Settings beyond mute and shake, online leaderboards.
 
 ## Quests
 
@@ -279,4 +279,7 @@ Every quest leaves the whole game playable, and ends with its tests, the check a
 - [x] 33. The freed elves keep up with the Wichtel however fast he goes, and play along, looks only: on the sled, with
       the three toys, each with a habit of her own while he stands, and with him in a lost mug, a delivery, a boss and
       a win. Done when: their tests pass, screenshots show each, and it is published. Closed again after.
+- [x] 34. Three saved games, so a new one never costs a child the old one: the save so far is Game 1, each card shows its
+      latest night and difficulty, and only a grown-up's long hold and a typed word empty one. Done when: their tests
+      pass, screenshots show the cards on every screen size, and it is published.
 - [x] 20. (bonus) Gift evolutions, Banish and the opt-in Frost difficulty.

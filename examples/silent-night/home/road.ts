@@ -29,7 +29,7 @@ const BIG = [
   [-52, 0],
 ]; // the lying map's bigger ones, from their place's middle
 const DARK = 0x50628c; // a place not open yet
-const ICED = 0x9fdcff; // one played on Frost
+export const ICED = 0x9fdcff; // one played on Frost
 const FACTORY = nth("factory");
 const STACKS: [number, number][] = [
   [-20, 14],

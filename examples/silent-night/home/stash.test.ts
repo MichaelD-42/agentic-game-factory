@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { perks } from "./perks";
 import { NIGHTS } from "./nights";
 import { planted } from "../planted";
-import { forget, hang, keep, parse as read, record, save, saved, toggleFrost } from "./stash";
+import { hang, keep, parse as read, record, save, toggleFrost } from "./stash";
 
 const parse = (raw: string | null) => read(raw === null ? raw : planted(raw));
 
@@ -142,24 +142,6 @@ test("keeping a night returns the nights won it saved, or nothing when storage i
     cosy: false,
     best: NIGHTS.map(() => 0),
   });
-  vi.unstubAllGlobals();
-});
-
-test("a new game forgets the stash and only that", () => {
-  expect(saved()).toBe(false); // no localStorage here: blocked
-  expect(forget).not.toThrow();
-  const store = new Map([
-    ["silent-night", planted('{"crumbs":0,"perks":{"boots":1}}')], // all crumbs spent
-    ["silent-night-muted", "1"],
-  ]);
-  vi.stubGlobal("localStorage", {
-    getItem: (k: string) => store.get(k) ?? null,
-    removeItem: (k: string) => store.delete(k),
-  });
-  expect(saved()).toBe(true);
-  forget();
-  expect(saved()).toBe(false);
-  expect([...store.keys()]).toEqual(["silent-night-muted"]);
   vi.unstubAllGlobals();
 });
 
