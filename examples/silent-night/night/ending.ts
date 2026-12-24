@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { Reunion } from "./reunion";
-import { Story } from "./story";
+import { ELVES, Story } from "./story";
 import { music } from "./music";
 
 const GROUND = 34; // px below the stage's centre: where everyone stands
@@ -9,9 +9,7 @@ const HAND: [number, number] = [KING_X - 26, GROUND - 22]; // his right glove, w
 const HUT_X = -44;
 const FLY_Y = -10; // the sleigh's height over the hut
 const SEATS = [-7, 1, 9, 17, 26]; // px from the sleigh's middle: where each elf sits, Santa in front at -30
-const ELVES = ["aino", "eetu", "lumi", "pipari", "tahti"];
 const DEER = [-56, -86]; // px from the sleigh's middle: the two who pull it
-const BEATS = ["crack", "freed", "aboard", "present", "home"] as const; // each beat's method, in order
 const CAPTIONS = [
   "The King's snow globe cracks. He smiles!",
   "Santa steps out, laughing.",
@@ -93,7 +91,11 @@ export class EndingScene extends Story {
     this.hut.setY(GROUND);
     this.stage(this.santa); // back on the stage, if the last beat seated him
     music("home");
-    this[BEATS[beat]]();
+    if (beat === 0) this.crack();
+    else if (beat === 1) this.freed();
+    else if (beat === 2) this.aboard();
+    else if (beat === 3) this.present();
+    else this.home();
   }
 
   /** Moves an actor out of the sleigh onto the stage, or into the sleigh with `ride`. */

@@ -2,6 +2,7 @@
 // chrome-devtools MCP server uses, so every tool shares one download. Downloaded there on first use; the installed
 // Google Chrome is never started. The full browser, not Playwright's headless shell: the shell fails the title's fades,
 // the dash line and the terminal greeting.
+import { chromium } from "@playwright/test";
 import {
   Browser,
   detectBrowserPlatform,
@@ -25,15 +26,23 @@ const chrome =
     cacheDir,
   }));
 
-// Headless Chrome on Linux renders WebGL on the CPU (SwiftShader) unless told to use the GPU; with no GPU or no
-// Vulkan driver, as on GitHub's runner, it falls back to SwiftShader by itself.
 export const launchOptions = {
   executablePath: chrome.executablePath,
-  args: [
-    "--use-mock-keychain",
-    "--password-store=basic",
-    "--enable-gpu",
-    "--use-angle=vulkan",
-    "--enable-features=Vulkan",
-  ],
+  args: ["--use-mock-keychain", "--password-store=basic"],
 };
+
+// Headless Linux defaults to SwiftShader even with a GPU. At 1080p the concurrent games then
+// starve each other of frames. Forcing Vulkan without a working driver leaves Chrome without WebGL.
+if (process.platform === "linux") {
+  const gpu = ["--enable-gpu", "--use-angle=vulkan", "--enable-features=Vulkan"];
+  const browser = await chromium.launch({ ...launchOptions, args: [...launchOptions.args, ...gpu] });
+  try {
+    const page = await browser.newPage();
+    const available = await page.evaluate(() =>
+      Boolean(document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true })),
+    );
+    if (available) launchOptions.args.push(...gpu);
+  } finally {
+    await browser.close();
+  }
+}

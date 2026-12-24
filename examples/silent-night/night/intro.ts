@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { IDLE, Story, WALK } from "./story";
+import { ELVES, IDLE, Story, WALK } from "./story";
 import { music } from "./music";
 import { PLACES } from "./places";
 
@@ -16,9 +16,7 @@ const GRUMPS: [number, number, string][] = [
   [64, GROUND - 14, "5-1"],
 ];
 const PERCH = [-8, GROUND + 14] as const; // where the robin sits
-const ELVES = ["aino", "eetu", "lumi", "pipari", "tahti"];
 const LEAVE = 2100; // ms the King stands in beat 4 before he strides off: each elf has shown
-const BEATS = ["home", "arrive", "trap", "elves", "calm"] as const; // each beat's method, in order
 const CAPTIONS = [
   "Christmas Eve in Lapland. The Wichtel is home.",
   "Then the Humbug King came, with his grumps.",
@@ -80,10 +78,13 @@ export class IntroScene extends Story {
     for (const actor of [this.joy, this.aino, this.globe, this.king, ...this.grumps, ...this.cookies])
       actor.setVisible(false).setAlpha(1).setScale(1);
     this.king.setTexture("king"); // a beat skipped mid-stride leaves him standing
-    const name = BEATS[beat];
-    if (name === "home" || name === "calm") music("home");
+    if (beat === 0 || beat === 4) music("home");
     else music("boss", 0, false, PLACES.length - 1); // the King marches in
-    this[name]();
+    if (beat === 0) this.home();
+    else if (beat === 1) this.arrive();
+    else if (beat === 2) this.trap();
+    else if (beat === 3) this.elves();
+    else this.calm();
   }
 
   /** Beat 1: the Wichtel walks home to his lit hut. */

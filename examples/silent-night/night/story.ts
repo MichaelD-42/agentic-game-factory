@@ -9,6 +9,7 @@ import { UPRIGHT } from "../view";
 import { shakes } from "./juice";
 import { Life } from "./life";
 
+export const ELVES = ["aino", "eetu", "lumi", "pipari", "tahti"];
 const DEAF = 300; // ms a story ignores input, so a tap that opened it can't skip its first beat unseen
 const BEAT = 3200; // ms each beat plays before the next starts on its own
 export const WALK = [0, 1, 2, 3].map((k) => `wichtel-side-${k}`);
